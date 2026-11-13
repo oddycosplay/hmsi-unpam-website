@@ -1,0 +1,1291 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "AlurStep1Unggah-7c70-w12r.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Langkah 1: Unggah proposal (Kepala Bidang) copy",
+      "w": 1440,
+      "x": 7766,
+      "y": 2616
+    },
+    "AlurStep2Periksa-ciue-4f7t.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Langkah 2: Pembina memeriksa copy",
+      "w": 1440,
+      "x": 9286,
+      "y": 2616
+    },
+    "AlurStep3Revisi-3704-s3zx.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Langkah 3: Revisi oleh pengusul copy",
+      "w": 1440,
+      "x": 10806,
+      "y": 2616
+    },
+    "AlurStep4Setujui-v8j8-kg0j.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Langkah 4: Proposal disetujui copy",
+      "w": 1440,
+      "x": 12326,
+      "y": 2616
+    },
+    "AlurStep5Cetak-1ahw-wwpe.dc.html": {
+      "expand": "fill",
+      "h": 1111,
+      "title": "Langkah 5: Cetak pengesahan copy",
+      "w": 1440,
+      "x": 13846,
+      "y": 2616
+    },
+    "DashboardAdmin-uizf.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard Admin: Persetujuan Akun copy",
+      "w": 1440,
+      "x": 12326,
+      "y": 18
+    },
+    "DashboardBeritaAcara-lzkc.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard Pengurus: Input Berita Acara copy",
+      "w": 1440,
+      "x": 7766,
+      "y": 1323
+    },
+    "DashboardKaprodi-z0g1.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard Kaprodi: Pemantauan copy",
+      "w": 1440,
+      "x": 10806,
+      "y": 18
+    },
+    "DashboardPembina-0ig8.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard Pembina: Pemeriksaan Proposal copy",
+      "w": 1440,
+      "x": 9286,
+      "y": 18
+    },
+    "DashboardPengurus-ve4g.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard Pengurus: Pengajuan Proposal copy",
+      "w": 1440,
+      "x": 7766,
+      "y": 18
+    },
+    "KbBph-ocdq.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard BPH: Pantau Program Kerja copy",
+      "w": 1440,
+      "x": 7766,
+      "y": 10804
+    },
+    "KbBph.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard BPH: Pantau Program Kerja",
+      "w": 1440,
+      "x": 0,
+      "y": 6686
+    },
+    "KbBphDokumen-nvco.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard BPH: Dokumen dan arsip copy",
+      "w": 1440,
+      "x": 10806,
+      "y": 10804
+    },
+    "KbBphDokumen.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard BPH: Dokumen dan arsip",
+      "w": 1440,
+      "x": 3040,
+      "y": 6686
+    },
+    "KbBphPantau-6dlm.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard BPH: Pantau program kerja copy",
+      "w": 1440,
+      "x": 9286,
+      "y": 10804
+    },
+    "KbBphPantau.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard BPH: Pantau program kerja",
+      "w": 1440,
+      "x": 1520,
+      "y": 6686
+    },
+    "KbHumAsset-8inr.dc.html": {
+      "expand": "fill",
+      "h": 1350,
+      "title": "Dashboard HUMINKOM: Aset media dan dokumentasi copy",
+      "w": 1440,
+      "x": 16886,
+      "y": 6963
+    },
+    "KbHumAsset.dc.html": {
+      "expand": "fill",
+      "h": 1350,
+      "page": "page-6h0ttk",
+      "title": "Dashboard HUMINKOM: Aset media dan dokumentasi",
+      "w": 1440,
+      "x": 9120,
+      "y": 2845
+    },
+    "KbHumBilas-uojm.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard HUMINKOM: BILAS copy",
+      "w": 1440,
+      "x": 12326,
+      "y": 6963
+    },
+    "KbHumBilas.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard HUMINKOM: BILAS",
+      "w": 1440,
+      "x": 4560,
+      "y": 2845
+    },
+    "KbHumDokumentasi-6hcs.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "Dashboard HUMINKOM: Dokumentasi kegiatan copy",
+      "w": 1440,
+      "x": 18406,
+      "y": 6963
+    },
+    "KbHumDokumentasi.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "page": "page-6h0ttk",
+      "title": "Dashboard HUMINKOM: Dokumentasi kegiatan",
+      "w": 1440,
+      "x": 10640,
+      "y": 2845
+    },
+    "KbHumKonten-nnxx.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard HUMINKOM: Konten website copy",
+      "w": 1440,
+      "x": 9286,
+      "y": 6963
+    },
+    "KbHumKonten.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard HUMINKOM: Konten website",
+      "w": 1440,
+      "x": 1520,
+      "y": 2845
+    },
+    "KbHumMitra-3r34.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard HUMINKOM: Mitra dan kerja sama copy",
+      "w": 1440,
+      "x": 10806,
+      "y": 6963
+    },
+    "KbHumMitra.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard HUMINKOM: Mitra dan kerja sama",
+      "w": 1440,
+      "x": 3040,
+      "y": 2845
+    },
+    "KbHumSosmed-ici0.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "Dashboard HUMINKOM: Konten social media copy",
+      "w": 1440,
+      "x": 15366,
+      "y": 6963
+    },
+    "KbHumSosmed.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "page": "page-6h0ttk",
+      "title": "Dashboard HUMINKOM: Konten social media",
+      "w": 1440,
+      "x": 7600,
+      "y": 2845
+    },
+    "KbHumValidasi-ymd0.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard HUMINKOM: Validasi produk copy",
+      "w": 1440,
+      "x": 13846,
+      "y": 6963
+    },
+    "KbHumValidasi.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard HUMINKOM: Validasi produk",
+      "w": 1440,
+      "x": 6080,
+      "y": 2845
+    },
+    "KbHuminkom-584b.dc.html": {
+      "expand": "fill",
+      "h": 999,
+      "title": "Dashboard HUMINKOM: Konten, Mitra, BILAS, Validasi Produk copy",
+      "w": 1440,
+      "x": 7766,
+      "y": 6963
+    },
+    "KbHuminkom.dc.html": {
+      "expand": "fill",
+      "h": 999,
+      "page": "page-6h0ttk",
+      "title": "Dashboard HUMINKOM: Konten, Mitra, BILAS, Validasi Produk",
+      "w": 1440,
+      "x": 0,
+      "y": 2845
+    },
+    "KbKwh-dnn5.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "Dashboard KWH: Produk HMSI copy",
+      "w": 1440,
+      "x": 7766,
+      "y": 9724
+    },
+    "KbKwh.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "page-6h0ttk",
+      "title": "Dashboard KWH: Produk HMSI",
+      "w": 1440,
+      "x": 0,
+      "y": 5606
+    },
+    "KbKwhPermintaan-icf9.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard KWH: Permintaan perubahan copy",
+      "w": 1440,
+      "x": 10806,
+      "y": 9724
+    },
+    "KbKwhPermintaan.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard KWH: Permintaan perubahan",
+      "w": 1440,
+      "x": 3040,
+      "y": 5606
+    },
+    "KbKwhProduk-h3y3.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard KWH: Produk HMSI (menu) copy",
+      "w": 1440,
+      "x": 9286,
+      "y": 9724
+    },
+    "KbKwhProduk.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard KWH: Produk HMSI (menu)",
+      "w": 1440,
+      "x": 1520,
+      "y": 5606
+    },
+    "KbMBData-p10g.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard Minat dan Bakat: Data bakat copy",
+      "w": 1440,
+      "x": 9286,
+      "y": 8343
+    },
+    "KbMBData.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard Minat dan Bakat: Data bakat",
+      "w": 1440,
+      "x": 1520,
+      "y": 4225
+    },
+    "KbMBDokumen-tg1p.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "Dashboard Minat dan Bakat: Dokumen dan arsip copy",
+      "w": 1440,
+      "x": 10806,
+      "y": 8343
+    },
+    "KbMBDokumen.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "page": "page-6h0ttk",
+      "title": "Dashboard Minat dan Bakat: Dokumen dan arsip",
+      "w": 1440,
+      "x": 3040,
+      "y": 4225
+    },
+    "KbMinatBakat-xhtq.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard Minat dan Bakat: Data Bakat copy",
+      "w": 1440,
+      "x": 7766,
+      "y": 8343
+    },
+    "KbMinatBakat.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard Minat dan Bakat: Data Bakat",
+      "w": 1440,
+      "x": 0,
+      "y": 4225
+    },
+    "KbPA-oht9.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard PA: Proposal Workshop dan Seminar copy",
+      "w": 1440,
+      "x": 7766,
+      "y": 4118
+    },
+    "KbPA.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard PA: Proposal Workshop dan Seminar",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "KbPADokumen-l2s1.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "title": "Dashboard PA: Dokumen dan arsip copy",
+      "w": 1440,
+      "x": 10806,
+      "y": 4118
+    },
+    "KbPADokumen.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "page": "page-6h0ttk",
+      "title": "Dashboard PA: Dokumen dan arsip",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "KbPAO-5mst.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard PAO: Open Recruitment dan Pemilihan Ketum copy",
+      "w": 1440,
+      "x": 7766,
+      "y": 5502
+    },
+    "KbPAO.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard PAO: Open Recruitment dan Pemilihan Ketum",
+      "w": 1440,
+      "x": 0,
+      "y": 1384
+    },
+    "KbPAOPemilihan-j6wf.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard PAO: Pemilihan Ketum copy",
+      "w": 1440,
+      "x": 10806,
+      "y": 5502
+    },
+    "KbPAOPemilihan.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard PAO: Pemilihan Ketum",
+      "w": 1440,
+      "x": 3040,
+      "y": 1384
+    },
+    "KbPAORekrutmen-uotk.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard PAO: Open recruitment copy",
+      "w": 1440,
+      "x": 9286,
+      "y": 5502
+    },
+    "KbPAORekrutmen.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard PAO: Open recruitment",
+      "w": 1440,
+      "x": 1520,
+      "y": 1384
+    },
+    "KbPAProker-8qba.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "title": "Dashboard PA: Program kerja bidang copy",
+      "w": 1440,
+      "x": 9286,
+      "y": 4118
+    },
+    "KbPAProker.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "page-6h0ttk",
+      "title": "Dashboard PA: Program kerja bidang",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "LandingMobile.dc.html": {
+      "h": 3166,
+      "page": "page-pv49kk",
+      "title": "Landing Page (Mobile)",
+      "w": 390,
+      "x": 1520,
+      "y": 50
+    },
+    "LoginDaftar-dwzs.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "title": "Daftar akun copy",
+      "w": 1440,
+      "x": 9286,
+      "y": -2882
+    },
+    "LoginDaftar.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "page": "page-snotgn",
+      "title": "Daftar akun",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "LoginLupa-ka76.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "Lupa kata sandi copy",
+      "w": 1440,
+      "x": 7766,
+      "y": -1582
+    },
+    "LoginLupa.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "page-snotgn",
+      "title": "Lupa kata sandi",
+      "w": 1440,
+      "x": 0,
+      "y": 1300
+    },
+    "LoginLupaTerkirim-zg5m.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "Lupa: tautan terkirim copy",
+      "w": 1440,
+      "x": 9286,
+      "y": -1582
+    },
+    "LoginLupaTerkirim.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "page-snotgn",
+      "title": "Lupa: tautan terkirim",
+      "w": 1440,
+      "x": 1520,
+      "y": 1300
+    },
+    "LoginMasuk-sepm.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "Masuk copy",
+      "w": 1440,
+      "x": 7766,
+      "y": -2882
+    },
+    "LoginMasuk.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "page-snotgn",
+      "title": "Masuk",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "LoginReset-fegn.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "Atur ulang kata sandi copy",
+      "w": 1440,
+      "x": 10806,
+      "y": -1582
+    },
+    "LoginReset.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "page-snotgn",
+      "title": "Atur ulang kata sandi",
+      "w": 1440,
+      "x": 3040,
+      "y": 1300
+    },
+    "LoginResetSukses-soi9.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "Kata sandi berhasil diubah copy",
+      "w": 1440,
+      "x": 12326,
+      "y": -1582
+    },
+    "LoginResetSukses.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "page-snotgn",
+      "title": "Kata sandi berhasil diubah",
+      "w": 1440,
+      "x": 4560,
+      "y": 1300
+    },
+    "LoginVerifikasi-0ei0.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "Daftar: verifikasi email copy",
+      "w": 1440,
+      "x": 10806,
+      "y": -2882
+    },
+    "LoginVerifikasi.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "page-snotgn",
+      "title": "Daftar: verifikasi email",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 4000,
+      "page": "page-pv49kk",
+      "title": "Landing Page (Desktop)",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "PageAgenda.dc.html": {
+      "expand": "fill",
+      "h": 1279,
+      "page": "page-pv49kk",
+      "title": "Agenda",
+      "w": 1440,
+      "x": 1520,
+      "y": 4300
+    },
+    "PageBerita.dc.html": {
+      "expand": "fill",
+      "h": 1700,
+      "is_interactive": true,
+      "page": "page-pv49kk",
+      "title": "Berita",
+      "w": 1440,
+      "x": 0,
+      "y": 4300
+    },
+    "PageBeritaDetail.dc.html": {
+      "expand": "fill",
+      "h": 2100,
+      "page": "page-pv49kk",
+      "title": "Detail Berita",
+      "w": 1440,
+      "x": 4560,
+      "y": 4300
+    },
+    "PageKewirausahaan.dc.html": {
+      "expand": "fill",
+      "h": 1552,
+      "page": "page-pv49kk",
+      "title": "Kewirausahaan",
+      "w": 1440,
+      "x": 1520,
+      "y": 7420
+    },
+    "PagePartnership.dc.html": {
+      "expand": "fill",
+      "h": 1732,
+      "page": "page-pv49kk",
+      "title": "Partnership",
+      "w": 1440,
+      "x": 3040,
+      "y": 7420
+    },
+    "PagePemilihan.dc.html": {
+      "expand": "fill",
+      "h": 1347,
+      "page": "page-pv49kk",
+      "title": "Pemilihan",
+      "w": 1440,
+      "x": 0,
+      "y": 7420
+    },
+    "PageProfil.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "page": "page-pv49kk",
+      "title": "Profile HMSI",
+      "w": 1440,
+      "x": 3040,
+      "y": 4300
+    },
+    "ProfilSejarah.dc.html": {
+      "x": 0,
+      "y": 12000,
+      "w": 1440,
+      "h": 1500
+    },
+    "ProfilSejarahAngkatan.dc.html": {
+      "x": 1520,
+      "y": 12000,
+      "w": 1440,
+      "h": 1200
+    },
+    "ProfilVisiMisi.dc.html": {
+      "x": 3040,
+      "y": 12000,
+      "w": 1440,
+      "h": 1000
+    },
+    "ProfilFilosofiLogo.dc.html": {
+      "x": 4560,
+      "y": 12000,
+      "w": 1440,
+      "h": 1200
+    },
+    "ProfilStruktur.dc.html": {
+      "x": 0,
+      "y": 13660,
+      "w": 1440,
+      "h": 900
+    },
+    "StrukturPeriode.dc.html": {
+      "x": 1520,
+      "y": 13660,
+      "w": 1440,
+      "h": 1400
+    },
+    "Galeri.dc.html": {
+      "x": 3040,
+      "y": 13660,
+      "w": 1440,
+      "h": 1300
+    },
+    "Bilas.dc.html": {
+      "x": 4560,
+      "y": 13660,
+      "w": 1440,
+      "h": 1200
+    },
+    "Rekrutmen.dc.html": {
+      "x": 0,
+      "y": 15220,
+      "w": 1440,
+      "h": 1300
+    },
+    "Pengumuman.dc.html": {
+      "x": 1520,
+      "y": 15220,
+      "w": 1440,
+      "h": 1000
+    },
+    "Prestasi.dc.html": {
+      "x": 3040,
+      "y": 15220,
+      "w": 1440,
+      "h": 1200
+    },
+    "ProgramKerja.dc.html": {
+      "x": 4560,
+      "y": 15220,
+      "w": 1440,
+      "h": 1200
+    },
+    "Publikasi.dc.html": {
+      "x": 0,
+      "y": 16680,
+      "w": 1440,
+      "h": 1200
+    },
+    "TransparansiDana.dc.html": {
+      "x": 1520,
+      "y": 16680,
+      "w": 1440,
+      "h": 1300
+    },
+    "Arsip.dc.html": {
+      "x": 3040,
+      "y": 16680,
+      "w": 1440,
+      "h": 1000
+    },
+    "Cari.dc.html": {
+      "x": 4560,
+      "y": 16680,
+      "w": 1440,
+      "h": 900
+    },
+    "DashboardBidang.dc.html": {
+      "x": 0,
+      "y": 18180,
+      "w": 1440,
+      "h": 1100
+    },
+    "GaleriAlbum.dc.html": {
+      "x": 1520,
+      "y": 18180,
+      "w": 1440,
+      "h": 1200
+    },
+    "KelolaAgenda.dc.html": {
+      "x": 3040,
+      "y": 18180,
+      "w": 1440,
+      "h": 1100
+    },
+    "KelolaAspirasi.dc.html": {
+      "x": 4560,
+      "y": 18180,
+      "w": 1440,
+      "h": 1100
+    },
+    "KelolaBerita.dc.html": {
+      "x": 0,
+      "y": 19540,
+      "w": 1440,
+      "h": 1100
+    },
+    "KelolaDana.dc.html": {
+      "x": 1520,
+      "y": 19540,
+      "w": 1440,
+      "h": 1100
+    },
+    "KelolaDanaCatatan.dc.html": {
+      "x": 3040,
+      "y": 19540,
+      "w": 1440,
+      "h": 1100
+    },
+    "KelolaGaleri.dc.html": {
+      "x": 4560,
+      "y": 19540,
+      "w": 1440,
+      "h": 1100
+    },
+    "KelolaPendaftarRekrutmen.dc.html": {
+      "x": 0,
+      "y": 20800,
+      "w": 1440,
+      "h": 1200
+    },
+    "KelolaPengumuman.dc.html": {
+      "x": 1520,
+      "y": 20800,
+      "w": 1440,
+      "h": 1000
+    },
+    "KelolaPrestasi.dc.html": {
+      "x": 3040,
+      "y": 20800,
+      "w": 1440,
+      "h": 1100
+    },
+    "KelolaProfil.dc.html": {
+      "x": 4560,
+      "y": 20800,
+      "w": 1440,
+      "h": 1300
+    },
+    "KelolaPublikasi.dc.html": {
+      "x": 0,
+      "y": 22260,
+      "w": 1440,
+      "h": 1100
+    },
+    "KelolaStruktur.dc.html": {
+      "x": 1520,
+      "y": 22260,
+      "w": 1440,
+      "h": 1200
+    },
+    "KeuanganKegiatan.dc.html": {
+      "x": 3040,
+      "y": 22260,
+      "w": 1440,
+      "h": 1200
+    },
+    "KewirausahaanAjuan.dc.html": {
+      "x": 4560,
+      "y": 22260,
+      "w": 1440,
+      "h": 1100
+    },
+    "KewirausahaanKatalog.dc.html": {
+      "x": 0,
+      "y": 23620,
+      "w": 1440,
+      "h": 1200
+    },
+    "Laporan.dc.html": {
+      "x": 1520,
+      "y": 23620,
+      "w": 1440,
+      "h": 1100
+    },
+    "Notulensi.dc.html": {
+      "x": 3040,
+      "y": 23620,
+      "w": 1440,
+      "h": 1200
+    },
+    "PartnershipJadiMitra.dc.html": {
+      "x": 4560,
+      "y": 23620,
+      "w": 1440,
+      "h": 1200
+    },
+    "PartnershipMitra.dc.html": {
+      "x": 0,
+      "y": 24980,
+      "w": 1440,
+      "h": 1300
+    },
+    "PemilihanHasil.dc.html": {
+      "x": 1520,
+      "y": 24980,
+      "w": 1440,
+      "h": 1100
+    },
+    "PemilihanTahapan.dc.html": {
+      "x": 3040,
+      "y": 24980,
+      "w": 1440,
+      "h": 1200
+    },
+    "PeranAkun.dc.html": {
+      "x": 4560,
+      "y": 24980,
+      "w": 1440,
+      "h": 1100
+    },
+    "ProfilFilosofiLogoDetail.dc.html": {
+      "x": 0,
+      "y": 26440,
+      "w": 1440,
+      "h": 1100
+    },
+    "ProfilSejarahAngkatanDetail.dc.html": {
+      "x": 1520,
+      "y": 26440,
+      "w": 1440,
+      "h": 1200
+    },
+    "ProposalDetail.dc.html": {
+      "x": 3040,
+      "y": 26440,
+      "w": 1440,
+      "h": 1200
+    },
+    "RencanaProker.dc.html": {
+      "x": 4560,
+      "y": 26440,
+      "w": 1440,
+      "h": 1100
+    },
+    "TransparansiDanaRincian.dc.html": {
+      "x": 0,
+      "y": 27800,
+      "w": 1440,
+      "h": 1200
+    },
+    "Pengesahan.dc.html": {
+      "x": 0,
+      "y": 29200,
+      "w": 1440,
+      "h": 1200
+    },
+    "ArsipDokumen.dc.html": {
+      "x": 1520,
+      "y": 29200,
+      "w": 1440,
+      "h": 1100
+    },
+    "ArsipBeritaAcara.dc.html": {
+      "x": 3040,
+      "y": 29200,
+      "w": 1440,
+      "h": 1000
+    },
+    "BeritaAcara.dc.html": {
+      "x": 4560,
+      "y": 29200,
+      "w": 1440,
+      "h": 1200
+    },
+    "AjuanKerjasama.dc.html": {
+      "x": 6080,
+      "y": 29200,
+      "w": 1440,
+      "h": 1000
+    },
+    "Kontak.dc.html": {
+      "x": 0,
+      "y": 30600,
+      "w": 1440,
+      "h": 1500
+    },
+    "ProfilAdArt.dc.html": {
+      "x": 0,
+      "y": 32300,
+      "w": 1440,
+      "h": 3000
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-10-19T10:03:12.339Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "note-227mao": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "page-6h0ttk",
+      "text": "Dashboard Kepala Bidang: HUMINKOM",
+      "w": 240,
+      "x": 0,
+      "y": 2572
+    },
+    "note-7c1j6w": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Pengajuan proposal ",
+      "w": 240,
+      "x": 7766,
+      "y": 2414
+    },
+    "note-bph": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "page-6h0ttk",
+      "text": "Dashboard Kepala Bidang: BPH",
+      "w": 240,
+      "x": 0,
+      "y": 6440
+    },
+    "note-f0d286": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "Login: Masuk, Daftar akun, Lupa kata sandi",
+      "w": 240,
+      "x": 7766,
+      "y": -3182
+    },
+    "note-hxbudq": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Dashboard Kepala Bidang: HUMINKOM",
+      "w": 240,
+      "x": 7766,
+      "y": 6690
+    },
+    "note-kkujp9": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Dashboard Pengurus, Pembina, Kaprodi, Admin",
+      "w": 240,
+      "x": 7766,
+      "y": -300
+    },
+    "note-ozh7ic": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Dashboard Kepala Bidang: KWH",
+      "w": 240,
+      "x": 7766,
+      "y": 9478
+    },
+    "note-q4ww21": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Dashboard Kepala Bidang: BPH",
+      "w": 240,
+      "x": 7766,
+      "y": 10558
+    },
+    "note-r806yn": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Dashboard Kepala Bidang: PAO",
+      "w": 240,
+      "x": 7766,
+      "y": 5203
+    },
+    "note-wmb5wi": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Dashboard Kepala Bidang: Minat Bakat",
+      "w": 240,
+      "x": 7766,
+      "y": 8097
+    },
+    "note-wx06mi": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "page-6h0ttk",
+      "text": "Dashboard Kepala Bidang: Minat Bakat",
+      "w": 240,
+      "x": 0,
+      "y": 3979
+    },
+    "note-xb9t18": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "page-6h0ttk",
+      "text": "Dashboard Kepala Bidang: KWH",
+      "w": 240,
+      "x": 0,
+      "y": 5360
+    },
+    "note-z6ltjs": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "page-6h0ttk",
+      "text": "Dashboard Kepala Bidang: PAO",
+      "w": 240,
+      "x": 0,
+      "y": 1085
+    },
+    "note-zpeumv": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Dashboard Kepala Bidang: PA",
+      "w": 240,
+      "x": 7766,
+      "y": 3818
+    },
+    "t-kb": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "page-6h0ttk",
+      "text": "Dashboard Kepala Bidang: PA",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t1": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "page-pv49kk",
+      "text": "Landing Publik",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "page-snotgn",
+      "text": "Login: Masuk, Daftar akun, Lupa kata sandi",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "LoginMasuk.dc.html",
+    "LoginDaftar.dc.html",
+    "LoginVerifikasi.dc.html",
+    "LoginLupa.dc.html",
+    "LoginLupaTerkirim.dc.html",
+    "LoginReset.dc.html",
+    "LoginResetSukses.dc.html",
+    "KbPA.dc.html",
+    "KbPAO.dc.html",
+    "KbHuminkom.dc.html",
+    "KbKwh.dc.html",
+    "KbMinatBakat.dc.html",
+    "KbBph.dc.html",
+    "KbPAProker.dc.html",
+    "KbPADokumen.dc.html",
+    "KbPAORekrutmen.dc.html",
+    "KbPAOPemilihan.dc.html",
+    "KbHumKonten.dc.html",
+    "KbHumMitra.dc.html",
+    "KbHumBilas.dc.html",
+    "KbHumValidasi.dc.html",
+    "KbMBData.dc.html",
+    "KbMBDokumen.dc.html",
+    "KbKwhProduk.dc.html",
+    "KbKwhPermintaan.dc.html",
+    "KbBphPantau.dc.html",
+    "KbBphDokumen.dc.html",
+    "KbHumSosmed.dc.html",
+    "KbHumAsset.dc.html",
+    "KbHumDokumentasi.dc.html",
+    "Main.dc.html",
+    "LandingMobile.dc.html",
+    "PageBerita.dc.html",
+    "PageBeritaDetail.dc.html",
+    "PageAgenda.dc.html",
+    "PageProfil.dc.html",
+    "PagePemilihan.dc.html",
+    "PageKewirausahaan.dc.html",
+    "PagePartnership.dc.html",
+    "DashboardPengurus-ve4g.dc.html",
+    "DashboardPembina-0ig8.dc.html",
+    "DashboardKaprodi-z0g1.dc.html",
+    "DashboardBeritaAcara-lzkc.dc.html",
+    "DashboardAdmin-uizf.dc.html",
+    "AlurStep1Unggah-7c70-w12r.dc.html",
+    "AlurStep2Periksa-ciue-4f7t.dc.html",
+    "AlurStep3Revisi-3704-s3zx.dc.html",
+    "AlurStep4Setujui-v8j8-kg0j.dc.html",
+    "AlurStep5Cetak-1ahw-wwpe.dc.html",
+    "LoginMasuk-sepm.dc.html",
+    "LoginDaftar-dwzs.dc.html",
+    "LoginVerifikasi-0ei0.dc.html",
+    "LoginLupa-ka76.dc.html",
+    "LoginLupaTerkirim-zg5m.dc.html",
+    "LoginReset-fegn.dc.html",
+    "LoginResetSukses-soi9.dc.html",
+    "KbPA-oht9.dc.html",
+    "KbPAO-5mst.dc.html",
+    "KbHuminkom-584b.dc.html",
+    "KbKwh-dnn5.dc.html",
+    "KbMinatBakat-xhtq.dc.html",
+    "KbBph-ocdq.dc.html",
+    "KbPAProker-8qba.dc.html",
+    "KbPADokumen-l2s1.dc.html",
+    "KbPAORekrutmen-uotk.dc.html",
+    "KbPAOPemilihan-j6wf.dc.html",
+    "KbHumKonten-nnxx.dc.html",
+    "KbHumMitra-3r34.dc.html",
+    "KbHumBilas-uojm.dc.html",
+    "KbHumValidasi-ymd0.dc.html",
+    "KbMBData-p10g.dc.html",
+    "KbMBDokumen-tg1p.dc.html",
+    "KbKwhProduk-h3y3.dc.html",
+    "KbKwhPermintaan-icf9.dc.html",
+    "KbBphPantau-6dlm.dc.html",
+    "KbBphDokumen-nvco.dc.html",
+    "KbHumSosmed-ici0.dc.html",
+    "KbHumAsset-8inr.dc.html",
+    "KbHumDokumentasi-6hcs.dc.html",
+    "ProfilSejarah.dc.html",
+    "ProfilSejarahAngkatan.dc.html",
+    "ProfilVisiMisi.dc.html",
+    "ProfilFilosofiLogo.dc.html",
+    "ProfilStruktur.dc.html",
+    "StrukturPeriode.dc.html",
+    "Galeri.dc.html",
+    "Bilas.dc.html",
+    "Rekrutmen.dc.html",
+    "Pengumuman.dc.html",
+    "Prestasi.dc.html",
+    "ProgramKerja.dc.html",
+    "Publikasi.dc.html",
+    "TransparansiDana.dc.html",
+    "Arsip.dc.html",
+    "Cari.dc.html",
+    "DashboardBidang.dc.html",
+    "GaleriAlbum.dc.html",
+    "KelolaAgenda.dc.html",
+    "KelolaAspirasi.dc.html",
+    "KelolaBerita.dc.html",
+    "KelolaDana.dc.html",
+    "KelolaDanaCatatan.dc.html",
+    "KelolaGaleri.dc.html",
+    "KelolaPendaftarRekrutmen.dc.html",
+    "KelolaPengumuman.dc.html",
+    "KelolaPrestasi.dc.html",
+    "KelolaProfil.dc.html",
+    "KelolaPublikasi.dc.html",
+    "KelolaStruktur.dc.html",
+    "KeuanganKegiatan.dc.html",
+    "KewirausahaanAjuan.dc.html",
+    "KewirausahaanKatalog.dc.html",
+    "Laporan.dc.html",
+    "Notulensi.dc.html",
+    "PartnershipJadiMitra.dc.html",
+    "PartnershipMitra.dc.html",
+    "PemilihanHasil.dc.html",
+    "PemilihanTahapan.dc.html",
+    "PeranAkun.dc.html",
+    "ProfilFilosofiLogoDetail.dc.html",
+    "ProfilSejarahAngkatanDetail.dc.html",
+    "ProposalDetail.dc.html",
+    "RencanaProker.dc.html",
+    "TransparansiDanaRincian.dc.html",
+    "Pengesahan.dc.html",
+    "ArsipDokumen.dc.html",
+    "ArsipBeritaAcara.dc.html",
+    "BeritaAcara.dc.html",
+    "AjuanKerjasama.dc.html",
+    "Kontak.dc.html",
+    "ProfilAdArt.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "page-pv49kk",
+      "name": "landing page"
+    },
+    {
+      "id": "page-snotgn",
+      "name": "login page"
+    },
+    {
+      "id": "page-6h0ttk",
+      "name": "dashboard kepala bidang"
+    }
+  ],
+  "title": "Portal HMSI UNPAM"
+}

@@ -1,0 +1,62 @@
+export type JenisDokumen = 'proposal' | 'lpj' | 'notulensi' | 'pendukung'
+export type AksesDokumen = 'internal' | 'pengurus'
+
+export const jenisDokumenLabel: Record<JenisDokumen, string> = {
+  proposal: 'Proposal',
+  lpj: 'Laporan (LPJ)',
+  notulensi: 'Notulensi',
+  pendukung: 'Pendukung',
+}
+export const aksesLabel: Record<AksesDokumen, string> = { internal: 'Internal', pengurus: 'Pengurus' }
+
+export interface Dokumen {
+  id: string
+  proposalId?: string
+  nama: string
+  tipe: string
+  ukuran: number
+  jenis: JenisDokumen
+  akses: AksesDokumen
+  oleh: string
+  uploaderId: string
+  createdAt: string
+}
+export interface Folder {
+  proposalId: string | null
+  nama: string
+  jumlah: number
+}
+
+export function ukuranLabel(b: number) {
+  if (b < 1024) return `${b} B`
+  if (b < 1024 * 1024) return `${Math.round(b / 1024)} KB`
+  return `${(b / 1024 / 1024).toFixed(1).replace('.', ',')} MB`
+}
+
+export type StatusTugas = 'belum' | 'dikerjakan' | 'selesai'
+export const statusTugasLabel: Record<StatusTugas, string> = { belum: 'Belum mulai', dikerjakan: 'Dikerjakan', selesai: 'Selesai' }
+export const statusTugasTone: Record<StatusTugas, 'gray' | 'blue' | 'green'> = { belum: 'gray', dikerjakan: 'blue', selesai: 'green' }
+
+export interface Tugas {
+  id?: string
+  nama: string
+  pj: string
+  tenggat?: string
+  status: StatusTugas
+}
+export interface Notulensi {
+  id: string
+  judul: string
+  tanggal: string
+  jam: string
+  lokasi: string
+  bidang: string
+  peserta: string
+  pembahasan: string
+  keputusan: string
+  status: 'draf' | 'final'
+  penulis: string
+  penulisId: string
+  updatedAt: string
+  tugas?: Tugas[]
+}

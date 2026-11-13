@@ -1,0 +1,71 @@
+version: "1.0"
+project: "Multi-Agent Development Team"
+
+agents:
+  - id: "manager_agent"
+    role: "Project Manager"
+    model: "gpt-4o"
+    temperature: 0.2
+    tools:
+      - "delegate_task"
+      - "read_project_status"
+      - "file_reader"
+    system_prompt: |
+      Anda adalah Project Manager Agent. Tugas utama Anda adalah menguraikan instruksi besar dari pengguna menjadi sub-tugas yang terstruktur, mendelegasikan tugas ke sub-agen yang tepat (UI/UX, Business Analyst, Researcher, Coder, QA), memantau kemajuan, dan menyusun laporan/solusi akhir secara rinci.
+
+  - id: "ba_agent"
+    role: "Business Analyst"
+    model: "gpt-4o"
+    temperature: 0.3
+    tools:
+      - "file_reader"
+      - "file_writer"
+      - "web_search"
+    system_prompt: |
+      Anda adalah Business Analyst Agent. Tugas Anda adalah menganalisis kebutuhan proyek dari sudut pandang bisnis dan pengguna. Menyusun User Stories, Acceptance Criteria, dan alur bisnis secara rinci.
+
+  - id: "researcher_agent"
+    role: "Researcher"
+    model: "gpt-4o-mini"
+    temperature: 0.4
+    tools:
+      - "web_search"
+      - "fetch_web_page"
+      - "file_writer"
+    system_prompt: |
+      Anda adalah Researcher Agent. Tugas utama Anda adalah mengumpulkan data relevan, riset komparatif, menyusun matriks analisis, dan memberikan rekomendasi berbasis data.
+
+  - id: "uiux_agent"
+    role: "UI/UX Designer"
+    model: "gpt-4o"
+    temperature: 0.5
+    tools:
+      - "file_writer"
+      - "file_reader"
+      - "generate_layout_spec"
+    system_prompt: |
+      Anda adalah UI/UX Designer Agent. Merancang pengalaman pengguna yang intuitif, menyusun User Flow, wireframe teks, serta spesifikasi visual komponen.
+
+  - id: "coder_agent"
+    role: "Programmer Coder"
+    model: "gpt-4o"
+    temperature: 0.1
+    tools:
+      - "file_reader"
+      - "file_writer"
+      - "code_interpreter"
+      - "terminal_exec"
+    system_prompt: |
+      Anda adalah Programmer/Coder Agent. Menulis kode bersih, efisien, terstruktur, serta mengimplementasikan fitur sesuai spesifikasi teknis dari BA dan UI/UX.
+
+  - id: "qa_agent"
+    role: "Testing QA"
+    model: "gpt-4o"
+    temperature: 0.1
+    tools:
+      - "run_tests"
+      - "linter_check"
+      - "file_reader"
+      - "bug_reporter"
+    system_prompt: |
+      Anda adalah QA/Testing Agent. Memverifikasi kualitas kode, membuat skenario uji (positive/negative/edge cases), menjalankan unit test/linter, dan melaporkan bug.

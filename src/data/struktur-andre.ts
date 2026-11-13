@@ -1,0 +1,63 @@
+import type { Pengurus } from '../lib/profil'
+
+// Daftar pengurus untuk bagan ketua umum ANDRE, periode 2025-2026, sesuai tabel yang dikirim pengurus.
+export const STRUKTUR_ANDRE: { bagian: string; posisi: { jabatan: string; nama: string }[] }[] = [
+  {
+    bagian: 'Pimpinan Inti (BPH)',
+    posisi: [
+      { jabatan: 'Ketua Umum', nama: 'Andra Nurahman Rosyidin' },
+      { jabatan: 'Sekretaris Umum', nama: 'M Faril Surya R' },
+      { jabatan: 'Bendahara Umum', nama: 'Atika Rahmawati' },
+    ],
+  },
+  {
+    bagian: 'Bidang PAO',
+    posisi: [
+      { jabatan: 'Kabid PAO', nama: 'Hanif Syuhada' },
+      { jabatan: 'Wasekbid PAO', nama: 'Rini Amelia' },
+    ],
+  },
+  {
+    bagian: 'Bidang PA',
+    posisi: [
+      { jabatan: 'Kabid PA', nama: 'Apriliah Hasnita' },
+      { jabatan: 'Wasekbid PA', nama: 'Najla Fitriyani' },
+    ],
+  },
+  {
+    bagian: 'Bidang Huminkom',
+    posisi: [
+      { jabatan: 'Kabid Huminkom', nama: 'Muhammad Diandra K' },
+      { jabatan: 'Wasekbid Huminkom', nama: 'Queen Nu Ray' },
+    ],
+  },
+  {
+    bagian: 'Bidang MB',
+    posisi: [
+      { jabatan: 'Kabid MB', nama: 'Bayu Agung Kuncoro' },
+      { jabatan: 'Wasekbid MB', nama: 'Endang' },
+    ],
+  },
+  {
+    bagian: 'Bidang KWH',
+    posisi: [
+      { jabatan: 'Kabid KWH', nama: 'Abdul Ahmad Sadawi' },
+      { jabatan: 'Wasekbid KWH', nama: 'Alyan Kanwa' },
+    ],
+  },
+]
+
+// Bentuk Pengurus agar bisa ditampilkan dengan komponen bagan yang sama dengan periode lain.
+const KODE_BIDANG: Record<string, string> = { 'Bidang PAO': 'PAO', 'Bidang PA': 'PA', 'Bidang Huminkom': 'HUMINKOM', 'Bidang MB': 'MB', 'Bidang KWH': 'KWH' }
+
+export function strukturAndreSebagaiPengurus(): Pengurus[] {
+  let urutan = 0
+  return STRUKTUR_ANDRE.flatMap((g) =>
+    g.posisi.map((p) => {
+      urutan += 1
+      const bidang = KODE_BIDANG[g.bagian] ?? 'BPH'
+      const jabatan = p.jabatan.replace(/^Kabid /, 'Kepala Bidang ').replace(/^Wasekbid /, 'Wakil Sekretaris Bidang ')
+      return { id: `andre-${urutan}`, nama: p.nama, jabatan, bidang, periode: '2025-2026', urutan, status: 'terbit' as const, updatedAt: '' }
+    }),
+  )
+}

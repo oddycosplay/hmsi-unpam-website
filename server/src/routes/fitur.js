@@ -1,0 +1,887 @@
+import { Router } from 'express'
+import { eAdmin } from '../akses.js'
+import { randomUUID } from 'node:crypto'
+import { z } from 'zod'
+import { adalahPanelPewawancara, bolehKelolaBidang, bolehPeriksaBerkasRekrutmen, normalisasiBidang } from '../akses.js'
+import { requireAuth } from '../auth.js'
+import { db } from '../db.js'
+
+const now = () => new Date().toISOString()
+const firstIssue = (parsed) => parsed.error.issues[0]?.message ?? 'Data tidak valid.'
+const esc = (s) => String(s ?? '').replace(/[\\%_]/g, (c) => `\\${c}`)
+
+const csvCell = (v) => {
+  let t = String(v ?? '')
+  if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`
+  return `"${t.replace(/"/g, '""')}"`
+}
+
+const hitungPeriode = (tgl) => {
+  if (!tgl || tgl.length < 7) return ''
+  const y = Number.parseInt(tgl.slice(0, 4), 10)
+  const m = Number.parseInt(tgl.slice(5, 7), 10)
+  if (Number.isNaN(y) || Number.isNaN(m)) return ''
+  return m >= 7 ? `${y}-${y + 1}` : `${y - 1}-${y}`
+}
+
+const formatNamaFolder = (bidang, namaKegiatan, tanggal) => {
+  const b = (normalisasiBidang(bidang) || String(bidang || 'HMSI').trim()).replace(/[^\w\-]+/g, '')
+  const k = String(namaKegiatan || 'Kegiatan')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[^\w\-]+/g, '')
+    .slice(0, 50)
+  const t = String(tanggal || '').trim() || 'Tanpa-Tanggal'
+  return `${b}_${k}_${t}`
+}
+
+export const publikFitur = Router()
+export const kelolaFitur = Router()
+kelolaFitur.use(requireAuth)
+
+// ---------- 1. Arsip Kegiatan Publik (PRO-15) ----------
+
+publikFitur.get('/arsip', (req, res) => {
+  const q = String(req.query.q ?? '').trim().slice(0, 80)
+  const bidang = String(req.query.bidang ?? '').trim().slice(0, 80)
+  const periode = String(req.query.periode ?? '').trim().slice(0, 20)
+  const where = ["b.status = 'lengkap'", "p.status = 'disetujui'"]
+  const args = []
+  if (q) {
+    where.push("(p.nama_kegiatan like ? escape '\\' or b.ringkasan like ? escape '\\' or b.luaran_judul like ? escape '\\')")
+    const p = `%${esc(q)}%`
+    args.push(p, p, p)
+  }
+  if (bidang) {
+    where.push('p.bidang = ?')
+    args.push(bidang)
+  }
+  if (periode) {
+    const m = /^(\d{4})[-/](\d{4})$/.exec(periode)
+    if (m) {
+      where.push('(p.tanggal_pelaksanaan >= ? and p.tanggal_pelaksanaan <= ?)')
+      args.push(`${m[1]}-07-01`, `${m[2]}-06-30`)
+    } else if (/^\d{4}$/.test(periode)) {
+      where.push('p.tanggal_pelaksanaan like ?')
+      args.push(`${periode}-%`)
+    }
+  }
+  const rows = db
+    .prepare(
+      `select b.id, p.nama_kegiatan, p.bidang, p.tanggal_pelaksanaan,
+              b.jumlah_peserta, b.ringkasan, b.luaran, b.luaran_judul, b.luaran_link,
+              b.publikasi_id, (select judul from publikasi where id = b.publikasi_id and status = 'terbit') as publikasi_judul
+       from berita_acara b
+       join proposals p on p.id = b.proposal_id
+       where ${where.join(' and ')}
+       order by p.tanggal_pelaksanaan desc, p.nama_kegiatan collate nocase`,
+    )
+    .all(...args)
+  res.json(
+    rows.map((r) => ({
+      id: r.id,
+      namaKegiatan: r.nama_kegiatan,
+      bidang: r.bidang,
+      tanggal: r.tanggal_pelaksanaan,
+      periode: hitungPeriode(r.tanggal_pelaksanaan),
+      jumlahPeserta: r.jumlah_peserta ?? 0,
+      ringkasan: r.ringkasan,
+      luaran: r.luaran,
+      luaranJudul: r.luaran_judul || undefined,
+      luaranLink: r.luaran_link || undefined,
+      publikasiId: r.publikasi_id || undefined,
+      publikasiJudul: r.publikasi_judul || undefined,
+    })),
+  )
+})
+
+// ---------- 2. Laporan Berkala untuk Kaprodi & Pembina (PRO-14) ----------
+
+kelolaFitur.get('/laporan', (req, res) => {
+  if (!['kaprodi', 'pembina', 'admin', 'super_admin', 'pengurus'].includes(req.user.role)) {
+    return res.status(403).json({ error: 'Tidak punya akses.' })
+  }
+  const periode = String(req.query.periode ?? '').trim()
+  const bulan = String(req.query.bulan ?? '').trim()
+  const where = ["p.status != 'draf'"]
+  const args = []
+  if (periode) {
+    const m = /^(\d{4})[-/](\d{4})$/.exec(periode)
+    if (m) {
+      where.push('(p.tanggal_pelaksanaan >= ? and p.tanggal_pelaksanaan <= ?)')
+      args.push(`${m[1]}-07-01`, `${m[2]}-06-30`)
+    }
+  }
+  if (/^\d{4}-\d{2}$/.test(bulan)) {
+    where.push('p.tanggal_pelaksanaan like ?')
+    args.push(`${bulan}-%`)
+  }
+  const rows = db
+    .prepare(
+      `select p.id, p.nama_kegiatan, p.jenis, p.bidang, p.tanggal_pelaksanaan, p.status, p.tahap,
+              b.status as ba_status, b.jumlah_peserta, b.total_biaya, b.luaran
+       from proposals p
+       left join berita_acara b on b.proposal_id = p.id
+       where ${where.join(' and ')}
+       order by p.tanggal_pelaksanaan desc`,
+    )
+    .all(...args)
+
+  const ringkasanStatus = {
+    total: rows.length,
+    disetujui: rows.filter((r) => r.status === 'disetujui').length,
+    menunggu: rows.filter((r) => r.status === 'menunggu').length,
+    revisi: rows.filter((r) => r.status === 'revisi').length,
+    ditolak: rows.filter((r) => r.status === 'ditolak').length,
+    terlaksanaLengkap: rows.filter((r) => r.ba_status === 'lengkap').length,
+    totalPeserta: rows.reduce((acc, r) => acc + (r.jumlah_peserta ?? 0), 0),
+    totalBiaya: rows.reduce((acc, r) => acc + (r.total_biaya ?? 0), 0),
+  }
+
+  const perBidangMap = new Map()
+  for (const r of rows) {
+    const k = r.bidang || 'Tanpa Bidang'
+    if (!perBidangMap.has(k)) {
+      perBidangMap.set(k, { bidang: k, totalProposal: 0, disetujui: 0, terlaksana: 0, totalPeserta: 0, totalBiaya: 0 })
+    }
+    const item = perBidangMap.get(k)
+    item.totalProposal += 1
+    if (r.status === 'disetujui') item.disetujui += 1
+    if (r.ba_status === 'lengkap') item.terlaksana += 1
+    item.totalPeserta += r.jumlah_peserta ?? 0
+    item.totalBiaya += r.total_biaya ?? 0
+  }
+
+  // Kaprodi hanya memantau status: tanpa jumlah peserta, biaya, dan rincian per bidang.
+  if (req.user.role === 'kaprodi') {
+    const { totalPeserta, totalBiaya, ...ringkasanStatusSaja } = ringkasanStatus
+    return res.json({
+      ringkasan: ringkasanStatusSaja,
+      perBidang: [],
+      kegiatan: rows.map((r) => ({
+        id: r.id,
+        judul: r.nama_kegiatan,
+        namaKegiatan: r.nama_kegiatan,
+        bidang: r.bidang,
+        tanggal: r.tanggal_pelaksanaan,
+        periode: hitungPeriode(r.tanggal_pelaksanaan),
+        statusProposal: r.status,
+        statusBeritaAcara: r.ba_status ?? 'belum',
+      })),
+    })
+  }
+
+  res.json({
+    ringkasan: ringkasanStatus,
+    perBidang: Array.from(perBidangMap.values()),
+    kegiatan: rows.map((r) => ({
+      id: r.id,
+      judul: r.nama_kegiatan,
+      namaKegiatan: r.nama_kegiatan,
+      jenis: r.jenis ?? 'kegiatan_lain',
+      bidang: r.bidang,
+      tanggal: r.tanggal_pelaksanaan,
+      periode: hitungPeriode(r.tanggal_pelaksanaan),
+      statusProposal: r.status,
+      tahap: r.tahap ?? undefined,
+      statusBeritaAcara: r.ba_status ?? 'belum',
+      jumlahPeserta: r.jumlah_peserta ?? 0,
+      totalBiaya: r.total_biaya ?? 0,
+      luaran: r.luaran ?? 'tidak_ada',
+    })),
+  })
+})
+
+// ---------- 3. Data Bakat Mahasiswa dari Kegiatan (PRO-12) ----------
+
+function kumpulkanDataBakat(filterBakat = '', q = '') {
+  const rows = db
+    .prepare(
+      `select p.nim, p.nama, p.email, p.hadir, p.created_at,
+              a.id as agenda_id, a.nama as agenda_nama, a.tanggal as agenda_tanggal, a.label_bakat
+       from pendaftar_agenda p
+       join agenda a on a.id = p.agenda_id
+       where a.label_bakat is not null and trim(a.label_bakat) != ''
+       order by a.tanggal desc, p.nama collate nocase`,
+    )
+    .all()
+
+  const mahasiswaMap = new Map()
+  const bakatSet = new Set()
+
+  for (const r of rows) {
+    const label = String(r.label_bakat).trim()
+    bakatSet.add(label)
+    if (filterBakat && label.toLowerCase() !== filterBakat.toLowerCase()) continue
+    if (q) {
+      const ql = q.toLowerCase()
+      if (!r.nama.toLowerCase().includes(ql) && !r.nim.toLowerCase().includes(ql) && !label.toLowerCase().includes(ql)) continue
+    }
+    if (!mahasiswaMap.has(r.nim)) {
+      mahasiswaMap.set(r.nim, {
+        nim: r.nim,
+        nama: r.nama,
+        email: r.email,
+        daftarBakat: new Set(),
+        kegiatan: [],
+      })
+    }
+    const m = mahasiswaMap.get(r.nim)
+    m.daftarBakat.add(label)
+    m.kegiatan.push({
+      agendaId: r.agenda_id,
+      namaKegiatan: r.agenda_nama,
+      tanggal: r.agenda_tanggal,
+      labelBakat: label,
+      hadir: r.hadir === 1,
+    })
+  }
+
+  const mahasiswa = Array.from(mahasiswaMap.values()).map((m) => ({
+    nim: m.nim,
+    nama: m.nama,
+    email: m.email,
+    bakat: Array.from(m.daftarBakat),
+    jumlahKegiatan: m.kegiatan.length,
+    kegiatan: m.kegiatan,
+  }))
+
+  return {
+    kategoriBakat: Array.from(bakatSet).sort(),
+    totalMahasiswaUnik: mahasiswa.length,
+    mahasiswa,
+  }
+}
+
+kelolaFitur.get('/bakat', (req, res) => {
+  const data = kumpulkanDataBakat(String(req.query.bakat ?? '').trim(), String(req.query.q ?? '').trim())
+  res.json(data)
+})
+
+kelolaFitur.get('/bakat.csv', (req, res) => {
+  if (!bolehKelolaBidang(req.user, ['MB', 'HUMINKOM'])) {
+    return res.status(403).json({ error: 'Hanya bidang Minat dan Bakat atau HUMINKOM yang dapat mengekspor data bakat.' })
+  }
+  const data = kumpulkanDataBakat(String(req.query.bakat ?? '').trim(), String(req.query.q ?? '').trim())
+  const head = 'No,NIM,Nama,Email,Kategori Bakat,Jumlah Kegiatan,Riwayat Kegiatan'
+  const lines = data.mahasiswa.map((m, idx) =>
+    [
+      idx + 1,
+      m.nim,
+      m.nama,
+      m.email,
+      m.bakat.join('; '),
+      m.jumlahKegiatan,
+      m.kegiatan.map((k) => `${k.namaKegiatan} (${k.tanggal})`).join('; '),
+    ]
+      .map(csvCell)
+      .join(','),
+  )
+  res.set('Content-Type', 'text/csv; charset=utf-8')
+  res.set('Content-Disposition', 'attachment; filename="data_bakat_mahasiswa.csv"')
+  res.send(`\ufeff${[head, ...lines].join('\r\n')}\r\n`)
+})
+
+// ---------- 4. Keuangan Kegiatan (KEU-1, KEU-2, KEU-3) ----------
+
+kelolaFitur.get('/keuangan', (_req, res) => {
+  const agendas = db
+    .prepare(
+      `select a.id, a.nama, a.tanggal, a.biaya, a.status,
+              (select count(*) from pendaftar_agenda p where p.agenda_id = a.id) as total_pendaftar,
+              (select count(*) from pendaftar_agenda p where p.agenda_id = a.id and p.lunas = 1) as total_lunas
+       from agenda a
+       order by a.tanggal desc`,
+    )
+    .all()
+
+  const pengeluaranRows = db.prepare('select * from agenda_pengeluaran order by tanggal desc, created_at desc').all()
+  const pengeluaranPerAgenda = new Map()
+  for (const p of pengeluaranRows) {
+    if (!pengeluaranPerAgenda.has(p.agenda_id)) pengeluaranPerAgenda.set(p.agenda_id, [])
+    pengeluaranPerAgenda.get(p.agenda_id).push({
+      id: p.id,
+      agendaId: p.agenda_id,
+      keterangan: p.keterangan,
+      jumlah: p.jumlah,
+      tanggal: p.tanggal,
+      buktiLink: p.bukti_link || undefined,
+      pencatatNama: p.pencatat_nama,
+      createdAt: p.created_at,
+    })
+  }
+
+  const items = agendas.map((a) => {
+    const biayaSatuan = a.biaya ?? 0
+    const pemasukan = (a.total_lunas ?? 0) * biayaSatuan
+    const rincianPengeluaran = pengeluaranPerAgenda.get(a.id) ?? []
+    const pengeluaran = rincianPengeluaran.reduce((sum, x) => sum + x.jumlah, 0)
+    return {
+      agendaId: a.id,
+      namaAgenda: a.nama,
+      tanggal: a.tanggal,
+      biayaSatuan,
+      totalPendaftar: a.total_pendaftar ?? 0,
+      totalLunas: a.total_lunas ?? 0,
+      pemasukan,
+      pengeluaran,
+      saldo: pemasukan - pengeluaran,
+      rincianPengeluaran,
+    }
+  })
+
+  const totalPemasukan = items.reduce((s, x) => s + x.pemasukan, 0)
+  const totalPengeluaran = items.reduce((s, x) => s + x.pengeluaran, 0)
+
+  res.json({
+    ringkasan: {
+      totalPemasukan,
+      totalPengeluaran,
+      totalSaldo: totalPemasukan - totalPengeluaran,
+    },
+    items,
+  })
+})
+
+const pengeluaranSchema = z.object({
+  keterangan: z.string().trim().min(3, 'Keterangan pengeluaran minimal 3 huruf.').max(200),
+  jumlah: z.number({ error: 'Jumlah harus berupa angka.' }).int().min(1, 'Jumlah pengeluaran minimal Rp 1.').max(1_000_000_000),
+  tanggal: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal harus berformat TTTT-BB-HH.'),
+  buktiLink: z.string().trim().max(500).optional().default(''),
+})
+
+kelolaFitur.post('/keuangan/:agendaId/pengeluaran', (req, res) => {
+  if (!(req.user.role === 'pengurus' && req.user.jabatan === 'bendahara') && !eAdmin(req.user.role)) {
+    return res.status(403).json({ error: 'Hanya Bendahara yang berwenang mencatat pengeluaran kegiatan.' })
+  }
+  const a = db.prepare('select id from agenda where id = ?').get(req.params.agendaId)
+  if (!a) return res.status(404).json({ error: 'Agenda kegiatan tidak ditemukan.' })
+  const parsed = pengeluaranSchema.safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const d = parsed.data
+  const id = randomUUID()
+  db.prepare(
+    `insert into agenda_pengeluaran (id, agenda_id, keterangan, jumlah, tanggal, bukti_link, pencatat_id, pencatat_nama)
+     values (?,?,?,?,?,?,?,?)`,
+  ).run(id, a.id, d.keterangan, d.jumlah, d.tanggal, d.buktiLink || '', req.user.id, req.user.nama)
+  const r = db.prepare('select * from agenda_pengeluaran where id = ?').get(id)
+  res.status(201).json({
+    id: r.id,
+    agendaId: r.agenda_id,
+    keterangan: r.keterangan,
+    jumlah: r.jumlah,
+    tanggal: r.tanggal,
+    buktiLink: r.bukti_link || undefined,
+    pencatatNama: r.pencatat_nama,
+    createdAt: r.created_at,
+  })
+})
+
+kelolaFitur.delete('/keuangan/pengeluaran/:id', (req, res) => {
+  if (!(req.user.role === 'pengurus' && req.user.jabatan === 'bendahara') && !eAdmin(req.user.role)) {
+    return res.status(403).json({ error: 'Hanya Bendahara yang berwenang menghapus catatan pengeluaran.' })
+  }
+  const info = db.prepare('delete from agenda_pengeluaran where id = ?').run(req.params.id)
+  if (!info.changes) return res.status(404).json({ error: 'Catatan pengeluaran tidak ditemukan.' })
+  res.status(204).end()
+})
+
+// ---------- 5. Folder Dokumentasi Kegiatan (CMS-10, BA-6) ----------
+
+const dokOut = (r) => ({
+  id: r.id,
+  proposalId: r.proposal_id ?? undefined,
+  namaKegiatan: r.nama_kegiatan,
+  bidang: r.bidang,
+  tanggalKegiatan: r.tanggal_kegiatan,
+  namaFolder: r.nama_folder,
+  tautanFolder: r.tautan_folder,
+  cekSampul: r.cek_sampul === 1,
+  cekKegiatan: r.cek_kegiatan === 1,
+  cekMateri: r.cek_materi === 1,
+  cekPeserta: r.cek_peserta === 1,
+  cekPanitia: r.cek_panitia === 1,
+  status: r.status,
+  catatanValidator: r.catatan_validator || undefined,
+  pengunggahNama: r.pengunggah_nama,
+  validatorNama: r.validator_nama || undefined,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+})
+
+kelolaFitur.get('/dokumentasi', (_req, res) => {
+  const rows = db.prepare('select * from folder_dokumentasi order by tanggal_kegiatan desc, created_at desc').all()
+  res.json(rows.map(dokOut))
+})
+
+const dokSchema = z.object({
+  proposalId: z.string().trim().max(80).nullish().transform((v) => v || null),
+  namaKegiatan: z.string().trim().min(3, 'Nama kegiatan minimal 3 huruf.').max(150),
+  bidang: z.string().trim().min(2, 'Pilih bidang pengusul.').max(80),
+  tanggalKegiatan: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal kegiatan harus TTTT-BB-HH.'),
+  tautanFolder: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => {
+      try {
+        const u = new URL(v)
+        return u.protocol === 'https:' || u.protocol === 'http:'
+      } catch {
+        return false
+      }
+    }, 'Tautan folder dokumentasi harus berawalan https:// atau http://.'),
+  cekSampul: z.boolean().optional(),
+  cekKegiatan: z.boolean().optional(),
+  cekMateri: z.boolean().optional(),
+  cekPeserta: z.boolean().optional(),
+  cekPanitia: z.boolean().optional(),
+})
+
+kelolaFitur.post('/dokumentasi', (req, res) => {
+  const parsed = dokSchema.safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const d = parsed.data
+  const id = randomUUID()
+  const namaFolder = formatNamaFolder(d.bidang, d.namaKegiatan, d.tanggalKegiatan)
+  db.prepare(
+    `insert into folder_dokumentasi (
+      id, proposal_id, nama_kegiatan, bidang, tanggal_kegiatan, nama_folder, tautan_folder,
+      cek_sampul, cek_kegiatan, cek_materi, cek_peserta, cek_panitia,
+      status, pengunggah_id, pengunggah_nama
+    ) values (?,?,?,?,?,?,?,?,?,?,?,?,'menunggu',?,?)`,
+  ).run(
+    id,
+    d.proposalId,
+    d.namaKegiatan,
+    d.bidang,
+    d.tanggalKegiatan,
+    namaFolder,
+    d.tautanFolder,
+    d.cekSampul ? 1 : 0,
+    d.cekKegiatan ? 1 : 0,
+    d.cekMateri ? 1 : 0,
+    d.cekPeserta ? 1 : 0,
+    d.cekPanitia ? 1 : 0,
+    req.user.id,
+    req.user.nama,
+  )
+  res.status(201).json(dokOut(db.prepare('select * from folder_dokumentasi where id = ?').get(id)))
+})
+
+kelolaFitur.post('/dokumentasi/:id/validasi', (req, res) => {
+  if (normalisasiBidang(req.user.bidang) !== 'HUMINKOM' && !eAdmin(req.user.role)) {
+    return res.status(403).json({ error: 'Hanya HUMINKOM yang berwenang memvalidasi kelengkapan folder dokumentasi.' })
+  }
+  const cur = db.prepare('select * from folder_dokumentasi where id = ?').get(req.params.id)
+  if (!cur) return res.status(404).json({ error: 'Folder dokumentasi tidak ditemukan.' })
+  const parsed = z
+    .object({
+      cekSampul: z.boolean(),
+      cekKegiatan: z.boolean(),
+      cekMateri: z.boolean(),
+      cekPeserta: z.boolean(),
+      cekPanitia: z.boolean(),
+      status: z.enum(['valid', 'revisi']),
+      catatanValidator: z.string().trim().max(500).optional(),
+    })
+    .safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const d = parsed.data
+  const semuaLengkap = d.cekSampul && d.cekKegiatan && d.cekMateri && d.cekPeserta && d.cekPanitia
+  if (d.status === 'valid' && !semuaLengkap) {
+    return res.status(400).json({ error: 'Seluruh 5 item checklist dokumentasi wajib lengkap sebelum dinyatakan valid.' })
+  }
+  const t = now()
+  db.transaction(() => {
+    db.prepare(
+      `update folder_dokumentasi set
+        cek_sampul = ?, cek_kegiatan = ?, cek_materi = ?, cek_peserta = ?, cek_panitia = ?,
+        status = ?, catatan_validator = ?, validator_id = ?, validator_nama = ?, updated_at = ?
+       where id = ?`,
+    ).run(
+      d.cekSampul ? 1 : 0,
+      d.cekKegiatan ? 1 : 0,
+      d.cekMateri ? 1 : 0,
+      d.cekPeserta ? 1 : 0,
+      d.cekPanitia ? 1 : 0,
+      d.status,
+      d.catatanValidator ?? '',
+      req.user.id,
+      req.user.nama,
+      t,
+      cur.id,
+    )
+    if (d.status === 'valid') {
+      const sudahAda = db.prepare('select id from aset_media where folder_dokumentasi_id = ?').get(cur.id)
+      if (!sudahAda) {
+        db.prepare(
+          `insert into aset_media (id, judul, kategori, bidang, tautan, deskripsi, folder_dokumentasi_id, pembuat_id, pembuat_nama)
+           values (?,?,'dokumentasi',?,?,?,?,?,?)`,
+        ).run(
+          randomUUID(),
+          `Dokumentasi: ${cur.nama_kegiatan}`,
+          cur.bidang,
+          cur.tautan_folder,
+          `Folder baku: ${cur.nama_folder}`,
+          cur.id,
+          req.user.id,
+          req.user.nama,
+        )
+      }
+    }
+  })()
+  res.json(dokOut(db.prepare('select * from folder_dokumentasi where id = ?').get(cur.id)))
+})
+
+// ---------- 6. Pustaka Aset Media & Permintaan Aset (CMS-11) ----------
+
+const asetOut = (r) => ({
+  id: r.id,
+  judul: r.judul,
+  kategori: r.kategori,
+  bidang: r.bidang,
+  tautan: r.tautan,
+  deskripsi: r.deskripsi,
+  folderDokumentasiId: r.folder_dokumentasi_id ?? undefined,
+  pembuatNama: r.pembuat_nama,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+})
+
+kelolaFitur.get('/aset', (_req, res) => {
+  res.json(db.prepare('select * from aset_media order by created_at desc').all().map(asetOut))
+})
+
+kelolaFitur.post('/aset', (req, res) => {
+  if (normalisasiBidang(req.user.bidang) !== 'HUMINKOM' && !eAdmin(req.user.role)) {
+    return res.status(403).json({ error: 'Hanya HUMINKOM yang dapat menambah pustaka aset media secara langsung. Bidang lain dapat mengajukan Permintaan Aset.' })
+  }
+  const parsed = z
+    .object({
+      judul: z.string().trim().min(3, 'Judul aset minimal 3 huruf.').max(150),
+      kategori: z.enum(['logo', 'template', 'dokumentasi', 'publikasi', 'lainnya']),
+      bidang: z.string().trim().max(80).default('HUMINKOM'),
+      tautan: z.string().trim().url('Tautan aset harus berupa URL http/https yang sah.').max(500),
+      deskripsi: z.string().trim().max(500).default(''),
+    })
+    .safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const d = parsed.data
+  const id = randomUUID()
+  db.prepare(
+    `insert into aset_media (id, judul, kategori, bidang, tautan, deskripsi, pembuat_id, pembuat_nama)
+     values (?,?,?,?,?,?,?,?)`,
+  ).run(id, d.judul, d.kategori, d.bidang, d.tautan, d.deskripsi, req.user.id, req.user.nama)
+  res.status(201).json(asetOut(db.prepare('select * from aset_media where id = ?').get(id)))
+})
+
+kelolaFitur.delete('/aset/:id', (req, res) => {
+  if (normalisasiBidang(req.user.bidang) !== 'HUMINKOM' && !eAdmin(req.user.role)) {
+    return res.status(403).json({ error: 'Hanya HUMINKOM yang dapat menghapus aset media.' })
+  }
+  const info = db.prepare('delete from aset_media where id = ?').run(req.params.id)
+  if (!info.changes) return res.status(404).json({ error: 'Aset media tidak ditemukan.' })
+  res.status(204).end()
+})
+
+const permintaanAsetOut = (r) => ({
+  id: r.id,
+  judulPermintaan: r.judul_permintaan,
+  bidangPemohon: r.bidang_pemohon,
+  kebutuhan: r.kebutuhan,
+  tenggat: r.tenggat || undefined,
+  tautanHasil: r.tautan_hasil || undefined,
+  status: r.status,
+  catatanValidator: r.catatan_validator || undefined,
+  pemohonNama: r.pemohon_nama,
+  validatorNama: r.validator_nama || undefined,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+})
+
+kelolaFitur.get('/aset/permintaan', (_req, res) => {
+  res.json(db.prepare('select * from permintaan_aset order by created_at desc').all().map(permintaanAsetOut))
+})
+
+kelolaFitur.post('/aset/permintaan', (req, res) => {
+  const parsed = z
+    .object({
+      judulPermintaan: z.string().trim().min(3, 'Judul permintaan minimal 3 huruf.').max(150),
+      kebutuhan: z.string().trim().min(5, 'Jelaskan kebutuhan aset minimal 5 huruf.').max(1000),
+      tenggat: z.string().trim().max(20).optional().default(''),
+    })
+    .safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const d = parsed.data
+  const id = randomUUID()
+  db.prepare(
+    `insert into permintaan_aset (id, judul_permintaan, bidang_pemohon, kebutuhan, tenggat, pemohon_id, pemohon_nama)
+     values (?,?,?,?,?,?,?)`,
+  ).run(id, d.judulPermintaan, req.user.bidang || 'Umum', d.kebutuhan, d.tenggat, req.user.id, req.user.nama)
+  res.status(201).json(permintaanAsetOut(db.prepare('select * from permintaan_aset where id = ?').get(id)))
+})
+
+kelolaFitur.patch('/aset/permintaan/:id', (req, res) => {
+  if (normalisasiBidang(req.user.bidang) !== 'HUMINKOM' && !eAdmin(req.user.role)) {
+    return res.status(403).json({ error: 'Hanya HUMINKOM yang dapat memproses permintaan aset.' })
+  }
+  const cur = db.prepare('select * from permintaan_aset where id = ?').get(req.params.id)
+  if (!cur) return res.status(404).json({ error: 'Permintaan aset tidak ditemukan.' })
+  const parsed = z
+    .object({
+      status: z.enum(['menunggu', 'diproses', 'selesai', 'ditolak']),
+      tautanHasil: z.string().trim().max(500).optional(),
+      catatanValidator: z.string().trim().max(500).optional(),
+    })
+    .safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const d = parsed.data
+  db.prepare(
+    `update permintaan_aset set status = ?, tautan_hasil = ?, catatan_validator = ?, validator_id = ?, validator_nama = ?, updated_at = ? where id = ?`,
+  ).run(d.status, d.tautanHasil ?? cur.tautan_hasil, d.catatanValidator ?? cur.catatan_validator, req.user.id, req.user.nama, now(), cur.id)
+  res.json(permintaanAsetOut(db.prepare('select * from permintaan_aset where id = ?').get(cur.id)))
+})
+
+// ---------- 7. Manajemen Konten Sosial Media (CMS-9) ----------
+
+const sosmedOut = (r) => ({
+  id: r.id,
+  judul: r.judul,
+  platform: r.platform,
+  jenis: r.jenis,
+  bidang: r.bidang,
+  jadwalTayang: r.jadwal_tayang,
+  tautanKonten: r.tautan_konten || undefined,
+  tautanDesain: r.tautan_desain || undefined,
+  takrir: r.takrir,
+  status: r.status,
+  catatanValidator: r.catatan_validator || undefined,
+  pengajuNama: r.pengaju_nama,
+  validatorNama: r.validator_nama || undefined,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+})
+
+kelolaFitur.get('/sosmed', (_req, res) => {
+  res.json(db.prepare('select * from konten_sosmed order by jadwal_tayang desc, created_at desc').all().map(sosmedOut))
+})
+
+const sosmedSchema = z.object({
+  judul: z.string().trim().min(3, 'Judul konten minimal 3 huruf.').max(150),
+  platform: z.enum(['instagram', 'tiktok', 'youtube', 'linkedin', 'x']),
+  jenis: z.enum(['feed', 'reels', 'story', 'video', 'artikel']),
+  bidang: z.string().trim().max(80).optional(),
+  jadwalTayang: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Jadwal tayang harus berformat TTTT-BB-HH.'),
+  tautanKonten: z.string().trim().max(500).optional().default(''),
+  tautanDesain: z.string().trim().max(500).optional().default(''),
+  takrir: z.string().trim().max(2000).optional().default(''),
+  status: z.enum(['draf', 'terjadwal', 'tayang', 'revisi']).optional(),
+})
+
+kelolaFitur.post('/sosmed', (req, res) => {
+  const parsed = sosmedSchema.safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const d = parsed.data
+  const isHuminkom = normalisasiBidang(req.user.bidang) === 'HUMINKOM' || eAdmin(req.user.role)
+  const id = randomUUID()
+  db.prepare(
+    `insert into konten_sosmed (
+      id, judul, platform, jenis, bidang, jadwal_tayang, tautan_konten, tautan_desain, takrir, status, pengaju_id, pengaju_nama
+    ) values (?,?,?,?,?,?,?,?,?,?,?,?)`,
+  ).run(
+    id,
+    d.judul,
+    d.platform,
+    d.jenis,
+    d.bidang || req.user.bidang || 'HUMINKOM',
+    d.jadwalTayang,
+    d.tautanKonten,
+    d.tautanDesain,
+    d.takrir,
+    isHuminkom ? (d.status ?? 'terjadwal') : 'draf',
+    req.user.id,
+    req.user.nama,
+  )
+  res.status(201).json(sosmedOut(db.prepare('select * from konten_sosmed where id = ?').get(id)))
+})
+
+kelolaFitur.patch('/sosmed/:id', (req, res) => {
+  if (normalisasiBidang(req.user.bidang) !== 'HUMINKOM' && !eAdmin(req.user.role)) {
+    return res.status(403).json({ error: 'Hanya HUMINKOM yang berwenang memvalidasi atau mengubah status jadwal tayang sosial media.' })
+  }
+  const cur = db.prepare('select * from konten_sosmed where id = ?').get(req.params.id)
+  if (!cur) return res.status(404).json({ error: 'Konten sosial media tidak ditemukan.' })
+  const parsed = sosmedSchema
+    .extend({ catatanValidator: z.string().trim().max(500).optional() })
+    .partial()
+    .safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const d = parsed.data
+  db.prepare(
+    `update konten_sosmed set
+      judul = ?, platform = ?, jenis = ?, jadwal_tayang = ?,
+      tautan_konten = ?, tautan_desain = ?, takrir = ?, status = ?,
+      catatan_validator = ?, validator_id = ?, validator_nama = ?, updated_at = ?
+     where id = ?`,
+  ).run(
+    d.judul ?? cur.judul,
+    d.platform ?? cur.platform,
+    d.jenis ?? cur.jenis,
+    d.jadwalTayang ?? cur.jadwal_tayang,
+    d.tautanKonten ?? cur.tautan_konten,
+    d.tautanDesain ?? cur.tautan_desain,
+    d.takrir ?? cur.takrir,
+    d.status ?? cur.status,
+    d.catatanValidator ?? cur.catatan_validator,
+    req.user.id,
+    req.user.nama,
+    now(),
+    cur.id,
+  )
+  res.json(sosmedOut(db.prepare('select * from konten_sosmed where id = ?').get(cur.id)))
+})
+
+kelolaFitur.delete('/sosmed/:id', (req, res) => {
+  if (normalisasiBidang(req.user.bidang) !== 'HUMINKOM' && !eAdmin(req.user.role)) {
+    return res.status(403).json({ error: 'Hanya HUMINKOM yang dapat menghapus jadwal konten sosial media.' })
+  }
+  const info = db.prepare('delete from konten_sosmed where id = ?').run(req.params.id)
+  if (!info.changes) return res.status(404).json({ error: 'Konten sosial media tidak ditemukan.' })
+  res.status(204).end()
+})
+
+// ---------- 8. Seleksi Kandidat Pemilihan Ketua Umum (PUB-16) ----------
+
+const kandidatOut = (r) => ({
+  id: r.id,
+  nama: r.nama,
+  nim: r.nim,
+  email: r.email,
+  angkatan: r.angkatan,
+  visi: r.visi,
+  misi: r.misi,
+  linkGdrive: r.link_gdrive || undefined,
+  berkasCv: r.berkas_cv || undefined,
+  berkasPortofolio: r.berkas_portofolio || undefined,
+  berkasSks: r.berkas_sks || undefined,
+  cekCv: r.cek_cv === 1,
+  cekPortofolio: r.cek_portofolio === 1,
+  cekSks: r.cek_sks === 1,
+  statusBerkas: r.status_berkas,
+  catatanBerkas: r.catatan_berkas || undefined,
+  pemeriksaBerkasNama: r.pemeriksa_berkas_nama || undefined,
+  keputusanWawancara: r.keputusan_wawancara,
+  catatanWawancara: r.catatan_wawancara || undefined,
+  pewawancaraNama: r.pewawancara_nama || undefined,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+})
+
+publikFitur.get('/pemilihan/kandidat-lolos', (_req, res) => {
+  const rows = db.prepare("select * from pemilihan_kandidat where keputusan_wawancara = 'terima' order by nama collate nocase").all()
+  res.json(
+    rows.map((r) => ({
+      id: r.id,
+      nama: r.nama,
+      nim: r.nim,
+      angkatan: r.angkatan,
+      visi: r.visi,
+      misi: r.misi,
+    })),
+  )
+})
+
+publikFitur.post('/pemilihan/daftar', (req, res) => {
+  const parsed = z
+    .object({
+      nama: z.string().trim().min(2, 'Nama minimal 2 huruf.').max(100),
+      nim: z.string().trim().regex(/^\d{6,20}$/, 'NIM harus berupa angka 6 sampai 20 digit.'),
+      email: z.string().trim().toLowerCase().email('Email tidak valid.').max(120),
+      angkatan: z.string().trim().max(10).default(''),
+      visi: z.string().trim().min(10, 'Visi minimal 10 huruf.').max(1000),
+      misi: z.string().trim().min(10, 'Misi minimal 10 huruf.').max(2000),
+      linkGdrive: z.string().trim().max(500).optional().default(''),
+      berkasCv: z.string().trim().max(500).optional().default(''),
+      berkasPortofolio: z.string().trim().max(500).optional().default(''),
+      berkasSks: z.string().trim().max(500).optional().default(''),
+    })
+    .safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const d = parsed.data
+  if (db.prepare('select 1 from pemilihan_kandidat where nim = ?').get(d.nim)) {
+    return res.status(409).json({ error: 'NIM ini sudah terdaftar sebagai bakal calon Ketua Umum.' })
+  }
+  const id = randomUUID()
+  db.prepare(
+    `insert into pemilihan_kandidat (id, nama, nim, email, angkatan, visi, misi, link_gdrive, berkas_cv, berkas_portofolio, berkas_sks)
+     values (?,?,?,?,?,?,?,?,?,?,?)`,
+  ).run(id, d.nama, d.nim, d.email, d.angkatan, d.visi, d.misi, d.linkGdrive, d.berkasCv, d.berkasPortofolio, d.berkasSks)
+  res.status(201).json({ ok: true, id })
+})
+
+kelolaFitur.get('/pemilihan/kandidat', (_req, res) => {
+  res.json(db.prepare('select * from pemilihan_kandidat order by created_at desc').all().map(kandidatOut))
+})
+
+kelolaFitur.post('/pemilihan/kandidat/:id/berkas', (req, res) => {
+  if (!bolehPeriksaBerkasRekrutmen(req.user)) {
+    return res.status(403).json({ error: 'Hanya PAO atau Admin yang berwenang memeriksa berkas bakal calon Ketua Umum.' })
+  }
+  const cur = db.prepare('select * from pemilihan_kandidat where id = ?').get(req.params.id)
+  if (!cur) return res.status(404).json({ error: 'Kandidat tidak ditemukan.' })
+  const parsed = z
+    .object({
+      cekCv: z.boolean().optional(),
+      cekPortofolio: z.boolean().optional(),
+      cekSks: z.boolean().optional(),
+      statusBerkas: z.enum(['menunggu', 'terima', 'revisi', 'tolak']),
+      catatanBerkas: z.string().trim().max(500).optional(),
+    })
+    .safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const d = parsed.data
+  db.prepare(
+    `update pemilihan_kandidat set
+      cek_cv = ?, cek_portofolio = ?, cek_sks = ?,
+      status_berkas = ?, catatan_berkas = ?,
+      pemeriksa_berkas_id = ?, pemeriksa_berkas_nama = ?, updated_at = ?
+     where id = ?`,
+  ).run(
+    (d.cekCv ?? cur.cek_cv === 1) ? 1 : 0,
+    (d.cekPortofolio ?? cur.cek_portofolio === 1) ? 1 : 0,
+    (d.cekSks ?? cur.cek_sks === 1) ? 1 : 0,
+    d.statusBerkas,
+    d.catatanBerkas ?? cur.catatan_berkas ?? '',
+    req.user.id,
+    req.user.nama,
+    now(),
+    cur.id,
+  )
+  res.json(kandidatOut(db.prepare('select * from pemilihan_kandidat where id = ?').get(cur.id)))
+})
+
+kelolaFitur.post('/pemilihan/kandidat/:id/wawancara', (req, res) => {
+  if (!adalahPanelPewawancara(req.user)) {
+    return res.status(403).json({
+      error: 'Keputusan wawancara kandidat Ketua Umum hanya dapat diberikan oleh Kaprodi, Pembina, Ketua Umum, Ketua Bidang PAO, atau Wakil Sekretaris Bidang PAO.',
+    })
+  }
+  const cur = db.prepare('select * from pemilihan_kandidat where id = ?').get(req.params.id)
+  if (!cur) return res.status(404).json({ error: 'Kandidat tidak ditemukan.' })
+  const parsed = z
+    .object({
+      keputusan: z.enum(['terima', 'tolak']),
+      catatan: z.string().trim().max(500).optional(),
+    })
+    .safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const d = parsed.data
+  db.prepare(
+    `update pemilihan_kandidat set
+      keputusan_wawancara = ?, catatan_wawancara = ?,
+      pewawancara_id = ?, pewawancara_nama = ?, updated_at = ?
+     where id = ?`,
+  ).run(d.keputusan, d.catatan ?? cur.catatan_wawancara ?? '', req.user.id, req.user.nama, now(), cur.id)
+  res.json(kandidatOut(db.prepare('select * from pemilihan_kandidat where id = ?').get(cur.id)))
+})

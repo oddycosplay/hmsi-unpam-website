@@ -1,0 +1,184 @@
+import { useState } from 'react'
+import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
+import { api } from '../../lib/api'
+import { jabatanLabel, roleLabel, type Jabatan, type Role } from '../../lib/types'
+import { useApi } from '../../lib/useApi'
+
+interface AkunLog {
+  id: string
+  nama: string
+  email: string
+  role: Role
+  jabatan: Jabatan | null
+  bolehMasuk: boolean
+  terakhirMasuk: string | null
+  terakhirAktif: string | null
+  trafikHariIni: number
+  trafik7Hari: number
+}
+interface OnlineItem {
+  id: string
+  nama: string
+  role: Role
+  jabatan: Jabatan | null
+  terakhirAktif: string
+  jumlahHariIni: number
+}
+interface KejadianItem {
+  nama: string
+  email: string
+  peristiwa: 'masuk' | 'keluar' | 'gagal'
+  ip: string
+  agen: string
+  created_at: string
+}
+interface LogResponse {
+  hariIni: string
+  onlineMenit: number
+  online: OnlineItem[]
+  akun: AkunLog[]
+  kejadian: KejadianItem[]
+}
+
+const waktu = (iso: string | null) =>
+  iso ? new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso)) : 'Belum pernah'
+
+const peristiwaLabel = { masuk: 'Masuk', keluar: 'Keluar', gagal: 'Gagal masuk' } as const
+const peristiwaTone = { masuk: 'green', keluar: 'gray', gagal: 'red' } as const
+
+// Khusus super admin: siapa yang sedang online, riwayat masuk dan keluar, trafik per akun, dan izin masuk per akun.
+export default function LogLogin() {
+  const { data, loading, error, reload } = useApi<LogResponse>('/super/log-sesi')
+  const [pesan, setPesan] = useState('')
+  const [cari, setCari] = useState('')
+
+  async function ubahIzin(a: AkunLog) {
+    const r = await api(`/super/akun/${a.id}/izin-masuk`, { method: 'PATCH', body: { bolehMasuk: !a.bolehMasuk } })
+    setPesan(r.ok ? `${a.nama} ${a.bolehMasuk ? 'tidak lagi boleh masuk' : 'boleh masuk kembali'}.` : (r.data.error ?? 'Izin gagal diubah.'))
+    reload()
+  }
+
+  if (loading) return <p className="text-muted">Memuat log...</p>
+  if (error || !data) return <p role="alert" className="text-[#a3162b]">{error || 'Log tidak tersedia.'}</p>
+
+  const kata = cari.trim().toLowerCase()
+  const akunTampil = data.akun.filter((a) => !kata || a.nama.toLowerCase().includes(kata) || a.email.toLowerCase().includes(kata))
+
+  return (
+    <>
+      <PageTitle title="Log login & hak akses masuk" text={`Akun yang aktif dalam ${data.onlineMenit} menit terakhir dihitung online. Trafik adalah jumlah permintaan ke sistem.`} />
+      {pesan && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{pesan}</p>}
+
+      <Card className="mb-6">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold">Sedang online</h2>
+          <Chip tone="green">{data.online.length} akun</Chip>
+        </div>
+        {data.online.length === 0 ? (
+          <p className="text-sm text-muted">Tidak ada akun yang aktif dalam {data.onlineMenit} menit terakhir.</p>
+        ) : (
+          <ul className="flex flex-col">
+            {data.online.map((o) => (
+              <li key={o.id} className="flex flex-wrap items-center gap-3 border-b border-[#f1f2f5] py-2.5 text-sm last:border-0">
+                <span className="flex-1 font-semibold">{o.nama}</span>
+                <span className="text-muted">{roleLabel[o.role]}{o.jabatan ? ` · ${jabatanLabel[o.jabatan]}` : ''}</span>
+                <span className="text-muted">Aktif {waktu(o.terakhirAktif)}</span>
+                <span className="font-semibold tabular-nums">{o.jumlahHariIni} permintaan hari ini</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <Card className="mb-6">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold">Akun, izin masuk, dan trafik</h2>
+          <input
+            type="search"
+            value={cari}
+            onChange={(e) => setCari(e.target.value)}
+            placeholder="Cari nama atau email"
+            aria-label="Cari akun"
+            className="min-h-11 w-full rounded-[10px] border border-[#9aa1b0] bg-white px-3 text-[15px] sm:w-72"
+          />
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead className="text-xs uppercase text-muted">
+              <tr>
+                <th className="py-2">Akun</th>
+                <th>Peran</th>
+                <th>Terakhir masuk</th>
+                <th>Terakhir aktif</th>
+                <th className="text-right">Trafik hari ini</th>
+                <th className="text-right">Trafik 7 hari</th>
+                <th>Boleh masuk</th>
+              </tr>
+            </thead>
+            <tbody>
+              {akunTampil.map((a) => (
+                <tr key={a.id} className="border-t border-[#f1f2f5]">
+                  <td className="py-2.5">
+                    <span className="block font-semibold">{a.nama}</span>
+                    <span className="text-xs text-muted">{a.email}</span>
+                  </td>
+                  <td>{roleLabel[a.role]}{a.jabatan ? ` · ${jabatanLabel[a.jabatan]}` : ''}</td>
+                  <td>{waktu(a.terakhirMasuk)}</td>
+                  <td>{waktu(a.terakhirAktif)}</td>
+                  <td className="text-right tabular-nums">{a.trafikHariIni}</td>
+                  <td className="text-right tabular-nums">{a.trafik7Hari}</td>
+                  <td>
+                    <button
+                      type="button"
+                      aria-pressed={a.bolehMasuk}
+                      onClick={() => ubahIzin(a)}
+                      className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-bold ${a.bolehMasuk ? 'border-[#1f7a4d] bg-[#e8f6ee] text-[#1f7a4d]' : 'border-[#a3162b] bg-[#fdecef] text-[#a3162b]'}`}
+                    >
+                      {a.bolehMasuk ? 'Boleh' : 'Dinonaktifkan'}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs text-muted">Untuk mengubah peran atau jabatan, buka menu Peran akun.</p>
+      </Card>
+
+      <Card>
+        <h2 className="mb-3 text-lg font-bold">Riwayat masuk dan keluar</h2>
+        {data.kejadian.length === 0 ? (
+          <p className="text-sm text-muted">Belum ada kejadian tercatat.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead className="text-xs uppercase text-muted">
+                <tr>
+                  <th className="py-2">Waktu</th>
+                  <th>Akun</th>
+                  <th>Kejadian</th>
+                  <th>IP</th>
+                  <th>Perangkat</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.kejadian.map((k, i) => (
+                  <tr key={`${k.created_at}-${i}`} className="border-t border-[#f1f2f5]">
+                    <td className="py-2">{waktu(k.created_at)}</td>
+                    <td>
+                      <span className="block font-semibold">{k.nama || '-'}</span>
+                      <span className="text-xs text-muted">{k.email}</span>
+                    </td>
+                    <td><Chip tone={peristiwaTone[k.peristiwa]}>{peristiwaLabel[k.peristiwa]}</Chip></td>
+                    <td className="text-xs">{k.ip || '-'}</td>
+                    <td className="max-w-[260px] truncate text-xs text-muted" title={k.agen}>{k.agen || '-'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+    </>
+  )
+}

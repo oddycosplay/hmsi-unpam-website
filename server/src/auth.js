@@ -1,0 +1,73 @@
+import jwt from 'jsonwebtoken'
+import { config } from './config.js'
+import { db } from './db.js'
+
+export const COOKIE = 'hmsi_session'
+export const COOKIE_STATE = 'hmsi_google_state'
+export const COOKIE_DAFTAR = 'hmsi_google_daftar'
+
+export function setSession(res, userId) {
+  const token = jwt.sign({ sub: userId }, config.jwtSecret, { expiresIn: '7d' })
+  res.cookie(COOKIE, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: config.isProd,
+    maxAge: 7 * 24 * 3600 * 1000,
+    path: '/',
+  })
+}
+
+export function clearSession(res) {
+  res.clearCookie(COOKIE, { path: '/' })
+}
+
+// Memuat pengguna dari database di setiap permintaan, sehingga perubahan peran langsung berlaku.
+export function loadUser(req, _res, next) {
+  const token = req.cookies?.[COOKIE]
+  if (token) {
+    try {
+      const { sub } = jwt.verify(token, config.jwtSecret)
+      const u = db.prepare('select * from users where id = ?').get(sub)
+      if (u && u.status === 'approved' && u.login_aktif !== 0) {
+        req.user = u
+        catatTrafik(u.id)
+      }
+    } catch {
+      /* token tidak valid atau kedaluwarsa */
+    }
+  }
+  next()
+}
+
+// Hitung permintaan API per akun per hari (tanggal WIB) untuk log trafik.
+function catatTrafik(userId) {
+  const hari = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+  db.prepare(
+    `insert into trafik (user_id, tanggal, jumlah, terakhir_at) values (?, ?, 1, ?)
+     on conflict(user_id, tanggal) do update set jumlah = jumlah + 1, terakhir_at = excluded.terakhir_at`,
+  ).run(userId, hari, new Date().toISOString())
+}
+
+export function catatSesi({ userId = null, email = '', nama = '', peristiwa, req }) {
+  db.prepare('insert into log_sesi (id, user_id, email, nama, peristiwa, ip, agen) values (?,?,?,?,?,?,?)').run(
+    crypto.randomUUID(),
+    userId,
+    email,
+    nama,
+    peristiwa,
+    String(req?.ip ?? '').slice(0, 64),
+    String(req?.headers?.['user-agent'] ?? '').slice(0, 200),
+  )
+}
+
+export function requireAuth(req, res, next) {
+  if (!req.user) return res.status(401).json({ error: 'Belum masuk.' })
+  next()
+}
+
+export const requireRole = (role) => (req, res, next) => {
+  // super_admin punya semua akses admin.
+  const cocok = role === 'admin' ? req.user?.role === 'admin' || req.user?.role === 'super_admin' : req.user?.role === role
+  if (!cocok) return res.status(403).json({ error: 'Tidak punya akses.' })
+  next()
+}

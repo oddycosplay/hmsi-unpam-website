@@ -1,0 +1,90 @@
+import { Link, useParams } from 'react-router-dom'
+import { kategoriLabel, type Berita } from '../lib/konten'
+import { fmtTanggal } from '../lib/proposals'
+import { useApi } from '../lib/useApi'
+
+export default function BeritaBaca() {
+  const { id } = useParams()
+  const { data: b, loading, error } = useApi<Berita>(`/berita/${id}`)
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-[760px] px-5 py-16 md:px-10">
+        <p className="text-muted">Memuat berita...</p>
+      </div>
+    )
+  }
+  if (error || !b) {
+    return (
+      <div className="mx-auto max-w-[760px] px-5 py-16 md:px-10">
+        <Link to="/berita" className="mb-6 inline-flex min-h-11 items-center font-bold text-brand-blue no-underline">
+          ← Semua berita
+        </Link>
+        <p role="alert" className="text-[#a3162b]">{error || 'Berita tidak ditemukan.'}</p>
+      </div>
+    )
+  }
+
+  const [sampul, ...fotoLain] = b.fotoUrls ?? []
+
+  return (
+    <article>
+      {sampul && (
+        <figure className="m-0">
+          <img
+            src={sampul}
+            alt={`Foto sampul: ${b.judul}`}
+            className="h-[280px] w-full object-cover md:h-[460px]"
+          />
+        </figure>
+      )}
+
+      <div className="mx-auto max-w-[760px] px-5 pb-16 pt-10 md:px-10">
+        <Link to="/berita" className="mb-8 inline-flex min-h-11 items-center font-bold text-brand-blue no-underline">
+          ← Semua berita
+        </Link>
+
+        <header className="flex flex-col items-center gap-3 text-center">
+          <div className="text-xs font-bold tracking-wider text-brand-blue">
+            {kategoriLabel[b.kategori].toUpperCase()}
+            {b.terbitAt ? ` · ${fmtTanggal(b.terbitAt)}` : ''}
+          </div>
+          <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">{b.judul}</h1>
+          {b.penulis && <p className="text-sm text-muted">Oleh {b.penulis}</p>}
+        </header>
+
+        {b.ringkasan && <p className="mt-8 text-justify text-lg font-semibold leading-relaxed">{b.ringkasan}</p>}
+        <div className="mt-6 whitespace-pre-line text-justify text-[17px] leading-relaxed">{b.isi}</div>
+
+        {b.videoId && (
+          <div className="mt-12 aspect-video w-full overflow-hidden rounded-2xl border border-line bg-ink">
+            <iframe
+              className="h-full w-full"
+              src={`https://www.youtube-nocookie.com/embed/${b.videoId}`}
+              title={`Video: ${b.judul}`}
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
+          </div>
+        )}
+
+        {fotoLain.length > 0 && (
+          <div className="mt-12 flex flex-col gap-6">
+            {fotoLain.map((src, i) => (
+              <figure key={src} className="m-0">
+                <img
+                  src={src}
+                  alt={`Foto kegiatan ${i + 2}: ${b.judul}`}
+                  loading="lazy"
+                  className="w-full rounded-2xl border border-line object-cover"
+                />
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
+    </article>
+  )
+}

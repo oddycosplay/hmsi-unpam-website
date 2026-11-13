@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ganti GANTI-DOMAIN-ANDA dengan alamat website yang sudah dipublikasikan. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://GANTI-DOMAIN-ANDA/</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/berita</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/agenda</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/pengumuman</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/profil</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/profil/sejarah</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/profil/visi-misi</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/profil/struktur</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/profil/filosofi-logo</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/pemilihan</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/kewirausahaan</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/partnership</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/program-kerja</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/arsip</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/galeri</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/prestasi</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/publikasi</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/bilas</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/rekrutmen</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/transparansi-dana</loc></url>
+  <url><loc>https://GANTI-DOMAIN-ANDA/kontak</loc></url>
+</urlset>

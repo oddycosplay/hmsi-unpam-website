@@ -1,0 +1,131 @@
+import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import PageBanner from '../components/PageBanner'
+import { kategoriLabel, kategoriWarna, type Berita, type Kategori } from '../lib/konten'
+import { fmtTanggal } from '../lib/proposals'
+import { useApi } from '../lib/useApi'
+import VideoHmsi from '../components/VideoHmsi'
+import NavigasiHalaman, { gulirKeAtas, PER_HALAMAN } from '../components/NavigasiHalaman'
+import PilihTahun, { tahunDari } from '../components/PilihTahun'
+
+const filters: { id: Kategori | 'semua' | 'video'; label: string }[] = [
+  { id: 'semua', label: 'Semua' },
+  { id: 'kegiatan', label: 'Kegiatan' },
+  { id: 'prestasi', label: 'Prestasi' },
+  { id: 'pengumuman', label: 'Pengumuman' },
+  { id: 'video', label: 'Video' },
+]
+
+export default function BeritaList() {
+  const { data, loading, error } = useApi<Berita[]>('/berita?limit=500')
+  const [kategori, setKategori] = useState<Kategori | 'semua' | 'video'>('semua')
+  const [cari, setCari] = useState('')
+  const [tahun, setTahun] = useState('semua')
+  const [halaman, setHalaman] = useState(1)
+  const daftarRef = useRef<HTMLDivElement>(null)
+  const kata = cari.trim().toLowerCase()
+  const daftarTahun = [...new Set((data ?? []).map((b) => tahunDari(b.terbitAt)).filter(Boolean))].sort().reverse()
+  const tampil = (data ?? []).filter(
+    (b) =>
+      (kategori === 'semua' || b.kategori === kategori) &&
+      (tahun === 'semua' || tahunDari(b.terbitAt) === tahun) &&
+      b.judul.toLowerCase().includes(kata),
+  )
+  const jumlahHalaman = Math.max(1, Math.ceil(tampil.length / PER_HALAMAN))
+  const halamanAktif = Math.min(halaman, jumlahHalaman)
+  const awal = (halamanAktif - 1) * PER_HALAMAN
+  const halamanIni = tampil.slice(awal, awal + PER_HALAMAN)
+  const gantiHalaman = (h: number) => {
+    setHalaman(h)
+    gulirKeAtas(daftarRef.current)
+  }
+
+  return (
+    <>
+      <PageBanner crumb="Berita" eyebrow="BERITA" title="Kabar terbaru dari HMSI" description="Berita kegiatan, prestasi, dan pengumuman organisasi yang ditulis sebagai dokumentasi." />
+      <div className="mx-auto max-w-[1280px] px-5 py-16 md:px-10">
+        <div ref={daftarRef} className="mb-8 flex scroll-mt-24 flex-wrap items-center justify-between gap-3">
+          <div role="group" aria-label="Filter kategori" className="flex flex-wrap gap-2">
+            {filters.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={kategori === f.id}
+                onClick={() => {
+                  setKategori(f.id)
+                  setHalaman(1)
+                }}
+                className={`min-h-11 cursor-pointer rounded-full px-4 text-[13px] font-semibold ${kategori === f.id ? 'bg-ink text-white' : 'bg-soft text-slate-700'}`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex min-w-[260px] flex-col gap-1.5">
+              <span className="sr-only">Cari berita</span>
+              <input
+                type="search"
+                value={cari}
+                onChange={(e) => {
+                  setCari(e.target.value)
+                  setHalaman(1)
+                }}
+                placeholder="Cari berita..."
+                className="h-11 rounded-[10px] border border-[#9aa1b0] bg-white px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
+              />
+            </label>
+            {kategori !== 'video' && (
+              <PilihTahun
+                tahun={tahun}
+                daftar={daftarTahun}
+                onGanti={(t) => {
+                  setTahun(t)
+                  setHalaman(1)
+                }}
+              />
+            )}
+          </div>
+        </div>
+
+        {kategori === 'video' ? (
+          <VideoHmsi cari={cari} />
+        ) : loading ? (
+          <p className="text-muted">Memuat berita...</p>
+        ) : error ? (
+          <p role="alert" className="text-[#a3162b]">{error}</p>
+        ) : !data?.length ? (
+          <p className="rounded-2xl border border-dashed border-line p-8 text-muted">Belum ada berita yang diterbitkan.</p>
+        ) : !tampil.length ? (
+          <p className="rounded-2xl border border-dashed border-line p-8 text-muted">Tidak ada berita yang cocok dengan pencarian atau kategori ini.</p>
+        ) : (
+          <>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {halamanIni.map((b) => (
+              <Link key={b.id} to={`/berita/${b.id}`} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white text-ink no-underline hover:border-brand-blue">
+                <div className={`relative flex h-44 items-end overflow-hidden p-4 text-sm font-bold tracking-wider text-white ${kategoriWarna[b.kategori]}`}>
+                  {b.sampulUrl && <img src={b.sampulUrl} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />}
+                  {b.sampulUrl && <span className="absolute inset-0 bg-ink/35" aria-hidden="true" />}
+                  <span className="relative">{kategoriLabel[b.kategori].toUpperCase()}</span>
+                </div>
+                <div className="flex flex-1 flex-col gap-2 p-5">
+                  <span className="text-xs font-bold tracking-wider text-brand-blue">
+                    {kategoriLabel[b.kategori].toUpperCase()} · {b.terbitAt ? fmtTanggal(b.terbitAt) : ''}
+                  </span>
+                  <h2 className="text-[19px] font-bold leading-snug">{b.judul}</h2>
+                  {b.ringkasan && <p className="line-clamp-2 text-sm text-muted">{b.ringkasan}</p>}
+                  <span className="mt-auto pt-2 text-sm font-bold text-brand-blue">Baca selengkapnya</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+          <p className="mt-6 text-center text-sm text-muted">
+            Menampilkan {awal + 1}–{awal + halamanIni.length} dari {tampil.length} berita
+          </p>
+          <NavigasiHalaman halaman={halamanAktif} jumlahHalaman={jumlahHalaman} onGanti={gantiHalaman} label="Halaman berita" />
+          </>
+        )}
+      </div>
+    </>
+  )
+}

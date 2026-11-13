@@ -1,0 +1,15 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "concurrently",
+        "vite --port 5176",
+        "npm --prefix server run dev"
+      ],
+      "port": 5176
+    }
+  ]
+}

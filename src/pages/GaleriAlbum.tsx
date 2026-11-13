@@ -1,0 +1,73 @@
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { Modal } from '../components/dashboard/forms'
+import { jenisAlbumLabel, type AlbumDetail } from '../lib/komunitas'
+import { fmtTanggal } from '../lib/proposals'
+import { useApi } from '../lib/useApi'
+
+export default function GaleriAlbum() {
+  const { id } = useParams()
+  const { data, loading, error } = useApi<AlbumDetail>(`/galeri/${id}`)
+  // Indeks foto yang sedang diperbesar; null berarti tidak ada yang dibuka.
+  const [besar, setBesar] = useState<number | null>(null)
+  const fotoBesar = data && besar !== null ? data.foto[besar] : undefined
+
+  return (
+    <div className="mx-auto max-w-[1280px] px-5 py-16 md:px-10">
+      <Link to="/galeri" className="font-bold text-brand-blue">← Kembali ke galeri</Link>
+      {loading ? (
+        <p className="mt-6 text-muted">Memuat album...</p>
+      ) : error || !data ? (
+        <p role="alert" className="mt-6 text-[#a3162b]">{error || 'Album tidak ditemukan.'}</p>
+      ) : (
+        <>
+          <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight md:text-[40px]">{data.nama}</h1>
+          <p className="mt-2 text-sm text-muted">
+            {jenisAlbumLabel[data.jenis]}
+            {data.tanggal ? ` · ${fmtTanggal(data.tanggal)}` : ''} · {data.foto.length} foto
+          </p>
+          {data.deskripsi && <p className="mt-3 max-w-2xl text-muted">{data.deskripsi}</p>}
+          {!data.foto.length ? (
+            <p className="mt-8 rounded-2xl border border-dashed border-line p-8 text-muted">Album ini belum berisi foto.</p>
+          ) : (
+            <ul className="mt-8 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              {data.foto.map((f, i) => (
+                <li key={f.id}>
+                  <button
+                    type="button"
+                    onClick={() => setBesar(i)}
+                    className="group block w-full cursor-pointer overflow-hidden rounded-2xl border-2 border-ink bg-white p-0 shadow-[6px_6px_0_0_#0f172a] transition duration-300 ease-out hover:-translate-y-1"
+                    aria-label={`Perbesar foto ${i + 1}${f.keterangan ? `: ${f.keterangan}` : ''}`}
+                  >
+                    <img
+                      src={f.url}
+                      alt={f.keterangan || `Foto ${i + 1} dari ${data.nama}`}
+                      loading="lazy"
+                      className="h-64 w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                    />
+                  </button>
+                  {f.keterangan && <p className="mt-2 text-[13px] font-semibold text-ink">{f.keterangan}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      {fotoBesar && data && (
+        <Modal title="Foto kegiatan" onClose={() => setBesar(null)}>
+          {/* Gaya kartu yang sama dengan kartu album: gambar di atas, judul dan keterangan di bawah. */}
+          <div className="overflow-hidden rounded-2xl border border-line bg-white">
+            <img src={fotoBesar.url} alt={fotoBesar.keterangan || `Foto dari ${data.nama}`} className="max-h-[60vh] w-full object-contain bg-[#0f172a]" />
+            <div className="flex flex-col gap-1 p-4">
+              <span className="font-bold leading-snug">{fotoBesar.keterangan || data.nama}</span>
+              <span className="text-[13px] text-muted">
+                {data.nama} · {jenisAlbumLabel[data.jenis]}
+                {data.tanggal ? ` · ${fmtTanggal(data.tanggal)}` : ''} · Foto {(besar ?? 0) + 1} dari {data.foto.length}
+              </span>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  )
+}

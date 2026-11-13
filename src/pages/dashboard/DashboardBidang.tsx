@@ -1,0 +1,244 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
+import TodoBidang from '../../components/dashboard/TodoBidang'
+import { useAuth } from '../../lib/auth'
+import { BIDANG_BAKU, DEPARTEMEN_PER_BIDANG, normKodeBidang, type KodeBidang } from '../../lib/types'
+
+interface ModulBidang {
+  judul: string
+  deskripsi: string
+  to: string
+  wewenang: string
+}
+
+const MODUL_PER_BIDANG: Record<KodeBidang, ModulBidang[]> = {
+  PA: [
+    {
+      judul: 'Proposal Workshop & Seminar',
+      deskripsi: 'Satu-satunya bidang yang memiliki hak eksklusif mengajukan proposal kegiatan Workshop & Seminar akademik.',
+      to: '/dashboard/pengurus',
+      wewenang: 'Hak Eksklusif PA',
+    },
+    {
+      judul: 'Publikasi Ilmiah & Karya',
+      deskripsi: 'Kelola jurnal, prosiding, artikel ilmiah, dan karya mahasiswa Sistem Informasi.',
+      to: '/dashboard/pengurus/publikasi',
+      wewenang: 'Pengelola Utama',
+    },
+    {
+      judul: 'Program Kerja & Berita Acara',
+      deskripsi: 'Rencana program kerja bidang PA dan pelaporan berita acara pascakegiatan.',
+      to: '/dashboard/pengurus/proker',
+      wewenang: 'Bidang PA',
+    },
+  ],
+  PAO: [
+    {
+      judul: 'Open Recruitment Pengurus',
+      deskripsi: 'Buka/tutup periode rekrutmen, kelola kuota bidang, dan umumkan hasil akhir.',
+      to: '/dashboard/pengurus/rekrutmen',
+      wewenang: 'Pengelola Utama PAO',
+    },
+    {
+      judul: 'Pemeriksaan Berkas & Wawancara Rekrutmen',
+      deskripsi: 'Periksa kelengkapan CV, Portofolio, dan Bukti SKS, serta laksanakan wawancara bersama Panel 5 Peran.',
+      to: '/dashboard/pengurus/pendaftar-rekrutmen',
+      wewenang: 'Verifikator & Panel',
+    },
+    {
+      judul: 'Pemilihan Ketua Umum HMSI',
+      deskripsi: 'Kelola tahapan pemilihan Ketua Umum serta seleksi berkas dan wawancara kandidat.',
+      to: '/dashboard/pengurus/pemilihan',
+      wewenang: 'Pengelola Utama PAO',
+    },
+    {
+      judul: 'Struktur Pengurus & Departemen',
+      deskripsi: 'Pemetaan pengurus per bidang, departemen, dan periode kepengurusan.',
+      to: '/dashboard/pengurus/struktur',
+      wewenang: 'PAO & HUMINKOM',
+    },
+  ],
+  HUMINKOM: [
+    {
+      judul: 'Validasi Folder Dokumentasi Kegiatan',
+      deskripsi: 'Periksa checklist 5 item dokumentasi kegiatan dari seluruh bidang sebelum masuk ke Pustaka Aset.',
+      to: '/dashboard/pengurus/dokumentasi',
+      wewenang: 'Validator HUMINKOM',
+    },
+    {
+      judul: 'Manajemen Konten Sosial Media',
+      deskripsi: 'Kelola jadwal tayang Instagram, TikTok, YouTube, dan validasi permintaan publikasi dari bidang lain.',
+      to: '/dashboard/pengurus/sosmed',
+      wewenang: 'Validator HUMINKOM',
+    },
+    {
+      judul: 'Pustaka Aset Media & Permintaan Aset',
+      deskripsi: 'Kelola template desain, logo, dokumentasi resmi, dan proses permintaan aset dari bidang lain.',
+      to: '/dashboard/pengurus/aset',
+      wewenang: 'Pengelola Utama HUMINKOM',
+    },
+    {
+      judul: 'Berita, Pengumuman & Galeri',
+      deskripsi: 'Akses penuh pengelolaan berita portal, banner pengumuman, galeri, mitra, dan validasi produk kewirausahaan.',
+      to: '/dashboard/pengurus/berita',
+      wewenang: 'Akses Penuh CMS',
+    },
+  ],
+  KWH: [
+    {
+      judul: 'Katalog Produk Kewirausahaan',
+      deskripsi: 'Tambahkan produk/usaha baru dan ajukan perubahan atau penghapusan produk untuk divalidasi HUMINKOM.',
+      to: '/dashboard/pengurus/usaha',
+      wewenang: 'Pengelola Produk KWH',
+    },
+    {
+      judul: 'Sponsor, Mitra & Ajuan Kerja Sama',
+      deskripsi: 'Kelola daftar sponsor, mitra kegiatan, dan tindak lanjuti ajuan kerja sama yang masuk.',
+      to: '/dashboard/pengurus/mitra',
+      wewenang: 'KWH & HUMINKOM',
+    },
+    {
+      judul: 'Proposal & Program Kerja KWH',
+      deskripsi: 'Ajukan proposal kegiatan kewirausahaan dan pantau program kerja bidang.',
+      to: '/dashboard/pengurus',
+      wewenang: 'Bidang KWH',
+    },
+  ],
+  MB: [
+    {
+      judul: 'Basis Data Bakat Mahasiswa',
+      deskripsi: 'Himpun otomatis data mahasiswa berdasarkan NIM dari pendaftaran kegiatan berlabel bakat dan unduh CSV.',
+      to: '/dashboard/pengurus/bakat',
+      wewenang: 'Pengelola Utama MB',
+    },
+    {
+      judul: 'Prestasi Mahasiswa',
+      deskripsi: 'Catat dan publikasikan capaian prestasi akademik maupun non-akademik mahasiswa Sistem Informasi.',
+      to: '/dashboard/pengurus/prestasi',
+      wewenang: 'MB & HUMINKOM',
+    },
+    {
+      judul: 'Agenda Kegiatan & Kompetisi',
+      deskripsi: 'Jadwalkan kegiatan seni, olahraga, dan pengembangan minat bakat dengan penanda label bakat.',
+      to: '/dashboard/pengurus/agenda',
+      wewenang: 'Bidang MB',
+    },
+  ],
+  BPH: [
+    {
+      judul: 'Pemeriksaan Proposal Berjenjang',
+      deskripsi: 'Periksa proposal kegiatan sesuai urutan Sekretaris Umum, Bendahara, dan Ketua Umum.',
+      to: '/dashboard/pemeriksaan',
+      wewenang: 'Sekum · Bendahara · Ketum',
+    },
+    {
+      judul: 'Keuangan Kegiatan & Transparansi Dana',
+      deskripsi: 'Verifikasi pelunasan peserta kegiatan, catat pengeluaran kegiatan (Bendahara), dan kelola penggalangan dana.',
+      to: '/dashboard/pengurus/keuangan',
+      wewenang: 'Khusus Bendahara',
+    },
+    {
+      judul: 'Arsip Dokumen, Notulensi & Template Pengesahan',
+      deskripsi: 'Kelola surat-menyurat, AD/ART, LPJ, notulensi rapat, dan template lembar pengesahan resmi (Sekum).',
+      to: '/dashboard/arsip-dokumen',
+      wewenang: 'Sekretaris Umum',
+    },
+  ],
+}
+
+export default function DashboardBidang() {
+  const { user } = useAuth()
+  const kodeUser = normKodeBidang(user?.bidang) || 'HUMINKOM'
+  const [aktif, setAktif] = useState<KodeBidang>(kodeUser)
+
+  const infoBidang = BIDANG_BAKU.find((b) => b.kode === aktif) ?? BIDANG_BAKU[0]
+  const departemenList = DEPARTEMEN_PER_BIDANG[aktif] ?? []
+  const modulList = MODUL_PER_BIDANG[aktif] ?? []
+
+  return (
+    <>
+      <PageTitle
+        title="Dashboard Bidang & Departemen"
+        text="Ruang kerja terstruktur untuk setiap bidang kepengurusan HMSI sesuai pembagian wewenang pada PRD & MVP."
+      />
+
+      <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="Pilih bidang HMSI">
+        {BIDANG_BAKU.map((b) => {
+          const isSaya = b.kode === kodeUser
+          const selected = b.kode === aktif
+          return (
+            <button
+              key={b.kode}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setAktif(b.kode)}
+              className={`min-h-11 cursor-pointer rounded-full border-2 px-4 text-sm font-bold ${
+                selected ? 'border-brand-blue bg-[#e8eefb] text-[#1e3a8a]' : 'border-line bg-white text-ink'
+              }`}
+            >
+              {b.singkat} — {b.nama}
+              {isSaya && <span className="ml-2 rounded-full bg-brand-blue px-2 py-0.5 text-[10px] text-white">Bidang saya</span>}
+            </button>
+          )
+        })}
+      </div>
+
+      <Card className="mb-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Chip tone="blue">{infoBidang.singkat}</Chip>
+              <h2 className="font-display text-xl font-extrabold">{infoBidang.nama}</h2>
+            </div>
+            <p className="mt-2 text-sm text-muted">
+              Departemen di bawah bidang ini:{' '}
+              {departemenList.map((d, i) => (
+                <span key={d} className="font-semibold text-ink">
+                  {i > 0 ? ' · ' : ''}
+                  {d}
+                </span>
+              ))}
+            </p>
+          </div>
+          {user?.bidang && (
+            <div className="rounded-xl bg-soft px-4 py-2.5 text-xs">
+              <div>
+                Bidang akun kamu: <b>{user.bidang}</b>
+              </div>
+              {user.departemen && (
+                <div>
+                  Departemen: <b>{user.departemen}</b>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </Card>
+
+      <div className="grid gap-5 md:grid-cols-2">
+        <TodoBidang kode={aktif} namaBidang={infoBidang.nama} />
+        {modulList.map((m) => (
+          <Card key={m.judul} className="flex flex-col justify-between gap-4">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-lg font-extrabold">{m.judul}</h3>
+                <Chip tone="gray">{m.wewenang}</Chip>
+              </div>
+              <p className="mt-2 text-sm text-muted">{m.deskripsi}</p>
+            </div>
+            <div>
+              <Link
+                to={m.to}
+                className="inline-flex min-h-11 items-center rounded-xl bg-brand-blue px-5 text-sm font-bold text-white no-underline"
+              >
+                Buka modul →
+              </Link>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </>
+  )
+}

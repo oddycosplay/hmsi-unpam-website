@@ -1,0 +1,294 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { ErrorBox, Field } from '../../components/auth/ui'
+import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
+import { Modal, Select, Textarea } from '../../components/dashboard/forms'
+import { api } from '../../lib/api'
+import { statusTugasLabel, statusTugasTone, type Notulensi as N, type StatusTugas, type Tugas } from '../../lib/arsip'
+import { useAuth } from '../../lib/auth'
+import { fmtTanggal } from '../../lib/proposals'
+import { useApi } from '../../lib/useApi'
+
+const input = 'h-12 rounded-[10px] border border-[#9aa1b0] bg-white px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
+
+function Form({ awal, onClose, onSaved }: { awal: N | null; onClose: () => void; onSaved: (id: string) => void }) {
+  const [f, setF] = useState({
+    judul: awal?.judul ?? '',
+    tanggal: awal?.tanggal ?? '',
+    jam: awal?.jam ?? '',
+    lokasi: awal?.lokasi ?? '',
+    bidang: awal?.bidang ?? '',
+    peserta: awal?.peserta ?? '',
+    pembahasan: awal?.pembahasan ?? '',
+    keputusan: awal?.keputusan ?? '',
+  })
+  const [tugas, setTugas] = useState<Tugas[]>(awal?.tugas?.map((t) => ({ ...t })) ?? [])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const ubahTugas = (i: number, p: Partial<Tugas>) => setTugas(tugas.map((t, k) => (k === i ? { ...t, ...p } : t)))
+
+  async function simpan(status: 'draf' | 'final', e?: FormEvent) {
+    e?.preventDefault()
+    setBusy(true)
+    setError('')
+    const body = { ...f, status, tugas: tugas.map((t) => ({ nama: t.nama, pj: t.pj, tenggat: t.tenggat || null, status: t.status })) }
+    const r = await api<N>(awal ? `/notulensi/${awal.id}` : '/notulensi', { method: awal ? 'PUT' : 'POST', body })
+    setBusy(false)
+    if (!r.ok) return setError(r.data.error ?? 'Notulensi gagal disimpan.')
+    onSaved(r.data.id)
+  }
+
+  return (
+    <Modal title={awal ? 'Ubah notulensi' : 'Notulensi baru'} onClose={onClose}>
+      <form onSubmit={(e) => simpan('final', e)} className="flex flex-col gap-4">
+        {error && <ErrorBox>{error}</ErrorBox>}
+        <Field autoFocus id="n-judul" label="Judul rapat" value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field id="n-tgl" type="date" label="Tanggal" value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} required />
+          <Field id="n-jam" type="time" label="Jam (opsional)" value={f.jam} onChange={(e) => setF({ ...f, jam: e.target.value })} />
+        </div>
+        <Field id="n-lokasi" label="Lokasi atau tautan rapat (opsional)" value={f.lokasi} onChange={(e) => setF({ ...f, lokasi: e.target.value })} />
+        <Field id="n-bidang" label="Bidang yang hadir (opsional)" placeholder="Humas, Kominfo" value={f.bidang} onChange={(e) => setF({ ...f, bidang: e.target.value })} />
+        <Textarea id="n-peserta" label="Peserta" rows={2} value={f.peserta} onChange={(e) => setF({ ...f, peserta: e.target.value })} />
+        <Textarea id="n-bahas" label="Pembahasan" rows={4} value={f.pembahasan} onChange={(e) => setF({ ...f, pembahasan: e.target.value })} hint="Tulis poin utama, bukan seluruh percakapan." />
+        <Textarea id="n-putus" label="Keputusan" rows={3} value={f.keputusan} onChange={(e) => setF({ ...f, keputusan: e.target.value })} hint="Satu keputusan per baris." />
+
+        <fieldset className="flex flex-col gap-3 rounded-xl border border-line p-4">
+          <legend className="px-1 text-[13px] font-bold">Tindak lanjut</legend>
+          {tugas.map((t, i) => (
+            <div key={i} className="grid gap-2 rounded-lg bg-soft p-3 sm:grid-cols-2">
+              <Field id={`t-n-${i}`} label="Tugas" value={t.nama} onChange={(e) => ubahTugas(i, { nama: e.target.value })} />
+              <Field id={`t-p-${i}`} label="Penanggung jawab" value={t.pj} onChange={(e) => ubahTugas(i, { pj: e.target.value })} />
+              <Field id={`t-d-${i}`} type="date" label="Tenggat" value={t.tenggat ?? ''} onChange={(e) => ubahTugas(i, { tenggat: e.target.value })} />
+              <Select id={`t-s-${i}`} label="Status" value={t.status} onChange={(e) => ubahTugas(i, { status: e.target.value as StatusTugas })}>
+                {(Object.keys(statusTugasLabel) as StatusTugas[]).map((k) => (
+                  <option key={k} value={k}>{statusTugasLabel[k]}</option>
+                ))}
+              </Select>
+              <button type="button" onClick={() => setTugas(tugas.filter((_, k) => k !== i))} className="min-h-11 cursor-pointer rounded-lg border border-line bg-white px-4 text-sm font-bold text-[#a3162b] sm:col-span-2 sm:w-fit">
+                Hapus tugas
+              </button>
+            </div>
+          ))}
+          <button type="button" onClick={() => setTugas([...tugas, { nama: '', pj: '', status: 'belum' }])} className="min-h-11 w-fit cursor-pointer rounded-lg border border-line bg-white px-4 text-sm font-bold text-brand-blue">
+            Tambah tugas
+          </button>
+        </fieldset>
+
+        <div className="flex flex-wrap gap-3">
+          <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
+            Simpan sebagai final
+          </button>
+          <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-white px-5 font-bold disabled:opacity-60">
+            Simpan draf
+          </button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+export default function Notulensi() {
+  const { user } = useAuth()
+  const daftar = useApi<N[]>('/notulensi')
+  const [q, setQ] = useState('')
+  const [pilih, setPilih] = useState<string | null>(null)
+  const [detail, setDetail] = useState<N | null>(null)
+  const [dErr, setDErr] = useState('')
+  const [form, setForm] = useState<{ awal: N | null } | null>(null)
+  const [hapus, setHapus] = useState(false)
+  const [msg, setMsg] = useState('')
+  const [versi, setVersi] = useState(0)
+
+  const rows = (daftar.data ?? []).filter((n) => !q || `${n.judul} ${n.peserta} ${n.bidang}`.toLowerCase().includes(q.toLowerCase()))
+  const idAktif = pilih && rows.some((n) => n.id === pilih) ? pilih : (rows[0]?.id ?? null)
+
+  useEffect(() => {
+    if (!idAktif) {
+      setDetail(null)
+      return
+    }
+    let batal = false
+    void api<N>(`/notulensi/${idAktif}`).then((r) => {
+      if (batal) return
+      if (r.ok) {
+        setDetail(r.data as unknown as N)
+        setDErr('')
+      } else setDErr(r.data.error ?? 'Notulensi gagal dimuat.')
+    })
+    return () => {
+      batal = true
+    }
+  }, [idAktif, versi])
+
+  const milikSaya = detail?.penulisId === user?.id && user?.role === 'pengurus'
+
+  async function hapusNotulensi() {
+    if (!detail) return
+    const r = await api(`/notulensi/${detail.id}`, { method: 'DELETE' })
+    setHapus(false)
+    setMsg(r.ok ? 'Notulensi dihapus.' : (r.data.error ?? 'Notulensi gagal dihapus.'))
+    if (r.ok) {
+      setPilih(null)
+      setDetail(null)
+      daftar.reload()
+    }
+  }
+
+  return (
+    <>
+      <div className="flex flex-wrap items-start justify-between gap-4 print:hidden">
+        <PageTitle title="Notulensi Rapat" text="Catatan rapat antar bidang dan organisasi, lengkap dengan keputusan dan tindak lanjut." />
+        {user?.role === 'pengurus' && (
+          <button type="button" onClick={() => setForm({ awal: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
+            Notulensi baru
+          </button>
+        )}
+      </div>
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a] print:hidden">{msg}</p>}
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+        <Card className="lg:w-80 lg:shrink-0 print:hidden">
+          <h2 className="mb-2 text-lg font-bold">Daftar rapat</h2>
+          <div className="mb-3 flex flex-col gap-1.5">
+            <label htmlFor="nt-q" className="text-[13px] font-bold">Cari rapat</label>
+            <input id="nt-q" type="search" placeholder="Judul atau peserta" value={q} onChange={(e) => setQ(e.target.value)} className={input} />
+          </div>
+          {daftar.loading ? (
+            <p className="text-muted">Memuat...</p>
+          ) : daftar.error ? (
+            <ErrorBox>{daftar.error}</ErrorBox>
+          ) : !rows.length ? (
+            <p className="py-2 text-sm text-muted">{daftar.data?.length ? 'Tidak ada rapat yang cocok.' : 'Belum ada notulensi.'}</p>
+          ) : (
+            <nav aria-label="Daftar notulensi" className="flex flex-col gap-1.5">
+              {rows.map((n) => (
+                <button
+                  key={n.id}
+                  type="button"
+                  aria-current={idAktif === n.id ? 'true' : undefined}
+                  onClick={() => {
+                    setPilih(n.id)
+                    setHapus(false)
+                  }}
+                  className={`flex min-h-11 cursor-pointer flex-col gap-0.5 rounded-lg border px-3 py-2 text-left ${idAktif === n.id ? 'border-brand-blue bg-[#e8eefb]' : 'border-line bg-white'}`}
+                >
+                  <strong className="text-sm leading-snug">{n.judul}</strong>
+                  <span className="text-xs text-muted">
+                    {fmtTanggal(n.tanggal)}
+                    {n.bidang ? ` · ${n.bidang}` : ''}
+                    {n.status === 'draf' ? ' · Draf' : ''}
+                  </span>
+                </button>
+              ))}
+            </nav>
+          )}
+        </Card>
+
+        <Card className="min-w-0 flex-1 print:border-0 print:p-0">
+          {dErr ? (
+            <ErrorBox>{dErr}</ErrorBox>
+          ) : !detail ? (
+            <p className="py-4 text-muted">{daftar.loading ? 'Memuat...' : 'Pilih rapat di daftar untuk membaca notulensinya.'}</p>
+          ) : (
+            <article className="flex flex-col gap-5">
+              <header className="flex flex-col gap-1">
+                <h2 className="font-display text-2xl font-extrabold">{detail.judul}</h2>
+                <span className="text-sm text-muted">
+                  {fmtTanggal(detail.tanggal)}
+                  {detail.jam ? ` · ${detail.jam} WIB` : ''}
+                  {detail.lokasi ? ` · ${detail.lokasi}` : ''}
+                </span>
+                <span className="flex flex-wrap items-center gap-2 pt-1">
+                  {detail.bidang && <Chip tone="blue">{detail.bidang}</Chip>}
+                  <Chip tone={detail.status === 'final' ? 'green' : 'gray'}>{detail.status === 'final' ? 'Final' : 'Draf'}</Chip>
+                  <span className="text-xs text-muted">Ditulis {detail.penulis}</span>
+                </span>
+              </header>
+              {detail.peserta && (
+                <section aria-labelledby="nt-peserta">
+                  <h3 id="nt-peserta" className="mb-1 text-xs font-bold uppercase tracking-wide text-muted">Peserta</h3>
+                  <p className="whitespace-pre-line text-sm">{detail.peserta}</p>
+                </section>
+              )}
+              {detail.pembahasan && (
+                <section aria-labelledby="nt-bahas">
+                  <h3 id="nt-bahas" className="mb-1 text-xs font-bold uppercase tracking-wide text-muted">Pembahasan</h3>
+                  <p className="whitespace-pre-line text-sm">{detail.pembahasan}</p>
+                </section>
+              )}
+              {detail.keputusan && (
+                <section aria-labelledby="nt-putus">
+                  <h3 id="nt-putus" className="mb-1 text-xs font-bold uppercase tracking-wide text-muted">Keputusan</h3>
+                  <ol className="list-decimal pl-5 text-sm">
+                    {detail.keputusan.split('\n').filter((l) => l.trim()).map((l, i) => (
+                      <li key={i}>{l}</li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+              {!!detail.tugas?.length && (
+                <section aria-labelledby="nt-tugas">
+                  <h3 id="nt-tugas" className="mb-1 text-xs font-bold uppercase tracking-wide text-muted">Tindak lanjut</h3>
+                  <div className="relative overflow-x-auto">
+                    <table className="w-full min-w-120 border-collapse text-sm">
+                      <thead>
+                        <tr className="bg-soft text-left text-[13px] text-muted">
+                          <th scope="col" className="p-3 font-semibold">Tugas</th>
+                          <th scope="col" className="p-3 font-semibold">Penanggung jawab</th>
+                          <th scope="col" className="p-3 font-semibold">Tenggat</th>
+                          <th scope="col" className="p-3 font-semibold">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {detail.tugas.map((t, i) => (
+                          <tr key={t.id ?? i} className="border-t border-[#f1f2f5]">
+                            <td className="p-3">{t.nama}</td>
+                            <td className="p-3">{t.pj || '-'}</td>
+                            <td className="whitespace-nowrap p-3">{t.tenggat ? fmtTanggal(t.tenggat) : '-'}</td>
+                            <td className="p-3"><Chip tone={statusTugasTone[t.status]}>{statusTugasLabel[t.status]}</Chip></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )}
+              <div className="flex flex-wrap gap-3 print:hidden">
+                {milikSaya && (
+                  <button type="button" onClick={() => setForm({ awal: detail })} className="min-h-11 cursor-pointer rounded-lg bg-brand-blue px-5 text-sm font-bold text-white">
+                    Ubah notulensi
+                  </button>
+                )}
+                <button type="button" onClick={() => window.print()} className="min-h-11 cursor-pointer rounded-lg border border-line bg-white px-5 text-sm font-bold">
+                  Cetak
+                </button>
+                {milikSaya &&
+                  (hapus ? (
+                    <>
+                      <button type="button" onClick={hapusNotulensi} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">Ya, hapus</button>
+                      <button type="button" onClick={() => setHapus(false)} className="min-h-11 cursor-pointer rounded-lg border border-line bg-white px-4 text-sm font-bold">Batal</button>
+                    </>
+                  ) : (
+                    <button type="button" onClick={() => setHapus(true)} className="min-h-11 cursor-pointer rounded-lg border border-line bg-white px-4 text-sm font-bold text-[#a3162b]">Hapus</button>
+                  ))}
+              </div>
+            </article>
+          )}
+        </Card>
+      </div>
+      {form && (
+        <Form
+          awal={form.awal}
+          onClose={() => setForm(null)}
+          onSaved={(id) => {
+            setForm(null)
+            setMsg('Notulensi disimpan.')
+            setPilih(id)
+            setVersi((v) => v + 1)
+            daftar.reload()
+          }}
+        />
+      )}
+    </>
+  )
+}

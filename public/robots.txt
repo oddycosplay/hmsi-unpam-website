@@ -1,0 +1,12 @@
+# Halaman publik boleh dibaca mesin pencari dan asisten AI.
+# Halaman masuk, daftar, dashboard, dan reset kata sandi tidak perlu muncul di pencarian.
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /masuk
+Disallow: /daftar
+Disallow: /lupa-password
+Disallow: /reset
+
+# Ganti dengan alamat website yang sudah dipublikasikan.
+Sitemap: https://GANTI-DOMAIN-ANDA/sitemap.xml

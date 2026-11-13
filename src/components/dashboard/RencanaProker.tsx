@@ -1,0 +1,77 @@
+import { useState } from 'react'
+import { ErrorBox } from '../auth/ui'
+import { kelompokBidang, periodeLabel, periodeSekarang, statusProkerLabel, statusProkerTone, type Proker } from '../../lib/proker'
+import { fmtTanggal } from '../../lib/proposals'
+import { useApi } from '../../lib/useApi'
+import { Card, Chip, PageTitle, Stat } from './bits'
+
+// Tampilan baca saja untuk Pembina, Kaprodi, dan pengurus: semua rencana, termasuk yang belum terbit.
+export default function RencanaProker() {
+  const { data, loading, error } = useApi<Proker[]>('/proker-pantau')
+  const rows = data ?? []
+  const periodeAda = [...new Set(rows.map((r) => r.periode))]
+  const sekarang = periodeSekarang()
+  const [pilih, setPilih] = useState('')
+  const periode = pilih || (periodeAda.includes(sekarang) ? sekarang : periodeAda[0]) || ''
+  const daftar = rows.filter((r) => r.periode === periode)
+  const n = (f: (r: Proker) => boolean) => daftar.filter(f).length
+
+  return (
+    <>
+      <PageTitle title="Rencana program kerja" text="Rencana tiap bidang dan perkembangannya. Status mengikuti proposal yang terhubung. Tampilan baca saja." />
+      {error && <ErrorBox>{error}</ErrorBox>}
+      {loading ? (
+        <p className="text-muted">Memuat...</p>
+      ) : !periodeAda.length ? (
+        <Card><p className="py-4 text-muted">Belum ada rencana program kerja.</p></Card>
+      ) : (
+        <>
+          <div className="mb-6 flex max-w-xs flex-col gap-1.5">
+            <label htmlFor="rp-periode" className="text-[13px] font-bold">Periode</label>
+            <select id="rp-periode" value={periode} onChange={(e) => setPilih(e.target.value)} className="h-12 rounded-[10px] border border-[#9aa1b0] bg-white px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25">
+              {periodeAda.map((p) => (
+                <option key={p} value={p}>{periodeLabel(p)}{p === sekarang ? ' (berjalan)' : ''}</option>
+              ))}
+            </select>
+          </div>
+          <div className="mb-6 flex flex-wrap gap-4">
+            <Stat label="Seluruh rencana" value={daftar.length} note="Pada periode ini" color="#0e1116" />
+            <Stat label="Belum ada proposal" value={n((r) => r.status === 'rencana')} note="Masih berupa rencana" color="#7a5b00" />
+            <Stat label="Dalam persiapan" value={n((r) => ['proposal_disusun', 'diperiksa', 'revisi', 'terjadwal'].includes(r.status))} note="Proposal disusun sampai terjadwal" color="#1e40af" />
+            <Stat label="Terlaksana" value={n((r) => r.status === 'terlaksana')} note="Kegiatan sudah lewat" color="#1c6b34" />
+          </div>
+          <div className="flex flex-col gap-5">
+            {kelompokBidang(daftar).map(([bidang, items]) => (
+              <Card key={bidang}>
+                <h2 className="mb-3 text-lg font-bold">Bidang {bidang}</h2>
+                <div className="relative overflow-x-auto">
+                  <table className="w-full min-w-150 border-collapse text-sm">
+                    <caption className="sr-only">Rencana program kerja bidang {bidang}</caption>
+                    <thead>
+                      <tr className="bg-soft text-left text-[13px] text-muted">
+                        <th scope="col" className="p-3 font-semibold">Program kerja</th>
+                        <th scope="col" className="p-3 font-semibold">Jadwal</th>
+                        <th scope="col" className="p-3 font-semibold">Status</th>
+                        <th scope="col" className="p-3 font-semibold">Di situs</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {items.map((i) => (
+                        <tr key={i.id} className="border-t border-[#f1f2f5]">
+                          <td className="p-3"><strong>{i.nama}</strong>{i.deskripsi && <><br /><span className="text-xs text-muted">{i.deskripsi}</span></>}</td>
+                          <td className="whitespace-nowrap p-3">{i.tanggal ? fmtTanggal(i.tanggal) : 'Belum ditentukan'}</td>
+                          <td className="p-3"><Chip tone={statusProkerTone[i.status]}>{statusProkerLabel[i.status]}</Chip></td>
+                          <td className="p-3"><Chip tone={i.terbit === 'terbit' ? 'green' : 'gray'}>{i.terbit === 'terbit' ? 'Tampil' : 'Draf'}</Chip></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  )
+}

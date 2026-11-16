@@ -1,3 +1,4 @@
+import { useBahasa } from '../../lib/bahasa'
 import { useState, type FormEvent } from 'react'
 import { eAdminUser } from '../../lib/types'
 import { ErrorBox, Field } from '../../components/auth/ui'
@@ -42,6 +43,7 @@ const jenisLabel = {
 } as const
 
 export default function KontenSosmed() {
+  const { t } = useBahasa()
   const { user } = useAuth()
   const { data, loading, error, reload } = useApi<KontenSosmedItem[]>('/kelola/sosmed')
   const [bukaTambah, setBukaTambah] = useState(false)
@@ -99,8 +101,8 @@ export default function KontenSosmed() {
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageTitle
-          title="Manajemen Konten Sosial Media"
-          text="Kalender jadwal tayang dan validasi materi publikasi sosial media HMSI oleh bidang HUMINKOM."
+          title={t("Manajemen Konten Sosial Media")}
+          text={t("Kalender jadwal tayang dan validasi materi publikasi sosial media HMSI oleh bidang HUMINKOM.")}
         />
         <button type="button" onClick={() => setBukaTambah(true)} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
           {adalahHuminkom ? 'Jadwalkan konten baru' : 'Ajukan konten sosmed'}
@@ -120,13 +122,13 @@ export default function KontenSosmed() {
 
       <Card>
         {loading ? (
-          <p className="text-muted">Memuat...</p>
+          <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : !data?.length ? (
-          <p className="py-4 text-muted">Belum ada jadwal konten sosial media.</p>
+          <p className="py-4 text-fg-muted">{t("Belum ada jadwal konten sosial media.")}</p>
         ) : (
           <div className="flex flex-col gap-3">
             {data.map((k) => (
-              <div key={k.id} className="flex flex-col gap-2 rounded-xl border border-line p-4 text-sm">
+              <div key={k.id} className="flex flex-col gap-2 rounded-xl border border-edge p-4 text-sm">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -141,9 +143,9 @@ export default function KontenSosmed() {
                     {k.status === 'tayang' ? 'Sudah Tayang' : k.status === 'terjadwal' ? 'Terjadwal' : k.status === 'revisi' ? 'Perlu Revisi' : 'Menunggu Validasi'}
                   </Chip>
                 </div>
-                {k.takrir && <p className="whitespace-pre-line text-xs text-muted">Takarir: {k.takrir}</p>}
+                {k.takrir && <p className="whitespace-pre-line text-xs text-fg-muted">Takarir: {k.takrir}</p>}
                 {k.catatanValidator && (
-                  <div className="rounded-lg bg-soft p-2 text-xs">
+                  <div className="rounded-lg bg-subtle p-2 text-xs">
                     <b>Catatan HUMINKOM ({k.validatorNama}):</b> {k.catatanValidator}
                   </div>
                 )}
@@ -159,7 +161,7 @@ export default function KontenSosmed() {
                         Tautan Tayang ↗
                       </a>
                     )}
-                    <span className="text-muted">Diajukan oleh {k.pengajuNama}</span>
+                    <span className="text-fg-muted">Diajukan oleh {k.pengajuNama}</span>
                   </div>
                   {adalahHuminkom && (
                     <div className="flex gap-2">
@@ -179,7 +181,7 @@ export default function KontenSosmed() {
                             catatanValidator: k.catatanValidator ?? '',
                           })
                         }}
-                        className="min-h-9 cursor-pointer rounded-lg border border-line bg-white px-3 font-bold text-brand-blue"
+                        className="min-h-9 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold text-brand-blue"
                       >
                         Validasi / Ubah
                       </button>
@@ -188,12 +190,12 @@ export default function KontenSosmed() {
                           <button type="button" onClick={() => void hapus(k.id)} className="min-h-9 cursor-pointer rounded-lg bg-[#a3162b] px-3 font-bold text-white">
                             Ya, hapus
                           </button>
-                          <button type="button" onClick={() => setHapusId(null)} className="min-h-9 cursor-pointer rounded-lg border border-line bg-white px-3 font-bold">
+                          <button type="button" onClick={() => setHapusId(null)} className="min-h-9 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold">
                             Batal
                           </button>
                         </>
                       ) : (
-                        <button type="button" onClick={() => setHapusId(k.id)} className="min-h-9 cursor-pointer rounded-lg border border-line bg-white px-3 font-bold text-[#a3162b]">
+                        <button type="button" onClick={() => setHapusId(k.id)} className="min-h-9 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold text-[#a3162b]">
                           Hapus
                         </button>
                       )}
@@ -215,16 +217,16 @@ export default function KontenSosmed() {
           }}
         >
           <form onSubmit={editItem ? simpanEdit : tambah} className="flex flex-col gap-4">
-            <Field id="sm-judul" label="Judul konten" value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
+            <Field id="sm-judul" label={t("Judul konten")} value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Select id="sm-plat" label="Platform" value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value as KontenSosmedItem['platform'] })}>
+              <Select id="sm-plat" label={t("Platform")} value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value as KontenSosmedItem['platform'] })}>
                 {(Object.keys(platformLabel) as KontenSosmedItem['platform'][]).map((p) => (
                   <option key={p} value={p}>
                     {platformLabel[p]}
                   </option>
                 ))}
               </Select>
-              <Select id="sm-jenis" label="Format konten" value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value as KontenSosmedItem['jenis'] })}>
+              <Select id="sm-jenis" label={t("Format konten")} value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value as KontenSosmedItem['jenis'] })}>
                 {(Object.keys(jenisLabel) as KontenSosmedItem['jenis'][]).map((j) => (
                   <option key={j} value={j}>
                     {jenisLabel[j]}
@@ -232,35 +234,35 @@ export default function KontenSosmed() {
                 ))}
               </Select>
             </div>
-            <Field id="sm-jadwal" type="date" label="Rencana tanggal tayang" value={f.jadwalTayang} onChange={(e) => setF({ ...f, jadwalTayang: e.target.value })} required />
+            <Field id="sm-jadwal" type="date" label={t("Rencana tanggal tayang")} value={f.jadwalTayang} onChange={(e) => setF({ ...f, jadwalTayang: e.target.value })} required />
             <Field
               id="sm-desain"
               type="url"
-              label="Tautan draf desain / materi (Google Drive / Canva / Figma)"
-              placeholder="https://..."
+              label={t("Tautan draf desain / materi (Google Drive / Canva / Figma)")}
+              placeholder={t("https://...")}
               value={f.tautanDesain}
               onChange={(e) => setF({ ...f, tautanDesain: e.target.value })}
             />
             <Field
               id="sm-tayang"
               type="url"
-              label="Tautan unggahan tayang (diisi setelah terbit)"
-              placeholder="https://instagram.com/p/..."
+              label={t("Tautan unggahan tayang (diisi setelah terbit)")}
+              placeholder={t("https://instagram.com/p/...")}
               value={f.tautanKonten}
               onChange={(e) => setF({ ...f, tautanKonten: e.target.value })}
             />
-            <Textarea id="sm-takrir" label="Takarir (Caption) & Tagar" rows={3} value={f.takrir} onChange={(e) => setF({ ...f, takrir: e.target.value })} />
+            <Textarea id="sm-takrir" label={t("Takarir (Caption) & Tagar")} rows={3} value={f.takrir} onChange={(e) => setF({ ...f, takrir: e.target.value })} />
             {adalahHuminkom && (
               <>
-                <Select id="sm-status" label="Status validasi & publikasi" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as KontenSosmedItem['status'] })}>
-                  <option value="draf">Draf (Menunggu Validasi)</option>
-                  <option value="terjadwal">Terjadwal (Disetujui HUMINKOM)</option>
-                  <option value="tayang">Sudah Tayang</option>
-                  <option value="revisi">Perlu Revisi</option>
+                <Select id="sm-status" label={t("Status validasi & publikasi")} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as KontenSosmedItem['status'] })}>
+                  <option value="draf">{t("Draf (Menunggu Validasi)")}</option>
+                  <option value="terjadwal">{t("Terjadwal (Disetujui HUMINKOM)")}</option>
+                  <option value="tayang">{t("Sudah Tayang")}</option>
+                  <option value="revisi">{t("Perlu Revisi")}</option>
                 </Select>
                 <Textarea
                   id="sm-catatan"
-                  label="Catatan HUMINKOM"
+                  label={t("Catatan HUMINKOM")}
                   rows={2}
                   value={f.catatanValidator}
                   onChange={(e) => setF({ ...f, catatanValidator: e.target.value })}

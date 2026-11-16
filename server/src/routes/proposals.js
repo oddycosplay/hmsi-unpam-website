@@ -37,7 +37,6 @@ const dateStr = z
 
 const fields = {
   namaKegiatan: z.string().trim().min(3, 'Nama kegiatan minimal 3 huruf.').max(150),
-  bidang: z.string().trim().min(1, 'Bidang wajib diisi.').max(80),
   jenis: z.enum(['workshop_seminar', 'kegiatan_lain'], { error: 'Jenis proposal tidak valid.' }).default('kegiatan_lain'),
   tanggalPelaksanaan: dateStr,
   penanggungJawab: z.string().trim().min(2, 'Penanggung jawab wajib diisi.').max(100),
@@ -345,6 +344,10 @@ router.post('/', requireRole('pengurus'), (req, res) => {
   const parsed = createSchema.safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
+  // Bidang diambil dari akun, bukan dari isian formulir (PRO-13).
+  // Nilai bidang akun dipakai apa adanya agar sejalan dengan pemeriksaan kepemilikan di canView.
+  const bidang = String(req.user.bidang ?? '').trim()
+  if (!bidang || bidang === '-') return res.status(403).json({ error: 'Akun ini belum punya bidang, sehingga tidak bisa mengajukan proposal.' })
   const paErr = checkJenisPA(req.user, d.jenis)
   if (paErr) return res.status(403).json({ error: paErr })
   const dateErr = checkDate(d.tanggalPelaksanaan)
@@ -353,7 +356,7 @@ router.post('/', requireRole('pengurus'), (req, res) => {
   db.prepare(
     `insert into proposals (id, nama_kegiatan, bidang, jenis, tanggal_pelaksanaan, penanggung_jawab, deskripsi, pengusul_id)
      values (?,?,?,?,?,?,?,?)`,
-  ).run(id, d.namaKegiatan, d.bidang, d.jenis, d.tanggalPelaksanaan, d.penanggungJawab, d.deskripsi, req.user.id)
+  ).run(id, d.namaKegiatan, bidang, d.jenis, d.tanggalPelaksanaan, d.penanggungJawab, d.deskripsi, req.user.id)
   addEvent(id, req.user, 'dibuat')
   res.status(201).json(toProposal(find(id), req.user))
 })
@@ -374,10 +377,9 @@ router.patch('/:id', requireRole('pengurus'), (req, res) => {
     if (dateErr) return res.status(400).json({ error: dateErr })
   }
   db.prepare(
-    `update proposals set nama_kegiatan = ?, bidang = ?, jenis = ?, tanggal_pelaksanaan = ?, penanggung_jawab = ?, deskripsi = ?, updated_at = ? where id = ?`,
+    `update proposals set nama_kegiatan = ?, jenis = ?, tanggal_pelaksanaan = ?, penanggung_jawab = ?, deskripsi = ?, updated_at = ? where id = ?`,
   ).run(
     d.namaKegiatan ?? p.nama_kegiatan,
-    d.bidang ?? p.bidang,
     jenisBaru,
     d.tanggalPelaksanaan ?? p.tanggal_pelaksanaan,
     d.penanggungJawab ?? p.penanggung_jawab,

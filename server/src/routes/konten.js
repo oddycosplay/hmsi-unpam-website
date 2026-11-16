@@ -19,7 +19,9 @@ const beritaOut = (r, { isi = true } = {}) => ({
   id: r.id,
   judul: r.judul,
   ringkasan: r.ringkasan,
-  ...(isi ? { isi: r.isi } : {}),
+  judulEn: r.judul_en ?? '',
+  ringkasanEn: r.ringkasan_en ?? '',
+  ...(isi ? { isi: r.isi, isiEn: r.isi_en ?? '' } : {}),
   fotoUrls: JSON.parse(r.foto || '[]').map(imageUrl),
   videoId: r.video_id ?? undefined,
   // Cover: foto pertama artikel, bila tidak ada pakai sampul album kegiatan yang terkait.
@@ -37,12 +39,17 @@ const beritaOut = (r, { isi = true } = {}) => ({
 const agendaOut = (r) => ({
   id: r.id,
   nama: r.nama,
+  namaEn: r.nama_en ?? '',
+  lokasiEn: r.lokasi_en ?? '',
+  deskripsiEn: r.deskripsi_en ?? '',
+  infoBayarEn: r.info_bayar_en ?? '',
   jenis: r.jenis,
   tanggal: r.tanggal,
   jam: r.jam ?? undefined,
   lokasi: r.lokasi,
   deskripsi: r.deskripsi,
-  pendaftaran: r.pendaftaran,
+  // Acara yang tanggalnya sudah lewat otomatis berstatus pendaftaran ditutup.
+  pendaftaran: r.tanggal < todayWIB() && r.pendaftaran !== 'ditutup' ? 'ditutup' : r.pendaftaran,
   linkDaftar: r.link_daftar ?? undefined,
   posterUrl: imageUrl(r.poster),
   kuota: r.kuota ?? undefined,
@@ -66,6 +73,10 @@ const beritaFields = {
   judul: z.string().trim().min(5, 'Judul minimal 5 huruf.').max(160),
   ringkasan: z.string().trim().max(300, 'Ringkasan maksimal 300 huruf.').default(''),
   isi: z.string().trim().min(20, 'Isi berita minimal 20 huruf.').max(20000),
+  // Versi bahasa Inggris opsional; kalau kosong, situs menampilkan teks Indonesia.
+  judulEn: z.string().trim().max(160).default(''),
+  ringkasanEn: z.string().trim().max(300).default(''),
+  isiEn: z.string().trim().max(20000).default(''),
   kategori: z.enum(['kegiatan', 'prestasi', 'pengumuman'], { error: 'Kategori tidak valid.' }),
   status: z.enum(['draf', 'terbit'], { error: 'Status harus draf atau terbit.' }),
   videoUrl: z.string().trim().max(200, 'Tautan video maksimal 200 huruf.').optional(),
@@ -150,6 +161,10 @@ const agendaFields = {
     .transform((v) => v || null),
   lokasi: z.string().trim().max(150).default(''),
   deskripsi: z.string().trim().max(2000).default(''),
+  namaEn: z.string().trim().max(150).default(''),
+  lokasiEn: z.string().trim().max(150).default(''),
+  deskripsiEn: z.string().trim().max(2000).default(''),
+  infoBayarEn: z.string().trim().max(2000).default(''),
   pendaftaran: z.enum(['direncanakan', 'segera', 'dibuka', 'ditutup'], { error: 'Status pendaftaran tidak valid.' }),
   linkDaftar: z
     .union([httpUrl, z.literal('')])
@@ -293,6 +308,12 @@ publik.get('/agenda', (req, res) => {
   res.json(rows.map(agendaOut))
 })
 
+publik.get('/agenda/:id', (req, res) => {
+  const r = db.prepare(`${AGENDA} where a.id = ? and a.status = 'terbit'`).get(req.params.id)
+  if (!r) return res.status(404).json({ error: 'Agenda tidak ditemukan.' })
+  res.json(agendaOut(r))
+})
+
 const daftarLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
@@ -377,8 +398,8 @@ kelola.post('/berita', (req, res) => {
   const id = randomUUID()
   const t = now()
   db.prepare(
-    `insert into berita (id, judul, ringkasan, isi, kategori, status, penulis_id, terbit_at, video_id, tanggal, lokasi) values (?,?,?,?,?,?,?,?,?,?,?)`,
-  ).run(id, d.judul, d.ringkasan, d.isi, d.kategori, d.status, req.user.id, d.status === 'terbit' ? t : null, videoId, d.tanggal, d.lokasi)
+    `insert into berita (id, judul, ringkasan, isi, kategori, status, penulis_id, terbit_at, video_id, tanggal, lokasi, judul_en, ringkasan_en, isi_en) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  ).run(id, d.judul, d.ringkasan, d.isi, d.kategori, d.status, req.user.id, d.status === 'terbit' ? t : null, videoId, d.tanggal, d.lokasi, d.judulEn, d.ringkasanEn, d.isiEn)
   res.status(201).json(beritaOut(db.prepare(`${BERITA} where b.id = ?`).get(id)))
 })
 
@@ -402,8 +423,8 @@ kelola.patch('/berita/:id', (req, res) => {
     if (parsed.data.videoUrl && !videoId) return res.status(400).json({ error: 'Tautan video YouTube tidak valid.' })
   }
   db.prepare(
-    `update berita set judul = ?, ringkasan = ?, isi = ?, kategori = ?, status = ?, terbit_at = ?, updated_at = ?, video_id = ?, tanggal = ?, lokasi = ? where id = ?`,
-  ).run(d.judul, d.ringkasan, d.isi, d.kategori, d.status, terbitAt, t, videoId, d.tanggal ?? null, d.lokasi ?? null, cur.id)
+    `update berita set judul = ?, ringkasan = ?, isi = ?, kategori = ?, status = ?, terbit_at = ?, updated_at = ?, video_id = ?, tanggal = ?, lokasi = ?, judul_en = ?, ringkasan_en = ?, isi_en = ? where id = ?`,
+  ).run(d.judul, d.ringkasan, d.isi, d.kategori, d.status, terbitAt, t, videoId, d.tanggal ?? null, d.lokasi ?? null, d.judulEn ?? cur.judul_en ?? '', d.ringkasanEn ?? cur.ringkasan_en ?? '', d.isiEn ?? cur.isi_en ?? '', cur.id)
   res.json(beritaOut(db.prepare(`${BERITA} where b.id = ?`).get(cur.id)))
 })
 
@@ -425,9 +446,9 @@ kelola.post('/agenda', (req, res) => {
   if (salah) return res.status(400).json({ error: salah })
   const id = randomUUID()
   db.prepare(
-    `insert into agenda (id, nama, jenis, tanggal, jam, lokasi, deskripsi, pendaftaran, link_daftar, kuota, biaya, info_bayar, label_bakat, status, penulis_id)
-     values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-  ).run(id, d.nama, d.jenis, d.tanggal, d.jam, d.lokasi, d.deskripsi, d.pendaftaran, d.linkDaftar, d.kuota, d.biaya, d.infoBayar, d.labelBakat ?? null, d.status, req.user.id)
+    `insert into agenda (id, nama, jenis, tanggal, jam, lokasi, deskripsi, pendaftaran, link_daftar, kuota, biaya, info_bayar, label_bakat, status, penulis_id, nama_en, lokasi_en, deskripsi_en, info_bayar_en)
+     values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  ).run(id, d.nama, d.jenis, d.tanggal, d.jam, d.lokasi, d.deskripsi, d.pendaftaran, d.linkDaftar, d.kuota, d.biaya, d.infoBayar, d.labelBakat ?? null, d.status, req.user.id, d.namaEn, d.lokasiEn, d.deskripsiEn, d.infoBayarEn)
   res.status(201).json(agendaOut(db.prepare(`${AGENDA} where a.id = ?`).get(id)))
 })
 
@@ -456,8 +477,8 @@ kelola.patch('/agenda/:id', (req, res) => {
   const salah = cekBayar(d)
   if (salah) return res.status(400).json({ error: salah })
   db.prepare(
-    `update agenda set nama = ?, jenis = ?, tanggal = ?, jam = ?, lokasi = ?, deskripsi = ?, pendaftaran = ?, link_daftar = ?, kuota = ?, biaya = ?, info_bayar = ?, label_bakat = ?, status = ?, updated_at = ? where id = ?`,
-  ).run(d.nama, d.jenis, d.tanggal, d.jam, d.lokasi, d.deskripsi, d.pendaftaran, d.linkDaftar, d.kuota, d.biaya, d.infoBayar, d.labelBakat ?? null, d.status, now(), cur.id)
+    `update agenda set nama = ?, jenis = ?, tanggal = ?, jam = ?, lokasi = ?, deskripsi = ?, pendaftaran = ?, link_daftar = ?, kuota = ?, biaya = ?, info_bayar = ?, label_bakat = ?, status = ?, updated_at = ?, nama_en = ?, lokasi_en = ?, deskripsi_en = ?, info_bayar_en = ? where id = ?`,
+  ).run(d.nama, d.jenis, d.tanggal, d.jam, d.lokasi, d.deskripsi, d.pendaftaran, d.linkDaftar, d.kuota, d.biaya, d.infoBayar, d.labelBakat ?? null, d.status, now(), d.namaEn ?? cur.nama_en ?? '', d.lokasiEn ?? cur.lokasi_en ?? '', d.deskripsiEn ?? cur.deskripsi_en ?? '', d.infoBayarEn ?? cur.info_bayar_en ?? '', cur.id)
   res.json(agendaOut(db.prepare(`${AGENDA} where a.id = ?`).get(cur.id)))
 })
 

@@ -1,9 +1,10 @@
 import cookieParser from 'cookie-parser'
+import { z } from 'zod'
 import express from 'express'
 import helmet from 'helmet'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { loadUser } from './auth.js'
+import { auditMutasi, loadUser } from './auth.js'
 import { config } from './config.js'
 import { ensureAdmin } from './db.js'
 import adminRoutes from './routes/admin.js'
@@ -26,11 +27,16 @@ import dokumenRoutes from './routes/dokumen.js'
 import { kelola as kelolaProker, pantau as pantauProker, publik as publikProker } from './routes/proker.js'
 import notulensiRoutes from './routes/notulensi.js'
 import { kelolaFitur, publikFitur } from './routes/fitur.js'
+import { kendalaRouter } from './routes/kendala.js'
 import { dashboardKetum } from './routes/dashboardKetum.js'
 import { logSesi } from './routes/logSesi.js'
+import { kelolaTambahan, publikTambahan } from './routes/tambahan.js'
 import { todoRouter } from './routes/todo.js'
 
 ensureAdmin()
+
+// Pesan bawaan zod (mis. field tidak dikenal) dalam bahasa Indonesia.
+z.config(z.locales.id())
 
 const app = express()
 app.disable('x-powered-by')
@@ -39,12 +45,15 @@ app.use(helmet({ contentSecurityPolicy: false }))
 app.use(express.json({ limit: '100kb' }))
 app.use(cookieParser())
 app.use(loadUser)
+app.use(auditMutasi)
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }))
 app.use('/api/auth/google', googleRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/admin', adminRoutes)
 app.use('/api/super', logSesi)
+app.use('/api/kelola', kelolaTambahan)
+app.use('/api', publikTambahan)
 app.use('/api/proposals', proposalRoutes)
 app.use('/api/berita-acara', beritaAcaraRoutes)
 app.use('/api/dokumen', dokumenRoutes)
@@ -52,6 +61,7 @@ app.use('/api/proker-pantau', pantauProker)
 app.use('/api/notulensi', notulensiRoutes)
 // Rute laporan dipasang lebih dulu agar pemeriksaan pengurus di router berikutnya tidak menolak Pembina dan Kaprodi.
 app.use('/api/kelola', kelolaFitur)
+app.use('/api/kendala', kendalaRouter)
 app.use('/api/kelola', dashboardKetum)
 app.use('/api/kelola', todoRouter)
 app.use('/api/kelola', kelola)

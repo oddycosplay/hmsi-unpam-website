@@ -160,7 +160,7 @@ export function AnimatedSelectHeadline({
   React.useEffect(() => () => run.current?.stop(), []);
 
   const handle =
-    "absolute size-[9px] rounded-[2px] border-[1.5px] bg-white dark:bg-[#1c1c1e]";
+    "absolute size-[9px] rounded-[2px] border-[1.5px] bg-surface dark:bg-[#1c1c1e]";
 
   return (
     <div className={cn("text-center", className)}>

@@ -154,7 +154,16 @@ publik.get('/prestasi', (_req, res) => {
 kelola.get('/prestasi', (_req, res) => {
   res.json(db.prepare('select * from prestasi order by tahun desc, updated_at desc').all().map(prestasiOut))
 })
-kelola.post('/prestasi', (req, res) => {
+// Kepala bidang dan wakil sekretaris bidang hanya melihat prestasi; yang mengubah Sekum, Bendahara, Ketua Umum, dan admin.
+const hanyaLihatPrestasi = (req, res, next) => {
+  const u = req.user
+  if (u.role === 'pengurus' && !['sekum', 'bendahara', 'ketum'].includes(u.jabatan ?? '')) {
+    return res.status(403).json({ error: 'Kepala bidang dan wakil sekretaris bidang hanya dapat melihat prestasi.' })
+  }
+  next()
+}
+
+kelola.post('/prestasi', hanyaLihatPrestasi, (req, res) => {
   const parsed = z.object({ ...prestasiFields, peringkat: prestasiFields.peringkat.default(''), siapa: prestasiFields.siapa.default(''), status: prestasiFields.status.default('draf') }).safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
@@ -162,7 +171,7 @@ kelola.post('/prestasi', (req, res) => {
   db.prepare('insert into prestasi (id, jenis, tahun, peringkat, judul, siapa, link, status, tingkat, bentuk, kategori, penyelenggara, tanggal) values (?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id, d.jenis, d.tahun, d.peringkat, d.judul, d.siapa, d.link, d.status, d.tingkat ?? null, d.bentuk ?? null, d.kategori ?? null, d.penyelenggara ?? '', d.tanggal ?? null)
   res.status(201).json(prestasiOut(db.prepare('select * from prestasi where id = ?').get(id)))
 })
-kelola.patch('/prestasi/:id', (req, res) => {
+kelola.patch('/prestasi/:id', hanyaLihatPrestasi, (req, res) => {
   const cur = db.prepare('select * from prestasi where id = ?').get(req.params.id)
   if (!cur) return res.status(404).json({ error: 'Prestasi tidak ditemukan.' })
   const body = req.body ?? {}
@@ -176,7 +185,7 @@ kelola.patch('/prestasi/:id', (req, res) => {
   )
   res.json(prestasiOut(db.prepare('select * from prestasi where id = ?').get(cur.id)))
 })
-kelola.delete('/prestasi/:id', (req, res) => {
+kelola.delete('/prestasi/:id', hanyaLihatPrestasi, (req, res) => {
   const r = db.prepare('delete from prestasi where id = ?').run(req.params.id)
   if (!r.changes) return res.status(404).json({ error: 'Prestasi tidak ditemukan.' })
   res.status(204).end()

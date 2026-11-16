@@ -219,7 +219,7 @@ export function MotionLayerScroller({
         />
         <motion.div className="absolute inset-0 hidden dark:block" style={{ opacity: starFade }}>
           {STARS.map(([x, y, s, o], i) => (
-            <span key={i} className="absolute rounded-full bg-white" style={{ left: `${x}%`, top: `${y}%`, width: s, height: s, opacity: o }} />
+            <span key={i} className="absolute rounded-full bg-surface" style={{ left: `${x}%`, top: `${y}%`, width: s, height: s, opacity: o }} />
           ))}
         </motion.div>
         {showGrid ? <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,.05)_1px,transparent_1px)] bg-[size:48px_48px] dark:bg-[linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)]" /> : null}
@@ -232,8 +232,8 @@ export function MotionLayerScroller({
         {layers == null ? (
           <>
             <motion.div className="absolute left-[10%] top-[40%] dark:hidden" style={{ x: cloudX }}>
-              <div className="h-6 w-28 rounded-full bg-white/80 blur-[1px]" />
-              <div className="-mt-9 ml-8 h-8 w-16 rounded-full bg-white/80 blur-[1px]" />
+              <div className="h-6 w-28 rounded-full bg-surface/80 blur-[1px]" />
+              <div className="-mt-9 ml-8 h-8 w-16 rounded-full bg-surface/80 blur-[1px]" />
             </motion.div>
             {RIDGES.map((_, i) => (
               <Ridge key={i} p={p} i={i} travel={travel} horizontal={horizontal} />
@@ -280,7 +280,7 @@ export function MotionLayerScroller({
 
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute rounded-full bg-black/10 dark:bg-white/15 ${horizontal ? "bottom-3 left-1/2 h-1 w-16 -ml-8" : "right-3 top-1/2 -mt-8 h-16 w-1"}`}
+        className={`pointer-events-none absolute rounded-full bg-black/10 dark:bg-surface/15 ${horizontal ? "bottom-3 left-1/2 h-1 w-16 -ml-8" : "right-3 top-1/2 -mt-8 h-16 w-1"}`}
       >
         <motion.div
           className="h-full w-full rounded-full bg-[#1d1d1f]/70 dark:bg-[#f5f5f7]/80"
@@ -290,7 +290,7 @@ export function MotionLayerScroller({
       {hint ? (
         <motion.p
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-4 left-1/2 m-0 whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-[12px] font-medium text-[#1d1d1f] shadow-[0_6px_16px_-8px_rgba(0,0,0,.35)] backdrop-blur dark:bg-[#2c2c2e]/90 dark:text-[#f5f5f7]"
+          className="pointer-events-none absolute bottom-4 left-1/2 m-0 whitespace-nowrap rounded-full bg-surface/90 px-3 py-1 text-[12px] font-medium text-[#1d1d1f] shadow-[0_6px_16px_-8px_rgba(0,0,0,.35)] backdrop-blur dark:bg-[#2c2c2e]/90 dark:text-[#f5f5f7]"
           style={{ opacity: hintFade, x: "-50%" }}
         >
           {hint}

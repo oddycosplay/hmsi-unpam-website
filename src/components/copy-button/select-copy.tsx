@@ -195,7 +195,7 @@ function CopyField({
             "relative flex h-9 flex-none items-center gap-1.5 overflow-hidden rounded-[10px] px-3 text-[13px] font-semibold shadow-[0_0_0_1px_rgba(0,0,0,.08)] outline-none transition-colors duration-200 dark:shadow-[0_0_0_1px_rgba(255,255,255,.1)]",
             copied
               ? "bg-[#1d1d1f] text-white dark:bg-[#f5f5f7] dark:text-[#1d1d1f]"
-              : "bg-white text-[#1d1d1f] dark:bg-[#3a3a3c] dark:text-[#f5f5f7]",
+              : "bg-surface text-[#1d1d1f] dark:bg-[#3a3a3c] dark:text-[#f5f5f7]",
             FOCUS,
           )}
         >
@@ -254,7 +254,7 @@ export function SelectCopy({ fields = DEFAULT_FIELDS, onCopy, autoplay = false, 
       onPointerDown={() => setTouched(true)}
       onKeyDown={() => setTouched(true)}
       className={cn(
-        "flex w-[440px] max-w-full flex-col gap-5 rounded-[28px] bg-white p-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] sm:p-6 dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.8)]",
+        "flex w-[440px] max-w-full flex-col gap-5 rounded-[28px] bg-surface p-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] sm:p-6 dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.8)]",
         className,
       )}
     >

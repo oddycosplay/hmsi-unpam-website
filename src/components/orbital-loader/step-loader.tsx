@@ -155,7 +155,7 @@ export function StepLoader({
   return (
     <div
       ref={root}
-      className={`relative flex h-[420px] w-[440px] max-w-full flex-col items-center justify-center overflow-hidden rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)] ${className}`}
+      className={`relative flex h-[420px] w-[440px] max-w-full flex-col items-center justify-center overflow-hidden rounded-[28px] bg-surface p-6 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)] ${className}`}
       onPointerDown={() => {
         touched.current = true;
       }}

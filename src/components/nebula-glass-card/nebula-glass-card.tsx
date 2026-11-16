@@ -205,7 +205,7 @@ export function NebulaGlassCard({
         >
           {/* Glass */}
           <div
-            className="absolute inset-0 rounded-[24px] bg-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_0_0_1px_rgba(0,0,0,.05),0_30px_60px_-30px_rgba(40,20,80,.55)] backdrop-blur-2xl dark:bg-[#1c1c1e]/60 dark:shadow-[inset_0_1px_0_rgba(255,255,255,.12),0_0_0_1px_rgba(255,255,255,.08),0_30px_60px_-30px_rgba(0,0,0,.9)]"
+            className="absolute inset-0 rounded-[24px] bg-surface/60 shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_0_0_1px_rgba(0,0,0,.05),0_30px_60px_-30px_rgba(40,20,80,.55)] backdrop-blur-2xl dark:bg-[#1c1c1e]/60 dark:shadow-[inset_0_1px_0_rgba(255,255,255,.12),0_0_0_1px_rgba(255,255,255,.08),0_30px_60px_-30px_rgba(0,0,0,.9)]"
             aria-hidden="true"
           />
           {/* Rim light */}
@@ -231,7 +231,7 @@ export function NebulaGlassCard({
             {children ?? (
               <>
                 <motion.div style={{ z: 40 }} className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-2.5 py-1 text-[12px] font-semibold shadow-[0_0_0_1px_rgba(0,0,0,.05)] dark:bg-white/10 dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-surface/70 px-2.5 py-1 text-[12px] font-semibold shadow-[0_0_0_1px_rgba(0,0,0,.05)] dark:bg-surface/10 dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)]">
                     <span style={{ color: hues[0] }}>
                       <Spark />
                     </span>

@@ -4,7 +4,7 @@ import type { Role } from '../../lib/types'
 
 export function RequireAuth() {
   const { user, loading } = useAuth()
-  if (loading) return <p className="p-10 text-muted">Memuat...</p>
+  if (loading) return <p className="p-10 text-fg-muted">Memuat...</p>
   if (!user || user.status !== 'approved' || !user.role) return <Navigate to="/masuk" replace />
   return <Outlet />
 }
@@ -13,7 +13,7 @@ export function RequireRole({ role }: { role: Role | Role[] }) {
   const { user } = useAuth()
   const boleh = Array.isArray(role) ? role : [role]
   // Super admin ikut semua halaman yang diizinkan untuk admin.
-  const cocok = !!user?.role && (boleh.includes(user.role) || (user.role === 'super_admin' && boleh.includes('admin')))
+  const cocok = !!user?.role && (boleh.includes(user.role) || (user.role === 'super_admin' && (boleh.includes('admin') || boleh.includes('pengurus'))))
   if (!cocok) return <Navigate to="/dashboard" replace />
   return <Outlet />
 }

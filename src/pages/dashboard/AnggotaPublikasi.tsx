@@ -1,3 +1,4 @@
+import { useBahasa } from '../../lib/bahasa'
 import { useState, type FormEvent } from 'react'
 import { ErrorBox, Field } from '../../components/auth/ui'
 import { Card, PageTitle } from '../../components/dashboard/bits'
@@ -15,6 +16,7 @@ interface PublikasiSaya {
 
 // Anggota HMSI mengajukan publikasi sebagai draf. HUMINKOM atau super admin yang menerbitkan.
 export default function AnggotaPublikasi() {
+  const { t } = useBahasa()
   const [daftar, setDaftar] = useState<PublikasiSaya[] | null>(null)
   const [error, setError] = useState('')
   const [msg, setMsg] = useState('')
@@ -53,40 +55,40 @@ export default function AnggotaPublikasi() {
 
   return (
     <>
-      <PageTitle title="Publikasi saya" text="Ajukan jurnal, prosiding, artikel, atau karya tulis. Pengajuan tersimpan sebagai draf sampai diterbitkan HUMINKOM." />
+      <PageTitle title={t("Publikasi saya")} text={t("Ajukan jurnal, prosiding, artikel, atau karya tulis. Pengajuan tersimpan sebagai draf sampai diterbitkan HUMINKOM.")} />
       {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
       {error && <ErrorBox>{error}</ErrorBox>}
       <Card className="mb-6">
         <form onSubmit={kirim} className="flex flex-col gap-4">
-          <Field id="pb-judul" label="Judul" value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
+          <Field id="pb-judul" label={t("Judul")} value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field id="pb-penulis" label="Nama penulis" value={f.penulis} onChange={(e) => setF({ ...f, penulis: e.target.value })} required />
-            <Select id="pb-jenis" label="Jenis" value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value })}>
-              <option value="jurnal">Jurnal</option>
-              <option value="prosiding">Prosiding</option>
-              <option value="artikel">Artikel</option>
-              <option value="karya_tulis">Karya tulis</option>
-              <option value="laporan">Laporan penelitian</option>
+            <Field id="pb-penulis" label={t("Nama penulis")} value={f.penulis} onChange={(e) => setF({ ...f, penulis: e.target.value })} required />
+            <Select id="pb-jenis" label={t("Jenis")} value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value })}>
+              <option value="jurnal">{t("Jurnal")}</option>
+              <option value="prosiding">{t("Prosiding")}</option>
+              <option value="artikel">{t("Artikel")}</option>
+              <option value="karya_tulis">{t("Karya tulis")}</option>
+              <option value="laporan">{t("Laporan penelitian")}</option>
             </Select>
-            <Field id="pb-tahun" type="number" label="Tahun" value={f.tahun} onChange={(e) => setF({ ...f, tahun: e.target.value })} required />
+            <Field id="pb-tahun" type="number" label={t("Tahun")} value={f.tahun} onChange={(e) => setF({ ...f, tahun: e.target.value })} required />
           </div>
-          <Textarea id="pb-abstrak" label="Abstrak" rows={4} value={f.abstrak} onChange={(e) => setF({ ...f, abstrak: e.target.value })} required />
-          <Field id="pb-kunci" label="Kata kunci (pisahkan dengan koma)" value={f.kataKunci} onChange={(e) => setF({ ...f, kataKunci: e.target.value })} />
-          <Field id="pb-tautan" label="Tautan (opsional)" value={f.tautan} onChange={(e) => setF({ ...f, tautan: e.target.value })} />
+          <Textarea id="pb-abstrak" label={t("Abstrak")} rows={4} value={f.abstrak} onChange={(e) => setF({ ...f, abstrak: e.target.value })} required />
+          <Field id="pb-kunci" label={t("Kata kunci (pisahkan dengan koma)")} value={f.kataKunci} onChange={(e) => setF({ ...f, kataKunci: e.target.value })} />
+          <Field id="pb-tautan" label={t("Tautan (opsional)")} value={f.tautan} onChange={(e) => setF({ ...f, tautan: e.target.value })} />
           <button type="submit" disabled={busy} className="min-h-12 w-fit cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white disabled:opacity-60">
             Ajukan publikasi
           </button>
         </form>
       </Card>
       <Card>
-        <h2 className="mb-3 text-lg font-bold">Pengajuan saya</h2>
+        <h2 className="mb-3 text-lg font-bold">{t("Pengajuan saya")}</h2>
         {!daftar?.length ? (
-          <p className="py-2 text-muted">Belum ada pengajuan.</p>
+          <p className="py-2 text-fg-muted">{t("Belum ada pengajuan.")}</p>
         ) : (
           daftar.map((p) => (
             <div key={p.id} className="flex flex-wrap items-center gap-3 border-b border-[#f1f2f5] py-3 text-sm last:border-0">
               <span className="flex-1 font-bold">{p.judul}</span>
-              <span className="text-muted">{p.tahun}</span>
+              <span className="text-fg-muted">{p.tahun}</span>
               <span className="font-semibold">{p.status === 'terbit' ? 'Diterbitkan' : 'Draf'}</span>
             </div>
           ))

@@ -31,7 +31,7 @@ export default function LupaPassword() {
             Buka tautan (mode pengembangan)
           </a>
         )}
-        <p className="text-center text-sm text-muted">
+        <p className="text-center text-sm text-fg-muted">
           Tidak menerima email?{' '}
           <button type="button" onClick={() => setSent(false)} className="cursor-pointer border-0 bg-transparent p-0 font-bold text-brand-blue">
             Coba email lain

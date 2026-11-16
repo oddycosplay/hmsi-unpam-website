@@ -119,7 +119,7 @@ export function CommitGraphRoadmap({ commits = COMMITS, branches = BRANCHES, def
       onPointerDown={() => {
         touched.current = true;
       }}
-      className={`w-full max-w-[560px] rounded-[28px] bg-white p-5 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] [--surface:#ffffff] sm:p-6 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] dark:[--surface:#1c1c1e] ${className}`}
+      className={`w-full max-w-[560px] rounded-[28px] bg-surface p-5 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] [--surface:#ffffff] sm:p-6 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] dark:[--surface:#1c1c1e] ${className}`}
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h3 className="m-0 font-mono text-[14px] font-semibold">

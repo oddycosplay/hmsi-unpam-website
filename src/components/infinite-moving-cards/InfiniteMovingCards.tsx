@@ -75,7 +75,7 @@ function Stars({ n }: { n: number }) {
 function DefaultCard({ item, index }: { item: InfiniteMovingCardItem; index: number }) {
   const tone = TONES[index % TONES.length];
   return (
-    <article className="flex h-full w-full flex-col overflow-hidden rounded-[22px] bg-white text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]">
+    <article className="flex h-full w-full flex-col overflow-hidden rounded-[22px] bg-surface text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]">
       {item.image ? (
         // eslint-disable-next-line @next/next/no-img-element -- consumer-supplied image of any origin
         <img src={item.image} alt={item.title ?? ""} className="h-32 w-full object-cover" draggable={false} />

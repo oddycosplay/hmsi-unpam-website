@@ -287,7 +287,7 @@ export function ElasticTabs({ tabs = DEFAULT_TABS, label = "Dashboard", onChange
   return (
     <div
       ref={root}
-      className={`w-[480px] max-w-full rounded-[28px] bg-white p-4 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] sm:p-5 dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)] ${className}`}
+      className={`w-[480px] max-w-full rounded-[28px] bg-surface p-4 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] sm:p-5 dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)] ${className}`}
       onPointerDownCapture={() => {
         touched.current = true;
       }}

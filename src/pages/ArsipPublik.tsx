@@ -19,7 +19,7 @@ interface ArsipPublikItem {
   publikasiJudul?: string
 }
 
-const input = 'h-12 rounded-[10px] border border-[#9aa1b0] bg-white px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
+const input = 'h-12 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
 
 export default function ArsipPublik() {
   const { data, loading, error } = useApi<ArsipPublikItem[]>('/arsip')
@@ -55,12 +55,12 @@ export default function ArsipPublik() {
             REKAM JEJAK KEGIATAN
           </span>
           <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight">Arsip Kegiatan HMSI</h1>
-          <p className="mt-2 text-muted">
+          <p className="mt-2 text-fg-muted">
             Dokumentasi ringkasan kegiatan HMSI yang telah terlaksana beserta capaian peserta dan luarannya, terbuka untuk mahasiswa dan publik.
           </p>
         </div>
 
-        <div className="mt-8 grid gap-3 rounded-2xl border border-line bg-white p-5 sm:grid-cols-3">
+        <div className="mt-8 grid gap-3 rounded-2xl border border-edge bg-surface p-5 sm:grid-cols-3">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ap-q" className="text-[13px] font-bold">
               Cari kegiatan atau luaran
@@ -103,12 +103,12 @@ export default function ArsipPublik() {
         </div>
 
         {loading ? (
-          <p className="mt-8 text-muted">Memuat arsip kegiatan...</p>
+          <p className="mt-8 text-fg-muted">Memuat arsip kegiatan...</p>
         ) : error ? (
           <p className="mt-8 rounded-xl bg-[#fdecef] p-4 text-sm font-semibold text-[#a3162b]">{error}</p>
         ) : tersaring.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-line bg-white p-8 text-center">
-            <p className="font-semibold text-muted">
+          <div className="mt-8 rounded-2xl border border-edge bg-surface p-8 text-center">
+            <p className="font-semibold text-fg-muted">
               {(data ?? []).length === 0 ? 'Belum ada arsip kegiatan yang dipublikasikan.' : 'Tidak ada kegiatan yang cocok dengan saringan.'}
             </p>
             {(q || bidang || periode) && (
@@ -119,7 +119,7 @@ export default function ArsipPublik() {
                   setBidang('')
                   setPeriode('')
                 }}
-                className="mt-4 min-h-11 cursor-pointer rounded-xl border border-line bg-soft px-5 text-sm font-bold"
+                className="mt-4 min-h-11 cursor-pointer rounded-xl border border-edge bg-subtle px-5 text-sm font-bold"
               >
                 Reset saringan
               </button>
@@ -127,26 +127,26 @@ export default function ArsipPublik() {
           </div>
         ) : (
           <>
-            <p className="mt-6 text-sm text-muted" role="status">
+            <p className="mt-6 text-sm text-fg-muted" role="status">
               Menampilkan {tersaring.length} kegiatan terlaksana
             </p>
             <div className="mt-4 grid gap-5 md:grid-cols-2">
               {tersaring.map((k) => (
-                <article key={k.id} className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-white p-6">
+                <article key={k.id} className="flex flex-col justify-between gap-4 rounded-2xl border border-edge bg-surface p-6">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
                       <span className="rounded-full bg-[#e8eefb] px-3 py-1 text-brand-blue">{k.bidang}</span>
-                      {k.periode && <span className="rounded-full bg-soft px-3 py-1 text-muted">Periode {k.periode}</span>}
-                      <span className="text-muted">{fmtTanggal(k.tanggal)}</span>
+                      {k.periode && <span className="rounded-full bg-subtle px-3 py-1 text-fg-muted">Periode {k.periode}</span>}
+                      <span className="text-fg-muted">{fmtTanggal(k.tanggal)}</span>
                     </div>
                     <h2 className="mt-3 font-display text-xl font-extrabold">{k.namaKegiatan}</h2>
-                    <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink/90">{k.ringkasan}</p>
+                    <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-fg/90">{k.ringkasan}</p>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-xs">
-                    <span className="font-semibold text-muted">Peserta hadir: {k.jumlahPeserta} orang</span>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-edge pt-4 text-xs">
+                    <span className="font-semibold text-fg-muted">Peserta hadir: {k.jumlahPeserta} orang</span>
                     {k.luaran !== 'tidak_ada' && (
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-lg bg-soft px-2.5 py-1 font-bold text-ink">
+                        <span className="rounded-lg bg-subtle px-2.5 py-1 font-bold text-fg">
                           {luaranLabel[k.luaran]}
                           {k.luaranJudul ? `: ${k.luaranJudul}` : ''}
                         </span>

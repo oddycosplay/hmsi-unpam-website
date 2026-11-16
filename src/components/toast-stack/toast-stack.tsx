@@ -221,7 +221,7 @@ function Toast({
         dragMomentum={false}
         onDragEnd={onDragEnd}
         style={{ x, rotate: tilt, opacity: fade, touchAction: "pan-y" }}
-        className={`relative flex h-full select-none items-center gap-3 overflow-hidden rounded-[18px] bg-white px-3.5 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_14px_32px_-20px_rgba(0,0,0,.4)] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_14px_32px_-20px_rgba(0,0,0,.9)] ${
+        className={`relative flex h-full select-none items-center gap-3 overflow-hidden rounded-[18px] bg-surface px-3.5 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_14px_32px_-20px_rgba(0,0,0,.4)] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_14px_32px_-20px_rgba(0,0,0,.9)] ${
           draggable ? "cursor-grab active:cursor-grabbing" : ""
         }`}
       >

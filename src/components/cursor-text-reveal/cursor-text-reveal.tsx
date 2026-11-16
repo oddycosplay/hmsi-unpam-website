@@ -203,7 +203,7 @@ export function CursorTextReveal({
       aria-roledescription="reveal card"
       aria-label={`${baseText} Press Space to reveal: ${contentText}`}
       className={cn(
-        "relative isolate flex min-h-[320px] w-full cursor-none touch-pan-y overflow-hidden rounded-[24px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus-visible:ring-offset-2 dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.8)] dark:focus-visible:ring-[#0a84ff] dark:focus-visible:ring-offset-black sm:min-h-[380px]",
+        "relative isolate flex min-h-[320px] w-full cursor-none touch-pan-y overflow-hidden rounded-[24px] bg-surface shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus-visible:ring-offset-2 dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.8)] dark:focus-visible:ring-[#0a84ff] dark:focus-visible:ring-offset-black sm:min-h-[380px]",
         alignClass[align],
         containerClassName,
       )}

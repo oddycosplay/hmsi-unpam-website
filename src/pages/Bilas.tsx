@@ -29,12 +29,12 @@ export default function Bilas() {
     <div className="mx-auto max-w-[1280px] px-5 py-16 md:px-10">
       <SectionHeading icon={<SendIcon size={20} />} eyebrow="BILAS" title="Sampaikan aspirasi" description="Kritik, saran, atau pertanyaan untuk HMSI. Pengurus membaca semua aspirasi. Hanya yang sudah ditanggapi yang tampil di halaman ini." />
       <div className="grid items-start gap-8 lg:grid-cols-2">
-        <section aria-labelledby="bilas-form" className="rounded-[20px] border border-line bg-white p-6">
+        <section aria-labelledby="bilas-form" className="rounded-[20px] border border-edge bg-surface p-6">
           <h2 id="bilas-form" className="mb-4 font-display text-xl font-extrabold">Tulis aspirasi</h2>
           {terkirim ? (
             <div role="status" className="flex flex-col gap-3">
               <p className="rounded-xl bg-[#e8f6ee] px-4 py-3 font-semibold text-[#14653a]">Aspirasi terkirim. Terima kasih sudah menyampaikan.</p>
-              <button type="button" onClick={() => setTerkirim(false)} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-white font-bold">Tulis aspirasi lain</button>
+              <button type="button" onClick={() => setTerkirim(false)} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface font-bold">Tulis aspirasi lain</button>
             </div>
           ) : (
             <form onSubmit={kirim} className="flex flex-col gap-4">
@@ -61,16 +61,16 @@ export default function Bilas() {
         <section aria-labelledby="bilas-daftar">
           <h2 id="bilas-daftar" className="mb-4 font-display text-xl font-extrabold">Aspirasi yang sudah ditanggapi</h2>
           {loading ? (
-            <p className="text-muted">Memuat...</p>
+            <p className="text-fg-muted">Memuat...</p>
           ) : !data?.length ? (
-            <p className="rounded-2xl border border-dashed border-line p-6 text-muted">Belum ada aspirasi yang ditanggapi.</p>
+            <p className="rounded-2xl border border-dashed border-edge p-6 text-fg-muted">Belum ada aspirasi yang ditanggapi.</p>
           ) : (
             <ul className="flex list-none flex-col gap-4 p-0">
               {data.map((a) => (
-                <li key={a.id} className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-5">
+                <li key={a.id} className="flex flex-col gap-2 rounded-2xl border border-edge bg-surface p-5">
                   <span className="w-fit rounded-full bg-[#e6f0ff] px-3 py-0.5 text-xs font-bold text-brand-blue">{kategoriAspirasiLabel[a.kategori]}</span>
                   <h3 className="font-bold leading-snug">{a.judul}</h3>
-                  <p className="text-sm text-muted">{a.isi}</p>
+                  <p className="text-sm text-fg-muted">{a.isi}</p>
                   <div className="rounded-xl bg-[#f3f6fb] p-3 text-sm">
                     <strong className="block text-xs uppercase tracking-wide text-brand-blue">Tanggapan HMSI</strong>
                     {a.tanggapan}

@@ -17,26 +17,26 @@ export default function Agenda() {
   const [daftar, setDaftar] = useState<AgendaItem | null>(null)
 
   return (
-    <section id="agenda" className="bg-soft">
+    <section id="agenda" className="bg-subtle">
       <div className="mx-auto max-w-[1280px] px-5 py-20 md:px-10">
         <SectionHeading eyebrow="AGENDA" title="Kegiatan yang akan datang" icon={<CalendarIcon size={20} />} />
         {loading ? (
-          <p className="text-muted">Memuat agenda...</p>
+          <p className="text-fg-muted">Memuat agenda...</p>
         ) : error ? (
           <p role="alert" className="text-[#a3162b]">{error}</p>
         ) : !data?.length ? (
-          <p className="rounded-2xl border border-dashed border-line bg-white p-8 text-muted">Belum ada kegiatan yang dijadwalkan.</p>
+          <p className="rounded-2xl border border-dashed border-edge bg-surface p-8 text-fg-muted">Belum ada kegiatan yang dijadwalkan.</p>
         ) : (
           <div className="flex flex-col gap-3">
             {data.map((a) => (
-              <div key={a.id} className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-2xl border border-line bg-white px-6 py-5">
+              <div key={a.id} className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-2xl border border-edge bg-surface px-6 py-5">
                 <div className="flex w-[72px] flex-none flex-col text-center leading-tight">
                   <span className="font-display text-3xl font-extrabold">{hari(a.tanggal)}</span>
-                  <span className="text-xs font-bold text-muted">{bulanSingkat(a.tanggal)}</span>
+                  <span className="text-xs font-bold text-fg-muted">{bulanSingkat(a.tanggal)}</span>
                 </div>
                 <div className="flex min-w-[240px] flex-1 flex-col">
                   <span className="text-lg font-bold">{a.nama}</span>
-                  <span className="text-sm text-muted">{agendaMeta(a)}</span>
+                  <span className="text-sm text-fg-muted">{agendaMeta(a)}</span>
                   {a.biaya != null && a.biaya > 0 && (
                     <span className="text-sm font-semibold">Biaya Rp {a.biaya.toLocaleString('id-ID')}</span>
                   )}

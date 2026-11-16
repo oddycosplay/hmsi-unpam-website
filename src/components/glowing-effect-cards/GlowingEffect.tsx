@@ -148,7 +148,7 @@ export function GlowingEffect({
             style={{ borderRadius, background: gradient, opacity: bloomOpacity, filter: `blur(${Math.max(0, blur)}px)` }}
             aria-hidden="true"
           />
-          <div className="absolute inset-0 bg-white dark:bg-[#1c1c1e]" style={{ borderRadius }} aria-hidden="true" />
+          <div className="absolute inset-0 bg-surface dark:bg-[#1c1c1e]" style={{ borderRadius }} aria-hidden="true" />
           <motion.div
             className="pointer-events-none absolute inset-0 z-[2]"
             style={{
@@ -164,7 +164,7 @@ export function GlowingEffect({
           />
         </>
       ) : (
-        <div className="absolute inset-0 bg-white dark:bg-[#1c1c1e]" style={{ borderRadius }} aria-hidden="true" />
+        <div className="absolute inset-0 bg-surface dark:bg-[#1c1c1e]" style={{ borderRadius }} aria-hidden="true" />
       )}
       <div
         className="relative z-[1] h-full shadow-[0_0_0_1px_rgba(0,0,0,.06),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]"

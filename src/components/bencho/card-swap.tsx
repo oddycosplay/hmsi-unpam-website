@@ -66,7 +66,7 @@ export function CardSwap({ items = DEFAULT_ITEMS, auto = false, className }: Car
           );
         })}
       </div>
-      <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted">
+      <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-fg-muted">
         <input type="checkbox" checked={running} onChange={(e) => setRunning(e.target.checked)} className="size-4" />
         Otomatis
       </label>

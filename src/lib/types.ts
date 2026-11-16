@@ -7,7 +7,7 @@ export const URUTAN_PERAN: Role[] = ['super_admin', 'admin', 'pembina', 'kaprodi
 // Admin dan super admin sama-sama punya akses admin; super admin tambahan mengatur peran akun.
 export const eAdminUser = (role?: Role | null) => role === 'admin' || role === 'super_admin'
 export const eSuperAdminUser = (role?: Role | null) => role === 'super_admin'
-export type Jabatan = 'sekum' | 'bendahara' | 'ketum' | 'wakil_kabid'
+export type Jabatan = 'sekum' | 'bendahara' | 'ketum' | 'wakil_kabid' | 'kepala_bidang' | 'anggota'
 export type AccountStatus = 'pending' | 'approved' | 'rejected'
 export type KodeBidang = 'PA' | 'PAO' | 'HUMINKOM' | 'KWH' | 'MB' | 'BPH'
 
@@ -57,6 +57,8 @@ export const jabatanLabel: Record<Jabatan, string> = {
   bendahara: 'Bendahara',
   ketum: 'Ketua Umum',
   wakil_kabid: 'Wakil Sekretaris Bidang',
+  kepala_bidang: 'Kepala bidang',
+  anggota: 'Anggota',
 }
 
 export const BIDANG_BAKU: { kode: KodeBidang; nama: string; singkat: string }[] = [

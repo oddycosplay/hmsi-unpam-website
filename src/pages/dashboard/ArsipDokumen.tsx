@@ -1,3 +1,4 @@
+import { useBahasa } from '../../lib/bahasa'
 import { useEffect, useState, type FormEvent } from 'react'
 import { ErrorBox } from '../../components/auth/ui'
 import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
@@ -8,10 +9,11 @@ import { useAuth } from '../../lib/auth'
 import { fmtTanggal } from '../../lib/proposals'
 import { useApi } from '../../lib/useApi'
 
-const input = 'h-12 rounded-[10px] border border-[#9aa1b0] bg-white px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
+const input = 'h-12 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
 const kunci = (id: string | null) => id ?? 'umum'
 
 function UnggahForm({ folders, awal, onClose, onDone }: { folders: Folder[]; awal: string; onClose: () => void; onDone: (folder: string) => void }) {
+  const { t } = useBahasa()
   const [folder, setFolder] = useState(awal)
   const [jenis, setJenis] = useState<JenisDokumen>('pendukung')
   const [akses, setAkses] = useState<AksesDokumen>('internal')
@@ -42,31 +44,31 @@ function UnggahForm({ folders, awal, onClose, onDone }: { folders: Folder[]; awa
   }
 
   return (
-    <Modal title="Unggah dokumen" onClose={onClose}>
+    <Modal title={t("Unggah dokumen")} onClose={onClose}>
       <form onSubmit={unggah} className="flex flex-col gap-4">
         {error && <ErrorBox>{error}</ErrorBox>}
-        <Select id="u-folder" label="Kegiatan" value={folder} onChange={(e) => setFolder(e.target.value)}>
+        <Select id="u-folder" label={t("Kegiatan")} value={folder} onChange={(e) => setFolder(e.target.value)}>
           {folders.map((f) => (
             <option key={kunci(f.proposalId)} value={kunci(f.proposalId)}>
               {f.nama}
             </option>
           ))}
         </Select>
-        <Select id="u-jenis" label="Jenis dokumen" value={jenis} onChange={(e) => setJenis(e.target.value as JenisDokumen)}>
+        <Select id="u-jenis" label={t("Jenis dokumen")} value={jenis} onChange={(e) => setJenis(e.target.value as JenisDokumen)}>
           {(Object.keys(jenisDokumenLabel) as JenisDokumen[]).map((k) => (
             <option key={k} value={k}>
               {jenisDokumenLabel[k]}
             </option>
           ))}
         </Select>
-        <Select id="u-akses" label="Akses" value={akses} onChange={(e) => setAkses(e.target.value as AksesDokumen)}>
-          <option value="internal">Internal: pengusul dan sebidang, Pembina, Kaprodi</option>
-          <option value="pengurus">Pengurus: seluruh pengurus, Pembina, Kaprodi</option>
+        <Select id="u-akses" label={t("Akses")} value={akses} onChange={(e) => setAkses(e.target.value as AksesDokumen)}>
+          <option value="internal">{t("Internal: pengusul dan sebidang, Pembina, Kaprodi")}</option>
+          <option value="pengurus">{t("Pengurus: seluruh pengurus, Pembina, Kaprodi")}</option>
         </Select>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="u-file" className="text-[13px] font-bold">Berkas</label>
+          <label htmlFor="u-file" className="text-[13px] font-bold">{t("Berkas")}</label>
           <input id="u-file" type="file" accept=".pdf,.docx,application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-sm" />
-          <span className="text-xs text-muted">PDF atau DOCX, maksimal 10 MB.</span>
+          <span className="text-xs text-fg-muted">{t("PDF atau DOCX, maksimal 10 MB.")}</span>
         </div>
         <button type="submit" disabled={busy} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white disabled:opacity-60">
           {busy ? 'Mengunggah...' : 'Unggah'}
@@ -77,6 +79,7 @@ function UnggahForm({ folders, awal, onClose, onDone }: { folders: Folder[]; awa
 }
 
 export default function ArsipDokumen() {
+  const { t } = useBahasa()
   const { user } = useAuth()
   const folderApi = useApi<Folder[]>('/dokumen/folder')
   const [pilih, setPilih] = useState('umum')
@@ -124,7 +127,7 @@ export default function ArsipDokumen() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageTitle title="Arsip Dokumen" text="Proposal, laporan, dan dokumen pendukung yang dikelompokkan per kegiatan." />
+        <PageTitle title={t("Arsip Dokumen")} text={t("Proposal, laporan, dan dokumen pendukung yang dikelompokkan per kegiatan.")} />
         {pengurus && (
           <button type="button" onClick={() => setBuka(true)} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
             Unggah dokumen
@@ -134,11 +137,11 @@ export default function ArsipDokumen() {
       {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <Card className="lg:w-72 lg:shrink-0">
-          <h2 className="mb-2 text-lg font-bold">Kegiatan</h2>
+          <h2 className="mb-2 text-lg font-bold">{t("Kegiatan")}</h2>
           {folderApi.loading ? (
-            <p className="text-muted">Memuat...</p>
+            <p className="text-fg-muted">{t("Memuat...")}</p>
           ) : (
-            <nav aria-label="Daftar kegiatan" className="flex flex-col gap-1">
+            <nav aria-label={t("Daftar kegiatan")} className="flex flex-col gap-1">
               {folders.map((f) => {
                 const k = kunci(f.proposalId)
                 return (
@@ -150,7 +153,7 @@ export default function ArsipDokumen() {
                     className={`flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-lg px-3 text-left text-sm ${pilih === k ? 'bg-[#e8eefb] font-bold text-[#1e3a8a]' : 'bg-transparent font-medium'}`}
                   >
                     <span>{f.nama}</span>
-                    <span className="text-xs text-muted tabular-nums">{f.jumlah}</span>
+                    <span className="text-xs text-fg-muted tabular-nums">{f.jumlah}</span>
                   </button>
                 )
               })}
@@ -162,13 +165,13 @@ export default function ArsipDokumen() {
           <Card>
             <div className="grid gap-3 md:grid-cols-[2fr_1fr]">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="ad-q" className="text-[13px] font-bold">Cari dokumen</label>
-                <input id="ad-q" type="search" placeholder="Nama berkas" value={q} onChange={(e) => setQ(e.target.value)} className={input} />
+                <label htmlFor="ad-q" className="text-[13px] font-bold">{t("Cari dokumen")}</label>
+                <input id="ad-q" type="search" placeholder={t("Nama berkas")} value={q} onChange={(e) => setQ(e.target.value)} className={input} />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="ad-j" className="text-[13px] font-bold">Jenis dokumen</label>
+                <label htmlFor="ad-j" className="text-[13px] font-bold">{t("Jenis dokumen")}</label>
                 <select id="ad-j" value={jenis} onChange={(e) => setJenis(e.target.value as JenisDokumen | '')} className={input}>
-                  <option value="">Semua jenis</option>
+                  <option value="">{t("Semua jenis")}</option>
                   {(Object.keys(jenisDokumenLabel) as JenisDokumen[]).map((k) => (
                     <option key={k} value={k}>{jenisDokumenLabel[k]}</option>
                   ))}
@@ -180,39 +183,39 @@ export default function ArsipDokumen() {
             <h2 className="mb-3 text-lg font-bold">{aktif?.nama ?? 'Dokumen umum'}</h2>
             {error && <ErrorBox>{error}</ErrorBox>}
             {loading ? (
-              <p className="text-muted">Memuat...</p>
+              <p className="text-fg-muted">{t("Memuat...")}</p>
             ) : !rows.length ? (
-              <p className="py-4 text-muted">{dokumen.length ? 'Tidak ada dokumen yang cocok.' : 'Belum ada dokumen di folder ini.'}</p>
+              <p className="py-4 text-fg-muted">{dokumen.length ? 'Tidak ada dokumen yang cocok.' : 'Belum ada dokumen di folder ini.'}</p>
             ) : (
               <div className="relative overflow-x-auto">
                 <table className="w-full min-w-150 border-collapse text-sm">
-                  <caption className="sr-only">Dokumen pada folder terpilih</caption>
+                  <caption className="sr-only">{t("Dokumen pada folder terpilih")}</caption>
                   <thead>
-                    <tr className="bg-soft text-left text-[13px] text-muted">
-                      <th scope="col" className="p-3 font-semibold">Berkas</th>
-                      <th scope="col" className="p-3 font-semibold">Jenis</th>
-                      <th scope="col" className="p-3 font-semibold">Diunggah</th>
-                      <th scope="col" className="p-3 font-semibold">Akses</th>
-                      <th scope="col" className="p-3"><span className="sr-only">Aksi</span></th>
+                    <tr className="bg-subtle text-left text-[13px] text-fg-muted">
+                      <th scope="col" className="p-3 font-semibold">{t("Berkas")}</th>
+                      <th scope="col" className="p-3 font-semibold">{t("Jenis")}</th>
+                      <th scope="col" className="p-3 font-semibold">{t("Diunggah")}</th>
+                      <th scope="col" className="p-3 font-semibold">{t("Akses")}</th>
+                      <th scope="col" className="p-3"><span className="sr-only">{t("Aksi")}</span></th>
                     </tr>
                   </thead>
                   <tbody>
                     {rows.map((d) => (
                       <tr key={d.id} className="border-t border-[#f1f2f5]">
-                        <td className="p-3"><strong>{d.nama}</strong><br /><span className="text-xs text-muted">{d.tipe} · {ukuranLabel(d.ukuran)}</span></td>
+                        <td className="p-3"><strong>{d.nama}</strong><br /><span className="text-xs text-fg-muted">{d.tipe} · {ukuranLabel(d.ukuran)}</span></td>
                         <td className="p-3">{jenisDokumenLabel[d.jenis]}</td>
-                        <td className="whitespace-nowrap p-3">{fmtTanggal(d.createdAt)}<br /><span className="text-xs text-muted">{d.oleh}</span></td>
+                        <td className="whitespace-nowrap p-3">{fmtTanggal(d.createdAt)}<br /><span className="text-xs text-fg-muted">{d.oleh}</span></td>
                         <td className="p-3"><Chip tone={d.akses === 'internal' ? 'blue' : 'gray'}>{aksesLabel[d.akses]}</Chip></td>
                         <td className="whitespace-nowrap p-3 text-right">
-                          <a href={`/api/dokumen/${d.id}/unduh`} className="inline-flex min-h-11 items-center px-2 font-bold text-brand-blue no-underline">Unduh</a>
+                          <a href={`/api/dokumen/${d.id}/unduh`} className="inline-flex min-h-11 items-center px-2 font-bold text-brand-blue no-underline">{t("Unduh")}</a>
                           {d.uploaderId === user?.id &&
                             (hapus === d.id ? (
                               <span className="inline-flex gap-2">
-                                <button type="button" onClick={() => hapusDok(d.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-3 font-bold text-white">Ya, hapus</button>
-                                <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-line bg-white px-3 font-bold">Batal</button>
+                                <button type="button" onClick={() => hapusDok(d.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-3 font-bold text-white">{t("Ya, hapus")}</button>
+                                <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold">{t("Batal")}</button>
                               </span>
                             ) : (
-                              <button type="button" onClick={() => setHapus(d.id)} className="min-h-11 cursor-pointer rounded-lg border border-line bg-white px-3 font-bold text-[#a3162b]">Hapus</button>
+                              <button type="button" onClick={() => setHapus(d.id)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold text-[#a3162b]">{t("Hapus")}</button>
                             ))}
                         </td>
                       </tr>
@@ -222,7 +225,7 @@ export default function ArsipDokumen() {
               </div>
             )}
           </Card>
-          <p className="max-w-3xl text-[13px] text-muted">Akses menentukan siapa yang bisa membuka berkas: Internal untuk pengusul dan sebidang, Pembina, dan Kaprodi; Pengurus untuk seluruh pengurus.</p>
+          <p className="max-w-3xl text-[13px] text-fg-muted">{t("Akses menentukan siapa yang bisa membuka berkas: Internal untuk pengusul dan sebidang, Pembina, dan Kaprodi; Pengurus untuk seluruh pengurus.")}</p>
         </div>
       </div>
       {buka && (

@@ -165,7 +165,7 @@ export function MagneticButton({
 
   const toned = solid
     ? "bg-[#1d1d1f] text-white dark:bg-[#f5f5f7] dark:text-[#1d1d1f]"
-    : "bg-white text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.1)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.14)]";
+    : "bg-surface text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.1)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.14)]";
   const reducedHover = solid
     ? "hover:bg-[#0071e3] hover:text-white dark:hover:bg-[#0071e3] dark:hover:text-white"
     : "hover:bg-[#1d1d1f] hover:text-white dark:hover:bg-[#f5f5f7] dark:hover:text-[#1d1d1f]";

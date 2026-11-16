@@ -7,13 +7,13 @@ function Kartu({ p }: { p: P }) {
   const [buka, setBuka] = useState(false)
   const panjang = p.abstrak.length > 280
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-5">
-      <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
+    <li className="flex flex-col gap-2 rounded-2xl border border-edge bg-surface p-5">
+      <div className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
         <span className="rounded-full bg-[#e8eefb] px-3 py-0.5 text-xs font-bold text-[#1e3a8a]">{p.jenisLabel}</span>
         <span>{p.tahun}</span>
       </div>
       <h2 className="text-lg font-bold leading-snug">{p.judul}</h2>
-      <p className="text-sm font-semibold text-muted">{p.penulis}</p>
+      <p className="text-sm font-semibold text-fg-muted">{p.penulis}</p>
       <p className={`whitespace-pre-line text-[15px] ${!buka && panjang ? 'line-clamp-3' : ''}`}>{p.abstrak}</p>
       {panjang && (
         <button type="button" onClick={() => setBuka(!buka)} aria-expanded={buka} className="min-h-11 w-fit cursor-pointer border-0 bg-transparent p-0 text-sm font-bold text-brand-blue">
@@ -23,11 +23,11 @@ function Kartu({ p }: { p: P }) {
       {p.kataKunci.length > 0 && (
         <ul className="flex flex-wrap gap-1.5" aria-label="Kata kunci">
           {p.kataKunci.map((k) => (
-            <li key={k} className="rounded-full bg-soft px-2.5 py-0.5 text-xs font-semibold text-muted">{k}</li>
+            <li key={k} className="rounded-full bg-subtle px-2.5 py-0.5 text-xs font-semibold text-fg-muted">{k}</li>
           ))}
         </ul>
       )}
-      {p.kegiatan && <p className="text-sm text-muted">Luaran kegiatan: <b className="text-ink">{p.kegiatan}</b></p>}
+      {p.kegiatan && <p className="text-sm text-fg-muted">Luaran kegiatan: <b className="text-fg">{p.kegiatan}</b></p>}
       {p.berkasNama && (
         <a href={`/api/publikasi/${p.id}/berkas`} download className="inline-flex min-h-11 w-fit items-center font-bold text-brand-blue">
           Unduh dokumen ({p.berkasTipe}) ↓
@@ -70,11 +70,11 @@ export default function Publikasi() {
       <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-8 flex max-w-3xl flex-wrap items-end gap-3">
         <div className="flex min-w-60 flex-[2] flex-col gap-1.5">
           <label htmlFor="pb-q" className="text-[13px] font-bold">Cari judul, penulis, atau kata kunci</label>
-          <input id="pb-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} className="h-11 rounded-[10px] border border-[#9aa1b0] bg-white px-3" />
+          <input id="pb-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} className="h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3" />
         </div>
         <div className="flex min-w-36 flex-1 flex-col gap-1.5">
           <label htmlFor="pb-jenis" className="text-[13px] font-bold">Jenis</label>
-          <select id="pb-jenis" value={jenis} onChange={(e) => setJenis(e.target.value)} className="h-11 rounded-[10px] border border-[#9aa1b0] bg-white px-3">
+          <select id="pb-jenis" value={jenis} onChange={(e) => setJenis(e.target.value)} className="h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3">
             <option value="">Semua jenis</option>
             {jenisOpsi.map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
@@ -83,7 +83,7 @@ export default function Publikasi() {
         </div>
         <div className="flex min-w-28 flex-1 flex-col gap-1.5">
           <label htmlFor="pb-tahun" className="text-[13px] font-bold">Tahun</label>
-          <select id="pb-tahun" value={tahun} onChange={(e) => setTahun(e.target.value)} className="h-11 rounded-[10px] border border-[#9aa1b0] bg-white px-3">
+          <select id="pb-tahun" value={tahun} onChange={(e) => setTahun(e.target.value)} className="h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3">
             <option value="">Semua tahun</option>
             {(data?.tahun ?? []).map((t) => (
               <option key={t} value={t}>{t}</option>
@@ -91,16 +91,16 @@ export default function Publikasi() {
           </select>
         </div>
         {menyaring && (
-          <button type="button" onClick={reset} className="min-h-11 cursor-pointer rounded-[10px] border border-line bg-white px-4 text-sm font-bold">Hapus saringan</button>
+          <button type="button" onClick={reset} className="min-h-11 cursor-pointer rounded-[10px] border border-edge bg-surface px-4 text-sm font-bold">Hapus saringan</button>
         )}
       </form>
-      <p role="status" className="mb-4 text-sm text-muted">{loading ? '' : error ? '' : `${data?.items.length ?? 0} publikasi${menyaring ? ' sesuai saringan' : ''}`}</p>
+      <p role="status" className="mb-4 text-sm text-fg-muted">{loading ? '' : error ? '' : `${data?.items.length ?? 0} publikasi${menyaring ? ' sesuai saringan' : ''}`}</p>
       {loading && !data ? (
-        <p className="text-muted">Memuat publikasi...</p>
+        <p className="text-fg-muted">Memuat publikasi...</p>
       ) : error ? (
         <p role="alert" className="text-[#a3162b]">{error}</p>
       ) : !data?.items.length ? (
-        <p className="rounded-2xl border border-dashed border-line p-8 text-muted">{menyaring ? 'Tidak ada publikasi yang cocok. Ubah kata pencarian atau hapus saringan.' : 'Belum ada publikasi yang ditampilkan.'}</p>
+        <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">{menyaring ? 'Tidak ada publikasi yang cocok. Ubah kata pencarian atau hapus saringan.' : 'Belum ada publikasi yang ditampilkan.'}</p>
       ) : (
         <ul className="flex max-w-3xl flex-col gap-4">
           {data.items.map((p) => (

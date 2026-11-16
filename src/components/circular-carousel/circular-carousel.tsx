@@ -101,7 +101,7 @@ function WheelCard({
         tabIndex={-1}
         aria-hidden="true"
         onClick={onPick}
-        className="relative flex h-full w-full flex-col justify-between rounded-[20px] bg-white p-3.5 text-left text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_18px_34px_-22px_rgba(0,0,0,.4)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_18px_34px_-22px_rgba(0,0,0,.9)]"
+        className="relative flex h-full w-full flex-col justify-between rounded-[20px] bg-surface p-3.5 text-left text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_18px_34px_-22px_rgba(0,0,0,.4)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_18px_34px_-22px_rgba(0,0,0,.9)]"
       >
         <motion.span
           className="pointer-events-none absolute inset-0 rounded-[20px]"
@@ -325,7 +325,7 @@ export function CircularCarousel({
             step(-1);
           }}
           aria-label="Previous card"
-          className="grid size-9 place-items-center rounded-full bg-white text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.06)] outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:focus-visible:ring-[#0a84ff]"
+          className="grid size-9 place-items-center rounded-full bg-surface text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.06)] outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:focus-visible:ring-[#0a84ff]"
         >
           <Chevron dir="left" />
         </motion.button>
@@ -358,7 +358,7 @@ export function CircularCarousel({
             step(1);
           }}
           aria-label="Next card"
-          className="grid size-9 place-items-center rounded-full bg-white text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.06)] outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:focus-visible:ring-[#0a84ff]"
+          className="grid size-9 place-items-center rounded-full bg-surface text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.06)] outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:focus-visible:ring-[#0a84ff]"
         >
           <Chevron dir="right" />
         </motion.button>

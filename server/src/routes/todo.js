@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { requireAuth } from '../auth.js'
 import { db } from '../db.js'
-import { BIDANG_BAKU, eSuperAdmin, normalisasiBidang } from '../akses.js'
+import { BIDANG_BAKU, eSuperAdmin, kodeBidangUser, normalisasiBidang } from '../akses.js'
 
 // To-do per bidang. Dikelola Sekretaris Umum dan Bendahara; dilihat pengurus, Ketua Umum (pemantauan), dan super admin.
 db.exec(`
@@ -30,6 +30,9 @@ const kodeBaku = (teks) => {
   return BIDANG_BAKU.some((b) => b.kode === k) ? k : null
 }
 const bolehKelola = (u) => eSuperAdmin(u.role) || (u.role === 'pengurus' && (u.jabatan === 'sekum' || u.jabatan === 'bendahara'))
+// Kepala bidang dan wakil sekretaris bidang (pengurus tanpa jabatan pimpinan) mengelola to-do bidangnya sendiri.
+const kabidBidang = (u) => (u.role === 'pengurus' && !['sekum', 'bendahara', 'ketum'].includes(u.jabatan ?? '') ? kodeBidangUser(u) : null)
+const bolehKelolaBidang = (u, kode) => bolehKelola(u) || (kabidBidang(u) !== null && kabidBidang(u) === kode)
 const tanggal = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tenggat harus berformat TTTT-BB-HH.').or(z.literal('')).nullish().transform((v) => v || null)
 const fields = {
   judul: z.string().trim().min(3, 'Judul minimal 3 huruf.').max(200),
@@ -41,25 +44,25 @@ const out = (r) => ({ id: r.id, bidang: r.bidang, judul: r.judul, pic: r.pic, te
 todoRouter.get('/todo', (req, res) => {
   const kode = kodeBaku(req.query.bidang)
   if (!kode) return res.status(400).json({ error: 'Bidang tidak dikenali.' })
-  const rows = db.prepare('select * from todo where bidang = ? order by selesai, coalesce(tenggat, "9999-99-99"), created_at').all(kode)
-  res.json({ bidang: kode, bisaKelola: bolehKelola(req.user), items: rows.map(out) })
+  const rows = db.prepare(`select * from todo where bidang = ? order by selesai, coalesce(tenggat, '9999-99-99'), created_at`).all(kode)
+  res.json({ bidang: kode, bisaKelola: bolehKelolaBidang(req.user, kode), items: rows.map(out) })
 })
 
 todoRouter.post('/todo', (req, res) => {
-  if (!bolehKelola(req.user)) return res.status(403).json({ error: 'Hanya Sekretaris Umum dan Bendahara yang dapat menambah to-do.' })
   const parsed = z.object({ bidang: z.string(), ...fields }).safeParse(req.body ?? {})
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Data tidak valid.' })
   const kode = kodeBaku(parsed.data.bidang)
   if (!kode) return res.status(400).json({ error: 'Bidang tidak dikenali.' })
+  if (!bolehKelolaBidang(req.user, kode)) return res.status(403).json({ error: 'Kamu hanya bisa mengelola to-do bidangmu sendiri.' })
   const id = randomUUID()
   db.prepare('insert into todo (id, bidang, judul, pic, tenggat, dibuat_oleh) values (?,?,?,?,?,?)').run(id, kode, parsed.data.judul, parsed.data.pic, parsed.data.tenggat, req.user.id)
   res.status(201).json(out(db.prepare('select * from todo where id = ?').get(id)))
 })
 
 todoRouter.patch('/todo/:id', (req, res) => {
-  if (!bolehKelola(req.user)) return res.status(403).json({ error: 'Hanya Sekretaris Umum dan Bendahara yang dapat mengubah to-do.' })
   const cur = db.prepare('select * from todo where id = ?').get(req.params.id)
   if (!cur) return res.status(404).json({ error: 'To-do tidak ditemukan.' })
+  if (!bolehKelolaBidang(req.user, cur.bidang)) return res.status(403).json({ error: 'Kamu hanya bisa mengubah to-do bidangmu sendiri.' })
   const parsed = z.object({ ...fields, selesai: z.boolean().optional() }).partial().safeParse(req.body ?? {})
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Data tidak valid.' })
   const d = parsed.data
@@ -75,7 +78,9 @@ todoRouter.patch('/todo/:id', (req, res) => {
 })
 
 todoRouter.delete('/todo/:id', (req, res) => {
-  if (!bolehKelola(req.user)) return res.status(403).json({ error: 'Hanya Sekretaris Umum dan Bendahara yang dapat menghapus to-do.' })
+  const cur = db.prepare('select bidang from todo where id = ?').get(req.params.id)
+  if (!cur) return res.status(404).json({ error: 'To-do tidak ditemukan.' })
+  if (!bolehKelolaBidang(req.user, cur.bidang)) return res.status(403).json({ error: 'Kamu hanya bisa menghapus to-do bidangmu sendiri.' })
   const r = db.prepare('delete from todo where id = ?').run(req.params.id)
   if (!r.changes) return res.status(404).json({ error: 'To-do tidak ditemukan.' })
   res.status(204).end()

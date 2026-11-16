@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/inter";
 
@@ -26,10 +25,18 @@
   --color-primary-foreground: #ffffff;
   --color-ring: #1e40af;
 
+  /* Token semantik untuk mode terang/gelap (nilai gelap ada di bawah). */
+  --color-surface: #ffffff;
+  --color-fg: #0e1116;
+  --color-fg-muted: #4a5160;
+  --color-edge: #e3e6eb;
+  --color-subtle: #f4f5f8;
+
   /* Animasi marquee (beUI). */
   --animate-marquee: marquee 30s linear infinite;
   --animate-marquee-vertical: marquee-vertical 30s linear infinite;
 }
+
 
 @keyframes marquee {
   from { transform: translateX(0); }
@@ -185,4 +192,19 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee, .animate-marquee-vertical { animation: none; }
+}
+
+/* Mode gelap: aktif bila <html> punya kelas "dark" (diatur tombol tema di navbar).
+   Blok ini diletakkan paling akhir agar menang atas definisi :root. */
+.dark {
+  --color-surface: #15181f;
+  --color-fg: #eef0f4;
+  --color-fg-muted: #aab1bf;
+  --color-edge: #2c323d;
+  --color-subtle: #1d2129;
+  --background: #0f1217;
+  --foreground: #eef0f4;
+  --card: #15181f;
+  --card-foreground: #eef0f4;
+  color-scheme: dark;
 }

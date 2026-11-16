@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useBahasa } from '../lib/bahasa'
 
 // Ikon resmi YouTube, Instagram, dan TikTok HMSI (putih, transparan) dari /public/sosmed.
 const SOSIAL: { platform: string; akun: string; href: string; ikon: string }[] = [
@@ -10,6 +11,7 @@ const SOSIAL: { platform: string; akun: string; href: string; ikon: string }[] =
 const col = 'flex flex-col gap-1 text-sm [&_a]:flex [&_a]:items-center [&_a]:py-1.5'
 
 export default function Footer() {
+  const { t } = useBahasa()
   return (
     <footer className="bg-ink text-slate-300">
       <div className="mx-auto flex max-w-[1280px] flex-wrap gap-8 px-5 pb-8 pt-12 md:px-10">
@@ -19,34 +21,35 @@ export default function Footer() {
             <span className="font-bold">HMSI Universitas Pamulang</span>
           </div>
           <div className="flex items-center gap-3">
-            <img src="/logo-unpam.png" alt="Logo Universitas Pamulang" height="40" loading="lazy" className="h-10 w-auto rounded-lg bg-white p-1" />
-            <img src="/logo-prodi-si.png" alt="Logo Program Studi Sistem Informasi" height="40" loading="lazy" className="h-10 w-auto rounded-lg bg-white p-1" />
+            <img src="/logo-unpam.png" alt="Logo Universitas Pamulang" height="40" loading="lazy" className="h-10 w-auto rounded-lg bg-surface p-1" />
+            <img src="/logo-prodi-si.png" alt="Logo Program Studi Sistem Informasi" height="40" loading="lazy" className="h-10 w-auto rounded-lg bg-surface p-1" />
           </div>
-          <p className="max-w-sm text-sm">Pusat informasi dan layanan digital Himpunan Mahasiswa Sistem Informasi.</p>
+          <p className="max-w-sm text-sm">{t("Pusat informasi dan layanan digital Himpunan Mahasiswa Sistem Informasi.")}</p>
         </div>
         <div className={`${col} min-w-[120px] flex-1`}>
-          <span className="font-bold text-white">Jelajahi</span>
-          <Link to="/berita">Berita</Link>
-          <Link to="/agenda">Agenda</Link>
-          <Link to="/profil">Tentang Kami</Link>
+          <span className="font-bold text-white">{t("Jelajahi")}</span>
+          <Link to="/berita">{t("Berita")}</Link>
+          <Link to="/agenda">{t("Agenda")}</Link>
+          <Link to="/faq">{t("FAQ")}</Link>
+          <Link to="/profil">{t("Tentang Kami")}</Link>
         </div>
         <div className={`${col} min-w-[120px] flex-1`}>
-          <span className="font-bold text-white">Tentang HMSI</span>
-          <Link to="/profil/sejarah">Sejarah HMSI</Link>
-          <Link to="/profil/visi-misi">Visi dan misi</Link>
+          <span className="font-bold text-white">{t("Tentang HMSI")}</span>
+          <Link to="/profil/sejarah">{t("Sejarah HMSI")}</Link>
+          <Link to="/profil/visi-misi">{t("Visi dan misi")}</Link>
           <Link to="/profil/ad-art">AD/ART</Link>
-          <Link to="/profil/struktur">Struktur organisasi</Link>
-          <Link to="/profil/filosofi-logo">Filosofi logo</Link>
+          <Link to="/profil/struktur">{t("Struktur organisasi")}</Link>
+          <Link to="/profil/filosofi-logo">{t("Filosofi logo")}</Link>
         </div>
         <div className={`${col} min-w-[120px] flex-1`}>
-          <span className="font-bold text-white">Layanan</span>
+          <span className="font-bold text-white">{t("Layanan")}</span>
           <Link to="/agenda?kategori=workshop">Workshop</Link>
           <Link to="/bilas">BILAS</Link>
-          <Link to="/kewirausahaan">Kewirausahaan</Link>
-          <Link to="/partnership">Kemitraan</Link>
+          <Link to="/kewirausahaan">{t("Kewirausahaan")}</Link>
+          <Link to="/partnership">{t("Kemitraan")}</Link>
         </div>
         <div className="flex min-w-[120px] flex-1 flex-col gap-3 text-sm">
-          <span className="font-bold text-white">Media sosial</span>
+          <span className="font-bold text-white">{t("Media sosial")}</span>
           <ul className="flex flex-col gap-2">
             {SOSIAL.map(({ platform, akun, href, ikon }) => (
               <li key={platform}>
@@ -68,7 +71,7 @@ export default function Footer() {
           </ul>
         </div>
         <div className={`${col} min-w-[260px] flex-[1.6]`}>
-          <span className="font-bold text-white">Kontak kami</span>
+          <span className="font-bold text-white">{t("Kontak kami")}</span>
           <span>hmsi.unpam@gmail.com</span>
           <span>Kampus 2 Universitas Pamulang Viktor, Gedung C Lantai 9, Jl. Raya Puspiptek, Buaran, Kec. Pamulang, Kota Tangerang Selatan, Banten 15310</span>
         </div>

@@ -7,6 +7,9 @@ export interface Berita {
   id: string
   judul: string
   ringkasan: string
+  judulEn?: string
+  ringkasanEn?: string
+  isiEn?: string
   tanggal?: string
   lokasi?: string
   isi?: string
@@ -24,6 +27,10 @@ export interface Berita {
 export interface Agenda {
   id: string
   nama: string
+  namaEn?: string
+  lokasiEn?: string
+  deskripsiEn?: string
+  infoBayarEn?: string
   jenis: Jenis
   tanggal: string
   jam?: string

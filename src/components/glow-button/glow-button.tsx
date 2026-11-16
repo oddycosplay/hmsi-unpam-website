@@ -171,7 +171,7 @@ export function GlowButton({
       />
       {/* Rim: a faint resting ring with the moving light on top. */}
       <span
-        className={cn("relative inline-flex overflow-hidden p-[1.5px]", !borderColor && "bg-black/10 dark:bg-white/20")}
+        className={cn("relative inline-flex overflow-hidden p-[1.5px]", !borderColor && "bg-black/10 dark:bg-surface/20")}
         style={{ borderRadius: rounded, backgroundColor: borderColor }}
       >
         <motion.span aria-hidden="true" className="absolute inset-0" style={{ backgroundImage: rim, borderRadius: rounded }} variants={{ rest: { opacity: 0.8 }, hover: { opacity: 1 } }} />

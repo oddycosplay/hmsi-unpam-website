@@ -1,3 +1,4 @@
+import { useBahasa } from '../../lib/bahasa'
 import { useState, type FormEvent } from 'react'
 import { ErrorBox, Field } from '../../components/auth/ui'
 import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
@@ -7,6 +8,7 @@ import { faseLabel, rentang, type Tahap } from '../../lib/pemilihan'
 import { useApi } from '../../lib/useApi'
 
 function TahapForm({ item, onClose, onSaved }: { item: Tahap | null; onClose: () => void; onSaved: () => void }) {
+  const { t } = useBahasa()
   const [f, setF] = useState({ nama: item?.nama ?? '', urutan: String(item?.urutan ?? 100), mulai: item?.mulai ?? '', selesai: item?.selesai ?? '', keterangan: item?.keterangan ?? '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -29,22 +31,22 @@ function TahapForm({ item, onClose, onSaved }: { item: Tahap | null; onClose: ()
     <Modal title={item ? 'Ubah tahap' : 'Tahap baru'} onClose={onClose}>
       <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
         {error && <ErrorBox>{error}</ErrorBox>}
-        <Field autoFocus id="t-nama" label="Nama tahap" placeholder="Pendaftaran calon" value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} required />
+        <Field autoFocus id="t-nama" label={t("Nama tahap")} placeholder={t("Pendaftaran calon")} value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} required />
         <div className="flex flex-wrap gap-4">
           <div className="min-w-40 flex-1">
-            <Field id="t-mulai" type="date" label="Mulai (opsional)" value={f.mulai} onChange={(e) => setF({ ...f, mulai: e.target.value })} />
+            <Field id="t-mulai" type="date" label={t("Mulai (opsional)")} value={f.mulai} onChange={(e) => setF({ ...f, mulai: e.target.value })} />
           </div>
           <div className="min-w-40 flex-1">
-            <Field id="t-selesai" type="date" label="Selesai (opsional)" value={f.selesai} onChange={(e) => setF({ ...f, selesai: e.target.value })} hint="Kosong berarti satu hari." />
+            <Field id="t-selesai" type="date" label={t("Selesai (opsional)")} value={f.selesai} onChange={(e) => setF({ ...f, selesai: e.target.value })} hint={t("Kosong berarti satu hari.")} />
           </div>
         </div>
-        <Field id="t-urutan" type="number" min={0} step={1} label="Urutan tampil" value={f.urutan} onChange={(e) => setF({ ...f, urutan: e.target.value })} />
-        <Textarea id="t-ket" label="Keterangan (opsional)" rows={3} maxLength={1000} value={f.keterangan} onChange={(e) => setF({ ...f, keterangan: e.target.value })} hint="Contoh: tempat, syarat, atau cara menyerahkan berkas." />
+        <Field id="t-urutan" type="number" min={0} step={1} label={t("Urutan tampil")} value={f.urutan} onChange={(e) => setF({ ...f, urutan: e.target.value })} />
+        <Textarea id="t-ket" label={t("Keterangan (opsional)")} rows={3} maxLength={1000} value={f.keterangan} onChange={(e) => setF({ ...f, keterangan: e.target.value })} hint={t("Contoh: tempat, syarat, atau cara menyerahkan berkas.")} />
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
             {terbit ? 'Simpan perubahan' : 'Tampilkan di situs'}
           </button>
-          <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-white px-5 font-bold text-ink disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold text-fg disabled:opacity-60">
             {terbit ? 'Sembunyikan' : 'Simpan draf'}
           </button>
         </div>
@@ -56,6 +58,7 @@ function TahapForm({ item, onClose, onSaved }: { item: Tahap | null; onClose: ()
 const tone = { belum: 'gray', akan: 'blue', berlangsung: 'red', selesai: 'green' } as const
 
 export default function KelolaPemilihan() {
+  const { t } = useBahasa()
   const { data, loading, error, reload } = useApi<Tahap[]>('/kelola/pemilihan')
   const [form, setForm] = useState<{ item: Tahap | null } | null>(null)
   const [hapus, setHapus] = useState<string | null>(null)
@@ -71,7 +74,7 @@ export default function KelolaPemilihan() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageTitle title="Kelola Pemilihan Ketua Umum" text="Tahapan dan jadwal yang tampil di landing. Status “akan datang”, “berlangsung”, dan “selesai” dihitung otomatis dari tanggal. Portal ini hanya menyampaikan informasi, bukan pemungutan suara." />
+        <PageTitle title={t("Kelola Pemilihan Ketua Umum")} text={t("Tahapan dan jadwal yang tampil di landing. Status “akan datang”, “berlangsung”, dan “selesai” dihitung otomatis dari tanggal. Portal ini hanya menyampaikan informasi, bukan pemungutan suara.")} />
         <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
           Tahap baru
         </button>
@@ -79,18 +82,18 @@ export default function KelolaPemilihan() {
       {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
       <Card>
         {loading ? (
-          <p className="text-muted">Memuat...</p>
+          <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
           <ErrorBox>{error}</ErrorBox>
         ) : !data?.length ? (
-          <p className="py-4 text-muted">Belum ada tahap. Klik “Tahap baru” untuk menambah.</p>
+          <p className="py-4 text-fg-muted">{t("Belum ada tahap. Klik “Tahap baru” untuk menambah.")}</p>
         ) : (
           data.map((t) => (
             <div key={t.id} className="flex flex-wrap items-center gap-3 border-b border-[#f1f2f5] py-3.5 text-sm last:border-0">
-              <span className="w-10 text-center text-xs font-bold text-muted">{t.urutan}</span>
+              <span className="w-10 text-center text-xs font-bold text-fg-muted">{t.urutan}</span>
               <span className="flex min-w-44 flex-[2] flex-col">
                 <span className="font-bold">{t.nama}</span>
-                <span className="text-xs text-muted">{rentang(t)}</span>
+                <span className="text-xs text-fg-muted">{rentang(t)}</span>
               </span>
               <span className="flex flex-1 flex-wrap gap-1.5">
                 <Chip tone={t.status === 'terbit' ? 'green' : 'gray'}>{t.status === 'terbit' ? 'Tampil' : 'Draf'}</Chip>
@@ -101,7 +104,7 @@ export default function KelolaPemilihan() {
                   <button type="button" onClick={() => hapusItem(t.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">
                     Ya, hapus
                   </button>
-                  <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-line bg-white px-4 text-sm font-bold">
+                  <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold">
                     Batal
                   </button>
                 </span>

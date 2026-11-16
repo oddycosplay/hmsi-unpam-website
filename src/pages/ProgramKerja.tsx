@@ -16,16 +16,16 @@ export default function ProgramKerja() {
     <div className="mx-auto max-w-[1280px] px-5 py-16 md:px-10">
       <SectionHeading eyebrow="PROGRAM KERJA" title="Program kerja HMSI" description="Rencana kegiatan tiap bidang pada satu periode kepengurusan dan perkembangannya." />
       {loading ? (
-        <p className="text-muted">Memuat program kerja...</p>
+        <p className="text-fg-muted">Memuat program kerja...</p>
       ) : error ? (
         <p role="alert" className="text-[#a3162b]">{error}</p>
       ) : !data?.periode.length ? (
-        <p className="rounded-2xl border border-dashed border-line p-8 text-muted">Program kerja belum dipublikasikan.</p>
+        <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">Program kerja belum dipublikasikan.</p>
       ) : (
         <>
           <div className="mb-8 flex max-w-xs flex-col gap-1.5">
             <label htmlFor="pk-periode" className="text-[13px] font-bold">Periode kepengurusan</label>
-            <select id="pk-periode" value={periode} onChange={(e) => setPilih(e.target.value)} className="h-12 rounded-[10px] border border-[#9aa1b0] bg-white px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25">
+            <select id="pk-periode" value={periode} onChange={(e) => setPilih(e.target.value)} className="h-12 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25">
               {data.periode.map((p) => (
                 <option key={p} value={p}>{periodeLabel(p)}{p === data.sekarang ? ' (berjalan)' : ''}</option>
               ))}
@@ -37,13 +37,13 @@ export default function ProgramKerja() {
                 <h2 id={`pk-${bidang}`} className="mb-3 font-display text-2xl font-extrabold">Bidang {bidang}</h2>
                 <ul className="grid gap-3 md:grid-cols-2">
                   {items.map((i) => (
-                    <li key={i.id} className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-5">
+                    <li key={i.id} className="flex flex-col gap-2 rounded-2xl border border-edge bg-surface p-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${chip[statusProkerTone[i.status]]}`}>{statusProkerLabel[i.status]}</span>
-                        <span className="text-[13px] text-muted">{i.tanggal ? fmtTanggal(i.tanggal) : 'Jadwal belum ditentukan'}</span>
+                        <span className="text-[13px] text-fg-muted">{i.tanggal ? fmtTanggal(i.tanggal) : 'Jadwal belum ditentukan'}</span>
                       </div>
                       <h3 className="text-[17px] font-bold leading-snug">{i.nama}</h3>
-                      {i.deskripsi && <p className="text-sm text-muted">{i.deskripsi}</p>}
+                      {i.deskripsi && <p className="text-sm text-fg-muted">{i.deskripsi}</p>}
                     </li>
                   ))}
                 </ul>

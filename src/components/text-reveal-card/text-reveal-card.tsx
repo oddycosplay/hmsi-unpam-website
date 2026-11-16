@@ -236,7 +236,7 @@ export function TextRevealCard({
   return (
     <article
       className={cn(
-        "w-full max-w-[460px] overflow-hidden rounded-[24px] bg-white text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.8)]",
+        "w-full max-w-[460px] overflow-hidden rounded-[24px] bg-surface text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.8)]",
         className,
       )}
       onPointerDown={() => {
@@ -298,7 +298,7 @@ export function TextRevealCard({
           <motion.span aria-hidden="true" className="pointer-events-none absolute inset-y-3 w-0" style={{ left, opacity: knob }}>
             <motion.span className="absolute inset-y-0 left-[-1px] block w-[2px]" style={{ rotate: lean }}>
               <span className="absolute inset-0 rounded-full bg-gradient-to-b from-transparent via-[#0071e3] to-transparent dark:via-[#0a84ff]" />
-              <span className="absolute left-1/2 top-1/2 block size-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_1px_rgba(0,0,0,.06),0_6px_14px_-4px_rgba(0,0,0,.35)] dark:bg-[#f5f5f7]">
+              <span className="absolute left-1/2 top-1/2 block size-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-surface shadow-[0_0_0_1px_rgba(0,0,0,.06),0_6px_14px_-4px_rgba(0,0,0,.35)] dark:bg-[#f5f5f7]">
                 <span className="absolute inset-[7px] rounded-full bg-[#0071e3] dark:bg-[#0a84ff]" />
               </span>
             </motion.span>

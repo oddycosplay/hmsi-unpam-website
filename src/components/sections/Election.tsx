@@ -2,10 +2,12 @@ import { faseLabel, rentang, type Tahap } from '../../lib/pemilihan'
 import { useApi } from '../../lib/useApi'
 import SectionHeading from '../SectionHeading'
 import SyaratCalonKetum from './SyaratCalonKetum'
+import { useBahasa } from '../../lib/bahasa'
 
 const lencana = { belum: 'bg-slate-600', akan: 'bg-brand-blue', berlangsung: 'bg-brand-red', selesai: 'bg-slate-500' } as const
 
 export default function Election() {
+  const { t } = useBahasa()
   const { data, loading, error } = useApi<Tahap[]>('/pemilihan')
   const daftar = data ?? []
   return (
@@ -13,16 +15,16 @@ export default function Election() {
       <div className="mx-auto max-w-[1280px] px-5 py-20 md:px-10">
         <SectionHeading
           dark
-          eyebrow="PEMILIHAN"
-          title="Pemilihan Calon Ketua Umum"
-          description="Tahapan pemilihan disampaikan terbuka dan terdokumentasi. Setiap tahap punya tanggal dan status yang jelas."
+          eyebrow={t("PEMILIHAN")}
+          title={t("Pemilihan Calon Ketua Umum")}
+          description={t("Tahapan pemilihan disampaikan terbuka dan terdokumentasi. Setiap tahap punya tanggal dan status yang jelas.")}
         />
         {loading ? (
-          <p className="text-slate-300">Memuat...</p>
+          <p className="text-slate-300">{t("Memuat...")}</p>
         ) : error ? (
-          <p className="text-slate-300">Tahapan belum dapat dimuat.</p>
+          <p className="text-slate-300">{t("Tahapan belum dapat dimuat.")}</p>
         ) : !daftar.length ? (
-          <p className="rounded-2xl border border-dashed border-slate-600 p-5 text-slate-300">Tahapan pemilihan belum diumumkan.</p>
+          <p className="rounded-2xl border border-dashed border-slate-600 p-5 text-slate-300">{t("Tahapan pemilihan belum diumumkan.")}</p>
         ) : (
           <ol className="flex flex-wrap gap-4">
             {daftar.map((t, i) => (

@@ -228,7 +228,7 @@ export function TracingSpotlightPanel({
       <div aria-hidden="true" className="absolute inset-0 rounded-[24px] bg-[rgba(0,0,0,.08)] dark:bg-[rgba(255,255,255,.1)]" />
       <motion.div aria-hidden="true" className="absolute inset-0 rounded-[24px]" style={{ backgroundImage: rim, opacity: rimFade }} />
       {!reduce ? <motion.div aria-hidden="true" className="pointer-events-none absolute -inset-3 rounded-[30px] blur-xl" style={{ backgroundImage: halo }} /> : null}
-      <div className="relative overflow-hidden rounded-[22.5px] bg-white p-6 shadow-[0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_20px_40px_-26px_rgba(0,0,0,.9)]">
+      <div className="relative overflow-hidden rounded-[22.5px] bg-surface p-6 shadow-[0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_20px_40px_-26px_rgba(0,0,0,.9)]">
         <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundImage: glow, opacity: inside }} />
         <div className="relative">{children ?? <PricingTier dark={dark} />}</div>
       </div>

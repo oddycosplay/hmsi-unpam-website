@@ -9,7 +9,7 @@ export default function ProgramBeranda() {
   const items: Proker[] = (data?.items ?? []).filter((i) => i.periode === periode).slice(0, 3)
 
   return (
-    <section className="bg-soft" aria-labelledby="program-beranda">
+    <section className="bg-subtle" aria-labelledby="program-beranda">
       <div className="mx-auto max-w-[1280px] px-5 py-16 md:px-10">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -27,7 +27,7 @@ export default function ProgramBeranda() {
         {loading ? (
           <p className="text-[#4A5160]">Memuat program kerja...</p>
         ) : !items.length ? (
-          <p className="rounded-2xl border border-dashed border-line bg-white p-6 text-[#4A5160]">Program kerja periode ini belum dipublikasikan.</p>
+          <p className="rounded-2xl border border-dashed border-edge bg-surface p-6 text-[#4A5160]">Program kerja periode ini belum dipublikasikan.</p>
         ) : (
           <div className="grid gap-6 lg:grid-cols-5">
             <KartuProker item={items[0]} utama className="lg:col-span-3" />
@@ -45,7 +45,7 @@ export default function ProgramBeranda() {
 
 function KartuProker({ item, utama = false, className = '' }: { item: Proker; utama?: boolean; className?: string }) {
   return (
-    <article className={`flex flex-col gap-3 rounded-2xl border border-line bg-white p-6 ${className}`}>
+    <article className={`flex flex-col gap-3 rounded-2xl border border-edge bg-surface p-6 ${className}`}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-lg bg-ink px-2.5 py-1 text-xs font-bold tracking-wider text-white">{item.bidang}</span>
         <span className="text-[13px] font-bold text-brand-blue">{statusProkerLabel[item.status]}</span>

@@ -66,10 +66,10 @@ function Cover({ p, className = "", style }: { p: FolderProject; className?: str
         <img src={p.image} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
       ) : (
         <span className="absolute inset-0" aria-hidden="true">
-          <span className="absolute left-[12%] top-[12%] h-[9%] w-[46%] rounded-full bg-white/80" />
-          <span className="absolute left-[12%] top-[26%] h-[5%] w-[30%] rounded-full bg-white/45" />
-          <span className="absolute -bottom-[18%] -right-[22%] h-[78%] w-[92%] rounded-full bg-white/20" />
-          <span className="absolute -bottom-[30%] right-[8%] h-[60%] w-[60%] rounded-full bg-white/15" />
+          <span className="absolute left-[12%] top-[12%] h-[9%] w-[46%] rounded-full bg-surface/80" />
+          <span className="absolute left-[12%] top-[26%] h-[5%] w-[30%] rounded-full bg-surface/45" />
+          <span className="absolute -bottom-[18%] -right-[22%] h-[78%] w-[92%] rounded-full bg-surface/20" />
+          <span className="absolute -bottom-[30%] right-[8%] h-[60%] w-[60%] rounded-full bg-surface/15" />
         </span>
       )}
       <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,.18),transparent_30%,rgba(0,0,0,.18))]" aria-hidden="true" />
@@ -188,7 +188,7 @@ export function ThreeDFolder({
   return (
     <LayoutGroup id={`folder-${uid}`}>
       <div
-        className={`relative flex max-w-full flex-col items-center rounded-[24px] bg-white text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] ${size === "sm" ? "w-[168px] px-3 pb-4 pt-16" : "w-[300px] px-6 pb-6 pt-[92px]"} ${className}`}
+        className={`relative flex max-w-full flex-col items-center rounded-[24px] bg-surface text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] ${size === "sm" ? "w-[168px] px-3 pb-4 pt-16" : "w-[300px] px-6 pb-6 pt-[92px]"} ${className}`}
         onPointerEnter={(e) => {
           if (e.pointerType !== "mouse") return;
           touched.current = true;
@@ -264,7 +264,7 @@ export function ThreeDFolder({
                     whileHover={{ y: -10 * u, scale: 1.05 }}
                     whileTap={{ scale: 0.96 }}
                     transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                    className="block h-full w-full rounded-[12px] bg-white p-[5px] text-left shadow-[0_8px_18px_-8px_rgba(0,0,0,.4)] outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] dark:bg-[#2c2c2e] dark:focus-visible:ring-[#0a84ff]"
+                    className="block h-full w-full rounded-[12px] bg-surface p-[5px] text-left shadow-[0_8px_18px_-8px_rgba(0,0,0,.4)] outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] dark:bg-[#2c2c2e] dark:focus-visible:ring-[#0a84ff]"
                     style={{ borderRadius: 12 * u, padding: 5 * u }}
                   >
                     {taken ? (
@@ -300,7 +300,7 @@ export function ThreeDFolder({
             transition={flap}
           >
             <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,.45)_0%,rgba(255,255,255,0)_14%),linear-gradient(135deg,rgba(255,255,255,.18),transparent_55%)]" aria-hidden="true" />
-            <span className="absolute inset-x-0 top-0 h-px bg-white/70" aria-hidden="true" />
+            <span className="absolute inset-x-0 top-0 h-px bg-surface/70" aria-hidden="true" />
             <span
               className="absolute bottom-[14%] left-1/2 -translate-x-1/2 whitespace-nowrap font-semibold uppercase text-white/85"
               style={{ fontSize: Math.max(8, 10 * u), letterSpacing: "0.24em" }}
@@ -334,7 +334,7 @@ export function ThreeDFolder({
                     role="dialog"
                     aria-modal="true"
                     aria-label={shown.title}
-                    className="relative w-full max-w-[560px] overflow-hidden rounded-[24px] bg-white text-[#1d1d1f] shadow-[0_40px_80px_-30px_rgba(0,0,0,.6)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7]"
+                    className="relative w-full max-w-[560px] overflow-hidden rounded-[24px] bg-surface text-[#1d1d1f] shadow-[0_40px_80px_-30px_rgba(0,0,0,.6)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7]"
                     initial={{ y: 24, scale: 0.96 }}
                     animate={{ y: 0, scale: 1 }}
                     exit={{ y: 24, scale: 0.96, opacity: 0 }}

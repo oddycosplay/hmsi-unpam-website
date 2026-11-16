@@ -1682,7 +1682,7 @@ export function PumpkinReveal({ autoplay = false, enableSound = true, music, cla
             onPointerDown={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}
             onClick={toggleSound}
-            className={`grid h-8 w-8 place-items-center rounded-full outline-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff9f0a] ${sound ? "bg-[#ff8a1f] text-[#1a0f05]" : "bg-white/[.1] text-[#f5f5f7] hover:bg-white/20"}`}
+            className={`grid h-8 w-8 place-items-center rounded-full outline-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff9f0a] ${sound ? "bg-[#ff8a1f] text-[#1a0f05]" : "bg-surface/[.1] text-[#f5f5f7] hover:bg-surface/20"}`}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />
@@ -1696,12 +1696,12 @@ export function PumpkinReveal({ autoplay = false, enableSound = true, music, cla
             initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
             onClick={hang}
-            className="h-8 flex-none whitespace-nowrap rounded-full bg-white/[.12] px-3.5 text-[12.5px] font-medium text-[#f5f5f7] outline-none transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff9f0a]"
+            className="h-8 flex-none whitespace-nowrap rounded-full bg-surface/[.12] px-3.5 text-[12.5px] font-medium text-[#f5f5f7] outline-none transition-colors hover:bg-surface/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff9f0a]"
           >
             Hang another
           </motion.button>
         ) : (
-          <div className="flex h-8 flex-none items-center gap-2 whitespace-nowrap rounded-full bg-white/[.1] px-3" aria-hidden="true">
+          <div className="flex h-8 flex-none items-center gap-2 whitespace-nowrap rounded-full bg-surface/[.1] px-3" aria-hidden="true">
             <span className="flex gap-1">
               {[0, 1, 2].map((i) => (
                 <motion.span key={i} className="block h-[7px] w-[7px] rounded-full" animate={{ backgroundColor: i < hits ? "#ff8a1f" : "rgba(255,255,255,.25)", scale: i === hits - 1 ? [1, 1.6, 1] : 1 }} transition={{ duration: 0.35 }} />

@@ -6,7 +6,7 @@ export function Heading({ eyebrow, title, text }: { eyebrow?: string; title: str
     <div>
       {eyebrow && <div className="text-[13px] font-bold tracking-[0.08em] text-brand-blue">{eyebrow}</div>}
       <h1 className="mt-1 font-display text-[34px] font-extrabold tracking-tight">{title}</h1>
-      {text && <p className="mt-1.5 text-muted">{text}</p>}
+      {text && <p className="mt-1.5 text-fg-muted">{text}</p>}
     </div>
   )
 }
@@ -25,9 +25,9 @@ export function Field({ label, hint, id, ...rest }: FieldProps) {
       <input
         id={id}
         {...rest}
-        className="h-12 rounded-[10px] border border-[#9aa1b0] bg-white px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
+        className="h-12 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
       />
-      {hint && <span className="text-xs text-muted">{hint}</span>}
+      {hint && <span className="text-xs text-fg-muted">{hint}</span>}
     </div>
   )
 }
@@ -46,7 +46,7 @@ export function PrimaryButton({ children, disabled, type = 'submit' }: { childre
 
 export function OutlineLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="flex min-h-12 items-center justify-center rounded-xl border-2 border-ink bg-white font-bold text-ink no-underline">
+    <Link to={to} className="flex min-h-12 items-center justify-center rounded-xl border-2 border-ink bg-surface font-bold text-fg no-underline">
       {children}
     </Link>
   )
@@ -61,7 +61,7 @@ export function ErrorBox({ children }: { children: ReactNode }) {
 }
 
 export function NoteBox({ children }: { children: ReactNode }) {
-  return <div className="rounded-xl bg-soft px-4 py-3.5 text-[13px] text-muted">{children}</div>
+  return <div className="rounded-xl bg-subtle px-4 py-3.5 text-[13px] text-fg-muted">{children}</div>
 }
 
 export function StatusIcon({ tone, children }: { tone: 'blue' | 'green'; children: ReactNode }) {

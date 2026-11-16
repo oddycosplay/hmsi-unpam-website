@@ -206,7 +206,7 @@ export function FeatureToolsCard({
 
   return (
     <motion.div
-      className={`w-[340px] max-w-full rounded-[24px] p-4 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] ${cardBg ? "" : "bg-white dark:bg-[#1c1c1e]"} ${className}`}
+      className={`w-[340px] max-w-full rounded-[24px] p-4 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] ${cardBg ? "" : "bg-surface dark:bg-[#1c1c1e]"} ${className}`}
       style={{ background: cardBg, rotateX, rotateY, transformPerspective: 900 }}
       onPointerMove={(e) => {
         touched.current = true;

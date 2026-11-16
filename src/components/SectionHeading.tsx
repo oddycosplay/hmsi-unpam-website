@@ -18,7 +18,7 @@ export default function SectionHeading({ eyebrow, title, description, dark, icon
       </div>
       <h2 className="mt-1 font-display text-3xl font-extrabold tracking-tight md:text-[40px]">{title}</h2>
       {description && (
-        <p className={`mt-2 max-w-2xl ${dark ? 'text-slate-300' : 'text-muted'}`}>{description}</p>
+        <p className={`mt-2 max-w-2xl ${dark ? 'text-slate-300' : 'text-fg-muted'}`}>{description}</p>
       )}
     </div>
   )

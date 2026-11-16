@@ -1,3 +1,6 @@
+import TombolTema from './TombolTema'
+import TombolBahasa from './TombolBahasa'
+import { useBahasa } from '../lib/bahasa'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { navLinks, PERIODE_KEPENGURUSAN, type MenuNode } from '../data/content'
@@ -56,6 +59,7 @@ function useTutupSaatLuar(buka: boolean, setBuka: (v: boolean) => void, ref: Ref
 
 // Satu node menu di bilah desktop. Level 0 membuka panel ke bawah, level berikutnya membuka ke samping.
 function MenuDesktop({ node, level }: { node: MenuNode; level: number }) {
+  const { t } = useBahasa()
   const [buka, setBuka] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
@@ -65,24 +69,24 @@ function MenuDesktop({ node, level }: { node: MenuNode; level: number }) {
   useTutupSaatLuar(buka, setBuka, ref)
   const id = `menu-${level}-${node.label.toLowerCase().replace(/\s+/g, '-')}`
 
-  const gaya = level === 0 ? `whitespace-nowrap py-2.5 text-sm font-semibold no-underline hover:text-brand-red ${aktif ? 'text-brand-blue' : 'text-ink'}` :'flex min-h-11 w-full items-center rounded-lg px-3 text-sm font-semibold text-ink no-underline hover:bg-soft'
+  const gaya = level === 0 ? `whitespace-nowrap py-2.5 text-sm font-semibold no-underline hover:text-brand-red ${aktif ? 'text-brand-blue' : 'text-fg'}` :'flex min-h-11 w-full items-center rounded-lg px-3 text-sm font-semibold text-fg no-underline hover:bg-subtle'
 
   if (!punyaAnak) {
     if (node.terkunci) {
       return (
-        <span aria-disabled="true" className={`${gaya} cursor-not-allowed text-muted`}>
-          {node.label} <span className="text-[11px] font-bold uppercase tracking-wide text-brand-red">Segera hadir</span>
+        <span aria-disabled="true" className={`${gaya} cursor-not-allowed text-fg-muted`}>
+          {t(node.label)} <span className="text-[11px] font-bold uppercase tracking-wide text-brand-red">Segera hadir</span>
         </span>
       )
     }
     if (!node.href) return null
     return level === 0 ? (
       <NavLink to={node.href} className={gaya}>
-        {node.label}
+        {t(node.label)}
       </NavLink>
     ) : (
       <Link to={node.href} className={gaya}>
-        {node.label}
+        {t(node.label)}
       </Link>
     )
   }
@@ -92,32 +96,32 @@ function MenuDesktop({ node, level }: { node: MenuNode; level: number }) {
     <div ref={ref} className={level === 0 ? 'relative flex items-center' : 'relative'}>
       {level === 0 && node.href ? (
         <NavLink to={node.href} className={gaya}>
-          {node.label}
+          {t(node.label)}
         </NavLink>
       ) : level === 0 ? (
-        <span className="py-2.5 text-sm font-semibold text-ink">{node.label}</span>
+        <span className="py-2.5 text-sm font-semibold text-fg">{t(node.label)}</span>
       ) : null}
       <button
         type="button"
         aria-expanded={buka}
         aria-controls={id}
-        aria-label={level === 0 && node.href ? `Submenu ${node.label}` : undefined}
+        aria-label={level === 0 && node.href ? `Submenu ${t(node.label)}` : undefined}
         onClick={() => setBuka((v) => !v)}
         className={
           level === 0
-            ? 'ml-1 flex h-11 w-8 cursor-pointer items-center justify-center border-0 bg-transparent text-ink'
-            : 'flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-3 text-left text-sm font-semibold text-ink hover:bg-soft'
+            ? 'ml-1 flex h-11 w-8 cursor-pointer items-center justify-center border-0 bg-transparent text-fg'
+            : 'flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-3 text-left text-sm font-semibold text-fg hover:bg-subtle'
         }
       >
-        {level === 0 && node.href ? caret : level === 0 ? <span className="flex items-center gap-1 py-2.5 text-sm font-semibold text-ink">{caret}</span> : (
+        {level === 0 && node.href ? caret : level === 0 ? <span className="flex items-center gap-1 py-2.5 text-sm font-semibold text-fg">{caret}</span> : (
           <>
-            <span>{node.label}</span>
+            <span>{t(node.label)}</span>
             <span aria-hidden="true">›</span>
           </>
         )}
       </button>
       {buka && (
-        <div id={id} className={`absolute ${posisiPanel} z-50 flex min-w-56 flex-col rounded-xl border border-line bg-white p-2 shadow-lg`}>
+        <div id={id} className={`absolute ${posisiPanel} z-50 flex min-w-56 flex-col rounded-xl border border-edge bg-surface p-2 shadow-lg`}>
           {node.anak!.map((a) => (
             <MenuDesktop key={`${a.label}-${a.href ?? ''}`} node={a} level={level + 1} />
           ))}
@@ -129,6 +133,7 @@ function MenuDesktop({ node, level }: { node: MenuNode; level: number }) {
 
 // Versi seluler: semua tingkat ditampilkan bertingkat (menjorok) di dalam panel.
 function MenuMobil({ nodes, level, onPilih }: { nodes: MenuNode[]; level: number; onPilih: () => void }) {
+  const { t } = useBahasa()
   const { pathname } = useLocation()
   return (
     <>
@@ -137,7 +142,7 @@ function MenuMobil({ nodes, level, onPilih }: { nodes: MenuNode[]; level: number
         return (
           <div key={`${n.label}-${n.href ?? ''}`}>
             {n.terkunci ? (
-              <div style={indent} aria-disabled="true" className="flex min-h-11 items-center gap-2 text-sm font-semibold text-muted">
+              <div style={indent} aria-disabled="true" className="flex min-h-11 items-center gap-2 text-sm font-semibold text-fg-muted">
                 {n.label} <span className="text-[11px] font-bold uppercase tracking-wide text-brand-red">Segera hadir</span>
               </div>
             ) : n.href ? (
@@ -145,12 +150,12 @@ function MenuMobil({ nodes, level, onPilih }: { nodes: MenuNode[]; level: number
                 to={n.href}
                 onClick={onPilih}
                 style={indent}
-                className={({ isActive }) => `flex min-h-11 items-center text-sm font-semibold no-underline ${isActive ? 'text-brand-blue' : level > 0 ? 'text-muted' : 'text-ink'}`}
+                className={({ isActive }) => `flex min-h-11 items-center text-sm font-semibold no-underline ${isActive ? 'text-brand-blue' : level > 0 ? 'text-fg-muted' : 'text-fg'}`}
               >
                 {n.label}
               </NavLink>
             ) : (
-              <div style={indent} className="flex min-h-11 items-center text-sm font-bold text-muted">
+              <div style={indent} className="flex min-h-11 items-center text-sm font-bold text-fg-muted">
                 {n.label}
               </div>
             )}
@@ -163,6 +168,7 @@ function MenuMobil({ nodes, level, onPilih }: { nodes: MenuNode[]; level: number
 }
 
 export default function Navbar() {
+  const { t } = useBahasa()
   const [open, setOpen] = useState(false)
   const struktur = useApi<Pengurus[]>('/struktur')
   const periodes = useMemo(() => {
@@ -172,13 +178,13 @@ export default function Navbar() {
   const menu = useMemo(() => pasangPeriode(navLinks, periodes), [periodes])
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white">
+    <header className="sticky top-0 z-40 border-b border-edge bg-surface">
       <div className="mx-auto flex max-w-[1280px] items-center gap-6 px-5 py-3 md:px-10">
-        <Link to="/" className="flex items-center gap-3 text-ink no-underline">
+        <Link to="/" className="flex items-center gap-3 text-fg no-underline">
           <img src="/hmsi-logo.png" alt="Logo HMSI" width="44" height="44" className="h-11 w-11 flex-none object-contain" />
           <span className="flex flex-col leading-tight">
             <span className="font-bold">HMSI</span>
-            <span className="text-xs text-muted">Universitas Pamulang</span>
+            <span className="text-xs text-fg-muted">Universitas Pamulang</span>
           </span>
         </Link>
 
@@ -189,7 +195,9 @@ export default function Navbar() {
         </nav>
 
         <div className="ml-auto flex items-center gap-3 xl:ml-0">
-          <Link to="/cari" aria-label="Cari berita dan kegiatan" className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-line bg-white text-ink">
+          <TombolBahasa />
+          <TombolTema />
+          <Link to="/cari" aria-label="Cari berita dan kegiatan" className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-edge bg-surface text-fg">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-3.5-3.5" />
@@ -199,14 +207,14 @@ export default function Navbar() {
             to="/masuk"
             className="hidden min-h-11 items-center whitespace-nowrap rounded-[10px] bg-ink px-5 text-sm font-semibold text-white no-underline hover:bg-brand-blue sm:inline-flex"
           >
-            Masuk Pengurus
+            {t('Masuk Pengurus')}
           </Link>
           <button
             type="button"
             aria-label={open ? 'Tutup menu' : 'Buka menu'}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-line bg-white xl:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-edge bg-surface xl:hidden"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -216,14 +224,14 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <nav className="max-h-[70vh] overflow-y-auto border-t border-line bg-white px-5 pb-4 xl:hidden" aria-label="Navigasi seluler">
+        <nav className="max-h-[70vh] overflow-y-auto border-t border-edge bg-surface px-5 pb-4 xl:hidden" aria-label="Navigasi seluler">
           <MenuMobil nodes={menu} level={0} onPilih={() => setOpen(false)} />
           <Link
             to="/masuk"
             onClick={() => setOpen(false)}
             className="mt-2 flex min-h-11 items-center justify-center rounded-[10px] bg-ink text-sm font-semibold text-white no-underline"
           >
-            Masuk Pengurus
+            {t('Masuk Pengurus')}
           </Link>
         </nav>
       )}

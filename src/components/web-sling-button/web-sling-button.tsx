@@ -1022,7 +1022,7 @@ vec3 c=(vec3(1.0)*core+vec3(0.7,0.8,1.0)*halo)*vA;gl_FragColor=vec4(c,max(c.r,ma
       </svg>
 
       {/* shooter status: web fluid and shots fired */}
-      <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2.5 rounded-full bg-white/90 py-1.5 pl-2.5 pr-3 text-[12px] font-medium" style={{ boxShadow: "0 0 0 1px rgba(0,0,0,.06), 0 6px 16px -10px rgba(0,0,0,.35)", color: "#1d1d1f" }}>
+      <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2.5 rounded-full bg-surface/90 py-1.5 pl-2.5 pr-3 text-[12px] font-medium" style={{ boxShadow: "0 0 0 1px rgba(0,0,0,.06), 0 6px 16px -10px rgba(0,0,0,.35)", color: "#1d1d1f" }}>
         <span className="relative flex h-2 w-2">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-40" style={{ background: "#d62828" }} />
           <span className="relative inline-flex h-2 w-2 rounded-full" style={{ background: "#d62828" }} />
@@ -1032,7 +1032,7 @@ vec3 c=(vec3(1.0)*core+vec3(0.7,0.8,1.0)*halo)*vA;gl_FragColor=vec4(c,max(c.r,ma
           <span ref={fluidRef} className="absolute inset-0 origin-left rounded-full" style={{ background: "linear-gradient(90deg,#d62828,#ef4444)" }} />
         </span>
       </div>
-      <div className="pointer-events-none absolute right-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-[12px] font-medium tabular-nums" style={{ boxShadow: "0 0 0 1px rgba(0,0,0,.06), 0 6px 16px -10px rgba(0,0,0,.35)", color: "#6e6e73" }}>
+      <div className="pointer-events-none absolute right-4 top-4 rounded-full bg-surface/90 px-3 py-1.5 text-[12px] font-medium tabular-nums" style={{ boxShadow: "0 0 0 1px rgba(0,0,0,.06), 0 6px 16px -10px rgba(0,0,0,.35)", color: "#6e6e73" }}>
         Shots <span ref={shotsRef} style={{ color: "#1f4ea8" }}>0</span>
       </div>
 

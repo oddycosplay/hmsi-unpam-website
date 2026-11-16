@@ -1,3 +1,4 @@
+import { useBahasa } from '../../lib/bahasa'
 import { useState, type FormEvent } from 'react'
 import { ErrorBox, Field } from '../../components/auth/ui'
 import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
@@ -6,8 +7,10 @@ import { api } from '../../lib/api'
 import type { StatusTerbit } from '../../lib/konten'
 import { bentukLabel, jenisPrestasiLabel, kategoriPrestasiLabel, tingkatLabel, type Bentuk, type JenisPrestasi, type KategoriPrestasi, type Prestasi, type Tingkat } from '../../lib/komunitas'
 import { useApi } from '../../lib/useApi'
+import { useAuth } from '../../lib/auth'
 
 function PrestasiForm({ item, onClose, onSaved }: { item: Prestasi | null; onClose: () => void; onSaved: () => void }) {
+  const { t } = useBahasa()
   const [f, setF] = useState({ jenis: (item?.jenis ?? 'lomba') as JenisPrestasi, tahun: String(item?.tahun ?? new Date().getFullYear()), peringkat: item?.peringkat ?? '', judul: item?.judul ?? '', siapa: item?.siapa ?? '', link: item?.link ?? '', tingkat: (item?.tingkat ?? '') as Tingkat | '', bentuk: (item?.bentuk ?? '') as Bentuk | '', kategori: (item?.kategori ?? '') as KategoriPrestasi | '', penyelenggara: item?.penyelenggara ?? '', tanggal: item?.tanggal ?? '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -26,37 +29,37 @@ function PrestasiForm({ item, onClose, onSaved }: { item: Prestasi | null; onClo
     <Modal title={item ? 'Ubah prestasi' : 'Prestasi baru'} onClose={onClose}>
       <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
         {error && <ErrorBox>{error}</ErrorBox>}
-        <Select id="p-jenis" label="Jenis" value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value as JenisPrestasi })}>
+        <Select id="p-jenis" label={t("Jenis")} value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value as JenisPrestasi })}>
           {(Object.keys(jenisPrestasiLabel) as JenisPrestasi[]).map((k) => (
             <option key={k} value={k}>{jenisPrestasiLabel[k]}</option>
           ))}
         </Select>
-        <Field autoFocus id="p-judul" label="Judul" value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
+        <Field autoFocus id="p-judul" label={t("Judul")} value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="p-tahun" type="number" label="Tahun" min={1990} max={2100} value={f.tahun} onChange={(e) => setF({ ...f, tahun: e.target.value })} required />
-          <Field id="p-ring" label="Peringkat (opsional)" placeholder="Juara 1" maxLength={60} value={f.peringkat} onChange={(e) => setF({ ...f, peringkat: e.target.value })} />
+          <Field id="p-tahun" type="number" label={t("Tahun")} min={1990} max={2100} value={f.tahun} onChange={(e) => setF({ ...f, tahun: e.target.value })} required />
+          <Field id="p-ring" label={t("Peringkat (opsional)")} placeholder={t("Juara 1")} maxLength={60} value={f.peringkat} onChange={(e) => setF({ ...f, peringkat: e.target.value })} />
         </div>
-        <Field id="p-siapa" label="Penerima dan keterangan (opsional)" placeholder="Nama mahasiswa atau tim · tingkat" value={f.siapa} onChange={(e) => setF({ ...f, siapa: e.target.value })} />
+        <Field id="p-siapa" label={t("Penerima dan keterangan (opsional)")} placeholder={t("Nama mahasiswa atau tim · tingkat")} value={f.siapa} onChange={(e) => setF({ ...f, siapa: e.target.value })} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Select id="p-tingkat" label="Tingkat" value={f.tingkat} onChange={(e) => setF({ ...f, tingkat: e.target.value as Tingkat | '' })}>
-            <option value="">— pilih —</option>
+          <Select id="p-tingkat" label={t("Tingkat")} value={f.tingkat} onChange={(e) => setF({ ...f, tingkat: e.target.value as Tingkat | '' })}>
+            <option value="">{t("— pilih —")}</option>
             {(Object.keys(tingkatLabel) as Tingkat[]).map((k) => <option key={k} value={k}>{tingkatLabel[k]}</option>)}
           </Select>
-          <Select id="p-bentuk" label="Bentuk" value={f.bentuk} onChange={(e) => setF({ ...f, bentuk: e.target.value as Bentuk | '' })}>
-            <option value="">— pilih —</option>
+          <Select id="p-bentuk" label={t("Bentuk")} value={f.bentuk} onChange={(e) => setF({ ...f, bentuk: e.target.value as Bentuk | '' })}>
+            <option value="">{t("— pilih —")}</option>
             {(Object.keys(bentukLabel) as Bentuk[]).map((k) => <option key={k} value={k}>{bentukLabel[k]}</option>)}
           </Select>
-          <Select id="p-kategori" label="Kategori" value={f.kategori} onChange={(e) => setF({ ...f, kategori: e.target.value as KategoriPrestasi | '' })}>
-            <option value="">— pilih —</option>
+          <Select id="p-kategori" label={t("Kategori")} value={f.kategori} onChange={(e) => setF({ ...f, kategori: e.target.value as KategoriPrestasi | '' })}>
+            <option value="">{t("— pilih —")}</option>
             {(Object.keys(kategoriPrestasiLabel) as KategoriPrestasi[]).map((k) => <option key={k} value={k}>{kategoriPrestasiLabel[k]}</option>)}
           </Select>
-          <Field id="p-tanggal" type="date" label="Tanggal pelaksanaan (opsional)" value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} />
+          <Field id="p-tanggal" type="date" label={t("Tanggal pelaksanaan (opsional)")} value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} />
         </div>
-        <Field id="p-penyelenggara" label="Penyelenggara (opsional)" placeholder="Nama penyelenggara" maxLength={150} value={f.penyelenggara} onChange={(e) => setF({ ...f, penyelenggara: e.target.value })} />
-        <Field id="p-link" type="url" label="Tautan (opsional)" placeholder="https://" value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} />
+        <Field id="p-penyelenggara" label={t("Penyelenggara (opsional)")} placeholder={t("Nama penyelenggara")} maxLength={150} value={f.penyelenggara} onChange={(e) => setF({ ...f, penyelenggara: e.target.value })} />
+        <Field id="p-link" type="url" label={t("Tautan (opsional)")} placeholder={t("https://")} value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} />
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">{terbit ? 'Simpan perubahan' : 'Tampilkan di situs'}</button>
-          <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-white px-5 font-bold disabled:opacity-60">{terbit ? 'Sembunyikan' : 'Simpan draf'}</button>
+          <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold disabled:opacity-60">{terbit ? 'Sembunyikan' : 'Simpan draf'}</button>
         </div>
       </form>
     </Modal>
@@ -64,7 +67,11 @@ function PrestasiForm({ item, onClose, onSaved }: { item: Prestasi | null; onClo
 }
 
 export default function KelolaPrestasi() {
+  const { t } = useBahasa()
   const { data, loading, error, reload } = useApi<Prestasi[]>('/kelola/prestasi')
+  const { user } = useAuth()
+  // Kepala bidang dan wakil sekretaris bidang hanya melihat daftar prestasi.
+  const hanyaLihat = user?.role === 'pengurus' && !['sekum', 'bendahara', 'ketum'].includes(user?.jabatan ?? '')
   const [form, setForm] = useState<{ item: Prestasi | null } | null>(null)
   const [hapus, setHapus] = useState<string | null>(null)
   const [msg, setMsg] = useState('')
@@ -79,32 +86,32 @@ export default function KelolaPrestasi() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageTitle title="Kelola Prestasi" text="Lomba, karya, dan publikasi yang tampil di halaman Prestasi." />
-        <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">Prestasi baru</button>
+        <PageTitle title={t("Kelola Prestasi")} text={t("Lomba, karya, dan publikasi yang tampil di halaman Prestasi.")} />
+        {!hanyaLihat && <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">{t("Prestasi baru")}</button>}
       </div>
       {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
       <Card>
         {loading ? (
-          <p className="text-muted">Memuat...</p>
+          <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
           <ErrorBox>{error}</ErrorBox>
         ) : !data?.length ? (
-          <p className="py-4 text-muted">Belum ada prestasi.</p>
+          <p className="py-4 text-fg-muted">{t("Belum ada prestasi.")}</p>
         ) : (
           data.map((p) => (
             <div key={p.id} className="flex flex-wrap items-center gap-3 border-b border-[#f1f2f5] py-3.5 text-sm last:border-0">
               <span className="flex min-w-48 flex-[2] flex-col">
                 <span className="font-bold">{p.judul}</span>
-                <span className="text-xs text-muted">{jenisPrestasiLabel[p.jenis]} · {p.tahun}{p.peringkat ? ` · ${p.peringkat}` : ''}</span>
+                <span className="text-xs text-fg-muted">{jenisPrestasiLabel[p.jenis]} · {p.tahun}{p.peringkat ? ` · ${p.peringkat}` : ''}</span>
               </span>
               <span className="flex-1"><Chip tone={p.status === 'terbit' ? 'green' : 'gray'}>{p.status === 'terbit' ? 'Tampil' : 'Draf'}</Chip></span>
               {hapus === p.id ? (
                 <span className="flex flex-1 items-center gap-2">
-                  <button type="button" onClick={() => hapusItem(p.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">Ya, hapus</button>
-                  <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-line bg-white px-4 text-sm font-bold">Batal</button>
+                  <button type="button" onClick={() => hapusItem(p.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">{t("Ya, hapus")}</button>
+                  <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold">{t("Batal")}</button>
                 </span>
               ) : (
-                <RowActions onEdit={() => setForm({ item: p })} onDelete={() => setHapus(p.id)} />
+                !hanyaLihat && <RowActions onEdit={() => setForm({ item: p })} onDelete={() => setHapus(p.id)} />
               )}
             </div>
           ))

@@ -54,7 +54,7 @@ export function RollingCounter({ initial = 0, min = -999, max = 999, className }
           onPointerDown={startHold(-1)}
           onPointerUp={stopHold}
           onPointerLeave={stopHold}
-          className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-soft text-xl font-bold"
+          className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-subtle text-xl font-bold"
         >
           −
         </button>
@@ -83,7 +83,7 @@ export function RollingCounter({ initial = 0, min = -999, max = 999, className }
           onPointerDown={startHold(1)}
           onPointerUp={stopHold}
           onPointerLeave={stopHold}
-          className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-soft text-xl font-bold"
+          className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-subtle text-xl font-bold"
         >
           +
         </button>

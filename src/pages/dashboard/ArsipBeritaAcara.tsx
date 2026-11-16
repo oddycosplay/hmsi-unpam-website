@@ -1,3 +1,4 @@
+import { useBahasa } from '../../lib/bahasa'
 import { useMemo, useState } from 'react'
 import { ErrorBox } from '../../components/auth/ui'
 import { Card, PageTitle } from '../../components/dashboard/bits'
@@ -6,9 +7,10 @@ import { luaranLabel, rupiah, type BaRow, type Luaran } from '../../lib/beritaAc
 import { fmtTanggal } from '../../lib/proposals'
 import { useApi } from '../../lib/useApi'
 
-const input = 'h-12 rounded-[10px] border border-[#9aa1b0] bg-white px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
+const input = 'h-12 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
 
 export default function ArsipBeritaAcara() {
+  const { t } = useBahasa()
   const { data, loading, error } = useApi<BaRow[]>('/berita-acara?arsip=1')
   const [q, setQ] = useState('')
   const [bidang, setBidang] = useState('')
@@ -34,7 +36,7 @@ export default function ArsipBeritaAcara() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageTitle title="Arsip Berita Acara" text="Berita acara yang sudah ditandai lengkap. Telusuri menurut periode, bidang, dan jenis luaran." />
+        <PageTitle title={t("Arsip Berita Acara")} text={t("Berita acara yang sudah ditandai lengkap. Telusuri menurut periode, bidang, dan jenis luaran.")} />
         <a href={`/api/berita-acara/arsip.csv?${params}`} className="inline-flex min-h-12 items-center rounded-xl bg-[#e8eefb] px-6 font-bold text-brand-blue no-underline">
           Unduh CSV
         </a>
@@ -45,14 +47,14 @@ export default function ArsipBeritaAcara() {
             <label htmlFor="ar-q" className="text-[13px] font-bold">
               Cari kegiatan
             </label>
-            <input id="ar-q" type="search" placeholder="Nama kegiatan atau penanggung jawab" value={q} onChange={(e) => setQ(e.target.value)} className={input} />
+            <input id="ar-q" type="search" placeholder={t("Nama kegiatan atau penanggung jawab")} value={q} onChange={(e) => setQ(e.target.value)} className={input} />
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ar-p" className="text-[13px] font-bold">
               Periode kepengurusan
             </label>
             <select id="ar-p" value={periode} onChange={(e) => setPeriode(e.target.value)} className={input}>
-              <option value="">Semua periode</option>
+              <option value="">{t("Semua periode")}</option>
               {periodeList.map((p) => (
                 <option key={p} value={p}>
                   {p}
@@ -65,7 +67,7 @@ export default function ArsipBeritaAcara() {
               Bidang
             </label>
             <select id="ar-b" value={bidang} onChange={(e) => setBidang(e.target.value)} className={input}>
-              <option value="">Semua bidang</option>
+              <option value="">{t("Semua bidang")}</option>
               {bidangList.map((b) => (
                 <option key={b} value={b}>
                   {b}
@@ -78,7 +80,7 @@ export default function ArsipBeritaAcara() {
               Jenis luaran
             </label>
             <select id="ar-l" value={luaran} onChange={(e) => setLuaran(e.target.value as Luaran | '')} className={input}>
-              <option value="">Semua luaran</option>
+              <option value="">{t("Semua luaran")}</option>
               {(Object.keys(luaranLabel) as Luaran[]).map((k) => (
                 <option key={k} value={k}>
                   {luaranLabel[k]}
@@ -88,25 +90,25 @@ export default function ArsipBeritaAcara() {
           </div>
         </div>
         {loading ? (
-          <p className="text-muted">Memuat...</p>
+          <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
           <ErrorBox>{error}</ErrorBox>
         ) : !rows.length ? (
-          <p className="py-4 text-muted">{data?.length ? 'Tidak ada berita acara yang cocok.' : 'Belum ada berita acara yang lengkap.'}</p>
+          <p className="py-4 text-fg-muted">{data?.length ? 'Tidak ada berita acara yang cocok.' : 'Belum ada berita acara yang lengkap.'}</p>
         ) : (
           <>
-            <p className="mb-2 text-xs text-muted">Menampilkan {rows.length} berita acara</p>
+            <p className="mb-2 text-xs text-fg-muted">Menampilkan {rows.length} berita acara</p>
             <div className="relative overflow-x-auto">
               <table className="w-full min-w-170 border-collapse text-sm">
-                <caption className="sr-only">Berita acara tersimpan</caption>
+                <caption className="sr-only">{t("Berita acara tersimpan")}</caption>
                 <thead>
-                  <tr className="bg-soft text-left text-[13px] text-muted">
-                    <th scope="col" className="p-3 font-semibold">Kegiatan</th>
-                    <th scope="col" className="p-3 font-semibold">Bidang</th>
-                    <th scope="col" className="p-3 font-semibold">Tanggal</th>
-                    <th scope="col" className="p-3 font-semibold">Luaran</th>
-                    <th scope="col" className="p-3 text-right font-semibold">Total biaya</th>
-                    <th scope="col" className="p-3"><span className="sr-only">Aksi</span></th>
+                  <tr className="bg-subtle text-left text-[13px] text-fg-muted">
+                    <th scope="col" className="p-3 font-semibold">{t("Kegiatan")}</th>
+                    <th scope="col" className="p-3 font-semibold">{t("Bidang")}</th>
+                    <th scope="col" className="p-3 font-semibold">{t("Tanggal")}</th>
+                    <th scope="col" className="p-3 font-semibold">{t("Luaran")}</th>
+                    <th scope="col" className="p-3 text-right font-semibold">{t("Total biaya")}</th>
+                    <th scope="col" className="p-3"><span className="sr-only">{t("Aksi")}</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -115,7 +117,7 @@ export default function ArsipBeritaAcara() {
                       <td className="p-3">
                         <strong>{r.namaKegiatan}</strong>
                         <br />
-                        <span className="text-xs text-muted">
+                        <span className="text-xs text-fg-muted">
                           PJ: {r.penanggungJawab}
                           {r.periode ? ` · Periode ${r.periode}` : ''}
                         </span>
@@ -125,7 +127,7 @@ export default function ArsipBeritaAcara() {
                       <td className="p-3">{r.ba ? luaranLabel[r.ba.luaran] : '-'}</td>
                       <td className="whitespace-nowrap p-3 text-right tabular-nums">{rupiah(r.ba?.totalBiaya)}</td>
                       <td className="p-3 text-right">
-                        <button type="button" onClick={() => setBuka(r)} className="min-h-11 cursor-pointer rounded-lg border border-line bg-white px-4 font-bold text-brand-blue">
+                        <button type="button" onClick={() => setBuka(r)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 font-bold text-brand-blue">
                           Buka
                         </button>
                       </td>
@@ -141,27 +143,27 @@ export default function ArsipBeritaAcara() {
         <Modal title={buka.namaKegiatan} onClose={() => setBuka(null)}>
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-xs text-muted">Bidang</dt>
+              <dt className="text-xs text-fg-muted">{t("Bidang")}</dt>
               <dd className="font-semibold">{buka.bidang}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted">Penanggung jawab</dt>
+              <dt className="text-xs text-fg-muted">{t("Penanggung jawab")}</dt>
               <dd className="font-semibold">{buka.penanggungJawab}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted">Tanggal</dt>
+              <dt className="text-xs text-fg-muted">{t("Tanggal")}</dt>
               <dd className="font-semibold">{fmtTanggal(buka.tanggal)}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted">Jumlah peserta</dt>
+              <dt className="text-xs text-fg-muted">{t("Jumlah peserta")}</dt>
               <dd className="font-semibold">{buka.ba.jumlahPeserta ?? '-'}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted">Total biaya</dt>
+              <dt className="text-xs text-fg-muted">{t("Total biaya")}</dt>
               <dd className="font-semibold">{rupiah(buka.ba.totalBiaya)}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted">Luaran</dt>
+              <dt className="text-xs text-fg-muted">{t("Luaran")}</dt>
               <dd className="font-semibold">
                 {luaranLabel[buka.ba.luaran]}
                 {buka.ba.luaranJudul ? `: ${buka.ba.luaranJudul}` : ''}
@@ -169,7 +171,7 @@ export default function ArsipBeritaAcara() {
             </div>
             {buka.ba.publikasiJudul && (
               <div>
-                <dt className="text-xs text-muted">Terhubung ke publikasi</dt>
+                <dt className="text-xs text-fg-muted">{t("Terhubung ke publikasi")}</dt>
                 <dd className="font-semibold">{buka.ba.publikasiJudul}</dd>
               </div>
             )}
@@ -180,12 +182,12 @@ export default function ArsipBeritaAcara() {
             </a>
           )}
           <div>
-            <h3 className="mb-1 text-xs font-bold tracking-wide text-muted uppercase">Ringkasan</h3>
+            <h3 className="mb-1 text-xs font-bold tracking-wide text-fg-muted uppercase">{t("Ringkasan")}</h3>
             <p className="whitespace-pre-line text-sm">{buka.ba.ringkasan}</p>
           </div>
           {buka.ba.catatan && (
             <div>
-              <h3 className="mb-1 text-xs font-bold tracking-wide text-muted uppercase">Catatan</h3>
+              <h3 className="mb-1 text-xs font-bold tracking-wide text-fg-muted uppercase">{t("Catatan")}</h3>
               <p className="whitespace-pre-line text-sm">{buka.ba.catatan}</p>
             </div>
           )}

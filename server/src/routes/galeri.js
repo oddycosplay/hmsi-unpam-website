@@ -18,6 +18,8 @@ const ALBUM = `select a.*,
 const albumOut = (r) => ({
   id: r.id,
   nama: r.nama,
+  namaEn: r.nama_en ?? '',
+  deskripsiEn: r.deskripsi_en ?? '',
   jenis: r.jenis,
   tanggal: r.tanggal ?? undefined,
   deskripsi: r.deskripsi,
@@ -60,6 +62,8 @@ const fields = {
   jenis: z.enum(JENIS_ALBUM, { error: 'Jenis kegiatan tidak valid.' }),
   tanggal,
   deskripsi: z.string().trim().max(1000, 'Deskripsi terlalu panjang (maksimal 1000 huruf).'),
+  namaEn: z.string().trim().max(120).default(''),
+  deskripsiEn: z.string().trim().max(1000).default(''),
   status: z.enum(['draf', 'terbit'], { error: 'Status harus draf atau terbit.' }),
 }
 
@@ -76,7 +80,7 @@ kelolaGaleri.post('/galeri', (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
   const id = randomUUID()
-  db.prepare('insert into album (id, nama, jenis, tanggal, deskripsi, status, penulis_id) values (?,?,?,?,?,?,?)').run(id, d.nama, d.jenis, d.tanggal, d.deskripsi, d.status, req.user.id)
+  db.prepare('insert into album (id, nama, jenis, tanggal, deskripsi, status, penulis_id, nama_en, deskripsi_en) values (?,?,?,?,?,?,?,?,?)').run(id, d.nama, d.jenis, d.tanggal, d.deskripsi, d.status, req.user.id, d.namaEn, d.deskripsiEn)
   res.status(201).json(albumOut(db.prepare(`${ALBUM} where a.id = ?`).get(id)))
 })
 kelolaGaleri.patch('/galeri/:id', (req, res) => {
@@ -86,8 +90,8 @@ kelolaGaleri.patch('/galeri/:id', (req, res) => {
   const parsed = z.object(fields).partial().safeParse(body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const p = parsed.data
-  db.prepare('update album set nama=?, jenis=?, tanggal=?, deskripsi=?, status=?, updated_at=? where id=?').run(
-    p.nama ?? cur.nama, p.jenis ?? cur.jenis, has(body, 'tanggal') ? p.tanggal : cur.tanggal, p.deskripsi ?? cur.deskripsi, p.status ?? cur.status, now(), cur.id,
+  db.prepare('update album set nama=?, jenis=?, tanggal=?, deskripsi=?, status=?, updated_at=?, nama_en=?, deskripsi_en=? where id=?').run(
+    p.nama ?? cur.nama, p.jenis ?? cur.jenis, has(body, 'tanggal') ? p.tanggal : cur.tanggal, p.deskripsi ?? cur.deskripsi, p.status ?? cur.status, now(), p.namaEn ?? cur.nama_en ?? '', p.deskripsiEn ?? cur.deskripsi_en ?? '', cur.id,
   )
   res.json(albumOut(db.prepare(`${ALBUM} where a.id = ?`).get(cur.id)))
 })

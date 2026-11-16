@@ -21,6 +21,7 @@ graph TD
     Role -->|pembina| PB[Pembina Organisasi: Verifikasi Proposal & Laporan]
     Role -->|kaprodi| KP[Ketua Program Studi: Validasi Akhir & Pemantauan]
     Role -->|pengurus| PG[Pengurus Organisasi]
+    Role -->|anggota| AG[Anggota Terdaftar: Pengajuan Draf Publikasi Ilmiah]
 
     PG --> Bidang{Bidang Baku}
     Bidang -->|PA| B_PA[Pengembang Akademik: Hak Eksklusif Workshop/Seminar]
@@ -44,11 +45,12 @@ graph TD
 | Peran (`role`) | Pemegang Peran | Deskripsi Tanggung Jawab Utama |
 | :--- | :--- | :--- |
 | **`publik`** | Mahasiswa SI & Umum (Tanpa Login) | Membaca berita, agenda terbit, profil, mitra, etalase usaha; mendaftar kegiatan; mengirim aspirasi; mendaftar rekrutmen dan cek status mandiri. |
+| **`anggota`** | Mahasiswa Anggota Terdaftar | Mengakses dashboard publikasi mandiri (`/dashboard/anggota/publikasi`) untuk mengunggah draf karya ilmiah mahasiswa. |
 | **`pengurus`** | Anggota & Fungsionaris HMSI | Mengajukan proposal kegiatan bidang, merencanakan proker, mengisi berita acara, mengirim folder dokumentasi, mengelola modul sesuai bidang akun. |
-| **`pembina`** | Dosen Pembina HMSI | Meninjau proposal tahap ke-4 (setujui ke Kaprodi atau kembalikan dengan catatan), mengunggah template pengesahan, memantau laporan analitis berkala. |
-| **`kaprodi`** | Ketua Program Studi Sistem Informasi | Validasi akhir proposal tahap ke-5 (satu-satunya peran yang berhak menolak permanen), memantau seluruh program kerja dan berita acara, mengakses laporan berkala. |
-| **`admin`** | Kepala Bidang HUMINKOM | Memverifikasi akun baru (menyetujui/menolak), menetapkan bidang/jabatan, memiliki hak kelola penuh atas seluruh konten CMS website. |
-| **`super_admin`** | Administrator Teknis Tertinggi | Memiliki seluruh hak akses `admin`, ditambah wewenang mengubah peran pengguna, mereset kata sandi paksa, dan menghapus akun pengguna. |
+| **`pembina`** | Dosen Pembina HMSI | Meninjau proposal tahap ke-4 (setujui ke Kaprodi, kembalikan dengan catatan, atau tolak permanen), mengunggah template pengesahan, memantau laporan analitis berkala. |
+| **`kaprodi`** | Ketua Program Studi Sistem Informasi | Validasi akhir proposal tahap ke-5 (penentu terbitnya lembar pengesahan), berhak menolak permanen, memantau seluruh program kerja dan berita acara, mengakses kalender proker dan laporan berkala. |
+| **`admin`** | Kepala Bidang HUMINKOM | Memverifikasi akun baru (menyetujui/menolak), mendaftarkan akun anggota langsung, menetapkan bidang/jabatan, memiliki hak kelola penuh atas seluruh konten CMS website. |
+| **`super_admin`** | Administrator Teknis Tertinggi | Memiliki seluruh hak akses `admin`, ditambah wewenang mengubah peran pengguna, mereset kata sandi paksa, melihat audit log sesi, dan menghapus akun pengguna. |
 
 ---
 
@@ -105,8 +107,14 @@ Keterangan simbol:
 | **Pemeriksaan Proposal Tahap 2** | – | – | – | **U (Bendum)** | – | – | – | – | – |
 | **Pemeriksaan Proposal Tahap 3** | – | – | – | – | **U (Ketum)** | – | – | – | – |
 | **Pemeriksaan Proposal Tahap 4** | – | – | – | – | – | **U (Pembina)** | – | – | – |
-| **Validasi Akhir & Tolak Permanen** | – | – | – | – | – | – | **U (Kaprodi)** | – | – |
+| **Validasi Akhir Proposal Tahap 5** | – | – | – | – | – | – | **U (Kaprodi)** | – | – |
+| **Penolakan Permanen Proposal** | – | – | – | – | – | **U (Pembina)** | **U (Kaprodi)** | **U (Admin)** | **U (Super)** |
 | **Cetak Lembar Pengesahan** | – | B (Bidangnya) | B (Bidangnya) | B | B | B | B | B | B |
+| **Kelola To-Do Per Bidang** | – | B | B | **T/U/H** | **T/U/H (Sekum)** | – | – | – | **T/U/H** |
+| **Kotak Masuk Pesan Kontak** | – | B/U | B/U | B/U | B/U | – | – | B/U | B/U |
+| **Pengajuan Publikasi Anggota** | – | – | – | – | – | – | – | – | – |
+| **Daftarkan Akun Anggota Langsung** | – | – | – | – | – | – | – | **T** | **T** |
+| **Lihat Audit Log Masuk** | – | – | – | – | – | – | – | – | **B** |
 | **Kelola Rekrutmen & Pemilihan** | – | – | T/U/H (PAO) | – | – | – | – | T/U/H | T/U/H |
 | **Wawancara Panel Rekrutmen** | – | – | U (PAO/Wakil) | **U** | **U** | – | – | – | – |
 | **Akses Data Bakat Mahasiswa** | – | – | **B/Unduh (MB)** | – | – | – | – | B | B |

@@ -11,35 +11,44 @@ Portal digital Himpunan Mahasiswa Sistem Informasi (HMSI) Universitas Pamulang u
 [![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Status](https://img.shields.io/badge/status-in%20development-blue)](#)
+[![Status](https://img.shields.io/badge/status-in%20development-blue)](#project-status)
 
-[English README](README.en.md) · [Dokumentasi API](docs/api.md) · [Laporan masalah](../../issues)
+[English](README.en.md) · [Dokumentasi API](docs/api.md) · [Laporkan masalah](https://github.com/oddycosplay/hmsi-unpam-website/issues)
 
 </div>
+
+---
 
 ## Tentang proyek
 
 Portal HMSI UNPAM menggabungkan situs informasi publik dan dashboard internal dalam satu aplikasi. Mahasiswa dapat menemukan berita, agenda, pengumuman, galeri, profil organisasi, dan informasi kegiatan; pengurus serta pemangku kepentingan mengelola pekerjaan sesuai peran aksesnya.
 
-## Pratinjau
+## Pratinjau produk
 
 ### Beranda
 
-![Tangkapan layar halaman beranda Portal HMSI UNPAM](docs/revisi-review/beranda-sesudah-penuh.png)
+<p align="center">
+  <img src="docs/revisi-review/beranda-sesudah-penuh.png" alt="Tangkapan layar halaman beranda Portal HMSI UNPAM" width="100%">
+</p>
 
-### Halaman publik, autentikasi, dan dashboard
+### Halaman berita dan masuk
 
 <table>
   <tr>
-    <td align="center" width="33%"><strong>Berita</strong><br><img src="docs/revisi-review/berita-atas.png" alt="Tangkapan layar halaman berita" width="100%"></td>
-    <td align="center" width="33%"><strong>Masuk</strong><br><img src="docs/revisi-review/login-sesudah.png" alt="Tangkapan layar halaman masuk" width="100%"></td>
-    <td align="center" width="33%"><strong>Pemantauan dashboard (mockup)</strong><br><img src="docs/mockups/Pemantauan%20program%20kerja,%20Kaprodi%20(PRO-7,%20PRO-8)@2x.png" alt="Mockup dashboard pemantauan program kerja Kaprodi" width="100%"></td>
+    <td align="center" width="50%"><strong>Berita</strong><br><br><img src="docs/revisi-review/berita-atas.png" alt="Tangkapan layar halaman berita Portal HMSI" width="100%"></td>
+    <td align="center" width="50%"><strong>Masuk</strong><br><br><img src="docs/revisi-review/login-sesudah.png" alt="Tangkapan layar halaman masuk Portal HMSI" width="100%"></td>
   </tr>
 </table>
 
-> Gambar dashboard di atas adalah **mockup desain**, bukan tangkapan layar aplikasi yang sedang berjalan. Tangkapan layar halaman lain berasal dari dokumentasi revisi proyek.
+### Dashboard internal
 
-## Fitur
+<p align="center">
+  <img src="docs/mockups/Pemantauan%20program%20kerja,%20Kaprodi%20(PRO-7,%20PRO-8)@2x.png" alt="Mockup dashboard pemantauan program kerja untuk Kaprodi" width="82%">
+</p>
+
+> **Catatan:** Gambar dashboard adalah mockup desain, bukan screenshot aplikasi yang sedang berjalan. Screenshot berita dan masuk berasal dari dokumentasi revisi proyek.
+
+## Fitur utama
 
 - **Informasi publik:** berita, agenda, pengumuman, galeri, prestasi, publikasi, dan program kerja.
 - **Profil organisasi:** sejarah HMSI, visi dan misi, filosofi logo, struktur kepengurusan, pemilihan, dan rekrutmen.
@@ -56,7 +65,7 @@ Portal HMSI UNPAM menggabungkan situs informasi publik dan dashboard internal da
 | Database | SQLite melalui `better-sqlite3` |
 | Validasi dan keamanan | Zod, bcrypt, cookie httpOnly, JWT, pembatasan laju permintaan |
 
-## Menjalankan secara lokal
+## Mulai cepat
 
 **Persyaratan:** Node.js 22 atau lebih baru dan npm.
 
@@ -78,7 +87,7 @@ npm run dev
 
 Akun admin pertama dibuat otomatis dari `ADMIN_EMAIL` dan `ADMIN_PASSWORD` ketika belum ada akun admin.
 
-## Perintah
+## Perintah pengembangan
 
 | Perintah | Keterangan |
 | --- | --- |
@@ -105,7 +114,7 @@ scripts/         Skrip build dan prerender
 docs/            Dokumentasi teknis, mockup, dan tangkapan layar
 ```
 
-## Dokumentasi tambahan
+## Dokumentasi
 
 - [Dokumentasi API](docs/api.md)
 - [Dokumentasi database](docs/database.md)
@@ -113,6 +122,10 @@ docs/            Dokumentasi teknis, mockup, dan tangkapan layar
 - [Peta tampilan](docs/peta-tampilan.md)
 
 Email verifikasi dan reset kata sandi bersifat opsional. Konfigurasikan variabel `SMTP_*` di `server/.env` untuk mengirim email. Tanpa SMTP, tautan terkait ditampilkan di log server dalam mode pengembangan.
+
+## Status proyek
+
+Proyek ini masih dalam pengembangan. Fitur dan dokumentasi dapat berubah; integrasi serta alur kerja perlu divalidasi pada lingkungan penerapan yang dituju.
 
 ## Lisensi
 

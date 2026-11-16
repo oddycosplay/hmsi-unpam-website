@@ -95,7 +95,7 @@ function DepthCard({ item, i, n, p, reduce }: { item: DepthTestimonial; i: numbe
   const tone = item.tone ?? ["#5ac8fa", "#0071e3"];
   return (
     <motion.figure
-      className="absolute inset-0 m-0 flex flex-col rounded-[24px] bg-white p-6 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]"
+      className="absolute inset-0 m-0 flex flex-col rounded-[24px] bg-surface p-6 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]"
       style={{ z, y, opacity, filter, zIndex, transformOrigin: "50% 100%" }}
     >
       <motion.div className="flex h-full flex-col" style={{ opacity: ink }}>

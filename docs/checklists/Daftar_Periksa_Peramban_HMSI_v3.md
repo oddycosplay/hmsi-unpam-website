@@ -1,6 +1,6 @@
 # Daftar periksa peramban, Portal HMSI (v3)
 
-Menggantikan versi sebelumnya. Jalankan `npm run dev` (atau server produksi), lalu buka http://localhost:5173.
+Menggantikan versi sebelumnya. Jalankan `npm run dev` (atau server produksi), lalu buka <http://localhost:5173>.
 Uji di dua lebar: desktop (1280 px) dan ponsel (DevTools, 390 px). Tandai tiap baris **Lulus** atau **Gagal**.
 Untuk yang gagal, catat apa yang kamu klik dan apa yang muncul.
 
@@ -9,6 +9,7 @@ Persiapan akun uji (buat sekali, kata sandi bebas): satu admin (dari `ADMIN_EMAI
 Tanpa SMTP, email tidak terkirim sungguhan; isinya tercetak di jendela terminal server. Pantau terminal itu pada bagian H.
 
 ## A. Mahasiswa umum (tanpa login)
+
 1. Landing terbuka. Berita, Agenda, Profil, Pemilihan, Kewirausahaan, Partnership tampil. Tidak ada geser samping di ponsel.
 2. Navbar desktop satu baris. Menu "Lainnya" terbuka, berisi Program Kerja, Galeri, Prestasi, Transparansi Dana, Publikasi, dan menutup dengan Escape serta setelah pindah halaman. Di ponsel, tombol menu memuat semua tautan.
 3. Banner pengumuman di landing menampilkan pengumuman aktif dan tautannya membuka halaman Pengumuman. Pengumuman yang kedaluwarsa atau draf tidak tampil.
@@ -23,6 +24,7 @@ Tanpa SMTP, email tidak terkirim sungguhan; isinya tercetak di jendela terminal 
 12. Tekan Tab berulang di landing. Fokus terlihat jelas dan urutannya wajar.
 
 ## B. Pengurus (Budi, tanpa jabatan)
+
 1. Daftar akun baru: menunggu persetujuan Admin dan belum bisa masuk. Setelah disetujui, bisa masuk.
 2. Menu dashboard berisi Proposal, Program kerja, Berita acara, Arsip, Notulensi, Berita, Pengumuman, Agenda, Profil HMSI, Struktur, Pemilihan Ketum, Sponsor dan mitra, Ajuan kerja sama, Galeri, BILAS, Prestasi, Publikasi, Open Recruitment, Pendaftar rekrutmen, Kewirausahaan, Penggalangan dana. **Tidak ada** "Pemeriksaan proposal" (karena tanpa jabatan).
 3. Proposal: ajukan dengan tanggal kurang dari satu bulan. Ditolak dengan pesan jelas. Penanggung jawab satu huruf: ditolak.
@@ -40,7 +42,9 @@ Tanpa SMTP, email tidak terkirim sungguhan; isinya tercetak di jendela terminal 
 15. Kewirausahaan, Struktur, Profil HMSI, Pemilihan Ketum (3 tahap dengan tanggal lampau, hari ini, mendatang: tanda "Selesai", "Sedang berlangsung", "Akan datang" benar), Ajuan kerja sama (Dihubungi lalu Selesai): berfungsi dan tampil di landing.
 
 ## C. Pemeriksa berjenjang (Seka, Bend, Ketu, Pembina)
+
 Gunakan satu proposal dari Budi yang baru dikirim.
+
 1. Seka: menu "Pemeriksaan proposal" ada, sidebar menulis "Pengurus · Sekretaris Umum". Tab "Giliran saya (n)" berisi proposal itu. Seka bisa melihat proposal bidang lain.
 2. Bend, Ketu, dan Pembina: proposal **belum** ada di "Giliran saya" dan tidak ada panel keputusan. Tab "Semua" menampilkannya dengan label tahap.
 3. Seka: kembalikan tanpa catatan, ditolak. Kembalikan dengan catatan: status Perlu revisi. Budi ajukan kembali: proposal kembali ke Seka.
@@ -52,16 +56,19 @@ Gunakan satu proposal dari Budi yang baru dikirim.
 9. Lembar pengesahan: memuat nama Sekretaris Umum, Bendahara, Ketua Umum, dan Pembina yang benar-benar menyetujui. Cetak (Ctrl+P): menu samping tidak ikut. Di ponsel, nama tanda tangan tidak bertumpuk.
 
 ## D. Kaprodi
+
 1. Hanya baca. Tidak ada tombol setujui atau kembalikan.
 2. Ringkasan menunggu, revisi, disetujui sesuai kenyataan. Catatan: kini "Menunggu" berarti sedang dalam pemeriksaan berjenjang.
 3. Rencana proker menampilkan status rinci dan draf (baca saja).
 
 ## E. Admin
+
 1. Persetujuan akun: setujui dan tolak berfungsi, penolakan wajib alasan.
 2. Pilih peran Pengurus: muncul "Jabatan pemeriksa proposal". Ganti ke peran lain: pilihan jabatan hilang.
 3. Tab "Disetujui", pilih seseorang, ubah jabatan, "Simpan perubahan peran". Pesan "Peran ... diubah menjadi Pengurus · ...". Orang itu langsung mendapat atau kehilangan menu pemeriksaan tanpa perlu keluar-masuk (muat ulang halaman cukup).
 
 ## F. Keamanan dasar
+
 1. Buka /dashboard/pengurus tanpa login: dialihkan ke halaman masuk.
 2. Masuk sebagai Kaprodi, buka /dashboard/pengurus/berita: tidak boleh mengelola.
 3. Masuk sebagai Budi (tanpa jabatan), buka /dashboard/pemeriksaan: dialihkan kembali ke Proposal.
@@ -69,11 +76,14 @@ Gunakan satu proposal dari Budi yang baru dikirim.
 5. Salah kata sandi lebih dari 30 kali dalam 15 menit: muncul pembatasan. (Setelah ini, tunggu 15 menit atau mulai ulang server sebelum lanjut menguji.)
 
 ## G. Email proposal (lihat terminal server)
+
 1. Budi kirim proposal: muncul email contoh ke Seka. Seka setujui: email ke Bend. Berlanjut ke Ketu dan Pembina.
 2. Dikembalikan: email ke Budi berisi nama pemeriksa dan catatan. Disetujui Pembina: email ke Budi.
-3. Budi tidak menerima email giliran untuk proposalnya sendiri. Proposal dengan tahap yang dilewati tidak mengirim email ke tahap itu.
+3. Budi tidak menerima email giliran untuk proposalnya sendiri.
+4. Lama menunggu: antrean dan daftar pengusul menampilkan "Menunggu N hari" (abu-abu, tanpa tanda merah) dan yang paling lama ada di atas; detail proposal punya lencana lama menunggu. Tidak ada email pengingat karena fitur itu mati bawaan (tidak ada batasan pemeriksaan). Untuk mencoba pengingat: isi `PROPOSAL_REMINDER_DAYS=1` di `server/.env`, mundurkan tanggal peristiwa proposal di database, lalu mulai ulang server dan lihat terminal dalam 30 detik; tanda merah "(melewati batas)" ikut muncul.
 
 ## H. Yang perlu diamati untuk penelitian UI/UX
+
 - Berapa klik dari landing sampai terdaftar di kegiatan dan di open recruitment.
 - Apakah pengurus paham beda "Simpan draf", "Tampilkan di situs", dan "Sembunyikan" tanpa dijelaskan.
 - Menu pengurus kini berisi 21 butir: apakah terlalu panjang, dan apakah perlu dikelompokkan.

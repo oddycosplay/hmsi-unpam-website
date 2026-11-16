@@ -37,7 +37,7 @@ export default function LogoCloudSingleRow({
   const { page, items } = usePager(logos, 5, Math.max(1600, interval), inView && hover === null && !reduced);
 
   return (
-    <section className={cn("w-full bg-white px-4 py-16 dark:bg-black sm:py-24", className)}>
+    <section className={cn("w-full bg-surface px-4 py-16 dark:bg-black sm:py-24", className)}>
       <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-8 md:flex-row md:gap-10">
         {title ? (
           <p className="m-0 max-w-[15rem] text-balance text-center text-[17px] font-semibold leading-[1.35] tracking-[-0.015em] text-[#1d1d1f] dark:text-[#f5f5f7] md:shrink-0 md:border-r md:border-black/10 md:pr-10 md:text-left dark:md:border-white/15">

@@ -62,16 +62,16 @@ export default function TodoBidang({ kode, namaBidang }: { kode: string; namaBid
       {error && <p className="text-sm text-[#a3162b]">{error}</p>}
       {pesan && <p role="status" className="mb-3 text-sm text-[#a3162b]">{pesan}</p>}
       {items.length === 0 ? (
-        <p className="py-2 text-sm text-muted">Belum ada to-do untuk bidang ini.</p>
+        <p className="py-2 text-sm text-fg-muted">Belum ada to-do untuk bidang ini.</p>
       ) : (
         <ul className="flex flex-col">
           {items.map((t) => (
             <li key={t.id} className="flex flex-wrap items-center gap-3 border-b border-[#f1f2f5] py-2.5 text-sm last:border-0">
               <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-3">
                 <input type="checkbox" checked={t.selesai} disabled={!bisaKelola} onChange={() => ubahSelesai(t)} className="h-5 w-5" />
-                <span className={t.selesai ? 'text-muted line-through' : 'font-semibold'}>{t.judul}</span>
+                <span className={t.selesai ? 'text-fg-muted line-through' : 'font-semibold'}>{t.judul}</span>
               </label>
-              <span className="text-xs text-muted">
+              <span className="text-xs text-fg-muted">
                 {t.pic ? `PIC: ${t.pic}` : ''}
                 {t.pic && t.tenggat ? ' · ' : ''}
                 {t.tenggat ? `Tenggat ${t.tenggat}` : ''}
@@ -87,9 +87,9 @@ export default function TodoBidang({ kode, namaBidang }: { kode: string; namaBid
       )}
       {bisaKelola && (
         <form onSubmit={tambah} className="mt-4 grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto]">
-          <input required minLength={3} value={judul} onChange={(e) => setJudul(e.target.value)} placeholder="Tugas baru" aria-label="Judul to-do" className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-white px-3 text-[15px]" />
-          <input value={pic} onChange={(e) => setPic(e.target.value)} placeholder="PIC" aria-label="PIC" className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-white px-3 text-[15px]" />
-          <input type="date" value={tenggat} onChange={(e) => setTenggat(e.target.value)} aria-label="Tenggat" className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-white px-3 text-[15px]" />
+          <input required minLength={3} value={judul} onChange={(e) => setJudul(e.target.value)} placeholder="Tugas baru" aria-label="Judul to-do" className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3 text-[15px]" />
+          <input value={pic} onChange={(e) => setPic(e.target.value)} placeholder="PIC" aria-label="PIC" className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3 text-[15px]" />
+          <input type="date" value={tenggat} onChange={(e) => setTenggat(e.target.value)} aria-label="Tenggat" className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3 text-[15px]" />
           <button type="submit" className="min-h-11 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white">Tambah</button>
         </form>
       )}

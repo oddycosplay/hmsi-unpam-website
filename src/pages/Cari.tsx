@@ -77,21 +77,21 @@ export default function Cari() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Contoh: seminar, prestasi, SASTECH"
-          className="h-12 min-w-0 flex-1 rounded-[10px] border border-[#9aa1b0] bg-white px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
+          className="h-12 min-w-0 flex-1 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
         />
         <button type="submit" className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
           Cari
         </button>
       </form>
-      {pendek && <p className="mb-4 text-sm text-muted">Ketik minimal 2 huruf.</p>}
-      {loading && <p className="text-muted">Mencari...</p>}
+      {pendek && <p className="mb-4 text-sm text-fg-muted">Ketik minimal 2 huruf.</p>}
+      {loading && <p className="text-fg-muted">Mencari...</p>}
       {error && (
         <p role="alert" className="text-[#a3162b]">
           {error}
         </p>
       )}
       <div aria-live="polite">
-        {kosong && <p className="rounded-2xl border border-dashed border-line p-8 text-muted">Tidak ada hasil untuk “{data.q}”. Coba kata lain yang lebih singkat.</p>}
+        {kosong && <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">Tidak ada hasil untuk “{data.q}”. Coba kata lain yang lebih singkat.</p>}
         {data && !kosong && (
           <div className="flex flex-col gap-10">
             {data.berita.length > 0 && (
@@ -101,14 +101,14 @@ export default function Cari() {
                 </h2>
                 <div className="grid gap-4 md:grid-cols-2">
                   {data.berita.map((b) => (
-                    <Link key={b.id} to={`/berita/${b.id}`} className="flex gap-4 rounded-2xl border border-line p-4 text-ink no-underline hover:border-brand-blue">
+                    <Link key={b.id} to={`/berita/${b.id}`} className="flex gap-4 rounded-2xl border border-edge p-4 text-fg no-underline hover:border-brand-blue">
                       <div className={`h-20 w-20 flex-none rounded-xl ${kategoriWarna[b.kategori]}`} />
                       <div className="flex flex-col gap-1.5">
-                        <span className="text-xs font-bold tracking-wider text-muted">
+                        <span className="text-xs font-bold tracking-wider text-fg-muted">
                           {kategoriLabel[b.kategori].toUpperCase()} · {b.terbitAt ? fmtTanggal(b.terbitAt) : ''}
                         </span>
                         <span className="text-[17px] font-semibold leading-snug">{b.judul}</span>
-                        {b.ringkasan && <span className="line-clamp-2 text-sm text-muted">{b.ringkasan}</span>}
+                        {b.ringkasan && <span className="line-clamp-2 text-sm text-fg-muted">{b.ringkasan}</span>}
                       </div>
                     </Link>
                   ))}
@@ -122,14 +122,14 @@ export default function Cari() {
                 </h2>
                 <div className="flex flex-col gap-3">
                   {data.agenda.map((a) => (
-                    <Link key={a.id} to="/#agenda" className="flex items-center gap-5 rounded-2xl border border-line p-4 text-ink no-underline hover:border-brand-blue">
+                    <Link key={a.id} to="/#agenda" className="flex items-center gap-5 rounded-2xl border border-edge p-4 text-fg no-underline hover:border-brand-blue">
                       <div className="flex w-16 flex-none flex-col text-center leading-tight">
                         <span className="font-display text-2xl font-extrabold">{hari(a.tanggal)}</span>
-                        <span className="text-xs font-bold text-muted">{bulanSingkat(a.tanggal)}</span>
+                        <span className="text-xs font-bold text-fg-muted">{bulanSingkat(a.tanggal)}</span>
                       </div>
                       <div className="flex flex-col">
                         <span className="font-bold">{a.nama}</span>
-                        <span className="text-sm text-muted">{agendaMeta(a)}</span>
+                        <span className="text-sm text-fg-muted">{agendaMeta(a)}</span>
                       </div>
                     </Link>
                   ))}
@@ -143,12 +143,12 @@ export default function Cari() {
                 </h2>
                 <div className="flex flex-col gap-3">
                   {data.publikasi.map((p) => (
-                    <Link key={p.id} to="/publikasi" className="flex flex-col gap-1 rounded-2xl border border-line p-4 text-ink no-underline hover:border-brand-blue">
+                    <Link key={p.id} to="/publikasi" className="flex flex-col gap-1 rounded-2xl border border-edge p-4 text-fg no-underline hover:border-brand-blue">
                       <span className="text-xs font-bold text-brand-blue">
                         {p.jenis.toUpperCase()} · {p.tahun} · {p.penulis}
                       </span>
                       <span className="font-bold">{p.judul}</span>
-                      {p.ringkasan && <span className="line-clamp-2 text-sm text-muted">{p.ringkasan}</span>}
+                      {p.ringkasan && <span className="line-clamp-2 text-sm text-fg-muted">{p.ringkasan}</span>}
                     </Link>
                   ))}
                 </div>
@@ -161,12 +161,12 @@ export default function Cari() {
                 </h2>
                 <div className="flex flex-col gap-3">
                   {data.arsip.map((ar) => (
-                    <Link key={ar.id} to="/arsip" className="flex flex-col gap-1 rounded-2xl border border-line p-4 text-ink no-underline hover:border-brand-blue">
+                    <Link key={ar.id} to="/arsip" className="flex flex-col gap-1 rounded-2xl border border-edge p-4 text-fg no-underline hover:border-brand-blue">
                       <span className="text-xs font-bold text-brand-blue">
                         {ar.bidang} · {fmtTanggal(ar.tanggalPelaksanaan)}
                       </span>
                       <span className="font-bold">{ar.judulKegiatan}</span>
-                      <span className="line-clamp-2 text-sm text-muted">{ar.ringkasanJalannya}</span>
+                      <span className="line-clamp-2 text-sm text-fg-muted">{ar.ringkasanJalannya}</span>
                     </Link>
                   ))}
                 </div>

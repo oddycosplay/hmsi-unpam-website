@@ -21,6 +21,8 @@ export const jenisAlbumLabel: Record<JenisAlbum, string> = {
 export interface Album {
   id: string
   nama: string
+  namaEn?: string
+  deskripsiEn?: string
   jenis: JenisAlbum
   tanggal?: string
   deskripsi: string

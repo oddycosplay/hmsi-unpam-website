@@ -66,12 +66,14 @@ Dokumen ini mencatat seluruh *Architecture Decision Records* (ADR) serta keputus
 - **Konteks**: Sebelum sistem dibangun, pengajuan proposal dilakukan secara fisik memakai kertas ke Sekum, Bendahara, Ketua Umum, Pembina, dan Kaprodi secara manual tanpa rekam jejak revisi.
 - **Keputusan**:
   - Alur proposal diatur berurutan: `sekum` -> `bendahara` (anggaran) -> `ketum` -> `pembina` -> `kaprodi` (validasi akhir).
-  - Jika pengusul sendiri memegang salah satu jabatan pemeriksa, tahapan tersebut otomatis dilewati (*dilewati*) untuk mencegah konflik kepentingan.
-  - Setiap perubahan dicatat di tabel `proposal_events` dengan aktor, aksi, tahapan, dan catatan revisi.
-  - Lembar pengesahan cetak hanya bisa diakses setelah Kaprodi memberikan status `disetujui` (divalidasi).
+  - Tidak ada tahapan pemeriksaan yang boleh dilewati (*tidak boleh dilewati*). Jika pemegang jabatan belum ada atau sedang kosong, proposal ditahan (status HTTP `409 Conflict`) hingga pemegang jabatan aktif tersedia.
+  - Pengusul tidak dapat menyetujui atau memutuskan proposal yang diajukannya sendiri (`403 Forbidden`). Jika hanya pengusul yang memegang jabatan tersebut di sistem, proposal ditahan (`409 Conflict`) demi integritas organisasi.
+  - Setiap perubahan status dicatat pada tabel `proposal_events` dengan aktor, aksi, tahapan, dan catatan evaluasi.
+  - Penolakan permanen (`tolak_permanen`) dapat diputuskan oleh Kaprodi, Pembina, maupun Administrator/Super Admin. Sedangkan pemeriksa tingkat pengurus (Sekum, Bendahara, Ketum) hanya berwenang mengembalikan untuk revisi (`dikembalikan` / status `revisi`) dengan kewajiban mengisi catatan evaluasi.
+  - Lembar pengesahan cetak hanya dapat diakses setelah Kaprodi memberikan status `disetujui` (divalidasi).
 - **Konsekuensi Positif**:
-  - Tidak ada lagi proposal yang lolos tanpa sepengetahuan pimpinan organisasi dan program studi.
-  - Penolakan oleh Kaprodi bersifat permanen, sedangkan catatan di tahapan lain dikembalikan untuk diperbaiki lalu diajukan ulang langsung ke tahap yang mengembalikan.
+  - Transparansi audit menyeluruh dan pencegahan konflik kepentingan.
+  - Penolakan permanen menghentikan alur tanpa pemborosan proses, sementara catatan revisi mengarahkan perbaikan langsung ke tahap yang mengembalikan.
 
 ---
 
@@ -110,8 +112,9 @@ Dokumen ini mencatat seluruh *Architecture Decision Records* (ADR) serta keputus
 
 ### ADR-008: Pembatasan Lingkup Pemindaian Vite & Tailwind CSS v4
 
-- **Konteks**: Pada proses build produksi `npm run build` dan *watch* dev server, proses berjalan sangat lambat (>10 detik) dan membebani resource CPU.
+- **Konteks**: Pada proses build produksi `npm run build` dan *watch* dev server, proses kompilasi bundel aset Vite dan pemindaian utilitas kelas Tailwind CSS v4 memerlukan konfigurasi terarah agar efisien dan tidak membebani penggunaan CPU.
 - **Keputusan**:
-  - Mengubah direktif di [resources/css/app.css](file:///d:/project%20website/hmsi-portal/resources/css/app.css) menjadi `@import "tailwindcss" source(none);` dan menetapkan `@source` secara eksplisit hanya pada file Blade (`views/**/*.blade.php`), JS (`js/**/*.js`), dan React (`src/**/*.{tsx,ts}`).
-  - Menambahkan aturan `server.watch.ignored` pada [vite.config.js](file:///d:/project%20website/hmsi-portal/vite.config.js) untuk direktori `vendor/`, `temp_laravel/`, `storage/`, `.agents/`, `.claude/`, dan berkas SQLite.
-- **Konsekuensi Positif**: Waktu kompilasi aset turun drastis dari **10,29 detik** menjadi **0,82 detik** (peningkatan efisiensi 12 kali lipat).
+  - Mengonfigurasi Tailwind CSS v4 melalui plugin `@tailwindcss/vite` pada [vite.config.ts](file:///d:/project%20website/hmsi-portal/vite.config.ts) dan berkas gaya utama [src/index.css](file:///d:/project%20website/hmsi-portal/src/index.css).
+  - Membatasi cakupan pemindaian sumber kelas CSS secara terisolasi pada berkas aplikasi React dan TypeScript (`src/**/*.{tsx,ts}`) serta antarmuka HTML (`index.html`).
+  - Mengabaikan direktori build internal, cache bundler, artefak pengujian vitest, dan berkas data lokal SQLite dari siklus pemantauan server pengembangan.
+- **Konsekuensi Positif**: Waktu kompilasi aset menjadi sangat cepat (**~0,82 detik**) dengan waktu muat ulang modul (*Hot Module Replacement* / HMR) yang instan.

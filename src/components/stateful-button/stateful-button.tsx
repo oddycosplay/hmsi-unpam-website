@@ -11,7 +11,7 @@ const variantClasses: Record<NonNullable<StatefulButtonProps["variant"]>, string
   default:
     "bg-[#0071e3] text-white shadow-[0_1px_0_rgba(255,255,255,.18)_inset,0_10px_24px_-14px_rgba(0,113,227,.9)] hover:bg-[#0077ed] dark:bg-[#0a84ff] dark:hover:bg-[#2b94ff] dark:text-white",
   outline:
-    "bg-white text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.1),0_10px_24px_-18px_rgba(0,0,0,.4)] hover:bg-[#fafafa] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.14)] dark:hover:bg-[#2c2c2e]",
+    "bg-surface text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.1),0_10px_24px_-18px_rgba(0,0,0,.4)] hover:bg-[#fafafa] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.14)] dark:hover:bg-[#2c2c2e]",
   ghost: "bg-transparent text-[#0066cc] hover:bg-[#0071e3]/[0.07] dark:text-[#2997ff] dark:hover:bg-[#0a84ff]/[0.12]",
   destructive: "bg-[#d70015] text-white shadow-[0_10px_24px_-14px_rgba(215,0,21,.9)] hover:bg-[#e3001a] dark:bg-[#d70015]",
 };

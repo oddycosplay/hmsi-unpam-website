@@ -367,17 +367,79 @@ Pemberian penilaian independen oleh 5 anggota Panel Pewawancara terhadap tiap ka
 
 ---
 
-### 3.8 Profil, Struktur, Galeri, Aspirasi, Prestasi, Publikasi, & Dana
+### 3.8 Profil, Struktur, Galeri, Aspirasi, Prestasi, Publikasi, Dana, & Keamanan
 
-- **`profil`**: `kunci` (*PK*: `tentang`, `visi`, `misi`, `sejarah`, `filosofi_logo`, `periode`), `isi`, `updated_at`.
-- **`struktur`**: `id`, `nama`, `jabatan`, `bidang`, `departemen`, `periode`, `urutan`, `foto`, `status` (`draf`, `terbit`), `updated_at`.
-- **`album` & `foto_album`**: Pengelompokan album kegiatan dan foto-foto dokumentasi.
-- **`aspirasi` (BILAS)**: Kotak aspirasi mahasiswa anonim/identitas beserta status penanganan pengurus.
-- **`prestasi`**: Data rekam jejak juara dan karya mahasiswa Sistem Informasi.
-- **`publikasi`**: Repositori karya ilmiah mahasiswa (jurnal, prosiding, laporan penelitian) dengan opsi lampiran file.
-- **`dana` & `dana_mutasi`**: Rekapitulasi transparansi penggalangan dana dan mutasi pemasukan/pengeluaran terbuka.
-- **`todo`**: Manajemen daftar tugas penugasan per bidang organisasi.
-- **`pesan_kontak`**: Kotak masuk pertanyaan publik dari form hubungi kami.
+#### Tabel: `profil` & `struktur`
+
+- **`profil`**: `kunci` (*PK*: `tentang`, `visi`, `misi`, `sejarah`, `filosofi_logo`, `periode`), `isi` (`TEXT NOT NULL`), `updated_at` (`TEXT NOT NULL`).
+- **`struktur`**: `id` (*PK*), `nama` (`TEXT`), `jabatan` (`TEXT`), `bidang` (`TEXT`), `departemen` (`TEXT DEFAULT ''`), `periode` (`TEXT`), `urutan` (`INTEGER DEFAULT 0`), `foto` (`TEXT`), `status` (`TEXT CHECK (status IN ('draf','terbit'))`), `updated_at` (`TEXT`).
+
+#### Tabel: `album` & `foto_album`
+
+- **`album`**: `id` (*PK*), `nama` (`TEXT`), `jenis` (`TEXT DEFAULT 'lainnya' CHECK (jenis IN ('seminar','workshop','rekrutmen','ldko','pkkmb','makrab','internal','mubes','minat_bakat','hima_excursion','rakasi','eksternal','lainnya'))`), `tanggal` (`TEXT`), `deskripsi` (`TEXT DEFAULT ''`), `status` (`TEXT DEFAULT 'draf' CHECK (status IN ('draf','terbit'))`), `penulis_id` (*FK* `users(id)`), `created_at` (`TEXT`), `updated_at` (`TEXT`).
+- **`foto_album`**: `id` (*PK*), `album_id` (*FK* `album(id)` ON DELETE CASCADE), `file` (`TEXT`), `keterangan` (`TEXT DEFAULT ''`), `created_at` (`TEXT`).
+
+#### Tabel: `aspirasi` (BILAS) & `prestasi`
+
+- **`aspirasi`**: `id` (*PK*), `kategori` (`TEXT CHECK (kategori IN ('kegiatan','akademik','fasilitas','lainnya'))`), `judul` (`TEXT`), `isi` (`TEXT`), `email` (`TEXT NULL`), `status` (`TEXT DEFAULT 'baru' CHECK (status IN ('baru','diteruskan','ditanggapi','ditolak'))`), `tanggapan` (`TEXT DEFAULT ''`), `created_at` (`TEXT`), `updated_at` (`TEXT`).
+- **`prestasi`**: `id` (*PK*), `jenis` (`TEXT CHECK (jenis IN ('lomba','karya','publikasi','mbkm','lainnya'))`), `tahun` (`INTEGER`), `peringkat` (`TEXT DEFAULT ''`), `judul` (`TEXT`), `siapa` (`TEXT DEFAULT ''`), `link` (`TEXT NULL`), `status` (`TEXT DEFAULT 'draf' CHECK (status IN ('draf','terbit'))`), `updated_at` (`TEXT`).
+
+#### Tabel: `publikasi`
+
+Menyimpan direktori karya ilmiah mahasiswa yang diajukan oleh pengurus atau anggota mandiri.
+
+| Nama Kolom | Tipe Data | Nullable | Bawaan | Keterangan |
+| :--- | :--- | :--- | :--- | :--- |
+| `id` | `TEXT` | Tidak | - | *Primary Key* (UUIDv4) |
+| `judul` | `TEXT` | Tidak | - | Judul karya ilmiah |
+| `penulis` | `TEXT` | Tidak | - | Nama penulis karya |
+| `jenis` | `TEXT` | Tidak | `'jurnal'` | `jurnal`, `prosiding`, `artikel`, `karya_tulis`, `laporan` |
+| `tahun` | `INTEGER` | Tidak | - | Tahun publikasi |
+| `abstrak` | `TEXT` | Tidak | - | Ringkasan isi naskah karya ilmiah |
+| `kata_kunci` | `TEXT` | Tidak | `''` | Tag kata kunci dipisahkan koma |
+| `tautan` | `TEXT` | Ya | `NULL` | Tautan DOI atau publikasi daring |
+| `status` | `TEXT` | Tidak | `'draf'` | Visibilitas: `draf` atau `terbit` |
+| `terbit_at` | `TEXT` | Ya | `NULL` | Waktu penerbitan |
+| `penulis_id` | `TEXT` | Ya | `NULL` | *Foreign Key* ke `users(id)` ON DELETE SET NULL |
+| `updated_at` | `TEXT` | Tidak | ISO8601 | Waktu pembaruan data |
+
+#### Tabel: `dana` & `dana_mutasi`
+
+Transparansi kampanye penggalangan dana sosial terbuka.
+
+- **`dana`**: `id` (*PK*), `judul` (`TEXT`), `deskripsi` (`TEXT DEFAULT ''`), `target` (`INTEGER NULL`), `mulai` (`TEXT`), `selesai` (`TEXT NULL`), `info_rekening` (`TEXT DEFAULT ''`), `ditutup` (`INTEGER DEFAULT 0`), `status` (`TEXT DEFAULT 'draf' CHECK (status IN ('draf','terbit'))`), `penulis_id` (*FK* `users(id)` ON DELETE SET NULL), `created_at` (`TEXT`), `updated_at` (`TEXT`).
+- **`dana_mutasi`**: `id` (*PK*), `dana_id` (*FK* `dana(id)` ON DELETE CASCADE), `jenis` (`TEXT CHECK (jenis IN ('masuk','keluar'))`), `tanggal` (`TEXT`), `pihak` (`TEXT DEFAULT ''`), `jumlah` (`INTEGER CHECK (jumlah > 0)`), `keterangan` (`TEXT DEFAULT ''`), `tampil_nama` (`INTEGER DEFAULT 0`), `created_at` (`TEXT`).
+
+#### Tabel: `todo` & `pesan_kontak`
+
+- **`todo`**: `id` (*PK*), `bidang` (`TEXT`), `judul` (`TEXT`), `pic` (`TEXT DEFAULT ''`), `tenggat` (`TEXT NULL`), `selesai` (`INTEGER DEFAULT 0`), `dibuat_oleh` (`TEXT NULL`), `created_at` (`TEXT`), `updated_at` (`TEXT`). *Indeks*: `idx_todo_bidang` (`bidang`).
+- **`pesan_kontak`**: `id` (*PK*), `nama` (`TEXT`), `email` (`TEXT`), `telepon` (`TEXT DEFAULT ''`), `subjek` (`TEXT DEFAULT ''`), `pesan` (`TEXT`), `status` (`TEXT DEFAULT 'baru' CHECK (status IN ('baru','dibaca','dibalas'))`), `created_at` (`TEXT`), `updated_at` (`TEXT`). *Indeks*: `idx_pesan_kontak_status` (`status`, `created_at`).
+
+#### Tabel: `log_sesi` & `trafik`
+
+Audit jejak aktivitas masuk pengguna dan pemantauan trafik demi keamanan portal.
+
+- **`log_sesi`**: `id` (*PK*), `user_id` (`TEXT NULL`), `email` (`TEXT DEFAULT ''`), `nama` (`TEXT DEFAULT ''`), `peristiwa` (`TEXT CHECK (peristiwa IN ('masuk','keluar','gagal'))`), `ip` (`TEXT DEFAULT ''`), `agen` (`TEXT DEFAULT ''`), `created_at` (`TEXT`). *Indeks*: `idx_log_sesi_waktu` (`created_at`).
+- **`trafik`**: `user_id` (`TEXT`), `tanggal` (`TEXT`), `jumlah` (`INTEGER DEFAULT 0`), `terakhir_at` (`TEXT NULL`). *Primary Key*: (`user_id`, `tanggal`).
+
+---
+
+### 3.9 Tabel Pelengkap Skema Dokumentasi Organisasi
+
+Tabel berikut disediakan di modul [server/src/tabel-tambahan.js](file:///d:/project%20website/hmsi-portal/server/src/tabel-tambahan.js) guna memenuhi kompatibilitas skema dokumentasi spesifikasi struktural organisasi:
+
+- **`abouts`**: Profil pengenalan organisasi (`id`, `title`, `slug`, `description`, `image`, `created_at`, `updated_at`).
+- **`archives`**: Arsip korespondensi surat dan dokumen fisik (`id`, `title`, `slug`, `perihal`, `nomor_surat`, `type`, `file`, `created_at`, `updated_at`).
+- **`categories`**: Master kategori konten (`id`, `name`, `slug`, `created_at`, `updated_at`).
+- **`fields`**: Master bidang organisasi (`id`, `name`, `slug`, `created_at`, `updated_at`).
+- **`departments`**: Master departemen bidang (`id`, `name`, `slug`, `field_id`, `created_at`, `updated_at`).
+- **`positions`**: Master posisi dan jabatan struktural (`id`, `name`, `slug`, `created_at`, `updated_at`).
+- **`users_cms`**: Data anggota pengurus CMS (`id`, `user_id`, `name`, `email`, `nim`, `field_id`, `department_id`, `position_id`, `created_at`, `updated_at`).
+- **`posts`**: Artikel dan publikasi tulisan (`id`, `title`, `slug`, `content`, `category_id`, `author_id`, `status`, `created_at`, `updated_at`).
+- **`comments`**: Kolom tanggapan artikel (`id`, `post_id`, `name`, `email`, `comment`, `status`, `created_at`, `updated_at`).
+- **`contacts`**: Direktori kontak narahubung (`id`, `name`, `email`, `phone`, `message`, `status`, `created_at`, `updated_at`).
+- **`events`**: Agenda kegiatan organisasi (`id`, `title`, `slug`, `description`, `date`, `time`, `location`, `created_at`, `updated_at`).
+- **`faqs`**: Tanya jawab umum seputar organisasi (`id`, `question`, `answer`, `order`, `created_at`, `updated_at`).
 
 ---
 

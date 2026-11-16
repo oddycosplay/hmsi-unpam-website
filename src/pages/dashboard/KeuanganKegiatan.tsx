@@ -1,3 +1,4 @@
+import { useBahasa } from '../../lib/bahasa'
 import { useState, type FormEvent } from 'react'
 import { eAdminUser } from '../../lib/types'
 import { ErrorBox, Field } from '../../components/auth/ui'
@@ -42,6 +43,7 @@ interface DataKeuangan {
 }
 
 export default function KeuanganKegiatan() {
+  const { t } = useBahasa()
   const { user } = useAuth()
   const { data, loading, error, reload } = useApi<DataKeuangan>('/kelola/keuangan')
   const [bukaAgenda, setBukaAgenda] = useState<KeuanganAgenda | null>(null)
@@ -84,8 +86,8 @@ export default function KeuanganKegiatan() {
   return (
     <>
       <PageTitle
-        title="Keuangan Kegiatan (Bendahara)"
-        text="Pemasukan dihitung otomatis dari jumlah peserta agenda yang berstatus Lunas dikali biaya pendaftaran. Pengeluaran kegiatan dicatat oleh Bendahara."
+        title={t("Keuangan Kegiatan (Bendahara)")}
+        text={t("Pemasukan dihitung otomatis dari jumlah peserta agenda yang berstatus Lunas dikali biaya pendaftaran. Pengeluaran kegiatan dicatat oleh Bendahara.")}
       />
 
       {msg && (
@@ -101,25 +103,25 @@ export default function KeuanganKegiatan() {
 
       {data && (
         <div className="mb-6 flex flex-wrap gap-4">
-          <Stat label="Total pemasukan kegiatan" value={rupiah(data.ringkasan.totalPemasukan)} note="Dari peserta berstatus Lunas" color="#14532d" />
-          <Stat label="Total pengeluaran kegiatan" value={rupiah(data.ringkasan.totalPengeluaran)} note="Tercatat oleh Bendahara" color="#a3162b" />
-          <Stat label="Saldo bersih kegiatan" value={rupiah(data.ringkasan.totalSaldo)} note="Pemasukan dikurangi pengeluaran" color="#1e40af" />
+          <Stat label={t("Total pemasukan kegiatan")} value={rupiah(data.ringkasan.totalPemasukan)} note="Dari peserta berstatus Lunas" color="#14532d" />
+          <Stat label={t("Total pengeluaran kegiatan")} value={rupiah(data.ringkasan.totalPengeluaran)} note="Tercatat oleh Bendahara" color="#a3162b" />
+          <Stat label={t("Saldo bersih kegiatan")} value={rupiah(data.ringkasan.totalSaldo)} note="Pemasukan dikurangi pengeluaran" color="#1e40af" />
         </div>
       )}
 
       <Card>
         {loading ? (
-          <p className="text-muted">Memuat...</p>
+          <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : !data?.items.length ? (
-          <p className="py-4 text-muted">Belum ada agenda kegiatan.</p>
+          <p className="py-4 text-fg-muted">{t("Belum ada agenda kegiatan.")}</p>
         ) : (
           <div className="flex flex-col gap-5">
             {data.items.map((a) => (
-              <div key={a.agendaId} className="rounded-xl border border-line p-4 text-sm">
+              <div key={a.agendaId} className="rounded-xl border border-edge p-4 text-sm">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h3 className="text-base font-bold">{a.namaAgenda}</h3>
-                    <div className="text-xs text-muted">
+                    <div className="text-xs text-fg-muted">
                       {fmtTanggal(a.tanggal)} · Biaya tiket: {a.biayaSatuan > 0 ? rupiah(a.biayaSatuan) : 'Gratis'} · Peserta lunas: {a.totalLunas}/{a.totalPendaftar}
                     </div>
                   </div>
@@ -137,29 +139,29 @@ export default function KeuanganKegiatan() {
                   )}
                 </div>
 
-                <div className="mt-3 grid gap-3 rounded-xl bg-soft p-3 text-xs sm:grid-cols-3">
+                <div className="mt-3 grid gap-3 rounded-xl bg-subtle p-3 text-xs sm:grid-cols-3">
                   <div>
-                    <span className="text-muted">Pemasukan otomatis:</span>
+                    <span className="text-fg-muted">{t("Pemasukan otomatis:")}</span>
                     <div className="text-sm font-bold text-[#14532d]">{rupiah(a.pemasukan)}</div>
                   </div>
                   <div>
-                    <span className="text-muted">Total pengeluaran:</span>
+                    <span className="text-fg-muted">{t("Total pengeluaran:")}</span>
                     <div className="text-sm font-bold text-[#a3162b]">{rupiah(a.pengeluaran)}</div>
                   </div>
                   <div>
-                    <span className="text-muted">Saldo kegiatan:</span>
-                    <div className="text-sm font-bold text-ink">{rupiah(a.saldo)}</div>
+                    <span className="text-fg-muted">{t("Saldo kegiatan:")}</span>
+                    <div className="text-sm font-bold text-fg">{rupiah(a.saldo)}</div>
                   </div>
                 </div>
 
                 {a.rincianPengeluaran.length > 0 && (
                   <div className="mt-3">
-                    <div className="mb-1.5 text-xs font-bold text-muted uppercase">Rincian Pengeluaran</div>
+                    <div className="mb-1.5 text-xs font-bold text-fg-muted uppercase">{t("Rincian Pengeluaran")}</div>
                     <div className="flex flex-col gap-1.5">
                       {a.rincianPengeluaran.map((p) => (
                         <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#f1f2f5] py-1.5 text-xs last:border-0">
                           <div>
-                            <b>{p.keterangan}</b> <span className="text-muted">({fmtTanggal(p.tanggal)} · dicatat {p.pencatatNama})</span>
+                            <b>{p.keterangan}</b> <span className="text-fg-muted">({fmtTanggal(p.tanggal)} · dicatat {p.pencatatNama})</span>
                             {p.buktiLink && (
                               <a href={p.buktiLink} target="_blank" rel="noopener noreferrer" className="ml-2 font-bold text-brand-blue">
                                 Bukti ↗
@@ -174,12 +176,12 @@ export default function KeuanganKegiatan() {
                                   <button type="button" onClick={() => void hapusPengeluaran(p.id)} className="cursor-pointer rounded bg-[#a3162b] px-2 py-0.5 text-[11px] font-bold text-white">
                                     Ya, hapus
                                   </button>
-                                  <button type="button" onClick={() => setHapusId(null)} className="cursor-pointer rounded border border-line px-2 py-0.5 text-[11px] font-bold">
+                                  <button type="button" onClick={() => setHapusId(null)} className="cursor-pointer rounded border border-edge px-2 py-0.5 text-[11px] font-bold">
                                     Batal
                                   </button>
                                 </>
                               ) : (
-                                <button type="button" onClick={() => setHapusId(p.id)} className="cursor-pointer rounded border border-line px-2 py-0.5 text-[11px] font-bold text-[#a3162b]">
+                                <button type="button" onClick={() => setHapusId(p.id)} className="cursor-pointer rounded border border-edge px-2 py-0.5 text-[11px] font-bold text-[#a3162b]">
                                   Hapus
                                 </button>
                               ))}
@@ -200,8 +202,8 @@ export default function KeuanganKegiatan() {
           <form onSubmit={tambahPengeluaran} className="flex flex-col gap-4">
             <Field
               id="kp-ket"
-              label="Keterangan pengeluaran"
-              placeholder="Contoh: Konsumsi peserta & plakat narasumber"
+              label={t("Keterangan pengeluaran")}
+              placeholder={t("Contoh: Konsumsi peserta & plakat narasumber")}
               value={f.keterangan}
               onChange={(e) => setF({ ...f, keterangan: e.target.value })}
               required
@@ -211,18 +213,18 @@ export default function KeuanganKegiatan() {
                 id="kp-jml"
                 type="number"
                 min={1}
-                label="Jumlah (rupiah)"
+                label={t("Jumlah (rupiah)")}
                 value={f.jumlah}
                 onChange={(e) => setF({ ...f, jumlah: e.target.value })}
                 required
               />
-              <Field id="kp-tgl" type="date" label="Tanggal pengeluaran" value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} required />
+              <Field id="kp-tgl" type="date" label={t("Tanggal pengeluaran")} value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} required />
             </div>
             <Field
               id="kp-bukti"
               type="url"
-              label="Tautan nota / bukti transaksi (opsional)"
-              placeholder="https://drive.google.com/..."
+              label={t("Tautan nota / bukti transaksi (opsional)")}
+              placeholder={t("https://drive.google.com/...")}
               value={f.buktiLink}
               onChange={(e) => setF({ ...f, buktiLink: e.target.value })}
             />

@@ -204,7 +204,7 @@ export function SpreadDeck({ photos = DEFAULT_PHOTOS, autoplay = false, enableSo
                 aria-hidden={buried || undefined}
                 aria-label={mode.kind === "stack" ? "Spread the photos" : focused ? `${p.title}, ${p.sub}. Back to the grid` : `Open ${p.title}`}
                 className={cn(
-                  "absolute left-0 top-0 overflow-hidden rounded-[16px] bg-white p-1.5 text-left shadow-[0_2px_4px_rgba(0,0,0,.08),0_18px_30px_-18px_rgba(0,0,0,.5)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_18px_30px_-18px_rgba(0,0,0,.9)]",
+                  "absolute left-0 top-0 overflow-hidden rounded-[16px] bg-surface p-1.5 text-left shadow-[0_2px_4px_rgba(0,0,0,.08),0_18px_30px_-18px_rgba(0,0,0,.5)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_18px_30px_-18px_rgba(0,0,0,.9)]",
                   FOCUS,
                 )}
                 style={{ width: CW, height: CH, zIndex: pos.z }}
@@ -244,7 +244,7 @@ export function SpreadDeck({ photos = DEFAULT_PHOTOS, autoplay = false, enableSo
               FOCUS,
               mode.kind === k
                 ? "bg-[#1d1d1f] text-white dark:bg-[#f5f5f7] dark:text-[#1d1d1f]"
-                : "bg-white text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.08)] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1)]",
+                : "bg-surface text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.08)] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1)]",
             )}
           >
             {k === "stack" ? "Stack" : "Spread"}

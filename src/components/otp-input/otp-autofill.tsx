@@ -211,7 +211,7 @@ export function OtpAutofill({ code: codeProp = DEFAULT_CODE, autoplay = false, o
       onPointerDown={() => {
         touched.current = true;
       }}
-      className={`relative w-[380px] max-w-full overflow-hidden rounded-[28px] bg-white px-6 pb-7 pt-6 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] max-[360px]:px-4 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)] ${className}`}
+      className={`relative w-[380px] max-w-full overflow-hidden rounded-[28px] bg-surface px-6 pb-7 pt-6 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] max-[360px]:px-4 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)] ${className}`}
     >
       {/* the incoming text message */}
       <AnimatePresence>
@@ -219,7 +219,7 @@ export function OtpAutofill({ code: codeProp = DEFAULT_CODE, autoplay = false, o
           <motion.div
             role="group"
             aria-label="New text message"
-            className="absolute inset-x-3 top-3 z-10 flex items-start gap-3 rounded-[18px] bg-white/80 p-3 shadow-[0_10px_30px_-12px_rgba(0,0,0,.35),0_0_0_1px_rgba(0,0,0,.06)] backdrop-blur-xl dark:bg-[#2c2c2e]/85 dark:shadow-[0_10px_30px_-12px_rgba(0,0,0,.8),0_0_0_1px_rgba(255,255,255,.1)]"
+            className="absolute inset-x-3 top-3 z-10 flex items-start gap-3 rounded-[18px] bg-surface/80 p-3 shadow-[0_10px_30px_-12px_rgba(0,0,0,.35),0_0_0_1px_rgba(0,0,0,.06)] backdrop-blur-xl dark:bg-[#2c2c2e]/85 dark:shadow-[0_10px_30px_-12px_rgba(0,0,0,.8),0_0_0_1px_rgba(255,255,255,.1)]"
             initial={{ y: -90, opacity: 0, scale: 0.96 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: -90, opacity: 0, transition: { duration: reduce ? 0.01 : 0.3, ease: [0.4, 0, 1, 1] } }}

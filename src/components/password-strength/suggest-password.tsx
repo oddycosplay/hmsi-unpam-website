@@ -211,7 +211,7 @@ export function SuggestPassword({ email = "maya@orbitly.com", autoplay = false, 
   return (
     <div
       ref={card}
-      className={`w-[420px] max-w-full rounded-[28px] bg-white p-6 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] max-[360px]:p-4 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)] ${className}`}
+      className={`w-[420px] max-w-full rounded-[28px] bg-surface p-6 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] max-[360px]:p-4 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)] ${className}`}
     >
       <h3 className="m-0 text-[21px] font-semibold tracking-[-0.02em] text-[#1d1d1f] dark:text-[#f5f5f7]">Create your account</h3>
       <div className="mt-4 flex h-12 items-center rounded-[14px] bg-[#f5f5f7] px-4 text-[15px] text-[#6e6e73] dark:bg-[#2c2c2e] dark:text-[#a1a1a6]">
@@ -285,7 +285,7 @@ export function SuggestPassword({ email = "maya@orbitly.com", autoplay = false, 
               setReveal((r) => !r);
             }}
             aria-label={reveal ? "Hide password" : "Show password"}
-            className={`flex h-9 w-9 flex-none items-center justify-center rounded-[10px] text-[#6e6e73] hover:bg-black/5 dark:text-[#a1a1a6] dark:hover:bg-white/10 ${FOCUS}`}
+            className={`flex h-9 w-9 flex-none items-center justify-center rounded-[10px] text-[#6e6e73] hover:bg-black/5 dark:text-[#a1a1a6] dark:hover:bg-surface/10 ${FOCUS}`}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
@@ -316,7 +316,7 @@ export function SuggestPassword({ email = "maya@orbitly.com", autoplay = false, 
                   // a keyboard press leaves focus on a button that is about to unmount, so hand it back to the field
                   if (e.detail === 0) input.current?.focus();
                 }}
-                className={`mt-2 flex w-full items-center gap-3 rounded-[14px] bg-white p-3 text-left shadow-[0_8px_24px_-12px_rgba(0,0,0,.3),0_0_0_1px_rgba(0,0,0,.06)] hover:bg-[#fafafa] dark:bg-[#2c2c2e] dark:shadow-[0_8px_24px_-12px_rgba(0,0,0,.8),0_0_0_1px_rgba(255,255,255,.1)] dark:hover:bg-[#3a3a3c] ${FOCUS}`}
+                className={`mt-2 flex w-full items-center gap-3 rounded-[14px] bg-surface p-3 text-left shadow-[0_8px_24px_-12px_rgba(0,0,0,.3),0_0_0_1px_rgba(0,0,0,.06)] hover:bg-[#fafafa] dark:bg-[#2c2c2e] dark:shadow-[0_8px_24px_-12px_rgba(0,0,0,.8),0_0_0_1px_rgba(255,255,255,.1)] dark:hover:bg-[#3a3a3c] ${FOCUS}`}
                 initial={{ y: reduce ? 0 : -8 }}
                 animate={{ y: 0 }}
               >

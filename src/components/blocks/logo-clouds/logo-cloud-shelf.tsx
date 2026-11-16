@@ -60,7 +60,7 @@ export default function LogoCloudShelf({
   const shelves = React.useMemo(() => buildShelves(logos, rows), [logos, rows]);
 
   return (
-    <section className={cn("w-full bg-white px-4 py-16 dark:bg-black sm:py-24", className)}>
+    <section className={cn("w-full bg-surface px-4 py-16 dark:bg-black sm:py-24", className)}>
       <LogoHeading eyebrow={eyebrow} eyebrowClassName="text-[#0071e3] dark:text-[#2997ff]" title={title} />
       <div
         ref={ref}
@@ -83,12 +83,12 @@ export default function LogoCloudShelf({
                   aria-label={b.name}
                   whileHover={{ y: -4, scale: 1.06 }}
                   transition={{ type: "spring", stiffness: 420, damping: 26 }}
-                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[18px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,.06),0_8px_18px_-10px_rgba(0,0,0,.35)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)]"
+                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[18px] bg-surface shadow-[0_0_0_1px_rgba(0,0,0,.06),0_8px_18px_-10px_rgba(0,0,0,.35)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)]"
                 >
                   <b.Icon className="h-8 w-8" style={{ color: b.color }} />
                 </motion.span>
               ) : (
-                <span key={`e-${i}`} aria-hidden="true" className="h-16 w-16 shrink-0 rounded-[18px] bg-black/[0.025] shadow-[inset_0_0_0_1px_rgba(0,0,0,.04)] dark:bg-white/[0.04] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,.06)]" />
+                <span key={`e-${i}`} aria-hidden="true" className="h-16 w-16 shrink-0 rounded-[18px] bg-black/[0.025] shadow-[inset_0_0_0_1px_rgba(0,0,0,.04)] dark:bg-surface/[0.04] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,.06)]" />
               )
             }
           />

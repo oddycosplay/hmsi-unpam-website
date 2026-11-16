@@ -243,7 +243,7 @@ function Item({
         onHoverEnd={() => setHover(false)}
       >
         <motion.div
-          className="absolute inset-0 overflow-hidden bg-white dark:bg-[#2c2c2e]"
+          className="absolute inset-0 overflow-hidden bg-surface dark:bg-[#2c2c2e]"
           style={{ borderRadius: radius, boxShadow: shadow }}
           animate={{ scale: top && hover ? hoverScale : 1 }}
           transition={{ type: "spring", stiffness: 400, damping: 24 }}

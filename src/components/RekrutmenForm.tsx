@@ -5,7 +5,7 @@ import type { BidangRekrutmen } from '../lib/komunitas'
 import type { HasilStatus } from '../lib/rekrutmen'
 import { fmtTanggal } from '../lib/proposals'
 
-const area = 'rounded-[10px] border border-[#9aa1b0] bg-white px-3.5 py-3 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
+const area = 'rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 py-3 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
 
 export function FormDaftar({ bidang }: { bidang: BidangRekrutmen[] }) {
   const [f, setF] = useState({
@@ -43,7 +43,7 @@ export function FormDaftar({ bidang }: { bidang: BidangRekrutmen[] }) {
       </div>
     )
   return (
-    <form onSubmit={kirim} className="flex max-w-2xl flex-col gap-4 rounded-2xl border border-line bg-white p-6">
+    <form onSubmit={kirim} className="flex max-w-2xl flex-col gap-4 rounded-2xl border border-edge bg-surface p-6">
       {error && <ErrorBox>{error}</ErrorBox>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="rd-nama" label="Nama lengkap" autoComplete="name" value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} required />
@@ -70,11 +70,11 @@ export function FormDaftar({ bidang }: { bidang: BidangRekrutmen[] }) {
           Alasan bergabung
         </label>
         <textarea id="rd-alasan" rows={4} maxLength={600} value={f.alasan} onChange={(e) => setF({ ...f, alasan: e.target.value })} required className={area} />
-        <span className="text-xs text-muted">Minimal 20 huruf. {f.alasan.length}/600</span>
+        <span className="text-xs text-fg-muted">Minimal 20 huruf. {f.alasan.length}/600</span>
       </div>
 
-      <fieldset className="flex flex-col gap-3 rounded-xl border border-line bg-soft p-4">
-        <legend className="px-1 text-xs font-bold tracking-wider text-muted uppercase">Berkas Pendaftaran (Tautan Google Drive / Dokumen)</legend>
+      <fieldset className="flex flex-col gap-3 rounded-xl border border-edge bg-subtle p-4">
+        <legend className="px-1 text-xs font-bold tracking-wider text-fg-muted uppercase">Berkas Pendaftaran (Tautan Google Drive / Dokumen)</legend>
         <Field
           id="rd-gdrive"
           type="url"
@@ -160,7 +160,7 @@ export function CekStatus() {
   const warna = hasil?.hasil === 'diterima' ? 'bg-[#e8f6ee]' : hasil?.hasil === 'belum_diterima' ? 'bg-[#fdf0f1]' : 'bg-[#e8eefb]'
   return (
     <div className="flex max-w-2xl flex-col gap-4">
-      <form onSubmit={cek} className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-6">
+      <form onSubmit={cek} className="flex flex-col gap-4 rounded-2xl border border-edge bg-surface p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="cs-nim" label="NIM" inputMode="numeric" autoComplete="off" value={f.nim} onChange={(e) => setF({ ...f, nim: e.target.value })} required />
           <Field id="cs-email" type="email" label="Email saat mendaftar" autoComplete="off" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required />
@@ -172,19 +172,19 @@ export function CekStatus() {
       </form>
       {hasil && (
         <div role="status" className={`rounded-2xl p-6 ${warna}`}>
-          <span className="text-sm text-muted">
+          <span className="text-sm text-fg-muted">
             {hasil.nama}
             {hasil.bidang ? ` · ${hasil.bidang}` : ''} · mendaftar {fmtTanggal(hasil.diajukan)}
           </span>
           <strong className="mt-1 block text-xl">{hasil.label}</strong>
           {hasil.catatanBerkas && (
-            <p className="mt-2 rounded-xl bg-white/80 p-3 text-sm">
+            <p className="mt-2 rounded-xl bg-surface/80 p-3 text-sm">
               <b>Catatan pemeriksa berkas:</b> {hasil.catatanBerkas}
             </p>
           )}
           {revMsg && <p className="mt-2 text-sm font-bold text-[#14532d]">{revMsg}</p>}
           {hasil.statusBerkas === 'revisi' && (
-            <form onSubmit={kirimRevisi} className="mt-4 flex flex-col gap-3 rounded-xl border border-line bg-white p-4">
+            <form onSubmit={kirimRevisi} className="mt-4 flex flex-col gap-3 rounded-xl border border-edge bg-surface p-4">
               <strong className="text-sm">Perbarui Tautan Berkas (Revisi)</strong>
               <Field id="rv-gdrive" type="url" label="Tautan folder Google Drive" value={rev.linkGdrive} onChange={(e) => setRev({ ...rev, linkGdrive: e.target.value })} />
               <div className="grid gap-3 sm:grid-cols-3">

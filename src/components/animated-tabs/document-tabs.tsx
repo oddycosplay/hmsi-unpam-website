@@ -239,7 +239,7 @@ export function DocumentTabs({ initialTabs = START, onActiveChange, autoplay = f
   return (
     <div
       ref={root}
-      className={`w-[600px] max-w-full overflow-hidden rounded-[22px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,.07),0_30px_60px_-32px_rgba(0,0,0,.4)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_60px_-32px_rgba(0,0,0,.9)] ${className}`}
+      className={`w-[600px] max-w-full overflow-hidden rounded-[22px] bg-surface shadow-[0_0_0_1px_rgba(0,0,0,.07),0_30px_60px_-32px_rgba(0,0,0,.4)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_60px_-32px_rgba(0,0,0,.9)] ${className}`}
       onPointerDown={() => {
         touched.current = true;
       }}
@@ -281,7 +281,7 @@ export function DocumentTabs({ initialTabs = START, onActiveChange, autoplay = f
                   whileDrag={{ scale: 1.03, boxShadow: "0 8px 20px -8px rgba(0,0,0,.3)", borderRadius: 12 }}
                 >
                   {/* tab surface; the active one flows into the toolbar with little curved feet */}
-                  <span className={`absolute inset-0 rounded-t-[12px] transition-colors ${on ? "bg-white dark:bg-[#1c1c1e]" : "group-hover:bg-white/50 dark:group-hover:bg-white/10"}`} />
+                  <span className={`absolute inset-0 rounded-t-[12px] transition-colors ${on ? "bg-surface dark:bg-[#1c1c1e]" : "group-hover:bg-surface/50 dark:group-hover:bg-surface/10"}`} />
                   {on && (
                     <>
                       <svg className="absolute -left-[10px] bottom-0" width="10" height="10" aria-hidden="true">
@@ -309,7 +309,7 @@ export function DocumentTabs({ initialTabs = START, onActiveChange, autoplay = f
                         play("swipe", 0.4);
                         close(t.id);
                       }}
-                      className={`ml-auto h-5 w-5 flex-none items-center justify-center rounded-full text-[#6e6e73] hover:bg-black/10 dark:text-[#a1a1a6] dark:hover:bg-white/15 ${on ? "flex opacity-100" : otherW >= 96 ? "flex opacity-0 group-hover:opacity-100" : "hidden"}`}
+                      className={`ml-auto h-5 w-5 flex-none items-center justify-center rounded-full text-[#6e6e73] hover:bg-black/10 dark:text-[#a1a1a6] dark:hover:bg-surface/15 ${on ? "flex opacity-100" : otherW >= 96 ? "flex opacity-0 group-hover:opacity-100" : "hidden"}`}
                     >
                       <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true">
                         <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -332,7 +332,7 @@ export function DocumentTabs({ initialTabs = START, onActiveChange, autoplay = f
           }}
           disabled={tabs.length >= MAX_TABS}
           aria-label="New tab"
-          className={`mb-1.5 ml-2 flex h-7 w-7 flex-none items-center justify-center rounded-full text-[#1d1d1f] hover:bg-black/5 disabled:opacity-30 dark:text-[#f5f5f7] dark:hover:bg-white/10 ${FOCUS}`}
+          className={`mb-1.5 ml-2 flex h-7 w-7 flex-none items-center justify-center rounded-full text-[#1d1d1f] hover:bg-black/5 disabled:opacity-30 dark:text-[#f5f5f7] dark:hover:bg-surface/10 ${FOCUS}`}
         >
           <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
             <path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />

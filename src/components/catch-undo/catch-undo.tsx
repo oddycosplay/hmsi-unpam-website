@@ -1677,7 +1677,7 @@ vec3 c=(vec3(1.0,0.98,0.95)*core+vec3(0.55,0.72,1.0)*halo)*vA;gl_FragColor=vec4(
       {/* list card */}
       <div
         ref={cardRef}
-        className="absolute left-1/2 overflow-hidden rounded-[22px] bg-white"
+        className="absolute left-1/2 overflow-hidden rounded-[22px] bg-surface"
         style={{
           top: 84,
           width: "min(460px, calc(100% - 32px))",
@@ -1824,7 +1824,7 @@ vec3 c=(vec3(1.0,0.98,0.95)*core+vec3(0.55,0.72,1.0)*halo)*vA;gl_FragColor=vec4(
             style={{ background: slow ? "rgba(255,255,255,.35)" : "#d2d2d7", transition: "background .2s" }}
           >
             <motion.span
-              className="absolute top-[2px] h-[10px] w-[10px] rounded-full bg-white"
+              className="absolute top-[2px] h-[10px] w-[10px] rounded-full bg-surface"
               animate={{ left: slow ? 12 : 2 }}
               transition={spring}
               style={{ boxShadow: "0 1px 2px rgba(0,0,0,.3)" }}
@@ -1841,7 +1841,7 @@ vec3 c=(vec3(1.0,0.98,0.95)*core+vec3(0.55,0.72,1.0)*halo)*vA;gl_FragColor=vec4(
       <motion.div
         role="status"
         aria-live="polite"
-        className="absolute flex items-center gap-3 rounded-[16px] bg-white py-2 pl-2.5 pr-2"
+        className="absolute flex items-center gap-3 rounded-[16px] bg-surface py-2 pl-2.5 pr-2"
         initial={false}
         animate={{ y: toast.show ? 0 : -18, opacity: toast.show ? 1 : 0, scale: toast.show ? 1 : 0.94 }}
         transition={{ type: "spring", stiffness: 520, damping: 30 }}

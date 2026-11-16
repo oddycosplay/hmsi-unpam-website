@@ -13,7 +13,7 @@ export default function Verifikasi() {
         text={`Pendaftaran untuk ${email} sudah tercatat. Jika verifikasi email aktif, buka tautan di email kami lebih dulu.`}
       />
       <NoteBox>
-        <b className="text-ink">Langkah berikutnya</b>
+        <b className="text-fg">Langkah berikutnya</b>
         <br />
         1. Verifikasi email.
         <br />

@@ -215,7 +215,7 @@ function Card({
         onDragEnd={onDragEnd}
         style={{ x, y, rotate, ...custom }}
         whileDrag={{ scale: 1.03 }}
-        className="relative m-0 flex h-full cursor-grab touch-none select-none flex-col rounded-[24px] bg-white p-6 text-[#1d1d1f] [--csr-line:rgba(0,0,0,.05)] active:cursor-grabbing dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:[--csr-line:rgba(255,255,255,.08)]"
+        className="relative m-0 flex h-full cursor-grab touch-none select-none flex-col rounded-[24px] bg-surface p-6 text-[#1d1d1f] [--csr-line:rgba(0,0,0,.05)] active:cursor-grabbing dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:[--csr-line:rgba(255,255,255,.08)]"
       >
         <motion.div className="flex h-full flex-col" animate={{ opacity: front ? 1 : slot === 1 ? 0.35 : 0 }} transition={{ duration: 0.25 }}>
           <div className="flex items-center justify-between">

@@ -1,3 +1,4 @@
+import { useBahasa } from '../../lib/bahasa'
 import { useState } from 'react'
 import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
 import { api } from '../../lib/api'
@@ -32,6 +33,13 @@ interface KejadianItem {
   agen: string
   created_at: string
 }
+interface AuditItem {
+  nama: string
+  metode: string
+  jalur: string
+  status: number
+  created_at: string
+}
 interface LogResponse {
   hariIni: string
   onlineMenit: number
@@ -48,7 +56,9 @@ const peristiwaTone = { masuk: 'green', keluar: 'gray', gagal: 'red' } as const
 
 // Khusus super admin: siapa yang sedang online, riwayat masuk dan keluar, trafik per akun, dan izin masuk per akun.
 export default function LogLogin() {
+  const { t } = useBahasa()
   const { data, loading, error, reload } = useApi<LogResponse>('/super/log-sesi')
+  const audit = useApi<AuditItem[]>('/super/audit')
   const [pesan, setPesan] = useState('')
   const [cari, setCari] = useState('')
 
@@ -58,7 +68,7 @@ export default function LogLogin() {
     reload()
   }
 
-  if (loading) return <p className="text-muted">Memuat log...</p>
+  if (loading) return <p className="text-fg-muted">{t("Memuat log...")}</p>
   if (error || !data) return <p role="alert" className="text-[#a3162b]">{error || 'Log tidak tersedia.'}</p>
 
   const kata = cari.trim().toLowerCase()
@@ -66,23 +76,23 @@ export default function LogLogin() {
 
   return (
     <>
-      <PageTitle title="Log login & hak akses masuk" text={`Akun yang aktif dalam ${data.onlineMenit} menit terakhir dihitung online. Trafik adalah jumlah permintaan ke sistem.`} />
+      <PageTitle title={t("Log login & hak akses masuk")} text={`Akun yang aktif dalam ${data.onlineMenit} menit terakhir dihitung online. Trafik adalah jumlah permintaan ke sistem.`} />
       {pesan && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{pesan}</p>}
 
       <Card className="mb-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold">Sedang online</h2>
+          <h2 className="text-lg font-bold">{t("Sedang online")}</h2>
           <Chip tone="green">{data.online.length} akun</Chip>
         </div>
         {data.online.length === 0 ? (
-          <p className="text-sm text-muted">Tidak ada akun yang aktif dalam {data.onlineMenit} menit terakhir.</p>
+          <p className="text-sm text-fg-muted">Tidak ada akun yang aktif dalam {data.onlineMenit} menit terakhir.</p>
         ) : (
           <ul className="flex flex-col">
             {data.online.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center gap-3 border-b border-[#f1f2f5] py-2.5 text-sm last:border-0">
                 <span className="flex-1 font-semibold">{o.nama}</span>
-                <span className="text-muted">{roleLabel[o.role]}{o.jabatan ? ` · ${jabatanLabel[o.jabatan]}` : ''}</span>
-                <span className="text-muted">Aktif {waktu(o.terakhirAktif)}</span>
+                <span className="text-fg-muted">{roleLabel[o.role]}{o.jabatan ? ` · ${jabatanLabel[o.jabatan]}` : ''}</span>
+                <span className="text-fg-muted">Aktif {waktu(o.terakhirAktif)}</span>
                 <span className="font-semibold tabular-nums">{o.jumlahHariIni} permintaan hari ini</span>
               </li>
             ))}
@@ -92,27 +102,27 @@ export default function LogLogin() {
 
       <Card className="mb-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-bold">Akun, izin masuk, dan trafik</h2>
+          <h2 className="text-lg font-bold">{t("Akun, izin masuk, dan trafik")}</h2>
           <input
             type="search"
             value={cari}
             onChange={(e) => setCari(e.target.value)}
-            placeholder="Cari nama atau email"
-            aria-label="Cari akun"
-            className="min-h-11 w-full rounded-[10px] border border-[#9aa1b0] bg-white px-3 text-[15px] sm:w-72"
+            placeholder={t("Cari nama atau email")}
+            aria-label={t("Cari akun")}
+            className="min-h-11 w-full rounded-[10px] border border-[#9aa1b0] bg-surface px-3 text-[15px] sm:w-72"
           />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="text-xs uppercase text-muted">
+          <table className="w-full min-w-[720px] text-left text-sm [&_td]:px-3 [&_th]:px-3 [&_td:first-child]:pl-0 [&_th:first-child]:pl-0 [&_td:last-child]:pr-0 [&_th:last-child]:pr-0">
+            <thead className="text-xs uppercase text-fg-muted">
               <tr>
-                <th className="py-2">Akun</th>
-                <th>Peran</th>
-                <th>Terakhir masuk</th>
-                <th>Terakhir aktif</th>
-                <th className="text-right">Trafik hari ini</th>
-                <th className="text-right">Trafik 7 hari</th>
-                <th>Boleh masuk</th>
+                <th className="py-2">{t("Akun")}</th>
+                <th>{t("Peran")}</th>
+                <th>{t("Terakhir masuk")}</th>
+                <th>{t("Terakhir aktif")}</th>
+                <th className="text-right">{t("Trafik hari ini")}</th>
+                <th className="text-right">{t("Trafik 7 hari")}</th>
+                <th>{t("Boleh masuk")}</th>
               </tr>
             </thead>
             <tbody>
@@ -120,7 +130,7 @@ export default function LogLogin() {
                 <tr key={a.id} className="border-t border-[#f1f2f5]">
                   <td className="py-2.5">
                     <span className="block font-semibold">{a.nama}</span>
-                    <span className="text-xs text-muted">{a.email}</span>
+                    <span className="text-xs text-fg-muted">{a.email}</span>
                   </td>
                   <td>{roleLabel[a.role]}{a.jabatan ? ` · ${jabatanLabel[a.jabatan]}` : ''}</td>
                   <td>{waktu(a.terakhirMasuk)}</td>
@@ -142,23 +152,23 @@ export default function LogLogin() {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-muted">Untuk mengubah peran atau jabatan, buka menu Peran akun.</p>
+        <p className="mt-3 text-xs text-fg-muted">{t("Untuk mengubah peran atau jabatan, buka menu Peran akun.")}</p>
       </Card>
 
       <Card>
-        <h2 className="mb-3 text-lg font-bold">Riwayat masuk dan keluar</h2>
+        <h2 className="mb-3 text-lg font-bold">{t("Riwayat masuk dan keluar")}</h2>
         {data.kejadian.length === 0 ? (
-          <p className="text-sm text-muted">Belum ada kejadian tercatat.</p>
+          <p className="text-sm text-fg-muted">{t("Belum ada kejadian tercatat.")}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="text-xs uppercase text-muted">
+            <table className="w-full min-w-[720px] text-left text-sm [&_td]:px-3 [&_th]:px-3 [&_td:first-child]:pl-0 [&_th:first-child]:pl-0 [&_td:last-child]:pr-0 [&_th:last-child]:pr-0">
+              <thead className="text-xs uppercase text-fg-muted">
                 <tr>
-                  <th className="py-2">Waktu</th>
-                  <th>Akun</th>
-                  <th>Kejadian</th>
+                  <th className="py-2">{t("Waktu")}</th>
+                  <th>{t("Akun")}</th>
+                  <th>{t("Kejadian")}</th>
                   <th>IP</th>
-                  <th>Perangkat</th>
+                  <th>{t("Perangkat")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -167,11 +177,43 @@ export default function LogLogin() {
                     <td className="py-2">{waktu(k.created_at)}</td>
                     <td>
                       <span className="block font-semibold">{k.nama || '-'}</span>
-                      <span className="text-xs text-muted">{k.email}</span>
+                      <span className="text-xs text-fg-muted">{k.email}</span>
                     </td>
                     <td><Chip tone={peristiwaTone[k.peristiwa]}>{peristiwaLabel[k.peristiwa]}</Chip></td>
                     <td className="text-xs">{k.ip || '-'}</td>
-                    <td className="max-w-[260px] truncate text-xs text-muted" title={k.agen}>{k.agen || '-'}</td>
+                    <td className="max-w-[260px] truncate text-xs text-fg-muted" title={k.agen}>{k.agen || '-'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <Card className="mt-6">
+        <h2 className="mb-3 text-lg font-bold">{t("Perubahan data terbaru")}</h2>
+        {!audit.data?.length ? (
+          <p className="text-sm text-fg-muted">{t("Belum ada perubahan tercatat.")}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left text-sm [&_td]:px-3 [&_th]:px-3 [&_td:first-child]:pl-0 [&_th:first-child]:pl-0 [&_td:last-child]:pr-0 [&_th:last-child]:pr-0">
+              <thead className="text-xs uppercase text-fg-muted">
+                <tr>
+                  <th className="py-2">{t("Waktu")}</th>
+                  <th>{t("Pelaku")}</th>
+                  <th>{t("Aksi")}</th>
+                  <th>{t("Jalur")}</th>
+                  <th>{t("Hasil")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {audit.data.map((a, i) => (
+                  <tr key={`${a.created_at}-${i}`} className="border-t border-[#f1f2f5]">
+                    <td className="py-2">{waktu(a.created_at)}</td>
+                    <td>{a.nama || 'Tidak dikenal'}</td>
+                    <td className="font-semibold">{a.metode}</td>
+                    <td className="max-w-[320px] truncate text-xs text-fg-muted" title={a.jalur}>{a.jalur}</td>
+                    <td>{a.status < 400 ? 'Berhasil' : `Gagal (${a.status})`}</td>
                   </tr>
                 ))}
               </tbody>

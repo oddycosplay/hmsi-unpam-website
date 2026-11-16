@@ -332,7 +332,7 @@ export function PhoneInput({
       <motion.div
         style={{ x: shakeX }}
         className={cn(
-          "relative flex h-[54px] items-stretch overflow-hidden rounded-[16px] bg-white transition-shadow duration-200 dark:bg-[#1c1c1e]",
+          "relative flex h-[54px] items-stretch overflow-hidden rounded-[16px] bg-surface transition-shadow duration-200 dark:bg-[#1c1c1e]",
           focused
             ? "shadow-[0_0_0_1.5px_#0071e3,0_0_0_5px_rgba(0,113,227,.16)] dark:shadow-[0_0_0_1.5px_#0a84ff,0_0_0_5px_rgba(10,132,255,.22)]"
             : showError
@@ -451,7 +451,7 @@ export function PhoneInput({
             exit={still ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97, transition: { duration: 0.14 } }}
             transition={{ type: "spring", stiffness: 520, damping: 34 }}
             style={{ transformOrigin: "24px 0px", top: label ? 84 : 62 }}
-            className="absolute left-0 right-0 z-50 overflow-hidden rounded-[18px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,.06),0_24px_48px_-20px_rgba(0,0,0,.35)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_48px_-20px_rgba(0,0,0,.9)]"
+            className="absolute left-0 right-0 z-50 overflow-hidden rounded-[18px] bg-surface shadow-[0_0_0_1px_rgba(0,0,0,.06),0_24px_48px_-20px_rgba(0,0,0,.35)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_48px_-20px_rgba(0,0,0,.9)]"
           >
             <div className="p-2">
               <input

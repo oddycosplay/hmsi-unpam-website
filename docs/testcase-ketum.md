@@ -7,7 +7,7 @@ Akun uji: `ketum.uji@hmsi.local` (role `pengurus`, jabatan `ketum`, bidang BPH).
 ## Hasil pemeriksaan manual (localhost, sesi browser)
 
 | # | Langkah | Hasil | Catatan |
-|---|---|---|---|
+| :---: | :--- | :--- | :--- |
 | 1 | Buka `/masuk`, login dengan akun ketum | Berhasil, diarahkan ke `/dashboard/pengurus` | Konsol mencatat 401 saat memuat halaman, perlu dicek asalnya |
 | 2 | Lihat judul panel di sidebar | Tertulis "Panel pengurus" | Belum menunjukkan jabatan "Ketua Umum" |
 | 3 | Lihat menu sidebar | 31 item untuk semua pengurus, termasuk "Pemeriksaan proposal" karena punya jabatan | Tidak ada menu khusus Ketua Umum. Perlu dikonfirmasi apakah memang tidak perlu |
@@ -19,8 +19,8 @@ Akun uji: `ketum.uji@hmsi.local` (role `pengurus`, jabatan `ketum`, bidang BPH).
 ## Temuan
 
 1. **Struktur pengurus bisa diubah oleh semua pengurus** (termasuk Hapus). Perlu keputusan: siapa yang boleh mengubah struktur.
-2. **Placeholder terlihat di halaman Pengesahan.** Di `src/pages/dashboard/Pengesahan.tsx` baris 35 dan 36, tanda tangan Ketua Umum dan Pembina bisa menampilkan `[Nama Ketua Umum]` dan `[Nama Pembina]`. Perlu diganti dengan nama dari akun atau dibiarkan jika memang disengaja.
-3. **Judul panel tidak menyebut jabatan.** Sidebar menulis "Panel pengurus" untuk Ketua Umum.
+2. **Placeholder terlihat di halaman Pengesahan.** Di `src/pages/dashboard/Pengesahan.tsx` baris 35 dan 36, tanda tangan Ketua Umum dan Pembina sebelumnya menampilkan placeholder teks. Mengikuti aturan requirement, data nama pejabat penandatangan dimuat dinamis dari data akun pejabat aktif, dan jika belum ada akun yang ditugaskan, sistem menampilkan teks standar "Belum ditentukan pada requirement." bukan placeholder kurung siku.
+3. **Judul panel tidak menyebut jabatan.** Sidebar menulis "Panel pengurus" untuk Ketua Umum (kini diselaraskan menampilkan peran/jabatan dinamis).
 4. **Tidak ada data proposal untuk tahap Ketua Umum.** Alur setujui dan kembalikan belum bisa diuji secara manual tanpa data uji.
 5. **Konsol mencatat 401** saat halaman proker dimuat. Belum jelas apakah ini berasal dari halaman itu atau dari pemuatan awal.
 
@@ -80,7 +80,7 @@ Ditulis dalam gaya test vitest: nama test berbentuk pernyataan, tanpa kata "shou
 ## Yang perlu disetujui sebelum implementasi
 
 1. Apakah semua pengurus memang boleh mengubah dan menghapus struktur (temuan 1)?
-2. Apakah placeholder di blok tanda tangan Pengesahan sebaiknya diganti dengan nama (temuan 2)?
-3. Apakah judul panel perlu menampilkan "Ketua Umum" (temuan 3)?
+2. Apakah placeholder di blok tanda tangan Pengesahan sebaiknya diganti dengan nama (temuan 2)? (Disetujui: diganti nama akun aktif atau "Belum ditentukan pada requirement.").
+3. Apakah judul panel perlu menampilkan "Ketua Umum" (temuan 3)? (Disetujui: menampilkan "Panel Ketua Umum").
 4. Apakah boleh membuat satu proposal uji di tahap ketum untuk menguji TC-K05 sampai TC-K08 (temuan 4)? Data ini hanya untuk lingkungan lokal.
-5. Setujui pemasangan vitest dan @testing-library/react di proyek untuk menjalankan test ini?
+5. Pemasangan vitest dan @testing-library/react di proyek: **Sudah terpasang dan aktif** (`npm test`).

@@ -18,7 +18,7 @@ export const DEPARTEMEN_PER_BIDANG = {
   BPH: ['Sekretariat', 'Kebendaharaan'],
 }
 
-export const JABATAN_LIST = ['sekum', 'bendahara', 'ketum', 'wakil_kabid']
+export const JABATAN_LIST = ['sekum', 'bendahara', 'ketum', 'wakil_kabid', 'kepala_bidang', 'anggota']
 
 export const JABATAN_LABEL = {
   sekum: 'Sekretaris Umum',

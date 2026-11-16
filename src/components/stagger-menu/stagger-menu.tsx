@@ -136,7 +136,7 @@ export function StaggerMenu({ label = "Share", items = ITEMS, onSelect, autoplay
             exit={{ opacity: 0, scale: 0.85, y: -6, filter: "blur(6px)", transition: { duration: 0.16 } }}
             transition={{ type: "spring", stiffness: 420, damping: 30 }}
             style={{ transformOrigin: "24px 0px" }}
-            className="absolute left-0 top-12 z-20 w-[220px] rounded-[18px] bg-white/95 p-1.5 shadow-[0_0_0_1px_rgba(0,0,0,.06),0_24px_50px_-18px_rgba(0,0,0,.35)] backdrop-blur-xl dark:bg-[#2c2c2e]/95 dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-18px_rgba(0,0,0,.7)]"
+            className="absolute left-0 top-12 z-20 w-[220px] rounded-[18px] bg-surface/95 p-1.5 shadow-[0_0_0_1px_rgba(0,0,0,.06),0_24px_50px_-18px_rgba(0,0,0,.35)] backdrop-blur-xl dark:bg-[#2c2c2e]/95 dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-18px_rgba(0,0,0,.7)]"
           >
             {items.map((it, i) => (
               <div key={it.id}>

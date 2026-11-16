@@ -101,7 +101,7 @@ function CodeCard({ delay, still }: { delay: number; still: boolean }) {
         <button
           type="button"
           onClick={copy}
-          className="rounded-full bg-white px-2 py-0.5 text-[#0071e3] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3] dark:bg-[#1c1c1e] dark:text-[#0a84ff] dark:focus-visible:outline-[#0a84ff]"
+          className="rounded-full bg-surface px-2 py-0.5 text-[#0071e3] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3] dark:bg-[#1c1c1e] dark:text-[#0a84ff] dark:focus-visible:outline-[#0a84ff]"
         >
           {copied ? "Copied" : "Copy"}
         </button>
@@ -288,7 +288,7 @@ export function ComposerMorphChat({ autoplay = false, onSend, enableSound = true
     <div
       ref={root}
       className={cn(
-        "relative flex h-[520px] w-[380px] max-w-full flex-col overflow-hidden rounded-[28px] bg-white text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]",
+        "relative flex h-[520px] w-[380px] max-w-full flex-col overflow-hidden rounded-[28px] bg-surface text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]",
         className,
       )}
       onPointerDown={touch}
@@ -297,7 +297,7 @@ export function ComposerMorphChat({ autoplay = false, onSend, enableSound = true
       <style>{`@keyframes nx-cm-shine{from{background-position:100% 0}to{background-position:-100% 0}}.nx-cm-shine{background-image:linear-gradient(90deg,#6e6e73 0%,#6e6e73 35%,#1d1d1f 50%,#6e6e73 65%,#6e6e73 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nx-cm-shine 1.4s linear infinite}.dark .nx-cm-shine{background-image:linear-gradient(90deg,#a1a1a6 0%,#a1a1a6 35%,#f5f5f7 50%,#a1a1a6 65%,#a1a1a6 100%)}@media (prefers-reduced-motion:reduce){.nx-cm-shine{animation:none}}`}</style>
       <div className="flex items-center gap-3 px-5 py-4">
         <span className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[conic-gradient(from_200deg,#0a84ff,#bf5af2,#ff375f,#ff9f0a,#0a84ff)]" aria-hidden="true">
-          <span className="h-3.5 w-3.5 rounded-full bg-white dark:bg-[#1c1c1e]" />
+          <span className="h-3.5 w-3.5 rounded-full bg-surface dark:bg-[#1c1c1e]" />
         </span>
         <div className="flex flex-col">
           <span className="text-[15px] font-semibold">Nexus</span>

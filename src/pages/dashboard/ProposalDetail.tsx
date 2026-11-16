@@ -1,3 +1,4 @@
+import { useBahasa } from '../../lib/bahasa'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ErrorBox, Field } from '../../components/auth/ui'
@@ -21,12 +22,13 @@ const stepTahap = ['sekum', 'bendahara', 'ketum', 'pembina', 'kaprodi'] as const
 const langkah = ['Unggah', ...stepTahap.map((t) => tahapNama[t]), 'Cetak']
 
 function Stepper({ p }: { p: ProposalDetail }) {
+  const { t } = useBahasa()
   const idx = p.tahap ? stepTahap.indexOf(p.tahap) : stepTahap.length - 1
   const aktif = p.status === 'draf' ? 0 : p.status === 'disetujui' ? langkah.length - 1 : 1 + Math.max(idx, 0)
   const dilewati = new Set(p.riwayat.filter((e) => e.aksi === 'dilewati' && e.tahap).map((e) => e.tahap))
   for (const e of p.riwayat) if (e.tahap && e.aksi !== 'dilewati') dilewati.delete(e.tahap)
   return (
-    <ol className="mb-6 flex flex-wrap gap-2" aria-label="Langkah proposal">
+    <ol className="mb-6 flex flex-wrap gap-2" aria-label={t("Langkah proposal")}>
       {langkah.map((n, i) => {
         const now = i === aktif
         const tahap = i >= 1 && i <= stepTahap.length ? stepTahap[i - 1] : null
@@ -38,16 +40,16 @@ function Stepper({ p }: { p: ProposalDetail }) {
           <li
             key={n}
             aria-current={now ? 'step' : undefined}
-            className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-bold ${now ? 'border-brand-blue bg-[#e8eefb]' : 'border-line bg-white'} ${skipped ? 'opacity-45' : ''}`}
+            className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-bold ${now ? 'border-brand-blue bg-[#e8eefb]' : 'border-edge bg-surface'} ${skipped ? 'opacity-45' : ''}`}
           >
             <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs text-white ${revisi || ditolak ? 'bg-brand-red' : now || done ? 'bg-brand-blue' : 'bg-[#9aa1b0]'}`}>
               {done ? '✓' : i + 1}
             </span>
             <span>
               {n}
-              {revisi && <span className="ml-1.5 text-xs text-[#a3162b]">revisi</span>}
-              {ditolak && <span className="ml-1.5 text-xs text-[#a3162b]">ditolak</span>}
-              {skipped && <span className="ml-1.5 text-xs font-semibold text-muted">dilewati</span>}
+              {revisi && <span className="ml-1.5 text-xs text-[#a3162b]">{t("revisi")}</span>}
+              {ditolak && <span className="ml-1.5 text-xs text-[#a3162b]">{t("ditolak")}</span>}
+              {skipped && <span className="ml-1.5 text-xs font-semibold text-fg-muted">{t("dilewati")}</span>}
             </span>
           </li>
         )
@@ -57,6 +59,7 @@ function Stepper({ p }: { p: ProposalDetail }) {
 }
 
 export default function ProposalDetailPage() {
+  const { t } = useBahasa()
   const { id } = useParams()
   const { user } = useAuth()
   const [p, setP] = useState<ProposalDetail | null>(null)
@@ -68,14 +71,12 @@ export default function ProposalDetailPage() {
   const [edit, setEdit] = useState<{
     namaKegiatan: string
     jenis: JenisProposal
-    bidang: string
     tanggalPelaksanaan: string
     penanggungJawab: string
     deskripsi: string
   }>({
     namaKegiatan: '',
     jenis: 'kegiatan_lain',
-    bidang: '',
     tanggalPelaksanaan: '',
     penanggungJawab: '',
     deskripsi: '',
@@ -89,7 +90,6 @@ export default function ProposalDetailPage() {
       setEdit({
         namaKegiatan: r.data.namaKegiatan,
         jenis: r.data.jenis ?? 'kegiatan_lain',
-        bidang: r.data.bidang,
         tanggalPelaksanaan: r.data.tanggalPelaksanaan,
         penanggungJawab: r.data.penanggungJawab,
         deskripsi: r.data.deskripsi,
@@ -103,7 +103,7 @@ export default function ProposalDetailPage() {
     void load()
   }, [load])
 
-  if (loading) return <p className="text-muted">Memuat...</p>
+  if (loading) return <p className="text-fg-muted">{t("Memuat...")}</p>
   if (!p)
     return (
       <>
@@ -194,10 +194,10 @@ export default function ProposalDetailPage() {
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="flex flex-col gap-6">
           <Card>
-            <h2 className="mb-4 text-lg font-bold">Data kegiatan</h2>
+            <h2 className="mb-4 text-lg font-bold">{t("Data kegiatan")}</h2>
             {editable ? (
               <div className="flex flex-col gap-4">
-                <Field id="e-nama" label="Nama kegiatan" value={edit.namaKegiatan} onChange={(e) => setEdit({ ...edit, namaKegiatan: e.target.value })} />
+                <Field id="e-nama" label={t("Nama kegiatan")} value={edit.namaKegiatan} onChange={(e) => setEdit({ ...edit, namaKegiatan: e.target.value })} />
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="e-jenis" className="text-[13px] font-bold">
                     Jenis kegiatan
@@ -206,23 +206,22 @@ export default function ProposalDetailPage() {
                     id="e-jenis"
                     value={edit.jenis}
                     onChange={(e) => setEdit({ ...edit, jenis: e.target.value as JenisProposal })}
-                    className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-white px-3 text-sm"
+                    className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3 text-sm"
                   >
                     <option value="kegiatan_lain">{jenisProposalLabel.kegiatan_lain}</option>
                     <option value="workshop_seminar">{jenisProposalLabel.workshop_seminar}</option>
                   </select>
                 </div>
-                <Field id="e-bidang" label="Bidang" value={edit.bidang} onChange={(e) => setEdit({ ...edit, bidang: e.target.value })} />
                 <Field
                   id="e-tgl"
                   type="date"
-                  label="Tanggal pelaksanaan"
+                  label={t("Tanggal pelaksanaan")}
                   min={tanggalPalingAwal()}
                   value={edit.tanggalPelaksanaan}
                   onChange={(e) => setEdit({ ...edit, tanggalPelaksanaan: e.target.value })}
                   hint={`Paling awal ${tanggalPalingAwal()}.`}
                 />
-                <Field id="e-pj" label="Penanggung jawab" value={edit.penanggungJawab} onChange={(e) => setEdit({ ...edit, penanggungJawab: e.target.value })} />
+                <Field id="e-pj" label={t("Penanggung jawab")} value={edit.penanggungJawab} onChange={(e) => setEdit({ ...edit, penanggungJawab: e.target.value })} />
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="e-desk" className="text-[13px] font-bold">
                     Deskripsi singkat
@@ -246,13 +245,13 @@ export default function ProposalDetailPage() {
                   ['Diajukan oleh', p.pengusulNama ?? '-'],
                 ].map(([k, v]) => (
                   <div key={k}>
-                    <dt className="text-xs font-bold text-muted">{k}</dt>
+                    <dt className="text-xs font-bold text-fg-muted">{k}</dt>
                     <dd className="font-semibold">{v}</dd>
                   </div>
                 ))}
                 {p.deskripsi && (
                   <div className="sm:col-span-2">
-                    <dt className="text-xs font-bold text-muted">Deskripsi</dt>
+                    <dt className="text-xs font-bold text-fg-muted">{t("Deskripsi")}</dt>
                     <dd className="whitespace-pre-wrap">{p.deskripsi}</dd>
                   </div>
                 )}
@@ -261,13 +260,13 @@ export default function ProposalDetailPage() {
           </Card>
 
           <Card>
-            <h2 className="mb-3 text-lg font-bold">Berkas proposal</h2>
+            <h2 className="mb-3 text-lg font-bold">{t("Berkas proposal")}</h2>
             {p.berkasNama ? (
               <a href={`/api/proposals/${p.id}/berkas`} className="inline-flex min-h-11 items-center font-bold text-brand-blue">
                 Unduh {p.berkasNama}
               </a>
             ) : (
-              <p className="text-muted">Belum ada berkas.</p>
+              <p className="text-fg-muted">{t("Belum ada berkas.")}</p>
             )}
             {editable && (
               <div className="mt-3 flex flex-col gap-1.5">
@@ -275,7 +274,7 @@ export default function ProposalDetailPage() {
                   {p.berkasNama ? 'Ganti berkas' : 'Unggah berkas'}
                 </label>
                 <input id="e-file" type="file" accept=".pdf,.docx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-sm" />
-                <span className="text-xs text-muted">PDF atau DOCX, maksimal 10 MB.</span>
+                <span className="text-xs text-fg-muted">{t("PDF atau DOCX, maksimal 10 MB.")}</span>
               </div>
             )}
           </Card>
@@ -313,7 +312,7 @@ export default function ProposalDetailPage() {
                   type="button"
                   disabled={busy}
                   onClick={() => run(putuskan(false, false), 'Proposal dikembalikan untuk revisi.')}
-                  className="min-h-12 cursor-pointer rounded-xl border-2 border-[#a3162b] bg-white px-6 font-bold text-[#a3162b] disabled:opacity-60"
+                  className="min-h-12 cursor-pointer rounded-xl border-2 border-[#a3162b] bg-surface px-6 font-bold text-[#a3162b] disabled:opacity-60"
                 >
                   Kembalikan
                 </button>
@@ -345,7 +344,7 @@ export default function ProposalDetailPage() {
                 type="button"
                 disabled={busy}
                 onClick={() => run(simpan, 'Perubahan disimpan.')}
-                className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-white px-6 font-bold text-ink disabled:opacity-60"
+                className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-6 font-bold text-fg disabled:opacity-60"
               >
                 Simpan perubahan
               </button>
@@ -360,17 +359,17 @@ export default function ProposalDetailPage() {
         </div>
 
         <Card className="h-fit">
-          <h2 className="mb-3 text-lg font-bold">Riwayat</h2>
+          <h2 className="mb-3 text-lg font-bold">{t("Riwayat")}</h2>
           <ol className="flex flex-col gap-3">
             {[...p.riwayat].reverse().map((e) => (
-              <li key={e.id} className="border-l-2 border-line pl-3 text-sm">
+              <li key={e.id} className="border-l-2 border-edge pl-3 text-sm">
                 <div className="font-bold">
                   {aksiLabel[e.aksi]}
                   {e.tahap && ['dikembalikan', 'diteruskan', 'dilewati', 'disetujui', 'divalidasi', 'ditolak_permanen'].includes(e.aksi) && (
-                    <span className="font-semibold text-muted"> · {tahapNama[e.tahap]}</span>
+                    <span className="font-semibold text-fg-muted"> · {tahapNama[e.tahap]}</span>
                   )}
                 </div>
-                <div className="text-xs text-muted">
+                <div className="text-xs text-fg-muted">
                   {e.aktor} · {fmtWaktu(e.waktu)}
                 </div>
                 {e.catatan && e.aksi !== 'berkas_diganti' && <p className="mt-1 whitespace-pre-wrap text-[13px]">{e.catatan}</p>}

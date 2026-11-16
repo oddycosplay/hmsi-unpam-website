@@ -81,7 +81,7 @@ pie title Status Pelaksanaan Tugas Proyek Portal HMSI
 - [x] **TSK-38 (Permintaan Aset Desain)**: Modul pengajuan kebutuhan aset desain dari bidang lain ke tim kreatif HUMINKOM.
 - [x] **TSK-39 (Kalender Media Sosial)**: Pencatatan draf konten, jadwal posting multi-platform (Instagram, TikTok, YouTube), dan penautan ke agenda.
 - [x] **TSK-40 (Penyelarasan Struktur 2026-2027)**: Penambahan kolom departemen pada profil pengguna dan struktur pengurus per periode.
-- [x] **TSK-41 (Optimasi Kompilasi Tailwind & Vite)**: Eliminasi pemindaian folder besar `vendor/` dan `temp_laravel/`, memangkas waktu build menjadi 0.82s.
+- [x] **TSK-41 (Optimasi Kompilasi Tailwind & Vite)**: Optimasi pemindaian direktori bundler Vite dan konfigurasi Tailwind CSS v4, memangkas waktu build menjadi 0.82s.
 - [x] **TSK-42 (Pembersihan Linter & Diagnostik)**: Perbaikan kompatibilitas CSS Safari, pembersihan CSS inline, dan pemenuhan standar Markdownlint.
 
 ---

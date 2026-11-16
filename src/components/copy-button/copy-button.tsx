@@ -81,7 +81,7 @@ export function CopyChip({ value, display, label = "Copy", accent = "#0071e3", a
         onClick={() => { touched.current = true; copy(); }}
         whileTap={{ scale: 0.95 }}
         aria-label={`${label} ${value}`}
-        className="relative flex h-11 items-center gap-2.5 overflow-hidden rounded-xl bg-white pl-3.5 pr-2.5 shadow-[0_0_0_1px_rgba(0,0,0,.08)] hover:shadow-[0_0_0_1px_rgba(0,0,0,.16)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1)] dark:hover:shadow-[0_0_0_1px_rgba(255,255,255,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="relative flex h-11 items-center gap-2.5 overflow-hidden rounded-xl bg-surface pl-3.5 pr-2.5 shadow-[0_0_0_1px_rgba(0,0,0,.08)] hover:shadow-[0_0_0_1px_rgba(0,0,0,.16)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1)] dark:hover:shadow-[0_0_0_1px_rgba(255,255,255,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
         style={{ outlineColor: accent }}
       >
         <AnimatePresence>

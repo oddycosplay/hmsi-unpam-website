@@ -241,7 +241,7 @@ export function Compare({
         {before}
       </motion.div>
 
-      <motion.div className="pointer-events-none absolute inset-y-0 w-[2px] bg-white/95 shadow-[0_0_0_0.5px_rgba(0,0,0,.15),0_0_12px_rgba(0,0,0,.25)]" style={{ left, x: "-50%" }} />
+      <motion.div className="pointer-events-none absolute inset-y-0 w-[2px] bg-surface/95 shadow-[0_0_0_0.5px_rgba(0,0,0,.15),0_0_12px_rgba(0,0,0,.25)]" style={{ left, x: "-50%" }} />
 
       <motion.div
         role="slider"
@@ -256,7 +256,7 @@ export function Compare({
         style={{ left, x: "-50%", y: "-50%" }}
       >
         <motion.span
-          className="grid h-11 w-11 place-items-center rounded-full bg-white/90 text-[#1d1d1f] shadow-[0_0_0_0.5px_rgba(0,0,0,.12),0_8px_20px_-6px_rgba(0,0,0,.45)] backdrop-blur-md"
+          className="grid h-11 w-11 place-items-center rounded-full bg-surface/90 text-[#1d1d1f] shadow-[0_0_0_0.5px_rgba(0,0,0,.12),0_8px_20px_-6px_rgba(0,0,0,.45)] backdrop-blur-md"
           style={{ scaleX: handleSX, scaleY: handleSY }}
           animate={{ scale: grabbed ? 1.12 : 1 }}
           transition={{ type: "spring", stiffness: 500, damping: 22 }}

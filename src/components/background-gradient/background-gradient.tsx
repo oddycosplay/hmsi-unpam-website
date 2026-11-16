@@ -161,7 +161,7 @@ export function BackgroundGradient({
       </span>
       <span
         aria-hidden
-        className={cn("pointer-events-none absolute bg-white dark:bg-[#1c1c1e]", surfaceClassName)}
+        className={cn("pointer-events-none absolute bg-surface dark:bg-[#1c1c1e]", surfaceClassName)}
         style={{ inset: ringWidth, borderRadius: `calc(${borderRadius} - ${ringWidth}px)` }}
       />
       <span className={cn("relative z-10 block w-full", containerClassName)}>{children}</span>

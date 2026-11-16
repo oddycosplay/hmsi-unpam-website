@@ -40,7 +40,7 @@ export default function Masuk() {
         <div className="flex flex-col gap-1.5">
           <Field id="password" label="Kata sandi" type={show ? 'text' : 'password'} autoComplete="current-password" placeholder="Masukkan kata sandi" value={password} onChange={(e) => setPassword(e.target.value)} required />
           <div className="flex items-center justify-between text-[13px]">
-            <label className="flex cursor-pointer items-center gap-2 font-semibold text-muted">
+            <label className="flex cursor-pointer items-center gap-2 font-semibold text-fg-muted">
               <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="h-4 w-4" />
               Tampilkan kata sandi
             </label>
@@ -53,7 +53,7 @@ export default function Masuk() {
       </form>
       {pesanG && <div role="status" className="rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{pesanG}</div>}
       <GoogleMasuk />
-      <p className="text-center text-sm text-muted">
+      <p className="text-center text-sm text-fg-muted">
         Belum punya akun?{' '}
         <Link to="/daftar" className="font-bold text-brand-blue no-underline">
           Daftar akun

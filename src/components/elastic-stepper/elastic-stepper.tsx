@@ -76,7 +76,7 @@ export function ElasticStepper({ label = "Guests", min = 1, max = 8, defaultValu
 
   return (
     <div className="flex flex-col items-center gap-4 [--es-off:#d2d2d7] dark:[--es-off:#48484a]">
-      <motion.div animate={body} className="flex items-center gap-5 rounded-full bg-white p-1.5 shadow-[0_0_0_1px_rgba(0,0,0,.06),0_14px_30px_-16px_rgba(0,0,0,.3)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)]" role="group" aria-label={label}>
+      <motion.div animate={body} className="flex items-center gap-5 rounded-full bg-surface p-1.5 shadow-[0_0_0_1px_rgba(0,0,0,.06),0_14px_30px_-16px_rgba(0,0,0,.3)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)]" role="group" aria-label={label}>
         {btn(-1, value <= min)}
         <div className="relative flex h-11 w-12 items-center justify-center overflow-hidden text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]" aria-live="polite">
           <AnimatePresence mode="popLayout" initial={false} custom={dir}>

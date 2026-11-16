@@ -174,7 +174,7 @@ function Node({
           className={`grid size-[52px] cursor-pointer place-items-center rounded-full transition-[background-color,color,box-shadow] duration-200 ${
             active
               ? "text-white shadow-[0_10px_22px_-10px_rgba(0,0,0,.55)]"
-              : "bg-white text-[#6e6e73] shadow-[0_0_0_1px_rgba(0,0,0,.06),0_8px_18px_-12px_rgba(0,0,0,.4)] hover:text-[#1d1d1f] dark:bg-[#2c2c2e] dark:text-[#a1a1a6] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_8px_18px_-12px_rgba(0,0,0,.9)] dark:hover:text-[#f5f5f7]"
+              : "bg-surface text-[#6e6e73] shadow-[0_0_0_1px_rgba(0,0,0,.06),0_8px_18px_-12px_rgba(0,0,0,.4)] hover:text-[#1d1d1f] dark:bg-[#2c2c2e] dark:text-[#a1a1a6] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_8px_18px_-12px_rgba(0,0,0,.9)] dark:hover:text-[#f5f5f7]"
           }`}
         >
           <Glyph item={item} className="size-[22px]" />
@@ -423,7 +423,7 @@ export function WheelSelector({
     <section
       aria-roledescription="carousel"
       aria-label="Wheel selector"
-      className={`@container w-full rounded-[28px] bg-white p-5 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] ${className}`}
+      className={`@container w-full rounded-[28px] bg-surface p-5 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] ${className}`}
     >
       <div className={`flex items-center gap-6 ${side}`}>
         <div className="flex shrink-0 flex-col items-center gap-2">
@@ -486,7 +486,7 @@ export function WheelSelector({
                 />
               ))}
             </motion.div>
-            <div className="pointer-events-none absolute left-1/2 top-1/2 flex size-[96px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_14px_28px_-16px_rgba(0,0,0,.45)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_14px_28px_-16px_rgba(0,0,0,.9)]">
+            <div className="pointer-events-none absolute left-1/2 top-1/2 flex size-[96px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full bg-surface shadow-[0_0_0_1px_rgba(0,0,0,.05),0_14px_28px_-16px_rgba(0,0,0,.45)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_14px_28px_-16px_rgba(0,0,0,.9)]">
               {showCounter ? (
                 <span className="flex items-baseline text-[26px] font-semibold leading-none tracking-[-0.04em] tabular-nums">
                   <span className="relative inline-flex h-[26px] overflow-hidden">

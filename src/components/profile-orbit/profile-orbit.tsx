@@ -242,7 +242,7 @@ export function ProfileOrbit({
           {person ? `${person.name}, ${person.role}` : ""}
         </span>
         <div className="absolute left-1/2 top-1/2 z-20 w-[248px] max-w-[calc(100%-32px)]" style={{ transform: "translate(-50%, -50%)" }}>
-          <div className="overflow-hidden rounded-[24px] bg-white px-4 pb-4 pt-5 text-center text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_48px_-26px_rgba(0,0,0,.45)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_48px_-26px_rgba(0,0,0,.9)]">
+          <div className="overflow-hidden rounded-[24px] bg-surface px-4 pb-4 pt-5 text-center text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_48px_-26px_rgba(0,0,0,.45)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_48px_-26px_rgba(0,0,0,.9)]">
             <AnimatePresence mode="popLayout" initial={false} custom={dir}>
               {person ? (
                 <motion.div

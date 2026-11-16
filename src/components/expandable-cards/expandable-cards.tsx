@@ -64,8 +64,8 @@ function Cover({ card, index, big = false }: { card: CardItem; index: number; bi
         <img src={card.image} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
       ) : (
         <span aria-hidden="true">
-          <span className="absolute -bottom-1/3 -right-[12%] aspect-square w-[64%] rounded-full bg-white/20" />
-          <span className="absolute -bottom-[45%] right-[28%] aspect-square w-[46%] rounded-full bg-white/15" />
+          <span className="absolute -bottom-1/3 -right-[12%] aspect-square w-[64%] rounded-full bg-surface/20" />
+          <span className="absolute -bottom-[45%] right-[28%] aspect-square w-[46%] rounded-full bg-surface/15" />
           <span
             className="absolute left-[7%] top-[12%] font-semibold leading-none tracking-[-0.05em] text-white/90"
             style={{ fontSize: big ? 56 : 30 }}
@@ -184,7 +184,7 @@ export function ExpandableCards({ cards = DEFAULT_CARDS, expandInto = "grid", on
       role="dialog"
       aria-modal={expandInto === "viewport"}
       aria-labelledby={lid("h", active.id)}
-      className={`flex flex-col overflow-hidden bg-white text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_30px_60px_-30px_rgba(0,0,0,.5)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_30px_60px_-30px_rgba(0,0,0,.9)] ${expandInto === "viewport" ? "relative max-h-[86dvh] w-full max-w-[560px]" : "absolute inset-0 z-20"}`}
+      className={`flex flex-col overflow-hidden bg-surface text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_30px_60px_-30px_rgba(0,0,0,.5)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_30px_60px_-30px_rgba(0,0,0,.9)] ${expandInto === "viewport" ? "relative max-h-[86dvh] w-full max-w-[560px]" : "absolute inset-0 z-20"}`}
       style={{ borderRadius: 24 }}
       onClick={(e) => e.stopPropagation()}
     >
@@ -251,7 +251,7 @@ export function ExpandableCards({ cards = DEFAULT_CARDS, expandInto = "grid", on
                   whileHover={{ y: -3 }}
                   aria-haspopup="dialog"
                   aria-expanded={activeId === card.id}
-                  className="flex h-[168px] w-full flex-col overflow-hidden bg-white text-left text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f5f7] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] dark:focus-visible:ring-[#0a84ff] dark:focus-visible:ring-offset-black"
+                  className="flex h-[168px] w-full flex-col overflow-hidden bg-surface text-left text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f5f7] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] dark:focus-visible:ring-[#0a84ff] dark:focus-visible:ring-offset-black"
                   style={{ borderRadius: 22 }}
                 >
                   <motion.span layoutId={lid("art", card.id)} transition={spring} className="relative block h-[74px] w-full shrink-0 overflow-hidden">

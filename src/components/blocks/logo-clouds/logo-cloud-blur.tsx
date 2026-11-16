@@ -60,7 +60,7 @@ export default function LogoCloudBlur({
   const touch = () => (touched.current = true);
 
   return (
-    <section className={cn("w-full bg-white px-4 py-16 dark:bg-black sm:py-24", className)} onPointerDown={touch} onPointerMove={touch}>
+    <section className={cn("w-full bg-surface px-4 py-16 dark:bg-black sm:py-24", className)} onPointerDown={touch} onPointerMove={touch}>
       <LogoHeading title={title} subtitle={subtitle} />
       <ul
         ref={ref}

@@ -129,7 +129,7 @@ function Pointer({
             {note && (
               <motion.span
                 key={note}
-                className="max-w-[150px] rounded-[12px] rounded-tl-[4px] bg-white px-2.5 py-1.5 text-[12px] leading-snug text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_10px_20px_-10px_rgba(0,0,0,.35)] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_10px_20px_-10px_rgba(0,0,0,.9)]"
+                className="max-w-[150px] rounded-[12px] rounded-tl-[4px] bg-surface px-2.5 py-1.5 text-[12px] leading-snug text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_10px_20px_-10px_rgba(0,0,0,.35)] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_10px_20px_-10px_rgba(0,0,0,.9)]"
                 style={{ originX: 0, originY: 0 }}
                 initial={{ scale: 0.4, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
@@ -246,7 +246,7 @@ export function RealTimeCursors({
 
   return (
     <div
-      className={cn(`w-full max-w-[620px] overflow-hidden rounded-[24px] bg-white text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]`, className)}
+      className={cn(`w-full max-w-[620px] overflow-hidden rounded-[24px] bg-surface text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]`, className)}
     >
       <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] px-4 py-3 dark:border-white/[0.08]">
         <div className="min-w-0">
@@ -287,7 +287,7 @@ export function RealTimeCursors({
         role="img"
       >
         {/* The board itself: a hero frame and some sticky notes. */}
-        <div className="absolute left-[7%] top-[12%] w-[46%] rounded-[16px] bg-white p-3 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_14px_28px_-20px_rgba(0,0,0,.4)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.06),0_14px_28px_-20px_rgba(0,0,0,.9)]">
+        <div className="absolute left-[7%] top-[12%] w-[46%] rounded-[16px] bg-surface p-3 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_14px_28px_-20px_rgba(0,0,0,.4)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.06),0_14px_28px_-20px_rgba(0,0,0,.9)]">
           <span className="mb-2 block text-[10px] font-medium text-[#86868b] dark:text-[#98989d]">Hero / Desktop</span>
           <div className="h-[72px] rounded-[10px] bg-[linear-gradient(135deg,#5ac8fa,#0071e3_55%,#bf5af2)]" />
           <div className="mt-2.5 h-2.5 w-[70%] rounded-full bg-[#1d1d1f] dark:bg-[#f5f5f7]" />
@@ -302,7 +302,7 @@ export function RealTimeCursors({
           Pricing looks right
           <span className="mt-1 block text-[10px] font-normal opacity-70">Noah</span>
         </div>
-        <div className="absolute bottom-[10%] left-[12%] flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-medium text-[#6e6e73] shadow-[0_0_0_1px_rgba(0,0,0,.05)] dark:bg-[#2c2c2e] dark:text-[#a1a1a6]">
+        <div className="absolute bottom-[10%] left-[12%] flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-[11px] font-medium text-[#6e6e73] shadow-[0_0_0_1px_rgba(0,0,0,.05)] dark:bg-[#2c2c2e] dark:text-[#a1a1a6]">
           <span className="h-2 w-2 rounded-full bg-[#ff9f0a]" />3 comments
         </div>
 

@@ -203,7 +203,7 @@ export function ImagesBadge({
       onClick={onClick}
       animate={still ? undefined : { y: open ? -2 : 0 }}
       transition={FAN}
-      className={cn(`inline-flex select-none items-center rounded-full bg-white text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus-visible:ring-offset-2 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] dark:focus-visible:ring-[#0a84ff] dark:focus-visible:ring-offset-black ${onClick ? "cursor-pointer" : ""} ${cfg.pill}`, className)}
+      className={cn(`inline-flex select-none items-center rounded-full bg-surface text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus-visible:ring-offset-2 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] dark:focus-visible:ring-[#0a84ff] dark:focus-visible:ring-offset-black ${onClick ? "cursor-pointer" : ""} ${cfg.pill}`, className)}
     >
       <motion.div className="relative shrink-0" style={{ height: px }} initial={false} animate={{ width: still || !open ? closedW : openW }} transition={FAN}>
         {shownList.map((img, i) => {

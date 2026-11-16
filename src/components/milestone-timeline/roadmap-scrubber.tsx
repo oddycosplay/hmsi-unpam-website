@@ -235,7 +235,7 @@ export function RoadmapScrubber({
 
   return (
     <div
-      className={`w-full max-w-[860px] rounded-[28px] bg-white p-5 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.3)] sm:p-7 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] ${className}`}
+      className={`w-full max-w-[860px] rounded-[28px] bg-surface p-5 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.3)] sm:p-7 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] ${className}`}
     >
       <div className="flex items-center justify-between gap-3">
         <h3 className="m-0 text-[20px] font-semibold tracking-[-0.02em]">{heading}</h3>
@@ -314,7 +314,7 @@ export function RoadmapScrubber({
                         className={`h-[18px] w-[18px] rounded-[4px] border-2 transition-colors duration-300 ${
                           hit
                             ? "border-[#0071e3] bg-[#0071e3] dark:border-[#0a84ff] dark:bg-[#0a84ff]"
-                            : "border-[#c7c7cc] bg-white dark:border-[#48484a] dark:bg-[#1c1c1e]"
+                            : "border-[#c7c7cc] bg-surface dark:border-[#48484a] dark:bg-[#1c1c1e]"
                         }`}
                         style={{ rotate: 45 }}
                         animate={{ scale: hit && !reduce ? [1, 1.35, 1] : 1 }}
@@ -355,7 +355,7 @@ export function RoadmapScrubber({
               <motion.span
                 key={b.label}
                 layout={!reduce}
-                className="inline-flex items-center gap-2 rounded-full bg-white py-1 pl-3 pr-1 text-[13px] font-medium text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)]"
+                className="inline-flex items-center gap-2 rounded-full bg-surface py-1 pl-3 pr-1 text-[13px] font-medium text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)]"
                 initial={reduce ? false : { opacity: 0, scale: 0.85 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.85 }}

@@ -21,7 +21,7 @@ const decideSchema = z.discriminatedUnion('approve', [
   z.object({
     approve: z.literal(true),
     role: z.enum(['pengurus', 'pembina', 'kaprodi']),
-    jabatan: z.enum(['sekum', 'bendahara', 'ketum', 'wakil_kabid'], { error: 'Jabatan tidak valid.' }).nullish(),
+    jabatan: z.enum(['sekum', 'bendahara', 'ketum', 'wakil_kabid', 'kepala_bidang', 'anggota'], { error: 'Jabatan tidak valid.' }).nullish(),
     bidang: z.string().trim().max(80).optional(),
     departemen: z.string().trim().max(80).optional(),
     nim: z.string().trim().max(30).optional(),
@@ -65,9 +65,9 @@ router.get('/akun', (_req, res) => {
   res.json(rows.map(toProfile))
 })
 
-const perananSchema = z.object({
+const perananSchema = z.strictObject({
   role: z.enum(['super_admin', 'admin', 'pengurus', 'pembina', 'kaprodi'], { error: 'Peran tidak valid.' }),
-  jabatan: z.enum(['sekum', 'bendahara', 'ketum', 'wakil_kabid']).nullish(),
+  jabatan: z.enum(['sekum', 'bendahara', 'ketum', 'wakil_kabid', 'kepala_bidang', 'anggota']).nullish(),
 })
 
 // Menghapus akun. Akun yang sudah pernah dipakai untuk membuat data (proposal, berita, dan sebagainya) tidak bisa dihapus permanen;
@@ -107,8 +107,8 @@ router.patch('/akun/:id/peran', (req, res) => {
 })
 
 // Super admin mengatur jabatan akun. Hak akses jabatan (misalnya Bendahara) hanya berlaku untuk akun berperan pengurus.
-const jabatanSchema = z.object({
-  jabatan: z.enum(['sekum', 'bendahara', 'ketum', 'wakil_kabid'], { error: 'Jabatan tidak valid.' }).nullish(),
+const jabatanSchema = z.strictObject({
+  jabatan: z.enum(['sekum', 'bendahara', 'ketum', 'wakil_kabid', 'kepala_bidang', 'anggota'], { error: 'Jabatan tidak valid.' }).nullish(),
 })
 
 router.patch('/akun/:id/jabatan', (req, res) => {
@@ -122,7 +122,31 @@ router.patch('/akun/:id/jabatan', (req, res) => {
 })
 
 // Super admin mengganti kata sandi akun. Kata sandi lama tidak pernah bisa dilihat; yang tersimpan hanya hash-nya.
-const kataSandiSchema = z.object({ password: z.string().min(8, 'Kata sandi minimal 8 karakter.').max(200, 'Kata sandi terlalu panjang.') })
+const kataSandiSchema = z.strictObject({ password: z.string().min(8, 'Kata sandi minimal 8 karakter.').max(200, 'Kata sandi terlalu panjang.') })
+
+// Status keanggotaan pengurus: aktif, nonaktif, atau demisioner. Hanya untuk tampilan dan daftar, tidak mengubah izin masuk.
+// Super admin mengatur divisi (bidang) akun. Kosong berarti tidak punya divisi.
+const bidangSchema = z.strictObject({
+  bidang: z.enum(['', 'PA', 'PAO', 'HUMINKOM', 'KWH', 'MB', 'BPH'], { error: 'Divisi tidak valid.' }),
+})
+
+router.patch('/akun/:id/bidang', (req, res) => {
+  if (!eSuperAdmin(req.user.role)) return res.status(403).json({ error: 'Hanya super admin yang bisa mengatur divisi akun.' })
+  const parsed = bidangSchema.safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Data tidak valid.' })
+  const target = db.prepare('select * from users where id = ?').get(req.params.id)
+  if (!target || target.status !== 'approved') return res.status(404).json({ error: 'Akun tidak ditemukan.' })
+  db.prepare('update users set bidang = ? where id = ?').run(parsed.data.bidang, target.id)
+  res.json(toProfile(db.prepare('select * from users where id = ?').get(target.id)))
+})
+
+router.patch('/akun/:id/status-anggota', (req, res) => {
+  const parsed = z.strictObject({ statusAnggota: z.enum(['aktif', 'nonaktif', 'demisioner'], { error: 'Status anggota tidak valid.' }) }).safeParse(req.body ?? {})
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Data tidak valid.' })
+  const r = db.prepare('update users set status_anggota = ? where id = ?').run(parsed.data.statusAnggota, req.params.id)
+  if (!r.changes) return res.status(404).json({ error: 'Akun tidak ditemukan.' })
+  res.json({ id: req.params.id, statusAnggota: parsed.data.statusAnggota })
+})
 
 router.patch('/akun/:id/kata-sandi', async (req, res) => {
   if (!eSuperAdmin(req.user.role)) return res.status(403).json({ error: 'Hanya super admin yang bisa mengganti kata sandi akun.' })
@@ -143,7 +167,7 @@ router.post('/anggota', async (req, res) => {
       email: z.string().trim().toLowerCase().email('Email tidak valid.').max(160),
       nim: z.string().trim().max(30).default(''),
       password: z.string().min(8, 'Kata sandi awal minimal 8 karakter.').max(100),
-      jabatan: z.enum(['sekum', 'bendahara', 'ketum', 'wakil_kabid'], { error: 'Jabatan tidak valid.' }).nullish(),
+      jabatan: z.enum(['sekum', 'bendahara', 'ketum', 'wakil_kabid', 'kepala_bidang', 'anggota'], { error: 'Jabatan tidak valid.' }).nullish(),
       kategori: z.enum(['anggota', 'pengurus', 'pembina', 'kaprodi'], { error: 'Jenis akun tidak valid.' }).default('anggota'),
       bidang: z.string().trim().max(80).default(''),
     })

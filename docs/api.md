@@ -64,7 +64,18 @@ Dokumen ini mendokumentasikan spesifikasi antarmuka *Application Programming Int
 
 ---
 
-### 2.3 Modul Proposal Kegiatan (`/api/proposals`)
+### 2.3 Modul Audit Sesi & Keamanan Super Admin (`/api/super`)
+
+*Catatan: Seluruh rute dilindungi middleware `requireAuth` dan `requireRole('super_admin')`.*
+
+| Metode | Endpoint | Hak Akses | Deskripsi & Parameter Utama |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/super/log-sesi` | Super Admin | Mengambil rekapitulasi akun online, trafik aktivitas 7 hari, dan 200 riwayat log masuk/keluar terakhir. |
+| `PATCH` | `/api/super/akun/:id/izin-masuk` | Super Admin | Mengaktifkan atau mencabut izin login akun (`bolehMasuk`: `true`/`false`). Super admin terakhir tidak dapat dinonaktifkan. |
+
+---
+
+### 2.4 Modul Proposal Kegiatan (`/api/proposals`)
 
 | Metode | Endpoint | Hak Akses | Deskripsi & Parameter Utama |
 | :--- | :--- | :--- | :--- |
@@ -84,7 +95,7 @@ Dokumen ini mendokumentasikan spesifikasi antarmuka *Application Programming Int
 
 ---
 
-### 2.4 Modul Berita Acara & Pelaporan (`/api/berita-acara`)
+### 2.5 Modul Berita Acara & Pelaporan (`/api/berita-acara`)
 
 | Metode | Endpoint | Hak Akses | Deskripsi & Parameter Utama |
 | :--- | :--- | :--- | :--- |
@@ -96,7 +107,7 @@ Dokumen ini mendokumentasikan spesifikasi antarmuka *Application Programming Int
 
 ---
 
-### 2.5 Modul Konten Berita & Agenda Publik (`/api`)
+### 2.6 Modul Konten Berita & Agenda Publik (`/api`)
 
 | Metode | Endpoint | Hak Akses | Deskripsi & Parameter Utama |
 | :--- | :--- | :--- | :--- |
@@ -107,11 +118,13 @@ Dokumen ini mendokumentasikan spesifikasi antarmuka *Application Programming Int
 | `GET` | `/api/cari` | Publik (*Limiter*) | Pencarian kata kunci lintas berita, agenda, dan kegiatan publik. |
 | `GET` | `/api/pengumuman` | Publik | Mengambil daftar pengumuman penting yang masih aktif masa berlakunya. |
 | `GET` | `/api/proker` | Publik | Mengambil daftar rencana program kerja bidang yang dipublikasikan. |
+| `GET` | `/api/proker-pantau` | Pengurus/Pembina/Kaprodi | Mengambil daftar rinci seluruh program kerja, draf, dan progres pelaksanaan. |
 | `GET` | `/api/profil` | Publik | Mengambil informasi tentang, visi, misi, sejarah, dan filosofi logo. |
 | `GET` | `/api/struktur` | Publik | Mengambil susunan bagan pengurus organisasi per periode. |
 | `GET` | `/api/galeri` | Publik | Mengambil album foto galeri kegiatan yang berstatus terbit. |
 | `POST` | `/api/aspirasi` | Publik (*Limiter*) | Mengirim pesan aspirasi mahasiswa (opsi anonim). |
 | `GET` | `/api/aspirasi` | Publik | Mengambil daftar aspirasi mahasiswa yang telah resmi ditanggapi pengurus. |
+| `POST` | `/api/kontak` | Publik (*Limiter*) | Mengirimkan pesan melalui formulir kontak kami publik (`nama`, `email`, `telepon`, `subjek`, `pesan`). |
 | `GET` | `/api/prestasi` | Publik | Mengambil catatan prestasi lomba dan karya mahasiswa. |
 | `GET` | `/api/publikasi` | Publik | Mengambil daftar repositori publikasi ilmiah mahasiswa. |
 | `GET` | `/api/dana` | Publik | Mengambil data transparansi penggalangan dana aktif. |
@@ -119,7 +132,7 @@ Dokumen ini mendokumentasikan spesifikasi antarmuka *Application Programming Int
 
 ---
 
-### 2.6 Modul Pengelolaan Konten (CMS) (`/api/kelola`)
+### 2.7 Modul Pengelolaan Konten (CMS) (`/api/kelola`)
 
 *Catatan: Seluruh rute diawali proteksi `requireAuth` dan `requireRole('pengurus')`, dengan pembagian hak bidang spesifik.*
 
@@ -159,10 +172,28 @@ Dokumen ini mendokumentasikan spesifikasi antarmuka *Application Programming Int
 | `POST` | `/api/kelola/sosmed` | HUMINKOM | Menjadwalkan konten media sosial baru. |
 | `POST` | `/api/kelola/dana` | HUMINKOM | Membuat kampanye penggalangan dana sosial. |
 | `POST` | `/api/kelola/dana/:id/mutasi` | HUMINKOM / Bendahara | Mencatat riwayat uang masuk/keluar pada kampanye dana. |
+| `GET` | `/api/kelola/pesan-kontak` | Seluruh Pengurus | Mengambil daftar pesan yang dikirim melalui formulir kontak publik. |
+| `PATCH` | `/api/kelola/pesan-kontak/:id` | Seluruh Pengurus | Memperbarui status tindak lanjut pesan kontak (`status`: `'baru'`, `'dibaca'`, `'dibalas'`). |
+| `GET` | `/api/kelola/todo` | Pengurus / Super Admin | Mengambil daftar to-do menurut kode bidang (`?bidang=KODE`, pilihan: PA, PAO, HUMINKOM, KWH, MB, BPH). |
+| `POST` | `/api/kelola/todo` | Sekum / Bendahara / Super Admin | Menambahkan butir to-do baru untuk bidang tertentu (`bidang`, `judul`, `pic`, `tenggat`). |
+| `PATCH` | `/api/kelola/todo/:id` | Sekum / Bendahara / Super Admin | Mengubah status penyelesaian atau memperbarui butir to-do (`selesai`: `0`/`1`). |
+| `DELETE` | `/api/kelola/todo/:id` | Sekum / Bendahara / Super Admin | Menghapus butir to-do dari sistem. |
 
 ---
 
-### 2.7 Modul Rekrutmen & Pemilihan Calon Ketum (`/api/rekrutmen` & `/api/pemilihan`)
+### 2.8 Modul Pengajuan Publikasi Anggota Mahasiswa (`/api/anggota`)
+
+*Catatan: Seluruh rute dilindungi middleware `requireAuth` dan `requireRole('anggota')`.*
+
+| Metode | Endpoint | Hak Akses | Deskripsi & Tindakan |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/anggota/publikasi-saya` | Anggota Terdaftar | Mengambil daftar draf dan riwayat naskah publikasi ilmiah yang diajukan oleh akun anggota sendiri. |
+| `POST` | `/api/anggota/publikasi-saya` | Anggota Terdaftar | Mengajukan draf naskah publikasi ilmiah baru (`judul`, `penulis`, `jenis`, `tahun`, `abstrak`, `kataKunci`, `tautan`). |
+| `PATCH` | `/api/anggota/publikasi-saya/:id` | Anggota Terdaftar | Memperbarui draf publikasi milik sendiri (hanya berlaku jika status masih `draf`). |
+
+---
+
+### 2.9 Modul Rekrutmen & Pemilihan Calon Ketum (`/api/rekrutmen` & `/api/pemilihan`)
 
 | Metode | Endpoint | Hak Akses | Deskripsi & Tindakan |
 | :--- | :--- | :--- | :--- |
@@ -181,7 +212,7 @@ Dokumen ini mendokumentasikan spesifikasi antarmuka *Application Programming Int
 
 ---
 
-### 2.8 Modul Dokumen, Notulensi, & Laporan Analitis
+### 2.10 Modul Dokumen, Notulensi, & Laporan Analitis
 
 | Metode | Endpoint | Hak Akses | Deskripsi & Tindakan |
 | :--- | :--- | :--- | :--- |

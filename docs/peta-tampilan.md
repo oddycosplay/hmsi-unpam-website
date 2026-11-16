@@ -78,6 +78,7 @@ Catatan: artboard yang baru dibuat memakai placeholder [..] untuk teks dan gamba
 | `/dashboard/notulensi` | `pages/dashboard/Notulensi.tsx` | Notulensi.dc.html | sinkron (baru dibuat, dashboard) |
 | `/dashboard/rencana-proker` | `components/dashboard/RencanaProker.tsx` | RencanaProker.dc.html | sinkron (baru dibuat, dashboard) |
 | `/dashboard/kalender-proker` | `pages/dashboard/KalenderProker.tsx` | `KalenderProker.dc.html` | sinkron (dashboard) |
+| `/dashboard/kendala` | `pages/dashboard/LaporanKendala.tsx` | Kendala.dc.html | sinkron (dibuat 2026-11-16) |
 | `/dashboard/arsip-dokumen` | `pages/dashboard/ArsipDokumen.tsx` | ArsipDokumen.dc.html | sinkron (baru dibuat, menggantikan artboard sebagian) |
 | `/dashboard/arsip-berita-acara` | `pages/dashboard/ArsipBeritaAcara.tsx` | ArsipBeritaAcara.dc.html | sinkron (baru dibuat, menggantikan artboard sebagian) |
 | `pengurus/berita-acara` | `pages/dashboard/BeritaAcara.tsx` | BeritaAcara.dc.html | sinkron (baru dibuat, menggantikan artboard sebagian) |
@@ -114,6 +115,7 @@ Sebagian besar artboard punya salinan dengan kata "copy" di judulnya, dan nama f
 
 ## Catatan pembaruan
 
+- 2026-11-16: laporan kendala dibagi dua jenis. Kendala HIMA dilaporkan Ketum, Sekum, Kepala Bidang, dan Wakil Sekretaris Bidang ke Pembimbing. Kendala website dilaporkan semua role ke Super Admin, dapat kode tiket testcase (TC-0001, dst.), dan Super Admin membalas pelapor lewat pesan. Artboard `Kendala.dc.html` sudah dipublish ke canvas (v268) dan terdaftar di `canvas.json`.
 - 2026-11-10: navbar di `Main`, `LandingMobile`, dan semua halaman publik diganti ke dropdown sesuai `navLinks`. Di mobile, tombol menu membuka daftar bertingkat.
 - 2026-11-10: 16 artboard halaman publik baru dibuat (lihat tabel di atas).
 - 2026-11-10: batch 2 (10 artboard rute publik yang masih kosong) dan batch 3 (19 artboard dashboard) dibuat dan terdaftar.

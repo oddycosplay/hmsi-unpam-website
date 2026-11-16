@@ -1047,18 +1047,45 @@ create table if not exists profil_en (
 );
 `)
 
-// Laporan kendala per bidang: Kepala Bidang dan Wakil Sekretaris Bidang melaporkan kendala bidangnya ke Ketua Umum dan Pembimbing.
+// Laporan kendala: jenis 'hima' ke Pembimbing (kendala HIMA), atau 'website' ke Super Admin (kendala sistem, dengan tiket testcase).
 db.exec(`
 create table if not exists laporan_kendala (
   id text primary key,
+  jenis text not null default 'hima',
+  kategori text not null default '',
   bidang text not null,
   judul text not null,
   isi text not null,
   pelapor_id text not null references users(id),
   pelapor_nama text not null default '',
+  tiket_kode text not null default '',
   status text not null default 'baru' check (status in ('baru','ditindaklanjuti','selesai')),
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 create index if not exists idx_laporan_kendala_bidang on laporan_kendala(bidang, created_at);
+create table if not exists laporan_kendala_balasan (
+  id text primary key,
+  laporan_id text not null references laporan_kendala(id) on delete cascade,
+  pengirim_id text not null references users(id),
+  pengirim_nama text not null default '',
+  isi text not null,
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+create index if not exists idx_laporan_kendala_balasan on laporan_kendala_balasan(laporan_id, created_at);
+create table if not exists laporan_kendala_dilihat (
+  user_id text not null references users(id) on delete cascade,
+  laporan_id text not null references laporan_kendala(id) on delete cascade,
+  dilihat_at text not null,
+  primary key (user_id, laporan_id)
+);
 `)
+for (const [kolom, ddl] of [
+  ['jenis', "alter table laporan_kendala add column jenis text not null default 'hima'"],
+  ['tiket_kode', "alter table laporan_kendala add column tiket_kode text not null default ''"],
+  ['kategori', "alter table laporan_kendala add column kategori text not null default ''"],
+]) {
+  if (!db.prepare("select 1 from pragma_table_info('laporan_kendala') where name = ?").get(kolom)) db.exec(ddl)
+}
+// Laporan lama belum punya kategori: isi dari jenisnya.
+db.exec("update laporan_kendala set kategori = case when jenis = 'hima' then 'bidang_hima' else 'sistem_website' end where kategori = ''")

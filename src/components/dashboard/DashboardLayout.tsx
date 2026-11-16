@@ -88,8 +88,7 @@ function bangunGrupPengurus(jabatan: string | undefined, kode: string): MenuGrou
     ...(kwh || ketum ? [{ to: '/dashboard/pengurus/usaha', label: 'Kewirausahaan' }] : []),
     ...(bendum || ketum ? [{ to: '/dashboard/pengurus/dana', label: 'Penggalangan dana' }] : []),
     ...(bendum || ketum ? [{ to: '/dashboard/pengurus/keuangan', label: 'Keuangan kegiatan' }] : []),
-    // Kepala bidang dan wakil sekretaris bidang melapor per bidang; Ketua Umum menerima laporannya.
-    ...(bidangSaja || ketum ? [{ to: '/dashboard/kendala', label: 'Laporan kendala' }] : []),
+    { to: '/dashboard/kendala', label: 'Laporan kendala' },
     ...(bidangSaja ? [] : [{ to: '/dashboard/laporan', label: 'Laporan berkala' }]),
   ]
   return [
@@ -100,7 +99,10 @@ function bangunGrupPengurus(jabatan: string | undefined, kode: string): MenuGrou
 }
 
 const menusNonPengurus: Record<Exclude<Role, 'pengurus'>, MenuItem[]> = {
-  anggota: [{ to: '/dashboard/anggota/publikasi', label: 'Publikasi saya' }],
+  anggota: [
+    { to: '/dashboard/anggota/publikasi', label: 'Publikasi saya' },
+    { to: '/dashboard/kendala', label: 'Laporan kendala' },
+  ],
   super_admin: [
     { to: '/dashboard/admin', label: 'Persetujuan akun' },
     { to: '/dashboard/admin/peran', label: 'Peran akun' },
@@ -113,6 +115,7 @@ const menusNonPengurus: Record<Exclude<Role, 'pengurus'>, MenuItem[]> = {
     { to: '/dashboard/pengurus/agenda', label: 'Agenda' },
     { to: '/dashboard/admin/log', label: 'Log login & akses' },
     { to: '/dashboard/laporan', label: 'Laporan berkala' },
+    { to: '/dashboard/kendala', label: 'Laporan kendala' },
   ],
   admin: [
     { to: '/dashboard/admin', label: 'Persetujuan akun' },
@@ -120,6 +123,7 @@ const menusNonPengurus: Record<Exclude<Role, 'pengurus'>, MenuItem[]> = {
     { to: '/dashboard/admin/anggota', label: 'Daftarkan anggota' },
     { to: '/dashboard/pengurus/pendaftar-rekrutmen', label: 'Pendaftar rekrutmen' },
     { to: '/dashboard/laporan', label: 'Laporan berkala' },
+    { to: '/dashboard/kendala', label: 'Laporan kendala' },
   ],
   pembina: [
     { to: '/dashboard/pembina', label: 'Antrean pemeriksaan' },

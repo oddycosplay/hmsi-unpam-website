@@ -156,9 +156,11 @@ export default function App() {
             <Route path="admin/data" element={<DataAdmin />} />
             <Route path="admin/faq" element={<KelolaFaq />} />
           </Route>
+          <Route element={<RequireRole role={['pengurus', 'pembina', 'kaprodi', 'admin', 'super_admin', 'anggota']} />}>
+            <Route path="kendala" element={<LaporanKendala />} />
+          </Route>
           <Route element={<RequireRole role={['pengurus', 'pembina', 'kaprodi', 'admin']} />}>
             <Route path="laporan" element={<LaporanBerkala />} />
-            <Route path="kendala" element={<LaporanKendala />} />
             <Route path="pengurus/todo" element={<TodoBidangPage />} />
           </Route>
           <Route element={<RequireRole role={['pengurus', 'pembina', 'admin']} />}>

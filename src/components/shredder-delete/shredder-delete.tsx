@@ -693,7 +693,7 @@ function Toast({ name, onUndo }: { name: string; onUndo: () => void }) {
       </span>
       <span className="min-w-0 truncate">Deleted <span className="font-semibold">{name}</span></span>
       <span className="text-white/40" aria-hidden="true">·</span>
-      <button type="button" onClick={onUndo} className="rounded-full px-2.5 py-1 font-semibold text-[#2997ff] outline-none transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2997ff]">Undo</button>
+      <button type="button" onClick={onUndo} className="rounded-full px-2.5 py-1 font-semibold text-[#2997ff] outline-none transition-colors hover:bg-surface/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2997ff]">Undo</button>
     </motion.div>
   );
 }
@@ -1474,7 +1474,7 @@ export function ShredderDelete({ autoplay = false, enableSound = true, volume = 
   return (
     <div
       ref={root}
-      className={`relative w-full max-w-[440px] select-none rounded-[24px] bg-white px-5 pb-12 pt-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] ${className}`}
+      className={`relative w-full max-w-[440px] select-none rounded-[24px] bg-surface px-5 pb-12 pt-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] ${className}`}
       onPointerDownCapture={(e) => {
         wake(true);
         if (onAutoSwitch(e.target)) return;
@@ -1502,7 +1502,7 @@ export function ShredderDelete({ autoplay = false, enableSound = true, volume = 
           >
             Auto
             <span aria-hidden="true" className={`relative h-[18px] w-[30px] flex-none rounded-full transition-colors duration-200 ${auto ? "bg-[#34c759]" : "bg-[#d1d1d6]"}`}>
-              <span className={`absolute left-[2px] top-[2px] h-[14px] w-[14px] rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.25)] transition-transform duration-200 ${auto ? "translate-x-3" : "translate-x-0"}`} />
+              <span className={`absolute left-[2px] top-[2px] h-[14px] w-[14px] rounded-full bg-surface shadow-[0_1px_2px_rgba(0,0,0,.25)] transition-transform duration-200 ${auto ? "translate-x-3" : "translate-x-0"}`} />
             </span>
           </button>
           <span className="text-[13px] tabular-nums text-[#6e6e73]">{visibleCount} {visibleCount === 1 ? "item" : "items"}</span>
@@ -1529,7 +1529,7 @@ export function ShredderDelete({ autoplay = false, enableSound = true, volume = 
               onPointerUp={onUp}
               onPointerCancel={onUp}
               onKeyDown={(e) => onKey(e, d.id)}
-              className={`relative flex h-12 flex-none touch-none items-center gap-3 rounded-[14px] bg-white pl-3 pr-1.5 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0071e3] ${isDrag ? "cursor-grabbing" : "cursor-grab"}`}
+              className={`relative flex h-12 flex-none touch-none items-center gap-3 rounded-[14px] bg-surface pl-3 pr-1.5 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0071e3] ${isDrag ? "cursor-grabbing" : "cursor-grab"}`}
             >
               <FileIcon d={d} />
               <span className="flex min-w-0 flex-1 flex-col leading-tight">
@@ -1577,7 +1577,7 @@ export function ShredderDelete({ autoplay = false, enableSound = true, volume = 
           style={{ x: sx, y: sy, width: sw, height: sh, rotate: srot }}
           aria-hidden="true"
         >
-          <motion.div className="relative h-full w-full overflow-hidden bg-white shadow-[0_0_0_1px_rgba(0,0,0,.07),0_12px_24px_-12px_rgba(0,0,0,.35)]" style={{ borderRadius: sheetRadius }}>
+          <motion.div className="relative h-full w-full overflow-hidden bg-surface shadow-[0_0_0_1px_rgba(0,0,0,.07),0_12px_24px_-12px_rgba(0,0,0,.35)]" style={{ borderRadius: sheetRadius }}>
             <motion.canvas
               className="absolute inset-0 h-full w-full"
               style={{ opacity: facePaper }}

@@ -67,7 +67,28 @@ export function requireAuth(req, res, next) {
 
 export const requireRole = (role) => (req, res, next) => {
   // super_admin punya semua akses admin.
-  const cocok = role === 'admin' ? req.user?.role === 'admin' || req.user?.role === 'super_admin' : req.user?.role === role
+  // super_admin juga mengelola semua halaman pengurus.
+  const cocok =
+    role === 'admin' ? req.user?.role === 'admin' || req.user?.role === 'super_admin'
+    : role === 'pengurus' ? req.user?.role === 'pengurus' || req.user?.role === 'super_admin'
+    : req.user?.role === role
   if (!cocok) return res.status(403).json({ error: 'Tidak punya akses.' })
+  next()
+}
+
+// Mencatat permintaan yang mengubah data (bukan GET) dari akun yang sedang masuk.
+export function auditMutasi(req, res, next) {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next()
+  res.on('finish', () => {
+    if (res.statusCode >= 500) return
+    db.prepare('insert into audit_log (id, user_id, nama, metode, jalur, status) values (?,?,?,?,?,?)').run(
+      crypto.randomUUID(),
+      req.user?.id ?? null,
+      req.user?.nama ?? '',
+      req.method,
+      String(req.originalUrl ?? '').split('?')[0].slice(0, 200),
+      res.statusCode,
+    )
+  })
   next()
 }

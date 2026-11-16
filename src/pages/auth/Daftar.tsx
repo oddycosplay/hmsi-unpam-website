@@ -91,21 +91,19 @@ export default function Daftar() {
             <label htmlFor="bidang" className="text-[13px] font-bold">
               Bidang
             </label>
-            <input
+            <select
               id="bidang"
-              list="daftar-bidang-baku"
-              placeholder="Pilih atau ketik bidang"
               value={form.bidang}
               onChange={(e) => setForm({ ...form, bidang: e.target.value, departemen: '' })}
-              className="min-h-11 rounded-[10px] border-[1.5px] border-line bg-white px-3.5 text-[15px]"
-            />
-            <datalist id="daftar-bidang-baku">
+              className="h-12 w-full rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
+            >
+              <option value="">Pilih bidang</option>
               {BIDANG_BAKU.map((b) => (
                 <option key={b.kode} value={b.nama}>
-                  {b.singkat}
+                  {b.nama} ({b.singkat})
                 </option>
               ))}
-            </datalist>
+            </select>
           </div>
         </div>
         {daftarDepartemen.length > 0 && (
@@ -117,7 +115,7 @@ export default function Daftar() {
               id="departemen"
               value={form.departemen}
               onChange={set('departemen')}
-              className="min-h-11 rounded-[10px] border-[1.5px] border-line bg-white px-3.5 text-[15px]"
+              className="h-12 w-full rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
             >
               <option value="">— Tanpa departemen khusus / Tingkat bidang —</option>
               {daftarDepartemen.map((d) => (
@@ -131,24 +129,24 @@ export default function Daftar() {
         <Field id="username" label="Username" autoComplete="username" placeholder="Huruf kecil, angka, atau garis bawah" value={form.username} onChange={set('username')} required />
         <div className="flex flex-col gap-1.5">
           <Field id="email" label="Email" type="email" autoComplete="email" placeholder={wajibEmailKampus ? '[nama]@unpam.ac.id' : 'Email apa pun'} value={form.email} onChange={set('email')} readOnly={dariGoogle} required />
-          <span className="text-xs text-muted">
+          <span className="text-xs text-fg-muted">
             {wajibEmailKampus ? 'Pembina dan kaprodi wajib memakai email kampus (unpam.ac.id).' : 'Pengurus boleh memakai email apa pun.'}
           </span>
         </div>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-[13px] font-bold">Peran yang diajukan</legend>
-          <div className="flex flex-wrap gap-2">
+        <fieldset className="flex flex-col gap-3">
+          <legend className="pb-2 text-[13px] font-bold">Peran yang diajukan</legend>
+          <div className="mt-2 grid grid-cols-3 gap-2">
             {peranOptions.map((o) => (
               <label
                 key={o.value}
-                className={`cursor-pointer rounded-full border-2 px-4 py-2 text-sm font-semibold ${peran === o.value ? 'border-brand-blue bg-[#e8eefb] text-[#1e3a8a]' : 'border-line bg-white'}`}
+                className={`flex h-12 cursor-pointer items-center justify-center rounded-[10px] border text-sm font-semibold transition-colors ${peran === o.value ? 'border-brand-blue bg-[#e8eefb] text-[#1e3a8a]' : 'border-[#9aa1b0] bg-surface text-fg hover:border-brand-blue'}`}
               >
                 <input type="radio" name="peran" value={o.value} checked={peran === o.value} onChange={() => setPeran(o.value)} className="sr-only" />
                 {o.label}
               </label>
             ))}
           </div>
-          <span className="text-xs text-muted">Peran divalidasi admin sebelum akun aktif.</span>
+          <span className="mt-1 text-xs text-fg-muted">Peran divalidasi admin sebelum akun aktif.</span>
         </fieldset>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
@@ -159,7 +157,7 @@ export default function Daftar() {
               id="status-anggota"
               value={statusAnggota}
               onChange={(e) => setStatusAnggota(e.target.value as 'aktif' | 'nonaktif' | 'demisioner')}
-              className="min-h-11 rounded-[10px] border-[1.5px] border-line bg-white px-3.5 text-[15px]"
+              className="h-12 w-full rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
             >
               <option value="aktif">Aktif</option>
               <option value="nonaktif">Nonaktif</option>
@@ -170,7 +168,7 @@ export default function Daftar() {
             <label htmlFor="posisi" className="text-[13px] font-bold">
               Posisi
             </label>
-            <select id="posisi" value={posisi} disabled className="min-h-11 rounded-[10px] border-[1.5px] border-line bg-white px-3.5 text-[15px]">
+            <select id="posisi" value={posisi} disabled className="h-12 w-full rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25">
               <option value="Anggota">Anggota</option>
             </select>
           </div>
@@ -186,7 +184,7 @@ export default function Daftar() {
       <div className="flex flex-col gap-3">
         <GoogleMasuk label="Daftar dengan Google" />
       </div>
-      <p className="text-center text-sm text-muted">
+      <p className="text-center text-sm text-fg-muted">
         Sudah punya akun?{' '}
         <Link to="/masuk" className="font-bold text-brand-blue no-underline">
           Masuk

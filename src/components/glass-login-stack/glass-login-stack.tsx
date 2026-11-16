@@ -265,10 +265,10 @@ export function GlassLogin({
   const ink = "text-[#1d1d1f] dark:text-[#f5f5f7]";
   const soft = "text-[#6e6e73] dark:text-[#a1a1a6]";
   const field =
-    "flex h-10 items-center gap-2.5 rounded-[12px] bg-white/70 px-3 ring-1 ring-black/[.06] transition-shadow focus-within:ring-2 focus-within:ring-[#0071e3] dark:bg-white/[.07] dark:ring-white/10 dark:focus-within:ring-[#0a84ff]";
+    "flex h-10 items-center gap-2.5 rounded-[12px] bg-surface/70 px-3 ring-1 ring-black/[.06] transition-shadow focus-within:ring-2 focus-within:ring-[#0071e3] dark:bg-surface/[.07] dark:ring-white/10 dark:focus-within:ring-[#0a84ff]";
   const input = `min-w-0 flex-1 bg-transparent text-[14.5px] outline-none placeholder:text-[#86868b] disabled:opacity-60 dark:placeholder:text-[#8e8e93] ${ink}`;
   const busy = phase === "pending" || phase === "done" || scanning;
-  const ghost = "absolute inset-0 rounded-[26px] bg-white/45 ring-1 ring-white/70 backdrop-blur-md dark:bg-white/[.05] dark:ring-white/10";
+  const ghost = "absolute inset-0 rounded-[26px] bg-surface/45 ring-1 ring-white/70 backdrop-blur-md dark:bg-surface/[.05] dark:ring-white/10";
 
   const card = (
     <div ref={stage} className="relative w-full max-w-[380px]" style={{ perspective: 1200 }} onPointerMove={onMove} onPointerLeave={() => {
@@ -280,7 +280,7 @@ export function GlassLogin({
       <motion.div style={{ x: shakeX }} className="relative">
       <motion.div
         style={front}
-        className="relative overflow-hidden rounded-[26px] bg-white/75 p-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_30px_60px_-30px_rgba(0,0,0,.45)] ring-1 ring-white/80 backdrop-blur-2xl backdrop-saturate-150 dark:bg-[#1c1c1e]/75 dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_30px_60px_-30px_rgba(0,0,0,.95)] dark:ring-white/[.06]"
+        className="relative overflow-hidden rounded-[26px] bg-surface/75 p-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_30px_60px_-30px_rgba(0,0,0,.45)] ring-1 ring-white/80 backdrop-blur-2xl backdrop-saturate-150 dark:bg-[#1c1c1e]/75 dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_30px_60px_-30px_rgba(0,0,0,.95)] dark:ring-white/[.06]"
         onPointerDown={touch}
         onKeyDown={touch}
       >
@@ -349,16 +349,16 @@ export function GlassLogin({
                 onClick={passkey}
                 disabled={busy}
                 whileTap={still ? undefined : { scale: 0.98 }}
-                className={`mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-[#1d1d1f] text-[14px] font-semibold text-white transition-colors hover:bg-black disabled:opacity-80 dark:bg-[#f5f5f7] dark:text-[#1d1d1f] dark:hover:bg-white ${focus} focus-visible:ring-offset-2`}
+                className={`mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-[#1d1d1f] text-[14px] font-semibold text-white transition-colors hover:bg-black disabled:opacity-80 dark:bg-[#f5f5f7] dark:text-[#1d1d1f] dark:hover:bg-surface ${focus} focus-visible:ring-offset-2`}
               >
                 <Print scanning={scanning} still={still} />
                 {scanning ? "Waiting for passkey…" : "Sign in with a passkey"}
               </motion.button>
 
               <div className={`my-3 flex items-center gap-3 text-[12px] ${soft}`} aria-hidden>
-                <span className="h-px flex-1 bg-black/[.08] dark:bg-white/10" />
+                <span className="h-px flex-1 bg-black/[.08] dark:bg-surface/10" />
                 or use email
-                <span className="h-px flex-1 bg-black/[.08] dark:bg-white/10" />
+                <span className="h-px flex-1 bg-black/[.08] dark:bg-surface/10" />
               </div>
 
               <div className="space-y-2">
@@ -425,7 +425,7 @@ export function GlassLogin({
                   className={`flex items-center gap-2 rounded-full text-[13px] ${soft} ${focus}`}
                 >
                   <span className={`flex h-[22px] w-[38px] items-center rounded-full p-[2px] transition-colors ${values.remember ? "justify-end bg-[#30d158]" : "justify-start bg-[#e3e3e8] dark:bg-[#39393d]"}`}>
-                    <motion.span layout transition={{ type: "spring", stiffness: 600, damping: 30 }} className="size-[18px] rounded-full bg-white shadow-[0_2px_4px_rgba(0,0,0,.2)]" />
+                    <motion.span layout transition={{ type: "spring", stiffness: 600, damping: 30 }} className="size-[18px] rounded-full bg-surface shadow-[0_2px_4px_rgba(0,0,0,.2)]" />
                   </span>
                   Remember me
                 </button>
@@ -446,7 +446,7 @@ export function GlassLogin({
                       {[0, 1, 2].map((i) => (
                         <motion.span
                           key={i}
-                          className="size-1.5 rounded-full bg-white"
+                          className="size-1.5 rounded-full bg-surface"
                           animate={still ? undefined : { y: [0, -4, 0] }}
                           transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.12 }}
                         />

@@ -38,6 +38,10 @@ import ArsipBeritaAcara from './pages/dashboard/ArsipBeritaAcara'
 import Admin from './pages/dashboard/Admin'
 import PeranAkun from './pages/dashboard/PeranAkun'
 import LogLogin from './pages/dashboard/LogLogin'
+import DataAdmin from './pages/dashboard/DataAdmin'
+import KelolaFaq from './pages/dashboard/KelolaFaq'
+import Faq from './pages/Faq'
+import AgendaDetail from './pages/AgendaDetail'
 import AjuanKerjasama from './pages/dashboard/AjuanKerjasama'
 import Bilas from './pages/Bilas'
 import Galeri from './pages/Galeri'
@@ -81,6 +85,8 @@ import KontenSosmed from './pages/dashboard/KontenSosmed'
 import KeuanganKegiatan from './pages/dashboard/KeuanganKegiatan'
 import DataBakat from './pages/dashboard/DataBakat'
 import LaporanBerkala from './pages/dashboard/LaporanBerkala'
+import LaporanKendala from './pages/dashboard/LaporanKendala'
+import TodoBidangPage from './pages/dashboard/TodoBidangPage'
 
 export default function App() {
   return (
@@ -92,6 +98,8 @@ export default function App() {
         <Route path="berita" element={<BeritaList />} />
         <Route path="berita/:id" element={<BeritaBaca />} />
         <Route path="agenda" element={<AgendaList />} />
+        <Route path="agenda/:id" element={<AgendaDetail />} />
+        <Route path="faq" element={<Faq />} />
         <Route path="arsip" element={<ArsipPublik />} />
         <Route path="profil" element={<ProfilPage />} />
         <Route path="profil/sejarah" element={<ProfilSejarahPage />} />
@@ -145,9 +153,13 @@ export default function App() {
           <Route element={<RequireRole role="super_admin" />}>
             <Route path="admin/peran" element={<PeranAkun />} />
             <Route path="admin/log" element={<LogLogin />} />
+            <Route path="admin/data" element={<DataAdmin />} />
+            <Route path="admin/faq" element={<KelolaFaq />} />
           </Route>
           <Route element={<RequireRole role={['pengurus', 'pembina', 'kaprodi', 'admin']} />}>
             <Route path="laporan" element={<LaporanBerkala />} />
+            <Route path="kendala" element={<LaporanKendala />} />
+            <Route path="pengurus/todo" element={<TodoBidangPage />} />
           </Route>
           <Route element={<RequireRole role={['pengurus', 'pembina', 'admin']} />}>
             <Route path="pengurus/pendaftar-rekrutmen" element={<KelolaPendaftarRekrutmen />} />
@@ -158,7 +170,7 @@ export default function App() {
             <Route path="notulensi" element={<Notulensi />} />
             <Route path="rencana-proker" element={<RencanaProker />} />
           </Route>
-          <Route element={<RequireRole role="kaprodi" />}>
+          <Route element={<RequireRole role={['pengurus', 'kaprodi']} />}>
             <Route path="kalender-proker" element={<KalenderProker />} />
           </Route>
           <Route path="proposal/:id" element={<ProposalDetail />} />

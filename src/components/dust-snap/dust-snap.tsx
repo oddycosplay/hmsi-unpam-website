@@ -519,7 +519,7 @@ export function DustSnap({ autoplay = false, text = "NexusUI", theme = "light", 
           onClick={press}
           whileTap={{ scale: 0.95 }}
           disabled={phase === "coming"}
-          className={`inline-flex h-10 min-w-[120px] items-center justify-center gap-2 rounded-full px-5 text-[14px] font-medium outline-none transition-colors focus-visible:ring-4 disabled:opacity-50 ${dark ? "bg-white text-[#1d1d1f] hover:bg-white/90 focus-visible:ring-white/30" : "bg-[#1d1d1f] text-white hover:bg-black focus-visible:ring-[#1d1d1f]/30"}`}
+          className={`inline-flex h-10 min-w-[120px] items-center justify-center gap-2 rounded-full px-5 text-[14px] font-medium outline-none transition-colors focus-visible:ring-4 disabled:opacity-50 ${dark ? "bg-surface text-[#1d1d1f] hover:bg-surface/90 focus-visible:ring-white/30" : "bg-[#1d1d1f] text-white hover:bg-black focus-visible:ring-[#1d1d1f]/30"}`}
         >
           {gone ? "Snap again" : "Snap"}
         </motion.button>

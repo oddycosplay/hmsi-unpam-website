@@ -177,7 +177,7 @@ export function UndoToast({ mails = INBOX, holdMs = HOLD, onArchive, onUndo, aut
   return (
     <div
       ref={box}
-      className={`relative w-[400px] max-w-full overflow-hidden rounded-[28px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)] ${className}`}
+      className={`relative w-[400px] max-w-full overflow-hidden rounded-[28px] bg-surface shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)] ${className}`}
       onPointerDown={() => {
         touched.current = true;
       }}
@@ -259,7 +259,7 @@ export function UndoToast({ mails = INBOX, holdMs = HOLD, onArchive, onUndo, aut
           <motion.div
             key={`${ghost.mail.id}-${toastKey}`}
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-20 flex items-center gap-3 overflow-hidden bg-white px-3 shadow-[0_12px_30px_-10px_rgba(0,0,0,.35),0_0_0_1px_rgba(0,0,0,.06)] dark:bg-[#2c2c2e] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,.8),0_0_0_1px_rgba(255,255,255,.08)]"
+            className="pointer-events-none absolute left-0 top-0 z-20 flex items-center gap-3 overflow-hidden bg-surface px-3 shadow-[0_12px_30px_-10px_rgba(0,0,0,.35),0_0_0_1px_rgba(0,0,0,.06)] dark:bg-[#2c2c2e] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,.8),0_0_0_1px_rgba(255,255,255,.08)]"
             initial={{ x: ghost.x, y: ghost.y, width: ghost.w, height: ghost.h, borderRadius: 14, opacity: 1 }}
             animate={{ x: ghost.tx, y: ghost.ty, width: ghost.tw, height: 52, borderRadius: 26, opacity: 0 }}
             transition={{ duration: 0.5, ease: [0.3, 0, 0.2, 1], opacity: { duration: 0.2, delay: 0.32 } }}
@@ -322,7 +322,7 @@ export function UndoToast({ mails = INBOX, holdMs = HOLD, onArchive, onUndo, aut
                   play("drop");
                   undo();
                 }}
-                className="relative flex h-10 flex-none items-center gap-2 rounded-full bg-white/10 pl-2 pr-4 text-[14px] font-semibold hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3] dark:focus-visible:outline-[#0a84ff]"
+                className="relative flex h-10 flex-none items-center gap-2 rounded-full bg-surface/10 pl-2 pr-4 text-[14px] font-semibold hover:bg-surface/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3] dark:focus-visible:outline-[#0a84ff]"
               >
                 <svg width="24" height="24" viewBox="0 0 24 24" className="-rotate-90" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,.2)" strokeWidth="2" />

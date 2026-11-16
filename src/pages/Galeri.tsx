@@ -6,6 +6,7 @@ import VideoHmsi, { CHANNEL_YOUTUBE } from '../components/VideoHmsi'
 import { jenisAlbumLabel, type Album, type JenisAlbum } from '../lib/komunitas'
 import { fmtTanggal } from '../lib/proposals'
 import { useApi } from '../lib/useApi'
+import { useBahasa } from '../lib/bahasa'
 
 const warna = ['bg-brand-blue', 'bg-brand-red', 'bg-ink']
 
@@ -24,7 +25,8 @@ const profilSosmed = {
 }
 
 export default function Galeri() {
-  const { data, loading, error } = useApi<Album[]>('/galeri')
+  const { t, pilih } = useBahasa()
+    const { data, loading, error } = useApi<Album[]>('/galeri')
   const [jenis, setJenis] = useState<JenisAlbum | ''>('')
   const [sumber, setSumber] = useState<Sumber>('foto')
   const [cari, setCari] = useState('')
@@ -42,21 +44,21 @@ export default function Galeri() {
     <div className="mx-auto max-w-[1280px] px-5 py-16 md:px-10">
       <SectionHeading
         icon={<ImageIcon size={20} />}
-        eyebrow="GALERI"
-        title="Gallery Kami"
-        description="Dokumentasi berbagai kegiatan dan aktivitas HMSI UNPAM dalam mengembangkan potensi mahasiswa Sistem Informasi."
+        eyebrow={t("GALERI")}
+        title={t("Gallery Kami")}
+        description={t("Dokumentasi berbagai kegiatan dan aktivitas HMSI UNPAM dalam mengembangkan potensi mahasiswa Sistem Informasi.")}
       />
 
-      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Sumber galeri">
-        {sumberTab.map((t) => (
+      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label={t("Sumber galeri")}>
+        {sumberTab.map((tab) => (
           <button
-            key={t.id}
+            key={tab.id}
             type="button"
-            aria-pressed={sumber === t.id}
-            onClick={() => setSumber(t.id)}
-            className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-semibold ${sumber === t.id ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink'}`}
+            aria-pressed={sumber === tab.id}
+            onClick={() => setSumber(tab.id)}
+            className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-semibold ${sumber === tab.id ? 'border-ink bg-ink text-white' : 'border-edge bg-surface text-fg'}`}
           >
-            {t.label}
+            {t(tab.label)}
           </button>
         ))}
       </div>
@@ -66,7 +68,7 @@ export default function Galeri() {
           <VideoHmsi />
           <p className="mt-6 text-[15px] text-[#4A5160]">
             Video diambil langsung dari channel YouTube{' '}
-            <a href={CHANNEL_YOUTUBE} target="_blank" rel="noopener noreferrer" className="font-bold text-brand-blue">HMSI UNPAM</a>.
+            <a href={CHANNEL_YOUTUBE} target="_blank" rel="noopener noreferrer" className="font-bold text-brand-blue">{t("HMSI UNPAM")}</a>.
           </p>
         </div>
       )}
@@ -77,12 +79,12 @@ export default function Galeri() {
             href={profilSosmed[sumber].url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex max-w-xl flex-col gap-2 rounded-2xl border border-line bg-white p-6 text-ink no-underline hover:border-brand-blue"
+            className="flex max-w-xl flex-col gap-2 rounded-2xl border border-edge bg-surface p-6 text-fg no-underline hover:border-brand-blue"
           >
             <span className="text-[13px] font-bold tracking-wider text-brand-red">{sumber === 'tiktok' ? 'TIKTOK' : 'INSTAGRAM'}</span>
             <span className="font-display text-2xl font-extrabold">{profilSosmed[sumber].judul}</span>
             <span className="text-[15px] text-[#4A5160]">Akun {profilSosmed[sumber].akun}. Buka profil untuk melihat konten terbaru HMSI UNPAM.</span>
-            <span className="mt-2 font-bold text-brand-blue">Buka profil →</span>
+            <span className="mt-2 font-bold text-brand-blue">{t("Buka profil →")}</span>
           </a>
         </div>
       )}
@@ -96,8 +98,8 @@ export default function Galeri() {
                 type="search"
                 value={cari}
                 onChange={(e) => setCari(e.target.value)}
-                placeholder="Nama kegiatan atau album"
-                className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-white px-3.5 text-[15px] font-normal"
+                placeholder={t("Nama kegiatan atau album")}
+                className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] font-normal"
               />
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-bold">
@@ -105,47 +107,47 @@ export default function Galeri() {
               <select
                 value={tahun}
                 onChange={(e) => setTahun(e.target.value)}
-                className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-white px-3 text-[15px] font-normal"
+                className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3 text-[15px] font-normal"
               >
-                <option value="">Semua tahun</option>
+                <option value="">{t("Semua tahun")}</option>
                 {tahunTersedia.map((t) => (
                   <option key={t} value={t}>{t}</option>
                 ))}
               </select>
             </label>
           </div>
-          <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Saring jenis kegiatan">
-            {([['', 'Semua'], ...Object.entries(jenisAlbumLabel)] as [JenisAlbum | '', string][]).map(([k, t]) => (
+          <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label={t("Saring jenis kegiatan")}>
+            {([['', 'Semua'], ...Object.entries(jenisAlbumLabel)] as [JenisAlbum | '', string][]).map(([k, lbl]) => (
               <button
                 key={k || 'semua'}
                 type="button"
                 aria-pressed={jenis === k}
                 onClick={() => setJenis(k)}
-                className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-semibold ${jenis === k ? 'border-brand-blue bg-brand-blue text-white' : 'border-line bg-white text-ink'}`}
+                className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-semibold ${jenis === k ? 'border-brand-blue bg-brand-blue text-white' : 'border-edge bg-surface text-fg'}`}
               >
-                {t}
+                {t(lbl)}
               </button>
             ))}
           </div>
           {loading ? (
-            <p className="text-muted">Memuat galeri...</p>
+            <p className="text-fg-muted">{t("Memuat galeri...")}</p>
           ) : error ? (
             <p role="alert" className="text-[#a3162b]">{error}</p>
           ) : !daftar.length ? (
-            <p className="rounded-2xl border border-dashed border-line p-8 text-muted">{jenis || tahun || kataCari ? 'Tidak ada album yang cocok dengan saringan ini.' : 'Belum ada album yang dipublikasikan.'}</p>
+            <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">{jenis || tahun || kataCari ? 'Tidak ada album yang cocok dengan saringan ini.' : 'Belum ada album yang dipublikasikan.'}</p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {daftar.map((a, i) => (
-                <Link key={a.id} to={`/galeri/${a.id}`} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white text-ink no-underline hover:border-brand-blue">
+                <Link key={a.id} to={`/galeri/${a.id}`} className="flex flex-col overflow-hidden rounded-2xl border border-edge bg-surface text-fg no-underline hover:border-brand-blue">
                   {a.sampulUrl ? (
                     <img src={a.sampulUrl} alt="" loading="lazy" className="h-40 w-full object-cover" />
                   ) : (
-                    <div className={`flex h-40 items-center justify-center text-sm text-white ${warna[i % warna.length]}`}>Belum ada foto</div>
+                    <div className={`flex h-40 items-center justify-center text-sm text-white ${warna[i % warna.length]}`}>{t("Belum ada foto")}</div>
                   )}
                   <div className="flex flex-col gap-1 p-4">
-                    <span className="font-bold leading-snug">{a.nama}</span>
-                    <span className="text-[13px] text-muted">
-                      {jenisAlbumLabel[a.jenis]}
+                    <span className="font-bold leading-snug">{pilih(a.nama, a.namaEn)}</span>
+                    <span className="text-[13px] text-fg-muted">
+                      {t(jenisAlbumLabel[a.jenis])}
                       {a.tanggal ? ` · ${fmtTanggal(a.tanggal)}` : ''} · {a.jumlah} foto
                     </span>
                   </div>

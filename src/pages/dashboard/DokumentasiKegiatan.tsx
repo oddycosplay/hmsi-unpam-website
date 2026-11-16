@@ -1,3 +1,4 @@
+import { useBahasa } from '../../lib/bahasa'
 import { useState, type FormEvent } from 'react'
 import { eAdminUser } from '../../lib/types'
 import { ErrorBox, Field } from '../../components/auth/ui'
@@ -30,6 +31,7 @@ interface FolderDokumentasi {
 }
 
 export default function DokumentasiKegiatan() {
+  const { t } = useBahasa()
   const { user } = useAuth()
   const { data, loading, error, reload } = useApi<FolderDokumentasi[]>('/kelola/dokumentasi')
   const [bukaTambah, setBukaTambah] = useState(false)
@@ -94,8 +96,8 @@ export default function DokumentasiKegiatan() {
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageTitle
-          title="Folder Dokumentasi Kegiatan"
-          text="Standar penamaan otomatis [Bidang]_[Kegiatan]_[Tanggal] dengan pemeriksaan checklist 5 item oleh HUMINKOM sebelum masuk ke Pustaka Aset."
+          title={t("Folder Dokumentasi Kegiatan")}
+          text={t("Standar penamaan otomatis [Bidang]_[Kegiatan]_[Tanggal] dengan pemeriksaan checklist 5 item oleh HUMINKOM sebelum masuk ke Pustaka Aset.")}
         />
         <button type="button" onClick={() => setBukaTambah(true)} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
           Ajukan folder dokumentasi
@@ -115,20 +117,20 @@ export default function DokumentasiKegiatan() {
 
       <Card>
         {loading ? (
-          <p className="text-muted">Memuat...</p>
+          <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : !data?.length ? (
-          <p className="py-4 text-muted">Belum ada folder dokumentasi kegiatan yang diajukan.</p>
+          <p className="py-4 text-fg-muted">{t("Belum ada folder dokumentasi kegiatan yang diajukan.")}</p>
         ) : (
           <div className="flex flex-col gap-4">
             {data.map((d) => {
               const jmlCek = [d.cekSampul, d.cekKegiatan, d.cekMateri, d.cekPeserta, d.cekPanitia].filter(Boolean).length
               return (
-                <div key={d.id} className="flex flex-col gap-3 rounded-xl border border-line p-4 text-sm">
+                <div key={d.id} className="flex flex-col gap-3 rounded-xl border border-edge p-4 text-sm">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="font-mono text-xs font-bold text-brand-blue">{d.namaFolder}</div>
                       <h3 className="mt-0.5 text-base font-bold">{d.namaKegiatan}</h3>
-                      <div className="text-xs text-muted">
+                      <div className="text-xs text-fg-muted">
                         Bidang {d.bidang} · {fmtTanggal(d.tanggalKegiatan)} · Diunggah oleh {d.pengunggahNama}
                       </div>
                     </div>
@@ -154,11 +156,11 @@ export default function DokumentasiKegiatan() {
                         {ok ? '✓' : '✗'} {label}
                       </span>
                     ))}
-                    <span className="self-center text-muted">({jmlCek}/5 lengkap)</span>
+                    <span className="self-center text-fg-muted">({jmlCek}/5 lengkap)</span>
                   </div>
 
                   {d.catatanValidator && (
-                    <div className="rounded-lg bg-soft p-2.5 text-xs">
+                    <div className="rounded-lg bg-subtle p-2.5 text-xs">
                       <b>Catatan HUMINKOM ({d.validatorNama}):</b> {d.catatanValidator}
                     </div>
                   )}
@@ -181,7 +183,7 @@ export default function DokumentasiKegiatan() {
                             catatanValidator: d.catatanValidator ?? '',
                           })
                         }}
-                        className="min-h-10 cursor-pointer rounded-lg border border-line bg-white px-4 text-xs font-bold text-brand-blue"
+                        className="min-h-10 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-xs font-bold text-brand-blue"
                       >
                         Periksa & Validasi Checklist
                       </button>
@@ -195,12 +197,12 @@ export default function DokumentasiKegiatan() {
       </Card>
 
       {bukaTambah && (
-        <Modal title="Ajukan Folder Dokumentasi Kegiatan" onClose={() => setBukaTambah(false)}>
+        <Modal title={t("Ajukan Folder Dokumentasi Kegiatan")} onClose={() => setBukaTambah(false)}>
           <form onSubmit={tambah} className="flex flex-col gap-4">
-            <div className="rounded-xl bg-soft p-3 text-xs">
+            <div className="rounded-xl bg-subtle p-3 text-xs">
               Format nama folder baku otomatis: <b className="font-mono text-brand-blue">{previewNamaFolder}</b>
             </div>
-            <Field id="dk-nama" label="Nama kegiatan" value={f.namaKegiatan} onChange={(e) => setF({ ...f, namaKegiatan: e.target.value })} required />
+            <Field id="dk-nama" label={t("Nama kegiatan")} value={f.namaKegiatan} onChange={(e) => setF({ ...f, namaKegiatan: e.target.value })} required />
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="dk-bidang" className="text-[13px] font-bold">
@@ -212,7 +214,7 @@ export default function DokumentasiKegiatan() {
                   value={f.bidang}
                   onChange={(e) => setF({ ...f, bidang: e.target.value })}
                   required
-                  className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-white px-3.5 text-sm"
+                  className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-sm"
                 />
                 <datalist id="dk-bidang-list">
                   {BIDANG_BAKU.map((b) => (
@@ -225,7 +227,7 @@ export default function DokumentasiKegiatan() {
               <Field
                 id="dk-tgl"
                 type="date"
-                label="Tanggal kegiatan"
+                label={t("Tanggal kegiatan")}
                 value={f.tanggalKegiatan}
                 onChange={(e) => setF({ ...f, tanggalKegiatan: e.target.value })}
                 required
@@ -234,14 +236,14 @@ export default function DokumentasiKegiatan() {
             <Field
               id="dk-link"
               type="url"
-              label="Tautan folder Google Drive / penyimpanan"
-              placeholder="https://drive.google.com/..."
+              label={t("Tautan folder Google Drive / penyimpanan")}
+              placeholder={t("https://drive.google.com/...")}
               value={f.tautanFolder}
               onChange={(e) => setF({ ...f, tautanFolder: e.target.value })}
               required
             />
-            <fieldset className="flex flex-col gap-2 rounded-xl border border-line p-3.5 text-sm">
-              <legend className="px-1 text-xs font-bold text-muted uppercase">Checklist 5 Item Wajib Dokumentasi</legend>
+            <fieldset className="flex flex-col gap-2 rounded-xl border border-edge p-3.5 text-sm">
+              <legend className="px-1 text-xs font-bold text-fg-muted uppercase">{t("Checklist 5 Item Wajib Dokumentasi")}</legend>
               {[
                 ['cekSampul', '1. Foto sampul utama (landscape berkualitas tinggi)'],
                 ['cekKegiatan', '2. Foto jalannya inti kegiatan / pemaparan'],
@@ -270,11 +272,11 @@ export default function DokumentasiKegiatan() {
       {validasiItem && (
         <Modal title={`Validasi Dokumentasi: ${validasiItem.namaFolder}`} onClose={() => setValidasiItem(null)}>
           <div className="flex flex-col gap-4">
-            <p className="text-xs text-muted">
-              Periksa tautan folder dokumentasi. Kelima item wajib terpenuhi agar folder dinyatakan <b>Valid</b> dan otomatis dipublikasikan ke Pustaka Aset Media.
+            <p className="text-xs text-fg-muted">
+              Periksa tautan folder dokumentasi. Kelima item wajib terpenuhi agar folder dinyatakan <b>{t("Valid")}</b> dan otomatis dipublikasikan ke Pustaka Aset Media.
             </p>
-            <fieldset className="flex flex-col gap-2 rounded-xl border border-line p-3.5 text-sm">
-              <legend className="px-1 text-xs font-bold text-muted uppercase">Verifikasi Checklist 5 Item oleh HUMINKOM</legend>
+            <fieldset className="flex flex-col gap-2 rounded-xl border border-edge p-3.5 text-sm">
+              <legend className="px-1 text-xs font-bold text-fg-muted uppercase">{t("Verifikasi Checklist 5 Item oleh HUMINKOM")}</legend>
               {[
                 ['cekSampul', '1. Foto sampul utama sesuai standar'],
                 ['cekKegiatan', '2. Foto inti kegiatan lengkap'],
@@ -295,7 +297,7 @@ export default function DokumentasiKegiatan() {
             </fieldset>
             <Textarea
               id="val-catatan"
-              label="Catatan pemeriksaan HUMINKOM"
+              label={t("Catatan pemeriksaan HUMINKOM")}
               rows={2}
               value={vForm.catatanValidator}
               onChange={(e) => setVForm({ ...vForm, catatanValidator: e.target.value })}
@@ -311,7 +313,7 @@ export default function DokumentasiKegiatan() {
               <button
                 type="button"
                 onClick={() => void kirimValidasi('revisi')}
-                className="min-h-11 cursor-pointer rounded-xl border-2 border-[#a3162b] bg-white px-4 font-bold text-[#a3162b]"
+                className="min-h-11 cursor-pointer rounded-xl border-2 border-[#a3162b] bg-surface px-4 font-bold text-[#a3162b]"
               >
                 Minta Revisi
               </button>

@@ -3,6 +3,7 @@ import { SEJARAH_HMSI } from '../data/sejarah'
 import { MISI_HMSI, VISI_HMSI } from '../data/adart'
 import Election from '../components/sections/Election'
 import { Entrepreneurship, Partnership } from '../components/sections/Business'
+import { useBahasa } from '../lib/bahasa'
 
 // Halaman publik yang isinya sama dengan bagian di landing. Judul bagian sudah ada di bagiannya sendiri,
 // jadi halaman ini cukup menambah jejak navigasi di atas.
@@ -25,13 +26,13 @@ export function ProfilPage() {
           <h1 id="tentang-kami" className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight md:text-[52px]">
             Tentang kami
           </h1>
-          <div className="flex h-44 w-44 items-center justify-center rounded-3xl border-2 border-brand-blue bg-white p-4">
+          <div className="flex h-44 w-44 items-center justify-center rounded-3xl border-2 border-brand-blue bg-surface p-4">
             <img src="/hmsi-logo.png" alt="Logo HMSI" width="140" height="140" className="h-full w-full object-contain" />
           </div>
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-2">
-          <article className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-7">
+          <article className="flex flex-col gap-4 rounded-2xl border border-edge bg-surface p-7">
             <h2 className="flex items-center gap-3 font-display text-2xl font-extrabold">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-blue text-lg text-white" aria-hidden="true">+</span>
               Sejarah HMSI
@@ -40,7 +41,7 @@ export function ProfilPage() {
               <p key={p.slice(0, 24)} className="text-[15px] leading-relaxed text-[#4A5160]">{p}</p>
             ))}
           </article>
-          <article className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-7">
+          <article className="flex flex-col gap-4 rounded-2xl border border-edge bg-surface p-7">
             <h2 className="flex items-center gap-3 font-display text-2xl font-extrabold">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-red text-lg text-white" aria-hidden="true">i</span>
               Tentang HMSI
@@ -54,17 +55,17 @@ export function ProfilPage() {
 
       <section className="mt-12 bg-[#eef3ff] py-16" aria-labelledby="visi-misi-beranda">
         <div className="mx-auto max-w-[1000px] px-5 md:px-10">
-          <div className="mx-auto max-w-[760px] rounded-3xl border-2 border-ink bg-white p-8 text-center md:p-12">
+          <div className="mx-auto max-w-[760px] rounded-3xl border-2 border-ink bg-surface p-8 text-center md:p-12">
             <h2 id="visi-misi-beranda" className="font-display text-3xl font-extrabold text-brand-blue">Visi HMSI</h2>
-            <p className="mt-5 text-lg font-semibold leading-relaxed text-ink">&ldquo;{VISI_HMSI}&rdquo;</p>
+            <p className="mt-5 text-lg font-semibold leading-relaxed text-fg">&ldquo;{VISI_HMSI}&rdquo;</p>
           </div>
 
           <h2 className="mt-14 text-center font-display text-3xl font-extrabold">Misi HMSI</h2>
           <ol className="mt-8 grid gap-5 md:grid-cols-2">
             {MISI_HMSI.map((m, i) => (
-              <li key={m} className="flex gap-4 rounded-2xl border-2 border-ink bg-white p-6">
+              <li key={m} className="flex gap-4 rounded-2xl border-2 border-ink bg-surface p-6">
                 <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-brand-blue font-display text-lg font-extrabold text-white" aria-hidden="true">{i + 1}</span>
-                <span className="text-[15px] leading-relaxed text-ink">{m}</span>
+                <span className="text-[15px] leading-relaxed text-fg">{m}</span>
               </li>
             ))}
           </ol>
@@ -72,7 +73,7 @@ export function ProfilPage() {
       </section>
       <section className="mx-auto max-w-[1000px] px-5 py-16 md:px-10" aria-labelledby="video-profil">
         <h2 id="video-profil" className="text-center font-display text-3xl font-extrabold">Video profil HMSI</h2>
-        <div className="mt-8 aspect-video w-full overflow-hidden rounded-2xl border border-line bg-ink">
+        <div className="mt-8 aspect-video w-full overflow-hidden rounded-2xl border border-edge bg-ink">
           <iframe
             className="h-full w-full"
             src="https://www.youtube-nocookie.com/embed/52fAm7mXLjw"
@@ -89,10 +90,11 @@ export function ProfilPage() {
 }
 
 export function PemilihanPage() {
+  const { t } = useBahasa()
   return (
     <>
       <div className={jejak}>
-        <Breadcrumb crumb="Pemilihan" />
+        <Breadcrumb crumb={t("Pemilihan")} />
       </div>
       <Election />
     </>

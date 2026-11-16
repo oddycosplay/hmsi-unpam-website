@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { eAdmin } from '../akses.js'
+import { eAdmin, kodeBidangUser } from '../akses.js'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { adalahPanelPewawancara, bolehKelolaBidang, bolehPeriksaBerkasRekrutmen, normalisasiBidang } from '../akses.js'
@@ -284,7 +284,10 @@ kelolaFitur.get('/bakat.csv', (req, res) => {
 
 // ---------- 4. Keuangan Kegiatan (KEU-1, KEU-2, KEU-3) ----------
 
-kelolaFitur.get('/keuangan', (_req, res) => {
+kelolaFitur.get('/keuangan', (req, res) => {
+  if (!(req.user.role === 'pengurus' && (req.user.jabatan === 'bendahara' || req.user.jabatan === 'ketum')) && !eAdmin(req.user.role)) {
+    return res.status(403).json({ error: 'Keuangan kegiatan hanya dapat dilihat Bendahara dan Ketua Umum.' })
+  }
   const agendas = db
     .prepare(
       `select a.id, a.nama, a.tanggal, a.biaya, a.status,
@@ -417,7 +420,6 @@ kelolaFitur.get('/dokumentasi', (_req, res) => {
 const dokSchema = z.object({
   proposalId: z.string().trim().max(80).nullish().transform((v) => v || null),
   namaKegiatan: z.string().trim().min(3, 'Nama kegiatan minimal 3 huruf.').max(150),
-  bidang: z.string().trim().min(2, 'Pilih bidang pengusul.').max(80),
   tanggalKegiatan: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal kegiatan harus TTTT-BB-HH.'),
   tautanFolder: z
     .string()
@@ -439,11 +441,15 @@ const dokSchema = z.object({
 })
 
 kelolaFitur.post('/dokumentasi', (req, res) => {
+  // Hanya pengurus yang mengajukan folder; bidang diambil dari akun, bukan dari isian.
+  if (req.user.role !== 'pengurus' && !eAdmin(req.user.role)) return res.status(403).json({ error: 'Hanya pengurus yang dapat mengajukan folder dokumentasi.' })
+  const bidang = kodeBidangUser(req.user)
+  if (!bidang) return res.status(403).json({ error: 'Akun ini belum punya bidang, sehingga tidak bisa mengajukan folder dokumentasi.' })
   const parsed = dokSchema.safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
   const id = randomUUID()
-  const namaFolder = formatNamaFolder(d.bidang, d.namaKegiatan, d.tanggalKegiatan)
+  const namaFolder = formatNamaFolder(bidang, d.namaKegiatan, d.tanggalKegiatan)
   db.prepare(
     `insert into folder_dokumentasi (
       id, proposal_id, nama_kegiatan, bidang, tanggal_kegiatan, nama_folder, tautan_folder,
@@ -454,7 +460,7 @@ kelolaFitur.post('/dokumentasi', (req, res) => {
     id,
     d.proposalId,
     d.namaKegiatan,
-    d.bidang,
+    bidang,
     d.tanggalKegiatan,
     namaFolder,
     d.tautanFolder,
@@ -561,18 +567,19 @@ kelolaFitur.post('/aset', (req, res) => {
     .object({
       judul: z.string().trim().min(3, 'Judul aset minimal 3 huruf.').max(150),
       kategori: z.enum(['logo', 'template', 'dokumentasi', 'publikasi', 'lainnya']),
-      bidang: z.string().trim().max(80).default('HUMINKOM'),
       tautan: z.string().trim().url('Tautan aset harus berupa URL http/https yang sah.').max(500),
       deskripsi: z.string().trim().max(500).default(''),
     })
     .safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
+  // Bidang aset ditetapkan dari akun: HUMINKOM untuk pengelola pustaka, admin boleh memilih.
+  const bidang = eAdmin(req.user.role) ? String(req.body?.bidang ?? 'HUMINKOM').trim().slice(0, 80) || 'HUMINKOM' : 'HUMINKOM'
   const id = randomUUID()
   db.prepare(
     `insert into aset_media (id, judul, kategori, bidang, tautan, deskripsi, pembuat_id, pembuat_nama)
      values (?,?,?,?,?,?,?,?)`,
-  ).run(id, d.judul, d.kategori, d.bidang, d.tautan, d.deskripsi, req.user.id, req.user.nama)
+  ).run(id, d.judul, d.kategori, bidang, d.tautan, d.deskripsi, req.user.id, req.user.nama)
   res.status(201).json(asetOut(db.prepare('select * from aset_media where id = ?').get(id)))
 })
 
@@ -680,6 +687,7 @@ const sosmedSchema = z.object({
 })
 
 kelolaFitur.post('/sosmed', (req, res) => {
+  if (req.user.role !== 'pengurus' && !eAdmin(req.user.role)) return res.status(403).json({ error: 'Hanya pengurus yang dapat mengajukan konten sosial media.' })
   const parsed = sosmedSchema.safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
@@ -694,7 +702,7 @@ kelolaFitur.post('/sosmed', (req, res) => {
     d.judul,
     d.platform,
     d.jenis,
-    d.bidang || req.user.bidang || 'HUMINKOM',
+    isHuminkom ? (d.bidang || req.user.bidang || 'HUMINKOM') : (req.user.bidang || 'HUMINKOM'),
     d.jadwalTayang,
     d.tautanKonten,
     d.tautanDesain,

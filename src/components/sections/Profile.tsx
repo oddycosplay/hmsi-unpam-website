@@ -5,20 +5,23 @@ import { useApi } from '../../lib/useApi'
 import { FILOSOFI_LOGO } from '../../data/content'
 import { MISI_HMSI, VISI_HMSI } from '../../data/adart'
 import { BIDANG_BAKU, DEPARTEMEN_PER_BIDANG } from '../../lib/types'
+import { useBahasa } from '../../lib/bahasa'
 
 const warna = ['bg-brand-red', 'bg-brand-blue', 'bg-ink', 'bg-slate-400']
 
 function Teks({ judul, isi }: { judul: string; isi: string }) {
+  const { t } = useBahasa()
   return (
-    <div className="rounded-2xl bg-soft p-5">
+    <div className="rounded-2xl bg-subtle p-5">
       <div className="font-bold">{judul}</div>
-      {isi ? <div className="whitespace-pre-line text-[15px] text-muted">{isi}</div> : <div className="text-[15px] text-muted">Belum diisi pengurus.</div>}
+      {isi ? <div className="whitespace-pre-line text-[15px] text-fg-muted">{isi}</div> : <div className="text-[15px] text-fg-muted">{t("Belum diisi pengurus.")}</div>}
     </div>
   )
 }
 
 // ringkas: di landing hanya pimpinan dan Kabid; anggota biasa tampil di halaman Profil lengkap.
 export default function Profile({ ringkas = false }: { ringkas?: boolean }) {
+  const { t, pilih } = useBahasa()
   const profil = useApi<Profil>('/profil')
   const struktur = useApi<Pengurus[]>('/struktur')
   const [buka, setBuka] = useState<'sejarah' | 'filosofiLogo' | 'maskot' | null>(null)
@@ -37,10 +40,10 @@ export default function Profile({ ringkas = false }: { ringkas?: boolean }) {
     <section id="profil">
       <div className="mx-auto flex max-w-[1280px] flex-wrap gap-12 px-5 py-20 md:px-10">
         <div className="flex min-w-[280px] flex-[1_1_380px] flex-col gap-4">
-          <div className="text-[13px] font-bold tracking-[0.1em] text-brand-red">PROFIL</div>
-          <h2 className="font-display text-3xl font-extrabold tracking-tight md:text-[40px]">Mengenal HMSI</h2>
-          <p className="text-muted">
-            {p?.tentang || 'Himpunan Mahasiswa Sistem Informasi adalah wadah mahasiswa Program Studi Sistem Informasi Universitas Pamulang untuk berkegiatan, berkarya, dan berprestasi.'}
+          <div className="text-[13px] font-bold tracking-[0.1em] text-brand-red">{t("PROFIL")}</div>
+          <h2 className="font-display text-3xl font-extrabold tracking-tight md:text-[40px]">{t("Mengenal HMSI")}</h2>
+          <p className="text-fg-muted">
+            {pilih(p?.tentang || 'Himpunan Mahasiswa Sistem Informasi adalah wadah mahasiswa Program Studi Sistem Informasi Universitas Pamulang untuk berkegiatan, berkarya, dan berprestasi.', p?.tentangEn)}
           </p>
           <div className="flex flex-wrap gap-2">
             {([['sejarah', 'Sejarah'], ['filosofiLogo', 'Filosofi logo'], ['maskot', 'Maskot']] as const).map(([k, t]) => (
@@ -49,7 +52,7 @@ export default function Profile({ ringkas = false }: { ringkas?: boolean }) {
                 type="button"
                 aria-expanded={buka === k}
                 onClick={() => setBuka(buka === k ? null : k)}
-                className={`min-h-11 cursor-pointer rounded-full border border-ink px-4 text-[13px] font-semibold ${buka === k ? 'bg-ink text-white' : 'bg-white'}`}
+                className={`min-h-11 cursor-pointer rounded-full border border-ink px-4 text-[13px] font-semibold ${buka === k ? 'bg-ink text-white' : 'bg-surface'}`}
               >
                 {t}
               </button>
@@ -66,17 +69,17 @@ export default function Profile({ ringkas = false }: { ringkas?: boolean }) {
           )}
         </div>
         <div className="flex min-w-[280px] flex-[1.3_1_480px] flex-col gap-4">
-          <div className="text-[13px] font-bold tracking-[0.1em] text-muted">STRUKTUR PENGURUS{p?.periode ? ` · PERIODE ${p.periode}` : ''}</div>
+          <div className="text-[13px] font-bold tracking-[0.1em] text-fg-muted">STRUKTUR PENGURUS{p?.periode ? ` · PERIODE ${p.periode}` : ''}</div>
           {struktur.loading ? (
-            <p className="text-muted">Memuat...</p>
+            <p className="text-fg-muted">{t("Memuat...")}</p>
           ) : struktur.error ? (
-            <p className="text-muted">Struktur belum dapat dimuat.</p>
+            <p className="text-fg-muted">{t("Struktur belum dapat dimuat.")}</p>
           ) : !daftar.length ? (
-            <p className="rounded-2xl border border-dashed border-line p-5 text-muted">Struktur pengurus belum dipublikasikan.</p>
+            <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">{t("Struktur pengurus belum dipublikasikan.")}</p>
           ) : (
             <div className="flex flex-wrap gap-4">
               {daftar.map((s, i) => (
-                <div key={s.id} className="flex min-w-[200px] flex-1 flex-col gap-3 rounded-2xl border border-line p-5">
+                <div key={s.id} className="flex min-w-[200px] flex-1 flex-col gap-3 rounded-2xl border border-edge p-5">
                   {s.fotoUrl ? (
                     <img src={s.fotoUrl} alt={`Foto ${s.nama}`} width="64" height="64" loading="lazy" className="h-16 w-16 rounded-full object-cover" />
                   ) : (
@@ -86,7 +89,7 @@ export default function Profile({ ringkas = false }: { ringkas?: boolean }) {
                   )}
                   <div className="flex flex-col">
                     <span className="font-bold">{s.nama}</span>
-                    <span className="text-[13px] text-muted">
+                    <span className="text-[13px] text-fg-muted">
                       {s.jabatan}
                       {s.bidang ? ` · ${s.bidang}` : ''}
                       {s.departemen ? ` · ${s.departemen}` : ''}
@@ -97,36 +100,36 @@ export default function Profile({ ringkas = false }: { ringkas?: boolean }) {
             </div>
           )}
           {ringkas && tersembunyi > 0 && (
-            <Link to="/profil" className="inline-flex min-h-11 w-fit items-center rounded-full border-2 border-ink px-5 text-sm font-bold text-ink no-underline">
+            <Link to="/profil" className="inline-flex min-h-11 w-fit items-center rounded-full border-2 border-ink px-5 text-sm font-bold text-fg no-underline">
               Lihat semua pengurus dan anggota ({periodeIni.length})
             </Link>
           )}
           <div className="mt-4 flex flex-col gap-3">
-            <div className="text-[13px] font-bold tracking-[0.1em] text-muted">KETUA UMUM PER PERIODE</div>
+            <div className="text-[13px] font-bold tracking-[0.1em] text-fg-muted">{t("KETUA UMUM PER PERIODE")}</div>
             {ketum.length ? (
-              <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line">
+              <ul className="flex flex-col divide-y divide-line rounded-2xl border border-edge">
                 {ketum.map((k) => (
                   <li key={k.id} className="flex items-center justify-between gap-3 p-4">
                     <span className="font-bold">{k.nama}</span>
-                    <span className="text-[13px] text-muted">Periode {k.periode}</span>
+                    <span className="text-[13px] text-fg-muted">Periode {k.periode}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="rounded-2xl border border-dashed border-line p-5 text-muted">Daftar Ketua Umum belum dipublikasikan.</p>
+              <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">{t("Daftar Ketua Umum belum dipublikasikan.")}</p>
             )}
           </div>
           <div className="mt-4 flex flex-col gap-3">
-            <div className="text-[13px] font-bold tracking-[0.1em] text-muted">BIDANG DAN DEPARTEMEN</div>
+            <div className="text-[13px] font-bold tracking-[0.1em] text-fg-muted">{t("BIDANG DAN DEPARTEMEN")}</div>
             <div className="grid gap-3 sm:grid-cols-2">
               {BIDANG_BAKU.filter((b) => b.kode !== 'BPH').map((b) => (
-                <div key={b.kode} className="rounded-2xl border border-line p-4">
+                <div key={b.kode} className="rounded-2xl border border-edge p-4">
                   <div className="font-bold">{b.singkat}</div>
-                  <div className="text-[13px] text-muted">{b.nama}</div>
-                  <div className="mt-1 text-[13px] text-muted">Dipimpin Ketua Bidang, didampingi Wakil Sekretaris Bidang.</div>
+                  <div className="text-[13px] text-fg-muted">{b.nama}</div>
+                  <div className="mt-1 text-[13px] text-fg-muted">{t("Dipimpin Ketua Bidang, didampingi Wakil Sekretaris Bidang.")}</div>
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {DEPARTEMEN_PER_BIDANG[b.kode].map((d) => (
-                      <li key={d} className="rounded-full bg-soft px-3 py-1 text-[13px] font-semibold">{d}</li>
+                      <li key={d} className="rounded-full bg-subtle px-3 py-1 text-[13px] font-semibold">{d}</li>
                     ))}
                   </ul>
                 </div>

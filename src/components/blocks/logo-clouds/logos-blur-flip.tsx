@@ -34,7 +34,7 @@ export default function LogosBlurFlip({
   const { page, items } = usePager(logos, 8, interval, inView && !reduced);
 
   return (
-    <section className={cn("w-full bg-white px-4 py-16 dark:bg-black sm:py-24", className)}>
+    <section className={cn("w-full bg-surface px-4 py-16 dark:bg-black sm:py-24", className)}>
       <LogoHeading title={title} subtitle={subtitle} />
       <ul ref={ref} className="m-0 mx-auto mt-12 grid max-w-3xl list-none grid-cols-2 gap-x-6 gap-y-4 p-0 sm:mt-14 sm:grid-cols-4">
         {items.map((b, i) => (

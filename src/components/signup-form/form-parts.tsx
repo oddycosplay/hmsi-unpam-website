@@ -13,7 +13,7 @@ export const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-[
 
 /** Card shell shared by the signup and login forms. */
 export const cardClass =
-  "w-full max-w-md rounded-[24px] bg-white p-6 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]";
+  "w-full max-w-md rounded-[24px] bg-surface p-6 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]";
 
 function EyeIcon({ open }: { open: boolean }) {
   return (
@@ -68,7 +68,7 @@ export function FloatField({ id, label, value, onChange, type = "text", autoComp
         className={`relative flex h-[52px] items-center rounded-[14px] bg-[#f5f5f7] ring-1 transition-[box-shadow,background-color] dark:bg-[#2c2c2e] ${
           error
             ? "ring-2 ring-[#ff3b30]"
-            : "ring-black/[.04] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0071e3] dark:ring-white/[.06] dark:focus-within:bg-[#2c2c2e] dark:focus-within:ring-[#0a84ff]"
+            : "ring-black/[.04] focus-within:bg-surface focus-within:ring-2 focus-within:ring-[#0071e3] dark:ring-white/[.06] dark:focus-within:bg-[#2c2c2e] dark:focus-within:ring-[#0a84ff]"
         }`}
       >
         <motion.label
@@ -225,7 +225,7 @@ export function SubmitMorph({ state, label, loadingLabel, successLabel }: { stat
 
 /** GitHub, Apple and Google buttons in a row. */
 export function SocialRow({ disabled, onSocialLogin, verb = "Continue" }: { disabled?: boolean; onSocialLogin?: (p: SocialProvider) => void; verb?: string }) {
-  const btn = `flex h-11 flex-1 items-center justify-center gap-2 rounded-[12px] bg-white text-[13.5px] font-medium ring-1 ring-black/[.08] transition-colors hover:bg-[#f5f5f7] disabled:opacity-60 dark:bg-[#2c2c2e] dark:ring-white/10 dark:hover:bg-[#3a3a3c] ${ink} ${focusRing}`;
+  const btn = `flex h-11 flex-1 items-center justify-center gap-2 rounded-[12px] bg-surface text-[13.5px] font-medium ring-1 ring-black/[.08] transition-colors hover:bg-[#f5f5f7] disabled:opacity-60 dark:bg-[#2c2c2e] dark:ring-white/10 dark:hover:bg-[#3a3a3c] ${ink} ${focusRing}`;
   const items: { p: SocialProvider; name: string; icon: React.ReactNode }[] = [
     { p: "github", name: "GitHub", icon: <GithubIcon className="size-[18px]" /> },
     { p: "apple", name: "Apple", icon: <AppleIcon className="size-[18px]" /> },
@@ -254,9 +254,9 @@ export function SocialRow({ disabled, onSocialLogin, verb = "Continue" }: { disa
 export function Divider({ children = "or" }: { children?: React.ReactNode }) {
   return (
     <div className={`flex items-center gap-3 text-[12px] ${soft}`} aria-hidden>
-      <span className="h-px flex-1 bg-black/[.08] dark:bg-white/10" />
+      <span className="h-px flex-1 bg-black/[.08] dark:bg-surface/10" />
       {children}
-      <span className="h-px flex-1 bg-black/[.08] dark:bg-white/10" />
+      <span className="h-px flex-1 bg-black/[.08] dark:bg-surface/10" />
     </div>
   );
 }

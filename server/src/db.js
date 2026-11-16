@@ -999,3 +999,66 @@ create table if not exists trafik (
 if (!db.prepare("select 1 from pragma_table_info('users') where name = 'login_aktif'").get()) {
   db.exec('alter table users add column login_aktif integer not null default 1')
 }
+
+// Audit perubahan data: setiap permintaan yang mengubah data dari akun yang sedang masuk.
+db.exec(`
+create table if not exists audit_log (
+  id text primary key,
+  user_id text,
+  nama text not null default '',
+  metode text not null,
+  jalur text not null,
+  status integer not null,
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+create index if not exists idx_audit_waktu on audit_log(created_at);
+`)
+
+// Profil lengkap akun: telepon, alamat, dan foto (nama berkas di folder gambar).
+for (const [kolom, tipe] of [['telepon', "text not null default ''"], ['alamat', "text not null default ''"], ['foto', 'text']]) {
+  if (!db.prepare("select 1 from pragma_table_info('users') where name = ?").get(kolom)) db.exec(`alter table users add column ${kolom} ${tipe}`)
+}
+
+// Kolom bahasa Inggris untuk berita (kosong = tampil teks Indonesia).
+for (const kolom of ['judul_en', 'ringkasan_en', 'isi_en']) {
+  if (!db.prepare("select 1 from pragma_table_info('berita') where name = ?").get(kolom)) db.exec(`alter table berita add column ${kolom} text not null default ''`)
+}
+
+// Kolom bahasa Inggris untuk FAQ.
+for (const kolom of ['question_en', 'answer_en']) {
+  if (!db.prepare("select 1 from pragma_table_info('faqs') where name = ?").get(kolom)) db.exec(`alter table faqs add column ${kolom} text not null default ''`)
+}
+
+// Kolom bahasa Inggris untuk agenda.
+for (const kolom of ['nama_en', 'lokasi_en', 'deskripsi_en', 'info_bayar_en']) {
+  if (!db.prepare("select 1 from pragma_table_info('agenda') where name = ?").get(kolom)) db.exec(`alter table agenda add column ${kolom} text not null default ''`)
+}
+
+// Kolom bahasa Inggris untuk album galeri.
+for (const kolom of ['nama_en', 'deskripsi_en']) {
+  if (!db.prepare("select 1 from pragma_table_info('album') where name = ?").get(kolom)) db.exec(`alter table album add column ${kolom} text not null default ''`)
+}
+
+// Versi bahasa Inggris profil (tentang, visi, misi).
+db.exec(`
+create table if not exists profil_en (
+  kunci text primary key,
+  isi text not null default ''
+);
+`)
+
+// Laporan kendala per bidang: Kepala Bidang dan Wakil Sekretaris Bidang melaporkan kendala bidangnya ke Ketua Umum dan Pembimbing.
+db.exec(`
+create table if not exists laporan_kendala (
+  id text primary key,
+  bidang text not null,
+  judul text not null,
+  isi text not null,
+  pelapor_id text not null references users(id),
+  pelapor_nama text not null default '',
+  status text not null default 'baru' check (status in ('baru','ditindaklanjuti','selesai')),
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+create index if not exists idx_laporan_kendala_bidang on laporan_kendala(bidang, created_at);
+`)

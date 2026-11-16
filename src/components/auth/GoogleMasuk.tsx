@@ -24,7 +24,7 @@ export default function GoogleMasuk({ label = 'Masuk dengan Google' }: { label?:
   return (
     <a
       href="/api/auth/google"
-      className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-ink bg-white px-5 font-bold text-ink no-underline"
+      className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-ink bg-surface px-5 font-bold text-fg no-underline"
     >
       {label}
     </a>

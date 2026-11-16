@@ -1,9 +1,10 @@
+import { useBahasa } from '../../lib/bahasa'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
 import TodoBidang from '../../components/dashboard/TodoBidang'
 import { useAuth } from '../../lib/auth'
-import { BIDANG_BAKU, DEPARTEMEN_PER_BIDANG, normKodeBidang, type KodeBidang } from '../../lib/types'
+import { BIDANG_BAKU, DEPARTEMEN_PER_BIDANG, eAdminUser, normKodeBidang, type KodeBidang } from '../../lib/types'
 
 interface ModulBidang {
   judul: string
@@ -148,6 +149,7 @@ const MODUL_PER_BIDANG: Record<KodeBidang, ModulBidang[]> = {
 }
 
 export default function DashboardBidang() {
+  const { t } = useBahasa()
   const { user } = useAuth()
   const kodeUser = normKodeBidang(user?.bidang) || 'HUMINKOM'
   const [aktif, setAktif] = useState<KodeBidang>(kodeUser)
@@ -155,16 +157,19 @@ export default function DashboardBidang() {
   const infoBidang = BIDANG_BAKU.find((b) => b.kode === aktif) ?? BIDANG_BAKU[0]
   const departemenList = DEPARTEMEN_PER_BIDANG[aktif] ?? []
   const modulList = MODUL_PER_BIDANG[aktif] ?? []
+  // Ketua Umum, Sekretaris Umum, Bendahara, admin, dan akun non-pengurus melihat semua bidang; pengurus bidang hanya bidangnya.
+  const lihatSemua = eAdminUser(user?.role) || user?.role !== 'pengurus' || ['ketum', 'sekum', 'bendahara'].includes(user?.jabatan ?? '')
+  const bidangTampil = lihatSemua ? BIDANG_BAKU : BIDANG_BAKU.filter((b) => b.kode === kodeUser)
 
   return (
     <>
       <PageTitle
-        title="Dashboard Bidang & Departemen"
-        text="Ruang kerja terstruktur untuk setiap bidang kepengurusan HMSI sesuai pembagian wewenang pada PRD & MVP."
+        title={t("Dashboard Bidang & Departemen")}
+        text={t("Ruang kerja terstruktur untuk setiap bidang kepengurusan HMSI sesuai pembagian wewenang pada PRD & MVP.")}
       />
 
-      <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="Pilih bidang HMSI">
-        {BIDANG_BAKU.map((b) => {
+      <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label={t("Pilih bidang HMSI")}>
+        {bidangTampil.map((b) => {
           const isSaya = b.kode === kodeUser
           const selected = b.kode === aktif
           return (
@@ -175,11 +180,11 @@ export default function DashboardBidang() {
               aria-selected={selected}
               onClick={() => setAktif(b.kode)}
               className={`min-h-11 cursor-pointer rounded-full border-2 px-4 text-sm font-bold ${
-                selected ? 'border-brand-blue bg-[#e8eefb] text-[#1e3a8a]' : 'border-line bg-white text-ink'
+                selected ? 'border-brand-blue bg-[#e8eefb] text-[#1e3a8a]' : 'border-edge bg-surface text-fg'
               }`}
             >
               {b.singkat} — {b.nama}
-              {isSaya && <span className="ml-2 rounded-full bg-brand-blue px-2 py-0.5 text-[10px] text-white">Bidang saya</span>}
+              {isSaya && <span className="ml-2 rounded-full bg-brand-blue px-2 py-0.5 text-[10px] text-white">{t("Bidang saya")}</span>}
             </button>
           )
         })}
@@ -192,10 +197,10 @@ export default function DashboardBidang() {
               <Chip tone="blue">{infoBidang.singkat}</Chip>
               <h2 className="font-display text-xl font-extrabold">{infoBidang.nama}</h2>
             </div>
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-2 text-sm text-fg-muted">
               Departemen di bawah bidang ini:{' '}
               {departemenList.map((d, i) => (
-                <span key={d} className="font-semibold text-ink">
+                <span key={d} className="font-semibold text-fg">
                   {i > 0 ? ' · ' : ''}
                   {d}
                 </span>
@@ -203,7 +208,7 @@ export default function DashboardBidang() {
             </p>
           </div>
           {user?.bidang && (
-            <div className="rounded-xl bg-soft px-4 py-2.5 text-xs">
+            <div className="rounded-xl bg-subtle px-4 py-2.5 text-xs">
               <div>
                 Bidang akun kamu: <b>{user.bidang}</b>
               </div>
@@ -226,7 +231,7 @@ export default function DashboardBidang() {
                 <h3 className="font-display text-lg font-extrabold">{m.judul}</h3>
                 <Chip tone="gray">{m.wewenang}</Chip>
               </div>
-              <p className="mt-2 text-sm text-muted">{m.deskripsi}</p>
+              <p className="mt-2 text-sm text-fg-muted">{m.deskripsi}</p>
             </div>
             <div>
               <Link

@@ -59,13 +59,13 @@ export default function LogoCloudSpotlight({
   const grid = (lit: boolean) => (
     <div
       aria-hidden={lit ? true : undefined}
-      className="grid grid-cols-2 gap-px overflow-hidden rounded-[18px] bg-black/[0.06] dark:bg-white/[0.08] sm:grid-cols-4"
+      className="grid grid-cols-2 gap-px overflow-hidden rounded-[18px] bg-black/[0.06] dark:bg-surface/[0.08] sm:grid-cols-4"
     >
       {list.map((b) => (
         <div
           key={b.name}
           className={cn(
-            "flex h-[84px] items-center justify-center bg-white dark:bg-[#1c1c1e]",
+            "flex h-[84px] items-center justify-center bg-surface dark:bg-[#1c1c1e]",
             lit ? INK : "text-[#1d1d1f]/30 dark:text-[#f5f5f7]/30",
           )}
         >
@@ -76,7 +76,7 @@ export default function LogoCloudSpotlight({
   );
 
   return (
-    <section className={cn("w-full bg-white px-4 py-16 dark:bg-black sm:py-24", className)}>
+    <section className={cn("w-full bg-surface px-4 py-16 dark:bg-black sm:py-24", className)}>
       <LogoHeading title={title} subtitle={subtitle} />
       <div
         ref={panel}
@@ -88,7 +88,7 @@ export default function LogoCloudSpotlight({
           my.set(e.clientY - r.top);
         }}
         onMouseLeave={() => (pointerIn.current = false)}
-        className="relative mx-auto mt-12 max-w-3xl overflow-hidden rounded-[24px] bg-white p-2 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)] sm:mt-14"
+        className="relative mx-auto mt-12 max-w-3xl overflow-hidden rounded-[24px] bg-surface p-2 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)] sm:mt-14"
       >
         {grid(false)}
         <motion.div className="pointer-events-none absolute inset-0 p-2" style={{ WebkitMaskImage: mask, maskImage: mask }}>

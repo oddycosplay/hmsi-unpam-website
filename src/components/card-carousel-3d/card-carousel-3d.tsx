@@ -134,7 +134,7 @@ function Card({
         tabIndex={-1}
         aria-hidden="true"
         onClick={onPick}
-        className="relative flex h-full w-full flex-col overflow-hidden rounded-[24px] bg-white p-3 text-left shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.45)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]"
+        className="relative flex h-full w-full flex-col overflow-hidden rounded-[24px] bg-surface p-3 text-left shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.45)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]"
       >
         <span className="relative flex flex-1 items-center justify-center overflow-hidden rounded-[16px] bg-[#f5f5f7] py-2 dark:bg-[#2c2c2e]">
           {card.image ? (

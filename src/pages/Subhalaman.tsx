@@ -19,6 +19,7 @@ import { strukturAndreSebagaiPengurus } from '../data/struktur-andre'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/motion/tabs'
 import type { Pengurus, Profil } from '../lib/profil'
 import { useApi } from '../lib/useApi'
+import { useBahasa } from '../lib/bahasa'
 
 const jejak = 'mx-auto max-w-[1280px] px-5 pt-10 md:px-10'
 const judulHalaman = 'font-display text-4xl font-extrabold leading-[1.05] tracking-tight md:text-[52px]'
@@ -45,7 +46,7 @@ function Kerangka({ induk, crumb, judul, children }: { induk: { label: string; h
 
 function Teks({ isi, kosong }: { isi?: string; kosong: string }) {
   return (
-    <div className="whitespace-pre-line rounded-2xl bg-soft p-6 text-[15px] leading-relaxed text-muted">
+    <div className="whitespace-pre-line rounded-2xl bg-subtle p-6 text-[15px] leading-relaxed text-fg-muted">
       {isi?.trim() ? isi : kosong}
     </div>
   )
@@ -78,14 +79,14 @@ export function SejarahAngkatanDetailPage() {
   if (!item) {
     return (
       <Kerangka induk={induk} crumb="Tidak ditemukan" judul="Angkatan tidak ditemukan">
-        <p className="text-muted">Halaman ini tidak tersedia.</p>
+        <p className="text-fg-muted">Halaman ini tidak tersedia.</p>
       </Kerangka>
     )
   }
   return (
     <Kerangka induk={induk} crumb={`Angkatan ${item.nama}`} judul={`Angkatan ${item.nama}`}>
       <BannerGenerasi judul={item.nama} periode={item.periode ?? item.tahun} foto={item.foto} />
-      <div className="rounded-2xl bg-soft p-8 text-center">
+      <div className="rounded-2xl bg-subtle p-8 text-center">
         <p className="font-display text-2xl font-extrabold">Segera hadir</p>
         <p className="mt-2 text-[15px] text-[#4A5160]">Sejarah Angkatan {item.nama} sedang disiapkan. Situs web HMSI masih dalam tahap pengembangan.</p>
       </div>
@@ -102,7 +103,7 @@ export function ProfilSejarahPage() {
         <ol className="relative flex flex-col gap-6 pl-8" aria-label="Linimasa tonggak organisasi">
           <span className="absolute bottom-2 left-[11px] top-2 w-[2px] bg-line" aria-hidden="true" />
           {TONGGAK_SEJARAH.map((t, i) => (
-            <li key={t.tanggal} className="relative flex flex-col gap-2 rounded-2xl border border-line bg-white p-5">
+            <li key={t.tanggal} className="relative flex flex-col gap-2 rounded-2xl border border-edge bg-surface p-5">
               <span
                 className={`absolute -left-8 top-6 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-[11px] font-extrabold text-white ${i === 0 ? 'bg-brand-red' : 'bg-brand-blue'}`}
                 aria-hidden="true"
@@ -111,7 +112,7 @@ export function ProfilSejarahPage() {
               </span>
               <span className="inline-flex w-fit items-center rounded-full bg-[#e8eefb] px-3 py-0.5 text-[13px] font-bold text-[#1e3a8a]">{t.tanggal}</span>
               <span className="font-display text-lg font-bold">{t.judul}</span>
-              <span className="text-[15px] leading-relaxed text-muted">{t.rincian}</span>
+              <span className="text-[15px] leading-relaxed text-fg-muted">{t.rincian}</span>
             </li>
           ))}
         </ol>
@@ -132,11 +133,11 @@ export function ProfilSejarahPage() {
             <li key="Tubagus Muhammad Alviansyah">Tubagus Muhammad Alviansyah</li>
           </ol>
         </section>
-        <p className="mt-2 text-[13px] text-muted">{SUMBER_ADART}</p>
+        <p className="mt-2 text-[13px] text-fg-muted">{SUMBER_ADART}</p>
       </div>
       <div>
         <h2 className="mb-3 text-lg font-bold">Kisah HMSI</h2>
-        {loading ? <p className="text-muted">Memuat...</p> : <Teks isi={data?.sejarah?.trim() ? data.sejarah : SEJARAH_HMSI} kosong={SEJARAH_HMSI} />}
+        {loading ? <p className="text-fg-muted">Memuat...</p> : <Teks isi={data?.sejarah?.trim() ? data.sejarah : SEJARAH_HMSI} kosong={SEJARAH_HMSI} />}
       </div>
       <Link to="/profil/ad-art" className="inline-flex min-h-11 w-fit items-center font-bold text-brand-blue">Baca dasar organisasi (AD/ART) →</Link>
     </Kerangka>
@@ -160,7 +161,7 @@ export function ProfilFilosofiLogoPage() {
       <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
         {FILOSOFI_LOGO.map((f) => (
           <li key={f.slug}>
-            <Link to={`/profil/filosofi-logo/${f.slug}`} className="flex min-h-11 flex-col gap-4 rounded-2xl border border-line p-5 text-ink no-underline hover:border-ink">
+            <Link to={`/profil/filosofi-logo/${f.slug}`} className="flex min-h-11 flex-col gap-4 rounded-2xl border border-edge p-5 text-fg no-underline hover:border-ink">
               <GambarFilosofi src={f.src} nama={f.nama} className="h-28 w-full" />
               <span className="font-bold">{f.nama}</span>
             </Link>
@@ -180,13 +181,13 @@ function Bagian({ judul, children }: { judul: string; children: ReactNode }) {
   )
 }
 
-const kartu = 'rounded-2xl border border-line p-5'
+const kartu = 'rounded-2xl border border-edge p-5'
 
 // Dasar organisasi: ringkasan AD/ART yang berlaku untuk semua periode.
 export function ProfilAdArtPage() {
   return (
     <Kerangka induk={PROFIL} crumb="AD/ART" judul="Dasar organisasi (AD/ART)">
-      <p className="max-w-3xl text-[15px] leading-relaxed text-muted">{SUMBER_ADART} Halaman ini merangkum isinya. Bila ada perbedaan, naskah AD/ART yang berlaku.</p>
+      <p className="max-w-3xl text-[15px] leading-relaxed text-fg-muted">{SUMBER_ADART} Halaman ini merangkum isinya. Bila ada perbedaan, naskah AD/ART yang berlaku.</p>
       <a
         href="/dokumen/AD-ART_HMSI.pdf"
         download="AD-ART_HMSI.pdf"
@@ -199,21 +200,21 @@ export function ProfilAdArtPage() {
         <dl className="grid gap-3 sm:grid-cols-2">
           {IDENTITAS_ORGANISASI.map((i) => (
             <div key={i.label} className={kartu}>
-              <dt className="text-[13px] font-bold tracking-[0.08em] text-muted">{i.label.toUpperCase()}</dt>
+              <dt className="text-[13px] font-bold tracking-[0.08em] text-fg-muted">{i.label.toUpperCase()}</dt>
               <dd className="mt-1 font-semibold">{i.nilai}</dd>
-              <dd className="mt-1 text-[13px] text-muted">{i.pasal}</dd>
+              <dd className="mt-1 text-[13px] text-fg-muted">{i.pasal}</dd>
             </div>
           ))}
         </dl>
       </Bagian>
 
       <Bagian judul="Mukadimah">
-        <p className="rounded-2xl bg-soft p-6 text-[15px] leading-relaxed text-muted">{MUKADIMAH_RINGKAS}</p>
+        <p className="rounded-2xl bg-subtle p-6 text-[15px] leading-relaxed text-fg-muted">{MUKADIMAH_RINGKAS}</p>
         <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="RAKUSO">
           {RAKUSO.map((r) => (
             <li
               key={r.huruf}
-              className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-white px-4 py-6 text-center transition-colors hover:border-brand-blue"
+              className="flex flex-col items-center gap-3 rounded-2xl border border-edge bg-surface px-4 py-6 text-center transition-colors hover:border-brand-blue"
             >
               <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-blue font-display text-2xl font-extrabold text-white" aria-hidden="true">
                 {r.huruf}
@@ -225,8 +226,8 @@ export function ProfilAdArtPage() {
       </Bagian>
 
       <Bagian judul="Tujuan dan misi">
-        <p className="rounded-2xl bg-soft p-6 text-[15px] leading-relaxed text-muted">{TUJUAN_HMSI}</p>
-        <ol className="mt-3 flex list-decimal flex-col gap-2 pl-6 text-[15px] text-muted">
+        <p className="rounded-2xl bg-subtle p-6 text-[15px] leading-relaxed text-fg-muted">{TUJUAN_HMSI}</p>
+        <ol className="mt-3 flex list-decimal flex-col gap-2 pl-6 text-[15px] text-fg-muted">
           {MISI_HMSI.map((m) => <li key={m}>{m}</li>)}
         </ol>
       </Bagian>
@@ -236,14 +237,14 @@ export function ProfilAdArtPage() {
           {KEANGGOTAAN.map((k) => (
             <div key={k.nama} className={`${kartu} flex flex-col gap-2`}>
               <h3 className="font-bold">{k.nama}</h3>
-              <p className="text-[15px] text-muted">{k.siapa}</p>
+              <p className="text-[15px] text-fg-muted">{k.siapa}</p>
               <p className="text-[15px]"><span className="font-semibold">Hak: </span>{k.hak}</p>
-              <p className="text-[13px] text-muted">{k.masa}</p>
+              <p className="text-[13px] text-fg-muted">{k.masa}</p>
             </div>
           ))}
         </div>
         <h3 className="mb-2 mt-5 font-bold">Kewajiban anggota</h3>
-        <ul className="flex list-disc flex-col gap-1 pl-6 text-[15px] text-muted">
+        <ul className="flex list-disc flex-col gap-1 pl-6 text-[15px] text-fg-muted">
           {KEWAJIBAN_ANGGOTA.map((w) => <li key={w}>{w}</li>)}
         </ul>
       </Bagian>
@@ -253,11 +254,11 @@ export function ProfilAdArtPage() {
           {KELEMBAGAAN.map((k) => (
             <li key={k.nama} className={kartu}>
               <span className="font-bold">{k.nama}</span>
-              {k.peran && <p className="mt-1 text-[15px] text-muted">{k.peran}</p>}
+              {k.peran && <p className="mt-1 text-[15px] text-fg-muted">{k.peran}</p>}
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[13px] text-muted">Daftar kelembagaan menurut ART Pasal 9. Susunan pengurus per periode ada di <Link to="/profil/struktur" className="font-semibold text-brand-blue">Struktur pengurus</Link>.</p>
+        <p className="mt-2 text-[13px] text-fg-muted">Daftar kelembagaan menurut ART Pasal 9. Susunan pengurus per periode ada di <Link to="/profil/struktur" className="font-semibold text-brand-blue">Struktur pengurus</Link>.</p>
       </Bagian>
 
       <Bagian judul="Forum dan rapat">
@@ -268,7 +269,7 @@ export function ProfilAdArtPage() {
             description: (
               <>
                 <span className="block">{f.fungsi}</span>
-                <span className="mt-1 block text-[13px] font-semibold text-ink">{f.jadwal}</span>
+                <span className="mt-1 block text-[13px] font-semibold text-fg">{f.jadwal}</span>
               </>
             ),
           }))}
@@ -277,19 +278,19 @@ export function ProfilAdArtPage() {
       </Bagian>
 
       <Bagian judul="Kepengurusan">
-        <ul className="flex list-disc flex-col gap-2 pl-6 text-[15px] text-muted">
+        <ul className="flex list-disc flex-col gap-2 pl-6 text-[15px] text-fg-muted">
           {KEPENGURUSAN.map((k) => <li key={k}>{k}</li>)}
         </ul>
       </Bagian>
 
       <Bagian judul="Dewan Pengawas dan Konsultasi Pengurus (DPKP)">
-        <ul className="flex list-disc flex-col gap-2 pl-6 text-[15px] text-muted">
+        <ul className="flex list-disc flex-col gap-2 pl-6 text-[15px] text-fg-muted">
           {DPKP_INFO.map((d) => <li key={d}>{d}</li>)}
         </ul>
       </Bagian>
 
       <Bagian judul="Alumni">
-        <p className="rounded-2xl bg-soft p-6 text-[15px] leading-relaxed text-muted">{ALUMNI_INFO}</p>
+        <p className="rounded-2xl bg-subtle p-6 text-[15px] leading-relaxed text-fg-muted">{ALUMNI_INFO}</p>
       </Bagian>
 
       <Bagian judul="Keuangan dan harta benda">
@@ -297,11 +298,11 @@ export function ProfilAdArtPage() {
           {PRINSIP_KEUANGAN.map((p) => (
             <li key={p.nama} className={kartu}>
               <span className="font-bold">{p.nama}</span>
-              <p className="mt-1 text-[15px] text-muted">{p.arti}</p>
+              <p className="mt-1 text-[15px] text-fg-muted">{p.arti}</p>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[15px] text-muted">{PEMBAGIAN_IURAN}</p>
+        <p className="mt-3 text-[15px] text-fg-muted">{PEMBAGIAN_IURAN}</p>
       </Bagian>
     </Kerangka>
   )
@@ -313,18 +314,19 @@ function GambarFilosofi({ src, nama, className }: { src?: string; nama: string; 
     return <img src={src} alt={nama} className={`${className} object-contain`} />
   }
   return (
-    <div className={`flex items-center justify-center rounded-xl bg-soft text-sm font-semibold text-muted ${className}`}>
+    <div className={`flex items-center justify-center rounded-xl bg-subtle text-sm font-semibold text-fg-muted ${className}`}>
       [Gambar {nama} belum tersedia]
     </div>
   )
 }
 
 export function ProfilVisiMisiPage() {
+  const { pilih } = useBahasa()
   const { data, loading } = useApi<Profil>('/profil')
   return (
     <Kerangka induk={PROFIL} crumb="Visi dan misi" judul="Visi dan misi">
       {loading ? (
-        <p className="text-muted">Memuat...</p>
+        <p className="text-fg-muted">Memuat...</p>
       ) : (
         <Tabs defaultValue="visi">
           <TabsList>
@@ -332,13 +334,13 @@ export function ProfilVisiMisiPage() {
             <TabsTrigger value="misi">Misi</TabsTrigger>
           </TabsList>
           <TabsContent value="visi">
-            <Teks isi={data?.visi?.trim() ? data.visi : VISI_HMSI} kosong={VISI_HMSI} />
+            <Teks isi={data?.visi?.trim() ? pilih(data.visi, data.visiEn) : VISI_HMSI} kosong={VISI_HMSI} />
           </TabsContent>
           <TabsContent value="misi">
             {data?.misi?.trim() ? (
-              <Teks isi={data.misi} kosong="" />
+              <Teks isi={pilih(data.misi, data.misiEn)} kosong="" />
             ) : (
-              <ol className="flex list-decimal flex-col gap-2 rounded-2xl bg-soft p-6 pl-10 text-[15px] leading-relaxed text-muted">
+              <ol className="flex list-decimal flex-col gap-2 rounded-2xl bg-subtle p-6 pl-10 text-[15px] leading-relaxed text-fg-muted">
                 {MISI_HMSI.map((m) => <li key={m}>{m}</li>)}
               </ol>
             )}
@@ -356,24 +358,24 @@ export function ProfilStrukturPage() {
   return (
     <Kerangka induk={PROFIL} crumb="Struktur pengurus" judul="Struktur pengurus per periode">
       {loading ? (
-        <p className="text-muted">Memuat...</p>
+        <p className="text-fg-muted">Memuat...</p>
       ) : error ? (
-        <p className="text-muted">Struktur belum dapat dimuat.</p>
+        <p className="text-fg-muted">Struktur belum dapat dimuat.</p>
       ) : !periodes.length ? (
-        <p className="rounded-2xl border border-dashed border-line p-5 text-muted">Struktur pengurus belum dipublikasikan.</p>
+        <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">Struktur pengurus belum dipublikasikan.</p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           {periodes.map((p) => (
             <li key={p}>
               {p === '2026-2027' ? (
-                <div aria-disabled="true" className="flex min-h-11 cursor-not-allowed flex-col rounded-2xl border border-line bg-soft p-5 text-muted">
+                <div aria-disabled="true" className="flex min-h-11 cursor-not-allowed flex-col rounded-2xl border border-edge bg-subtle p-5 text-fg-muted">
                   <span className="font-bold">Periode {p}</span>
                   <span className="text-[13px] font-bold uppercase tracking-wide text-brand-red">Segera hadir</span>
                 </div>
               ) : (
-                <Link to={`/profil/struktur/${p}`} className="flex min-h-11 flex-col rounded-2xl border border-line p-5 text-ink no-underline hover:border-ink">
+                <Link to={`/profil/struktur/${p}`} className="flex min-h-11 flex-col rounded-2xl border border-edge p-5 text-fg no-underline hover:border-ink">
                   <span className="font-bold">Periode {p}</span>
-                  <span className="text-[13px] text-muted">Lihat struktur pengurus</span>
+                  <span className="text-[13px] text-fg-muted">Lihat struktur pengurus</span>
                 </Link>
               )}
             </li>
@@ -395,7 +397,7 @@ export function StrukturPeriodePage() {
       {periode === '2021-2022' && (
         <section className="mb-10" aria-labelledby="video-2021">
           <h2 id="video-2021" className="mb-4 font-display text-2xl font-extrabold tracking-tight">Video profil HMSI periode 2021-2022</h2>
-          <div className="aspect-video w-full overflow-hidden rounded-2xl border border-line bg-ink">
+          <div className="aspect-video w-full overflow-hidden rounded-2xl border border-edge bg-ink">
             <iframe
               className="h-full w-full"
               src="https://www.youtube-nocookie.com/embed/1fYrKsByK5w"
@@ -409,15 +411,15 @@ export function StrukturPeriodePage() {
         </section>
       )}
       {periode === '2026-2027' ? (
-        <div className="rounded-2xl bg-soft p-8 text-center">
+        <div className="rounded-2xl bg-subtle p-8 text-center">
           <p className="font-display text-2xl font-extrabold">Segera hadir</p>
           <p className="mt-2 text-[15px] text-[#4A5160]">Struktur pengurus periode 2026-2027 sedang disiapkan. Situs web HMSI masih dalam tahap pengembangan.</p>
         </div>
       ) : null}
       {periode === '2025-2026' && (
         <div className="mb-8 flex flex-col gap-4">
-          <details className="rounded-2xl border border-line bg-white p-5" open={bagan === 'andre'} key={`andre-${bagan}`}>
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-bold text-ink">
+          <details className="rounded-2xl border border-edge bg-surface p-5" open={bagan === 'andre'} key={`andre-${bagan}`}>
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-bold text-fg">
               Bagan struktur kepengurusan 2025-2026 (ketua umum ANDRE)
               <span aria-hidden="true">▾</span>
             </summary>
@@ -426,8 +428,8 @@ export function StrukturPeriodePage() {
               <StrukturOrganisasi items={strukturAndreSebagaiPengurus()} />
             </div>
           </details>
-          <details className="rounded-2xl border border-line bg-white p-5" open={bagan === 'syifa'} key={`syifa-${bagan}`}>
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-bold text-ink">
+          <details className="rounded-2xl border border-edge bg-surface p-5" open={bagan === 'syifa'} key={`syifa-${bagan}`}>
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-bold text-fg">
               Bagan struktur kepengurusan 2025-2026 (ketua umum SYIFA)
               <span aria-hidden="true">▾</span>
             </summary>
@@ -438,11 +440,11 @@ export function StrukturPeriodePage() {
         </div>
       )}
       {periode === '2026-2027' ? null : loading ? (
-        <p className="text-muted">Memuat...</p>
+        <p className="text-fg-muted">Memuat...</p>
       ) : error ? (
-        <p className="text-muted">Struktur belum dapat dimuat.</p>
+        <p className="text-fg-muted">Struktur belum dapat dimuat.</p>
       ) : !daftar.length ? (
-        <p className="rounded-2xl border border-dashed border-line p-5 text-muted">Struktur untuk periode ini belum dipublikasikan.</p>
+        <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">Struktur untuk periode ini belum dipublikasikan.</p>
       ) : periode === '2025-2026' ? null : (
         <StrukturOrganisasi items={daftar} />
       )}
@@ -460,7 +462,7 @@ export function FilosofiLogoDetailPage() {
   if (!item) {
     return (
       <Kerangka induk={induk} crumb="Tidak ditemukan" judul="Item tidak ditemukan">
-        <p className="text-muted">Halaman ini tidak tersedia.</p>
+        <p className="text-fg-muted">Halaman ini tidak tersedia.</p>
       </Kerangka>
     )
   }
@@ -488,7 +490,7 @@ export function PemilihanTahapanPage() {
 export function PemilihanHasilPage() {
   return (
     <Kerangka induk={PEMILIHAN} crumb="Hasil" judul="Hasil pemilihan">
-      <p className="rounded-2xl border border-dashed border-line p-5 text-muted">Hasil pemilihan belum diumumkan.</p>
+      <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">Hasil pemilihan belum diumumkan.</p>
     </Kerangka>
   )
 }
@@ -509,7 +511,7 @@ export function KewirausahaanKatalogPage() {
 export function KewirausahaanAjuanPage() {
   return (
     <Kerangka induk={KEWIRAUSAHAAN} crumb="Ajukan kerja sama" judul="Ajukan kerja sama">
-      <p className="rounded-2xl border border-dashed border-line p-5 text-muted">Formulir ajuan kerja sama belum dibuka. Hubungi pengurus HMSI untuk informasi lebih lanjut.</p>
+      <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">Formulir ajuan kerja sama belum dibuka. Hubungi pengurus HMSI untuk informasi lebih lanjut.</p>
     </Kerangka>
   )
 }
@@ -530,7 +532,7 @@ export function PartnershipMitraPage() {
 export function PartnershipJadiMitraPage() {
   return (
     <Kerangka induk={PARTNERSHIP} crumb="Jadi mitra" judul="Jadi mitra HMSI">
-      <p className="rounded-2xl border border-dashed border-line p-5 text-muted">Informasi kemitraan belum diisi pengurus.</p>
+      <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">Informasi kemitraan belum diisi pengurus.</p>
     </Kerangka>
   )
 }

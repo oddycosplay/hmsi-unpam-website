@@ -203,7 +203,7 @@ export function BeamField({
 
       {children ?? (
         <div className="relative max-w-xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[12px] font-medium text-white/75 backdrop-blur">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-surface/[0.06] px-3 py-1 text-[12px] font-medium text-white/75 backdrop-blur">
             <span className="size-1.5 rounded-full" style={{ background: color, boxShadow: `0 0 10px ${color}` }} />
             Now in public beta
           </span>
@@ -217,7 +217,7 @@ export function BeamField({
             <motion.a
               href="#"
               whileTap={{ scale: 0.95 }}
-              className="group inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-[#1d1d1f] outline-none focus-visible:ring-2 focus-visible:ring-[#0a84ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05070b]"
+              className="group inline-flex h-11 items-center gap-2 rounded-full bg-surface px-5 text-[14px] font-semibold text-[#1d1d1f] outline-none focus-visible:ring-2 focus-visible:ring-[#0a84ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05070b]"
             >
               Start tracing
               <svg aria-hidden viewBox="0 0 16 16" className="size-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -227,7 +227,7 @@ export function BeamField({
             <motion.a
               href="#"
               whileTap={{ scale: 0.95 }}
-              className="inline-flex h-11 items-center rounded-full border border-white/15 px-5 text-[14px] font-medium text-white/85 outline-none hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-[#0a84ff]"
+              className="inline-flex h-11 items-center rounded-full border border-white/15 px-5 text-[14px] font-medium text-white/85 outline-none hover:bg-surface/[0.06] focus-visible:ring-2 focus-visible:ring-[#0a84ff]"
             >
               Read the docs
             </motion.a>

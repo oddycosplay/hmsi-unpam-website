@@ -254,7 +254,7 @@ export function ChatHead({ autoplay = false, name = "Maya", onReply, onDismiss, 
     <div
       ref={stage}
       className={cn(
-        "relative h-[540px] w-[360px] max-w-full overflow-hidden rounded-[28px] bg-white text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.06),0_24px_50px_-30px_rgba(0,0,0,.35)] dark:bg-black dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1),0_24px_50px_-30px_rgba(0,0,0,.9)]",
+        "relative h-[540px] w-[360px] max-w-full overflow-hidden rounded-[28px] bg-surface text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.06),0_24px_50px_-30px_rgba(0,0,0,.35)] dark:bg-black dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1),0_24px_50px_-30px_rgba(0,0,0,.9)]",
         className,
       )}
       onPointerDown={touch}
@@ -364,7 +364,7 @@ export function ChatHead({ autoplay = false, name = "Maya", onReply, onDismiss, 
             id={panelId}
             role="region"
             aria-label={`Conversation with ${name}`}
-            className="absolute inset-x-3 bottom-3 top-[84px] z-10 flex flex-col overflow-hidden rounded-[26px] bg-white shadow-[0_20px_50px_-20px_rgba(0,0,0,.45)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1),0_20px_50px_-20px_rgba(0,0,0,.9)]"
+            className="absolute inset-x-3 bottom-3 top-[84px] z-10 flex flex-col overflow-hidden rounded-[26px] bg-surface shadow-[0_20px_50px_-20px_rgba(0,0,0,.45)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1),0_20px_50px_-20px_rgba(0,0,0,.9)]"
             style={{ transformOrigin: panelOrigin }}
             initial={still ? { opacity: 0 } : { scale: 0.1, opacity: 0, borderRadius: 60 }}
             animate={still ? { opacity: 1 } : { scale: 1, opacity: 1, borderRadius: 26 }}
@@ -417,7 +417,7 @@ export function ChatHead({ autoplay = false, name = "Maya", onReply, onDismiss, 
           <motion.div
             key="bin"
             aria-hidden="true"
-            className="absolute bottom-10 left-1/2 z-0 -ml-8 flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-black/55 dark:bg-white/20"
+            className="absolute bottom-10 left-1/2 z-0 -ml-8 flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-black/55 dark:bg-surface/20"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 30 }}
@@ -444,7 +444,7 @@ export function ChatHead({ autoplay = false, name = "Maya", onReply, onDismiss, 
             exit={{ opacity: 0, scale: 0.8 }}
             transition={spring({ type: "spring", stiffness: 400, damping: 26 })}
           >
-            <span className="max-w-full rounded-[16px] bg-white px-3.5 py-2 text-[13px] text-[#1d1d1f] shadow-[0_10px_30px_-12px_rgba(0,0,0,.4)] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_10px_30px_-12px_rgba(0,0,0,.9)]">
+            <span className="max-w-full rounded-[16px] bg-surface px-3.5 py-2 text-[13px] text-[#1d1d1f] shadow-[0_10px_30px_-12px_rgba(0,0,0,.4)] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_10px_30px_-12px_rgba(0,0,0,.9)]">
               <span className="block text-[11px] font-semibold text-[#6e6e73] dark:text-[#a1a1a6]">{name}</span>
               {peek}
             </span>

@@ -91,7 +91,7 @@ function interleave(order: number[]) {
 function Face({ c }: { c: RiffleCard }) {
   return (
     <div className="flex h-full w-full flex-col justify-between rounded-[20px] p-5 text-white" style={{ background: `linear-gradient(150deg, ${c.c[0]}, ${c.c[1]})` }}>
-      <span className="flex h-11 w-11 items-center justify-center rounded-[13px] bg-white/20 backdrop-blur">
+      <span className="flex h-11 w-11 items-center justify-center rounded-[13px] bg-surface/20 backdrop-blur">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d={c.icon} />
         </svg>
@@ -298,7 +298,7 @@ export function RiffleStack({ cards = DEFAULT_CARDS, autoplay = false, onShuffle
           type="button"
           whileTap={still ? undefined : { scale: 0.95 }}
           onClick={() => press(cut)}
-          className={cn("h-10 rounded-full bg-white px-5 text-[14px] font-medium text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.08)] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1)]", FOCUS)}
+          className={cn("h-10 rounded-full bg-surface px-5 text-[14px] font-medium text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.08)] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1)]", FOCUS)}
         >
           Cut
         </motion.button>

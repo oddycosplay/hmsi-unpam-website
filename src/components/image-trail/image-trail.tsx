@@ -357,7 +357,7 @@ export function ImageTrail({
     engine.current?.feed(e.clientX - r.left, e.clientY - r.top);
   };
 
-  const card = "absolute left-0 top-0 overflow-hidden bg-white p-[3px] shadow-[0_0_0_1px_rgba(0,0,0,.06),0_14px_30px_-14px_rgba(0,0,0,.45)] will-change-transform dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_14px_30px_-14px_rgba(0,0,0,.9)]";
+  const card = "absolute left-0 top-0 overflow-hidden bg-surface p-[3px] shadow-[0_0_0_1px_rgba(0,0,0,.06),0_14px_30px_-14px_rgba(0,0,0,.45)] will-change-transform dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_14px_30px_-14px_rgba(0,0,0,.9)]";
 
   return (
     <div
@@ -365,7 +365,7 @@ export function ImageTrail({
       onPointerMove={onMove}
       onPointerLeave={() => engine.current?.leave()}
       className={cn(
-        "relative h-80 w-full touch-pan-y select-none overflow-hidden rounded-[24px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]",
+        "relative h-80 w-full touch-pan-y select-none overflow-hidden rounded-[24px] bg-surface shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]",
         className,
       )}
     >

@@ -168,7 +168,7 @@ export function OtpLine({ code: codeProp = DEFAULT_CODE, autoplay = false, onVer
   return (
     <div
       ref={card}
-      className={`flex w-[380px] max-w-full flex-col items-center rounded-[28px] bg-white px-6 py-9 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] max-[360px]:px-4 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)] ${className}`}
+      className={`flex w-[380px] max-w-full flex-col items-center rounded-[28px] bg-surface px-6 py-9 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] max-[360px]:px-4 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)] ${className}`}
     >
       <h3 className="m-0 text-center text-[21px] font-semibold tracking-[-0.02em] text-[#1d1d1f] dark:text-[#f5f5f7]">Two-step verification</h3>
       <p className="m-0 mt-1.5 text-center text-[14px] text-[#6e6e73] dark:text-[#a1a1a6]">Enter the 6-digit code from your authenticator app.</p>

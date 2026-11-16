@@ -184,7 +184,7 @@ export function LitBorder({ children, radius = 24, width = 1.5, colors = ["0,113
         glow.set(0.12);
       }}
     >
-      <div className="relative h-full bg-white dark:bg-[#1c1c1e]" style={{ borderRadius: radius - width }}>
+      <div className="relative h-full bg-surface dark:bg-[#1c1c1e]" style={{ borderRadius: radius - width }}>
         {children}
       </div>
     </motion.div>

@@ -69,14 +69,14 @@ function Node({ i, status, fill, still }: { i: number; status: Status; fill: Mot
           />
         ) : null}
         <span className="relative grid size-6 place-items-center rounded-full bg-[#0071e3] shadow-[0_0_0_4px_rgba(0,113,227,.16)] dark:bg-[#0a84ff]">
-          <span className="size-2 rounded-full bg-white" />
+          <span className="size-2 rounded-full bg-surface" />
         </span>
       </motion.span>
     );
   }
   if (status === "done") {
     return (
-      <motion.span className="relative grid size-6 place-items-center rounded-full bg-white shadow-[inset_0_0_0_2px_#d2d2d7] dark:bg-[#1c1c1e] dark:shadow-[inset_0_0_0_2px_#48484a]" style={{ scale: pop }}>
+      <motion.span className="relative grid size-6 place-items-center rounded-full bg-surface shadow-[inset_0_0_0_2px_#d2d2d7] dark:bg-[#1c1c1e] dark:shadow-[inset_0_0_0_2px_#48484a]" style={{ scale: pop }}>
         <motion.span className="absolute inset-0 rounded-full bg-[#1d1d1f] dark:bg-[#f5f5f7]" style={{ opacity: reached }} />
         <svg viewBox="0 0 12 12" className="relative size-3" fill="none" aria-hidden="true">
           <motion.path d="M2.5 6.3l2.3 2.2 4.7-5" className="stroke-white dark:stroke-[#1d1d1f]" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ pathLength: check }} />
@@ -84,7 +84,7 @@ function Node({ i, status, fill, still }: { i: number; status: Status; fill: Mot
       </motion.span>
     );
   }
-  return <span className="block size-6 rounded-full border-2 border-dashed border-[#c7c7cc] bg-white dark:border-[#48484a] dark:bg-[#1c1c1e]" />;
+  return <span className="block size-6 rounded-full border-2 border-dashed border-[#c7c7cc] bg-surface dark:border-[#48484a] dark:bg-[#1c1c1e]" />;
 }
 
 /**
@@ -151,7 +151,7 @@ export function MilestoneTimeline({ milestones, steps, heading = "Roadmap", defa
       onPointerDown={() => {
         touched.current = true;
       }}
-      className={`@container w-full rounded-[28px] bg-white p-6 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] @min-[480px]:p-8 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] ${className}`}
+      className={`@container w-full rounded-[28px] bg-surface p-6 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] @min-[480px]:p-8 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)] ${className}`}
     >
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="text-[22px] font-semibold tracking-[-0.03em]">{heading}</h2>

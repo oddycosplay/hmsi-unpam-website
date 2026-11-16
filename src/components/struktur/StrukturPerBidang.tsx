@@ -41,24 +41,24 @@ export function StrukturPerBidang({ periode, daftar }: { periode: string; daftar
             type="button"
             aria-selected={b === pilih}
             onClick={() => setAktif(b)}
-            className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-bold ${b === pilih ? 'border-brand-blue bg-brand-blue text-white' : 'border-line bg-white text-ink hover:border-ink'}`}
+            className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-bold ${b === pilih ? 'border-brand-blue bg-brand-blue text-white' : 'border-edge bg-surface text-fg hover:border-ink'}`}
           >
             {namaBidang(b)}
           </button>
         ))}
       </div>
 
-      <div className="mt-6 rounded-2xl border border-line bg-white p-6">
+      <div className="mt-6 rounded-2xl border border-edge bg-surface p-6">
         <h3 className="font-display text-xl font-extrabold">Deskripsi bidang {namaBidang(pilih)}</h3>
-        <p className="mt-2 text-[15px] leading-relaxed text-muted">{DESKRIPSI_BIDANG[pilih as KodeBidang] ?? 'Deskripsi bidang belum tersedia.'}</p>
+        <p className="mt-2 text-[15px] leading-relaxed text-fg-muted">{DESKRIPSI_BIDANG[pilih as KodeBidang] ?? 'Deskripsi bidang belum tersedia.'}</p>
       </div>
 
       <h3 className="mt-8 text-[13px] font-bold tracking-[0.1em] text-brand-red">ANGGOTA BIDANG {namaBidang(pilih).toUpperCase()}</h3>
       <ul className="mt-4 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {anggota.map((p) => (
-          <li key={p.id} className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-white p-5 text-center">
+          <li key={p.id} className="flex flex-col items-center gap-3 rounded-2xl border border-edge bg-surface p-5 text-center">
             {p.fotoUrl ? (
-              <img src={p.fotoUrl} alt={p.nama} loading="lazy" className="h-28 w-28 rounded-full border border-line object-cover" />
+              <img src={p.fotoUrl} alt={p.nama} loading="lazy" className="h-28 w-28 rounded-full border border-edge object-cover" />
             ) : (
               <span aria-hidden="true" className="flex h-28 w-28 items-center justify-center rounded-full bg-brand-blue font-display text-2xl font-extrabold text-white">
                 {inisial(p.nama)}
@@ -72,14 +72,14 @@ export function StrukturPerBidang({ periode, daftar }: { periode: string; daftar
 
       <h3 className="mt-10 text-[13px] font-bold tracking-[0.1em] text-brand-red">PROGRAM KERJA</h3>
       {proker.length === 0 ? (
-        <p className="mt-4 rounded-2xl border border-dashed border-line p-5 text-muted">Program kerja bidang ini belum dipublikasikan.</p>
+        <p className="mt-4 rounded-2xl border border-dashed border-edge p-5 text-fg-muted">Program kerja bidang ini belum dipublikasikan.</p>
       ) : (
         <ul className="mt-4 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {proker.map((x) => (
-            <li key={x.id} className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-5">
+            <li key={x.id} className="flex flex-col gap-2 rounded-2xl border border-edge bg-surface p-5">
               <span className="font-bold leading-snug">{x.nama}</span>
-              {x.tanggal && <span className="text-[13px] text-muted">{x.tanggal}</span>}
-              {x.deskripsi && <p className="text-[14px] leading-relaxed text-ink">{x.deskripsi}</p>}
+              {x.tanggal && <span className="text-[13px] text-fg-muted">{x.tanggal}</span>}
+              {x.deskripsi && <p className="text-[14px] leading-relaxed text-fg">{x.deskripsi}</p>}
             </li>
           ))}
         </ul>

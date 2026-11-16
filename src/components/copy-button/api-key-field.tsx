@@ -28,7 +28,7 @@ const MONO = "ui-monospace, 'SF Mono', Menlo, monospace";
 const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3] dark:focus-visible:outline-[#0a84ff]";
 const ICON_BTN =
-  "flex h-9 w-9 flex-none items-center justify-center rounded-[10px] text-[#6e6e73] outline-none hover:bg-black/5 dark:text-[#a1a1a6] dark:hover:bg-white/10";
+  "flex h-9 w-9 flex-none items-center justify-center rounded-[10px] text-[#6e6e73] outline-none hover:bg-black/5 dark:text-[#a1a1a6] dark:hover:bg-surface/10";
 
 /** Small seeded generator (mulberry32): the same seed always gives the same sequence. */
 function seeded(seed: number) {
@@ -270,7 +270,7 @@ export function ApiKeyField({ onCopy, onRotate, autoplay = false, enableSound = 
       onPointerDown={() => setTouched(true)}
       onKeyDown={() => setTouched(true)}
       className={cn(
-        "w-[460px] max-w-full rounded-[28px] bg-white p-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] sm:p-6 dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.8)]",
+        "w-[460px] max-w-full rounded-[28px] bg-surface p-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] sm:p-6 dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.8)]",
         className,
       )}
     >
@@ -393,7 +393,7 @@ export function ApiKeyField({ onCopy, onRotate, autoplay = false, enableSound = 
                   type="button"
                   onClick={() => act(closeConfirm)}
                   className={cn(
-                    "h-8 rounded-full bg-white px-3 text-[13px] font-medium text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.08)] outline-none dark:bg-[#3a3a3c] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1)]",
+                    "h-8 rounded-full bg-surface px-3 text-[13px] font-medium text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.08)] outline-none dark:bg-[#3a3a3c] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1)]",
                     FOCUS,
                   )}
                 >

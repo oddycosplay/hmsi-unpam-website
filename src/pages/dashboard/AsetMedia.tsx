@@ -1,3 +1,4 @@
+import { useBahasa } from '../../lib/bahasa'
 import { useState, type FormEvent } from 'react'
 import { eAdminUser } from '../../lib/types'
 import { ErrorBox, Field } from '../../components/auth/ui'
@@ -42,6 +43,7 @@ const kategoriLabel = {
 } as const
 
 export default function AsetMedia() {
+  const { t } = useBahasa()
   const { user } = useAuth()
   const { data: daftarAset, loading, error, reload } = useApi<AsetItem[]>('/kelola/aset')
   const { data: daftarPermintaan, reload: reloadPermintaan } = useApi<PermintaanAsetItem[]>('/kelola/aset/permintaan')
@@ -120,14 +122,14 @@ export default function AsetMedia() {
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageTitle
-          title="Pustaka Aset Media & Permintaan Aset"
-          text="Seluruh bidang dapat mengunduh aset resmi HMSI. Bidang selain HUMINKOM dapat mengajukan permintaan aset baru."
+          title={t("Pustaka Aset Media & Permintaan Aset")}
+          text={t("Seluruh bidang dapat mengunduh aset resmi HMSI. Bidang selain HUMINKOM dapat mengajukan permintaan aset baru.")}
         />
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setBukaMinta(true)}
-            className="min-h-12 cursor-pointer rounded-xl border-2 border-brand-blue bg-white px-5 font-bold text-brand-blue"
+            className="min-h-12 cursor-pointer rounded-xl border-2 border-brand-blue bg-surface px-5 font-bold text-brand-blue"
           >
             Ajukan permintaan aset
           </button>
@@ -151,24 +153,24 @@ export default function AsetMedia() {
       )}
 
       <Card className="mb-6">
-        <h2 className="mb-3 text-lg font-bold">Pustaka Aset Media HMSI</h2>
+        <h2 className="mb-3 text-lg font-bold">{t("Pustaka Aset Media HMSI")}</h2>
         {loading ? (
-          <p className="text-muted">Memuat...</p>
+          <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : !daftarAset?.length ? (
-          <p className="py-4 text-muted">Belum ada aset media yang tersimpan di pustaka.</p>
+          <p className="py-4 text-fg-muted">{t("Belum ada aset media yang tersimpan di pustaka.")}</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {daftarAset.map((a) => (
-              <div key={a.id} className="flex flex-col justify-between gap-3 rounded-xl border border-line p-4 text-sm">
+              <div key={a.id} className="flex flex-col justify-between gap-3 rounded-xl border border-edge p-4 text-sm">
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <Chip tone="blue">{kategoriLabel[a.kategori]}</Chip>
-                    <span className="text-xs text-muted">{a.bidang}</span>
+                    <span className="text-xs text-fg-muted">{a.bidang}</span>
                   </div>
                   <h3 className="mt-2 font-bold">{a.judul}</h3>
-                  {a.deskripsi && <p className="mt-1 text-xs text-muted">{a.deskripsi}</p>}
+                  {a.deskripsi && <p className="mt-1 text-xs text-fg-muted">{a.deskripsi}</p>}
                 </div>
-                <div className="flex items-center justify-between border-t border-line pt-3">
+                <div className="flex items-center justify-between border-t border-edge pt-3">
                   <a href={a.tautan} target="_blank" rel="noopener noreferrer" className="font-bold text-brand-blue">
                     Unduh / Buka Aset ↗
                   </a>
@@ -178,12 +180,12 @@ export default function AsetMedia() {
                         <button type="button" onClick={() => void hapusAset(a.id)} className="cursor-pointer rounded-lg bg-[#a3162b] px-3 py-1 text-xs font-bold text-white">
                           Ya, hapus
                         </button>
-                        <button type="button" onClick={() => setHapusId(null)} className="cursor-pointer rounded-lg border border-line bg-white px-3 py-1 text-xs font-bold">
+                        <button type="button" onClick={() => setHapusId(null)} className="cursor-pointer rounded-lg border border-edge bg-surface px-3 py-1 text-xs font-bold">
                           Batal
                         </button>
                       </div>
                     ) : (
-                      <button type="button" onClick={() => setHapusId(a.id)} className="cursor-pointer rounded-lg border border-line bg-white px-3 py-1 text-xs font-bold text-[#a3162b]">
+                      <button type="button" onClick={() => setHapusId(a.id)} className="cursor-pointer rounded-lg border border-edge bg-surface px-3 py-1 text-xs font-bold text-[#a3162b]">
                         Hapus
                       </button>
                     ))}
@@ -195,32 +197,32 @@ export default function AsetMedia() {
       </Card>
 
       <Card>
-        <h2 className="mb-3 text-lg font-bold">Daftar Permintaan Aset ke HUMINKOM</h2>
+        <h2 className="mb-3 text-lg font-bold">{t("Daftar Permintaan Aset ke HUMINKOM")}</h2>
         {!daftarPermintaan?.length ? (
-          <p className="py-4 text-muted">Belum ada permintaan pembuatan/penyediaan aset dari bidang.</p>
+          <p className="py-4 text-fg-muted">{t("Belum ada permintaan pembuatan/penyediaan aset dari bidang.")}</p>
         ) : (
           <div className="flex flex-col gap-3">
             {daftarPermintaan.map((p) => (
-              <div key={p.id} className="flex flex-col gap-2 rounded-xl border border-line p-4 text-sm">
+              <div key={p.id} className="flex flex-col gap-2 rounded-xl border border-edge p-4 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="font-bold">{p.judulPermintaan}</span>
-                    <span className="ml-2 text-xs text-muted">
+                    <span className="ml-2 text-xs text-fg-muted">
                       ({p.bidangPemohon} · {p.pemohonNama}
                       {p.tenggat ? ` · Tenggat: ${p.tenggat}` : ''})
                     </span>
                   </div>
                   <Chip tone={p.status === 'selesai' ? 'green' : p.status === 'ditolak' ? 'red' : 'blue'}>{p.status}</Chip>
                 </div>
-                <p className="text-xs text-ink/90">{p.kebutuhan}</p>
+                <p className="text-xs text-fg/90">{p.kebutuhan}</p>
                 {p.tautanHasil && (
                   <a href={p.tautanHasil} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-brand-blue">
                     Buka hasil aset dari HUMINKOM ↗
                   </a>
                 )}
                 {p.catatanValidator && (
-                  <div className="text-xs text-muted">
-                    <b>Catatan HUMINKOM:</b> {p.catatanValidator}
+                  <div className="text-xs text-fg-muted">
+                    <b>{t("Catatan HUMINKOM:")}</b> {p.catatanValidator}
                   </div>
                 )}
                 {adalahHuminkom && (
@@ -235,7 +237,7 @@ export default function AsetMedia() {
                           catatanValidator: p.catatanValidator ?? '',
                         })
                       }}
-                      className="min-h-9 cursor-pointer rounded-lg border border-line bg-white px-3.5 text-xs font-bold text-brand-blue"
+                      className="min-h-9 cursor-pointer rounded-lg border border-edge bg-surface px-3.5 text-xs font-bold text-brand-blue"
                     >
                       Proses permintaan
                     </button>
@@ -248,10 +250,10 @@ export default function AsetMedia() {
       </Card>
 
       {bukaTambah && (
-        <Modal title="Tambah Aset Media ke Pustaka" onClose={() => setBukaTambah(false)}>
+        <Modal title={t("Tambah Aset Media ke Pustaka")} onClose={() => setBukaTambah(false)}>
           <form onSubmit={simpanAset} className="flex flex-col gap-4">
-            <Field id="as-judul" label="Judul aset" value={fAset.judul} onChange={(e) => setFAset({ ...fAset, judul: e.target.value })} required />
-            <Select id="as-kat" label="Kategori aset" value={fAset.kategori} onChange={(e) => setFAset({ ...fAset, kategori: e.target.value as AsetItem['kategori'] })}>
+            <Field id="as-judul" label={t("Judul aset")} value={fAset.judul} onChange={(e) => setFAset({ ...fAset, judul: e.target.value })} required />
+            <Select id="as-kat" label={t("Kategori aset")} value={fAset.kategori} onChange={(e) => setFAset({ ...fAset, kategori: e.target.value as AsetItem['kategori'] })}>
               {(Object.keys(kategoriLabel) as AsetItem['kategori'][]).map((k) => (
                 <option key={k} value={k}>
                   {kategoriLabel[k]}
@@ -261,13 +263,13 @@ export default function AsetMedia() {
             <Field
               id="as-link"
               type="url"
-              label="Tautan unduh / folder aset"
-              placeholder="https://drive.google.com/..."
+              label={t("Tautan unduh / folder aset")}
+              placeholder={t("https://drive.google.com/...")}
               value={fAset.tautan}
               onChange={(e) => setFAset({ ...fAset, tautan: e.target.value })}
               required
             />
-            <Textarea id="as-desk" label="Deskripsi singkat" rows={2} value={fAset.deskripsi} onChange={(e) => setFAset({ ...fAset, deskripsi: e.target.value })} />
+            <Textarea id="as-desk" label={t("Deskripsi singkat")} rows={2} value={fAset.deskripsi} onChange={(e) => setFAset({ ...fAset, deskripsi: e.target.value })} />
             <button type="submit" className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white">
               Simpan ke Pustaka Aset
             </button>
@@ -276,12 +278,12 @@ export default function AsetMedia() {
       )}
 
       {bukaMinta && (
-        <Modal title="Ajukan Permintaan Aset ke HUMINKOM" onClose={() => setBukaMinta(false)}>
+        <Modal title={t("Ajukan Permintaan Aset ke HUMINKOM")} onClose={() => setBukaMinta(false)}>
           <form onSubmit={kirimPermintaan} className="flex flex-col gap-4">
             <Field
               id="ma-judul"
-              label="Judul kebutuhan aset"
-              placeholder="Contoh: Desain Banner & Twibbon Workshop UI/UX"
+              label={t("Judul kebutuhan aset")}
+              placeholder={t("Contoh: Desain Banner & Twibbon Workshop UI/UX")}
               value={fMinta.judulPermintaan}
               onChange={(e) => setFMinta({ ...fMinta, judulPermintaan: e.target.value })}
               required
@@ -289,13 +291,13 @@ export default function AsetMedia() {
             <Field
               id="ma-tenggat"
               type="date"
-              label="Tenggat waktu dibutuhkan (opsional)"
+              label={t("Tenggat waktu dibutuhkan (opsional)")}
               value={fMinta.tenggat}
               onChange={(e) => setFMinta({ ...fMinta, tenggat: e.target.value })}
             />
             <Textarea
               id="ma-butuh"
-              label="Rincian spesifikasi & ukuran aset"
+              label={t("Rincian spesifikasi & ukuran aset")}
               rows={3}
               value={fMinta.kebutuhan}
               onChange={(e) => setFMinta({ ...fMinta, kebutuhan: e.target.value })}
@@ -313,26 +315,26 @@ export default function AsetMedia() {
           <form onSubmit={simpanProses} className="flex flex-col gap-4">
             <Select
               id="pa-status"
-              label="Status pengerjaan"
+              label={t("Status pengerjaan")}
               value={fProses.status}
               onChange={(e) => setFProses({ ...fProses, status: e.target.value as PermintaanAsetItem['status'] })}
             >
-              <option value="menunggu">Menunggu</option>
-              <option value="diproses">Sedang diproses HUMINKOM</option>
-              <option value="selesai">Selesai</option>
-              <option value="ditolak">Ditolak</option>
+              <option value="menunggu">{t("Menunggu")}</option>
+              <option value="diproses">{t("Sedang diproses HUMINKOM")}</option>
+              <option value="selesai">{t("Selesai")}</option>
+              <option value="ditolak">{t("Ditolak")}</option>
             </Select>
             <Field
               id="pa-hasil"
               type="url"
-              label="Tautan hasil aset (bila selesai)"
-              placeholder="https://drive.google.com/..."
+              label={t("Tautan hasil aset (bila selesai)")}
+              placeholder={t("https://drive.google.com/...")}
               value={fProses.tautanHasil}
               onChange={(e) => setFProses({ ...fProses, tautanHasil: e.target.value })}
             />
             <Textarea
               id="pa-catatan"
-              label="Catatan HUMINKOM"
+              label={t("Catatan HUMINKOM")}
               rows={2}
               value={fProses.catatanValidator}
               onChange={(e) => setFProses({ ...fProses, catatanValidator: e.target.value })}

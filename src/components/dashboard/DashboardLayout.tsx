@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { UserIcon } from '../icons/UserIcon'
 import { useAuth } from '../../lib/auth'
+import { useBahasa } from '../../lib/bahasa'
 import { jabatanLabel, normKodeBidang, peranTeks, roleLabel, type Role } from '../../lib/types'
 
 interface MenuItem {
@@ -38,6 +39,8 @@ function bangunGrupPengurus(jabatan: string | undefined, kode: string): MenuGrou
   const pao = kode === 'PAO'
   const kwh = kode === 'KWH'
   const kabid = punyaBidang && (!jabatan || jabatan === 'wakil_kabid')
+  // Pengurus bidang tanpa jabatan pimpinan (kepala bidang, wakil, anggota).
+  const bidangSaja = punyaBidang && !ketum && !sekum && !bendum
   const administrasi: MenuItem[] = [
     ...(ketum ? [] : [{ to: '/dashboard/bidang', label: 'Dashboard bidang' }]),
     { to: '/dashboard/pengurus', label: 'Proposal' },
@@ -52,6 +55,8 @@ function bangunGrupPengurus(jabatan: string | undefined, kode: string): MenuGrou
           { to: '/dashboard/notulensi', label: 'Notulensi' },
         ]),
     ...(kabid ? [{ to: '/dashboard/pengurus/dokumentasi', label: 'Folder dokumentasi' }] : []),
+    // Kepala bidang dan wakil sekretaris bidang: to-do dan kalender program kerja bidangnya.
+    ...(bidangSaja ? [{ to: '/dashboard/pengurus/todo', label: 'To-do bidang' }, { to: '/dashboard/kalender-proker', label: 'Kalender program kerja' }] : []),
   ]
   const kontenMedia: MenuItem[] = [
     // Berita dan Galeri: HUMINKOM mengelola, Ketua Umum hanya melihat.
@@ -68,8 +73,13 @@ function bangunGrupPengurus(jabatan: string | undefined, kode: string): MenuGrou
     ...(mb ? [{ to: '/dashboard/pengurus/bakat', label: 'Data bakat' }] : []),
   ]
   const organisasiKeuangan: MenuItem[] = [
-    { to: '/dashboard/pengurus/profil', label: 'Profil HMSI' },
-    { to: '/dashboard/pengurus/struktur', label: 'Struktur pengurus' },
+    // Profil dan struktur hanya untuk Ketua Umum, Sekretaris Umum, dan Bendahara.
+    ...(ketum || sekum || bendum
+      ? [
+          { to: '/dashboard/pengurus/profil', label: 'Profil HMSI' },
+          { to: '/dashboard/pengurus/struktur', label: 'Struktur pengurus' },
+        ]
+      : []),
     ...(bph ? [{ to: '/dashboard/pengurus/pemilihan', label: 'Pemilihan Ketum' }] : []),
     ...(pao || bph ? [{ to: '/dashboard/pengurus/rekrutmen', label: 'Open Recruitment' }] : []),
     ...(bph ? [{ to: '/dashboard/pengurus/pendaftar-rekrutmen', label: 'Pendaftar rekrutmen' }] : []),
@@ -77,8 +87,10 @@ function bangunGrupPengurus(jabatan: string | undefined, kode: string): MenuGrou
     ...(huminkom ? [{ to: '/dashboard/pengurus/ajuan', label: 'Ajuan kerja sama' }] : []),
     ...(kwh || ketum ? [{ to: '/dashboard/pengurus/usaha', label: 'Kewirausahaan' }] : []),
     ...(bendum || ketum ? [{ to: '/dashboard/pengurus/dana', label: 'Penggalangan dana' }] : []),
-    { to: '/dashboard/pengurus/keuangan', label: 'Keuangan kegiatan' },
-    { to: '/dashboard/laporan', label: 'Laporan berkala' },
+    ...(bendum || ketum ? [{ to: '/dashboard/pengurus/keuangan', label: 'Keuangan kegiatan' }] : []),
+    // Kepala bidang dan wakil sekretaris bidang melapor per bidang; Ketua Umum menerima laporannya.
+    ...(bidangSaja || ketum ? [{ to: '/dashboard/kendala', label: 'Laporan kendala' }] : []),
+    ...(bidangSaja ? [] : [{ to: '/dashboard/laporan', label: 'Laporan berkala' }]),
   ]
   return [
     { id: 'adm', judul: 'Administrasi & Kegiatan', items: administrasi },
@@ -92,13 +104,19 @@ const menusNonPengurus: Record<Exclude<Role, 'pengurus'>, MenuItem[]> = {
   super_admin: [
     { to: '/dashboard/admin', label: 'Persetujuan akun' },
     { to: '/dashboard/admin/peran', label: 'Peran akun' },
+    { to: '/dashboard/admin/data', label: 'Data admin' },
+    { to: '/dashboard/admin/faq', label: 'FAQ' },
     { to: '/dashboard/admin/anggota', label: 'Daftarkan anggota' },
     { to: '/dashboard/pengurus/struktur', label: 'Struktur pengurus' },
+    { to: '/dashboard/pengurus/pesan-kontak', label: 'Pesan kontak' },
+    { to: '/dashboard/pengurus/berita', label: 'Berita' },
+    { to: '/dashboard/pengurus/agenda', label: 'Agenda' },
     { to: '/dashboard/admin/log', label: 'Log login & akses' },
     { to: '/dashboard/laporan', label: 'Laporan berkala' },
   ],
   admin: [
     { to: '/dashboard/admin', label: 'Persetujuan akun' },
+    { to: '/dashboard/admin/faq', label: 'FAQ' },
     { to: '/dashboard/admin/anggota', label: 'Daftarkan anggota' },
     { to: '/dashboard/pengurus/pendaftar-rekrutmen', label: 'Pendaftar rekrutmen' },
     { to: '/dashboard/laporan', label: 'Laporan berkala' },
@@ -106,6 +124,7 @@ const menusNonPengurus: Record<Exclude<Role, 'pengurus'>, MenuItem[]> = {
   pembina: [
     { to: '/dashboard/pembina', label: 'Antrean pemeriksaan' },
     { to: '/dashboard/laporan', label: 'Laporan berkala' },
+    { to: '/dashboard/kendala', label: 'Laporan kendala' },
     { to: '/dashboard/rencana-proker', label: 'Rencana proker' },
     { to: '/dashboard/arsip-berita-acara', label: 'Arsip berita acara' },
     { to: '/dashboard/arsip-dokumen', label: 'Arsip dokumen' },
@@ -114,6 +133,7 @@ const menusNonPengurus: Record<Exclude<Role, 'pengurus'>, MenuItem[]> = {
   kaprodi: [
     { to: '/dashboard/kaprodi', label: 'Pemantauan & Validasi' },
     { to: '/dashboard/laporan', label: 'Laporan berkala' },
+    { to: '/dashboard/kendala', label: 'Laporan kendala' },
     { to: '/dashboard/rencana-proker', label: 'Rencana proker' },
     { to: '/dashboard/kalender-proker', label: 'Kalender program kerja' },
     { to: '/dashboard/arsip-berita-acara', label: 'Arsip berita acara' },
@@ -123,6 +143,7 @@ const menusNonPengurus: Record<Exclude<Role, 'pengurus'>, MenuItem[]> = {
 }
 
 export default function DashboardLayout() {
+  const { t } = useBahasa()
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
   const [terbuka, setTerbuka] = useState<Record<string, boolean>>({ adm: true, media: true, org: true })
@@ -135,7 +156,7 @@ export default function DashboardLayout() {
   const toggleGrup = (id: string) => setTerbuka((s) => ({ ...s, [id]: !s[id] }))
 
   return (
-    <div className="flex min-h-screen flex-col bg-soft md:flex-row">
+    <div className="flex min-h-screen flex-col bg-subtle md:flex-row">
       <aside className="flex min-w-0 flex-col gap-6 bg-ink p-4 text-[#c9ceda] md:min-h-screen md:w-64 md:p-6 print:hidden">
         <div className="flex items-center gap-2.5 text-white">
           <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-brand-red font-display font-extrabold">HM</div>
@@ -161,9 +182,9 @@ export default function DashboardLayout() {
                         toggleGrup(g.id)
                       }
                     }}
-                    className="hidden cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[11px] font-bold tracking-wider text-[#9aa3b5] uppercase hover:bg-white/5 hover:text-white md:flex"
+                    className="hidden cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[11px] font-bold tracking-wider text-[#9aa3b5] uppercase hover:bg-surface/5 hover:text-white md:flex"
                   >
-                    <span>{g.judul}</span>
+                    <span>{t(g.judul)}</span>
                     <span aria-hidden="true">{aktif ? '▾' : '▸'}</span>
                   </button>
                   {aktif &&
@@ -173,11 +194,11 @@ export default function DashboardLayout() {
                         to={m.to}
                         end
                         className={({ isActive }) =>
-                          `flex min-h-10 shrink-0 items-center gap-3 whitespace-nowrap rounded-[10px] px-3 text-sm font-semibold no-underline ${isActive ? 'bg-brand-blue text-white' : 'text-[#c9ceda] hover:bg-white/10'}`
+                          `flex min-h-10 shrink-0 items-center gap-3 whitespace-nowrap rounded-[10px] px-3 text-sm font-semibold no-underline ${isActive ? 'bg-brand-blue text-white' : 'text-[#c9ceda] hover:bg-surface/10'}`
                         }
                       >
                         <span className="h-2 w-2 rounded-full bg-current opacity-70" />
-                        {m.label}
+                        {t(m.label)}
                       </NavLink>
                     ))}
                 </div>
@@ -190,11 +211,11 @@ export default function DashboardLayout() {
                 to={m.to}
                 end
                 className={({ isActive }) =>
-                  `flex min-h-11 shrink-0 items-center gap-3 whitespace-nowrap rounded-[10px] px-3 text-sm font-semibold no-underline ${isActive ? 'bg-brand-blue text-white' : 'text-[#c9ceda] hover:bg-white/10'}`
+                  `flex min-h-11 shrink-0 items-center gap-3 whitespace-nowrap rounded-[10px] px-3 text-sm font-semibold no-underline ${isActive ? 'bg-brand-blue text-white' : 'text-[#c9ceda] hover:bg-surface/10'}`
                 }
               >
                 <span className="h-2 w-2 rounded-full bg-current opacity-70" />
-                {m.label}
+                {t(m.label)}
               </NavLink>
             ))
           )}
@@ -203,20 +224,20 @@ export default function DashboardLayout() {
         <div className="mt-auto flex flex-col gap-3 pt-2">
           <button
             type="button"
-            aria-label="Keluar dari akun"
+            aria-label={t('Keluar dari akun')}
             onClick={async () => {
               await signOut()
               navigate('/masuk', { replace: true })
             }}
-            className="min-h-10 cursor-pointer rounded-lg border border-[#3a4152] bg-transparent font-semibold text-white hover:bg-white/10"
+            className="min-h-10 cursor-pointer rounded-lg border border-[#3a4152] bg-transparent font-semibold text-white hover:bg-surface/10"
           >
-            Keluar
+            {t('Keluar')}
           </button>
         </div>
       </aside>
       <main className="min-w-0 flex-1 p-6 md:p-10 print:p-0">
         <div className="mb-6 flex justify-end print:hidden">
-          <div className="flex items-center gap-3 rounded-xl border border-line bg-white px-3.5 py-2 text-[13px]">
+          <div className="flex items-center gap-3 rounded-xl border border-edge bg-surface px-3.5 py-2 text-[13px]">
             <div
               role="img"
               aria-label="Ikon pengguna"
@@ -226,8 +247,8 @@ export default function DashboardLayout() {
               <UserIcon size={20} strokeWidth={2} />
             </div>
             <div className="flex min-w-0 flex-col">
-              <span className="truncate font-bold text-ink">{user.nama}</span>
-              <span className="text-xs leading-snug text-muted">
+              <span className="truncate font-bold text-fg">{user.nama}</span>
+              <span className="text-xs leading-snug text-fg-muted">
                 {peranTeks(user)}
                 {user.bidang && user.bidang !== '-' ? ` · ${user.bidang}` : ''}
                 {user.departemen ? ` (${user.departemen})` : ''}

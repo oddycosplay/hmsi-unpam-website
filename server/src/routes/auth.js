@@ -31,7 +31,7 @@ function useToken(raw, type) {
   return row
 }
 
-const registerSchema = z.object({
+const registerSchema = z.strictObject({
   nama: z.string().trim().min(1).max(120),
   nim: z.string().trim().min(1).max(40),
   bidang: z.string().trim().max(80).default(''),

@@ -2,15 +2,17 @@ import { Link, useParams } from 'react-router-dom'
 import { kategoriLabel, type Berita } from '../lib/konten'
 import { fmtTanggal } from '../lib/proposals'
 import { useApi } from '../lib/useApi'
+import { useBahasa } from '../lib/bahasa'
 
 export default function BeritaBaca() {
+  const { pilih } = useBahasa()
   const { id } = useParams()
   const { data: b, loading, error } = useApi<Berita>(`/berita/${id}`)
 
   if (loading) {
     return (
       <div className="mx-auto max-w-[760px] px-5 py-16 md:px-10">
-        <p className="text-muted">Memuat berita...</p>
+        <p className="text-fg-muted">Memuat berita...</p>
       </div>
     )
   }
@@ -49,15 +51,15 @@ export default function BeritaBaca() {
             {kategoriLabel[b.kategori].toUpperCase()}
             {b.terbitAt ? ` · ${fmtTanggal(b.terbitAt)}` : ''}
           </div>
-          <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">{b.judul}</h1>
-          {b.penulis && <p className="text-sm text-muted">Oleh {b.penulis}</p>}
+          <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">{pilih(b.judul, b.judulEn)}</h1>
+          {b.penulis && <p className="text-sm text-fg-muted">Oleh {b.penulis}</p>}
         </header>
 
-        {b.ringkasan && <p className="mt-8 text-justify text-lg font-semibold leading-relaxed">{b.ringkasan}</p>}
-        <div className="mt-6 whitespace-pre-line text-justify text-[17px] leading-relaxed">{b.isi}</div>
+        {b.ringkasan && <p className="mt-8 text-justify text-lg font-semibold leading-relaxed">{pilih(b.ringkasan, b.ringkasanEn)}</p>}
+        <div className="mt-6 whitespace-pre-line text-justify text-[17px] leading-relaxed">{pilih(b.isi ?? "", b.isiEn)}</div>
 
         {b.videoId && (
-          <div className="mt-12 aspect-video w-full overflow-hidden rounded-2xl border border-line bg-ink">
+          <div className="mt-12 aspect-video w-full overflow-hidden rounded-2xl border border-edge bg-ink">
             <iframe
               className="h-full w-full"
               src={`https://www.youtube-nocookie.com/embed/${b.videoId}`}
@@ -78,7 +80,7 @@ export default function BeritaBaca() {
                   src={src}
                   alt={`Foto kegiatan ${i + 2}: ${b.judul}`}
                   loading="lazy"
-                  className="w-full rounded-2xl border border-line object-cover"
+                  className="w-full rounded-2xl border border-edge object-cover"
                 />
               </figure>
             ))}

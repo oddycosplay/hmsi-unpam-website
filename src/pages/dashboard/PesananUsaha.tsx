@@ -1,3 +1,4 @@
+import { useBahasa } from '../../lib/bahasa'
 import { useState } from 'react'
 import { Card, Chip } from '../../components/dashboard/bits'
 import { api } from '../../lib/api'
@@ -21,6 +22,7 @@ const statusWarna: Record<StatusPesanan, 'gray' | 'green' | 'red' | 'blue'> = { 
 
 // Daftar pre-order produk Kewirausahaan. Hanya bidang KWH dan HUMINKOM yang melihat dan mengubah statusnya.
 export default function PesananUsaha() {
+  const { t } = useBahasa()
   const { data, loading, error, reload } = useApi<Pesanan[]>('/kelola/pesanan-usaha')
   const [msg, setMsg] = useState('')
 
@@ -32,15 +34,15 @@ export default function PesananUsaha() {
 
   return (
     <div className="mb-8">
-      <h2 className="mb-3 font-display text-2xl font-extrabold">Pesanan pre-order</h2>
+      <h2 className="mb-3 font-display text-2xl font-extrabold">{t("Pesanan pre-order")}</h2>
       {msg && <p role="status" className="mb-3 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
       <Card>
         {loading ? (
-          <p className="text-muted">Memuat...</p>
+          <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
           <p role="alert" className="text-[#a3162b]">{error}</p>
         ) : !data?.length ? (
-          <p className="py-4 text-muted">Belum ada pesanan.</p>
+          <p className="py-4 text-fg-muted">{t("Belum ada pesanan.")}</p>
         ) : (
           data.map((p) => (
             <div key={p.id} className="flex flex-wrap items-center gap-3 border-b border-[#f1f2f5] py-3.5 text-sm last:border-0">
@@ -49,12 +51,12 @@ export default function PesananUsaha() {
                   {p.jumlah} × {p.produk}
                   {p.ukuran ? ` (ukuran ${p.ukuran})` : ''}
                 </span>
-                <span className="text-xs text-muted">
+                <span className="text-xs text-fg-muted">
                   {p.namaPemesan} · {p.kontak}
                 </span>
-                {p.catatan && <span className="text-xs text-muted">Catatan: {p.catatan}</span>}
+                {p.catatan && <span className="text-xs text-fg-muted">Catatan: {p.catatan}</span>}
               </span>
-              <span className="flex-1 text-xs text-muted">{new Date(p.createdAt).toLocaleString('id-ID')}</span>
+              <span className="flex-1 text-xs text-fg-muted">{new Date(p.createdAt).toLocaleString('id-ID')}</span>
               <span className="flex-1">
                 <Chip tone={statusWarna[p.status]}>{statusLabel[p.status]}</Chip>
               </span>
@@ -65,7 +67,7 @@ export default function PesananUsaha() {
                 id={`status-pesanan-${p.id}`}
                 value={p.status}
                 onChange={(e) => ubahStatus(p.id, e.target.value as StatusPesanan)}
-                className="h-11 rounded-[10px] border border-[#9aa1b0] bg-white px-3"
+                className="h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3"
               >
                 {(Object.keys(statusLabel) as StatusPesanan[]).map((s) => (
                   <option key={s} value={s}>

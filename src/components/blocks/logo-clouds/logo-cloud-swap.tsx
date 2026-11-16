@@ -37,7 +37,7 @@ export default function LogoCloudSwap({
   const { page, items } = usePager(logos, 10, interval, inView && !held && !reduced);
 
   return (
-    <section className={cn("w-full bg-white px-4 py-16 dark:bg-black sm:py-24", className)}>
+    <section className={cn("w-full bg-surface px-4 py-16 dark:bg-black sm:py-24", className)}>
       <LogoHeading title={title} subtitle={subtitle} />
       <div
         ref={ref}

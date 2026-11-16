@@ -1,3 +1,4 @@
+import { useBahasa } from '../../lib/bahasa'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ErrorBox } from '../../components/auth/ui'
@@ -45,9 +46,10 @@ interface DataLaporan {
   kegiatan: LaporanKegiatan[]
 }
 
-const input = 'h-12 rounded-[10px] border border-[#9aa1b0] bg-white px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
+const input = 'h-12 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
 
 export default function LaporanBerkala() {
+  const { t } = useBahasa()
   const [periode, setPeriode] = useState('')
   const [bulan, setBulan] = useState('')
   const { user } = useAuth()
@@ -65,8 +67,8 @@ export default function LaporanBerkala() {
     <>
       <div className="flex flex-wrap items-start justify-between gap-4 print:hidden">
         <PageTitle
-          title="Laporan Berkala Kegiatan & Program Kerja"
-          text="Ringkasan capaian proposal, pelaksanaan kegiatan, jumlah peserta, dan realisasi anggaran per periode/bulan untuk Pembina & Kaprodi."
+          title={t("Laporan Berkala Kegiatan & Program Kerja")}
+          text={t("Ringkasan capaian proposal, pelaksanaan kegiatan, jumlah peserta, dan realisasi anggaran per periode/bulan untuk Pembina & Kaprodi.")}
         />
         <button type="button" onClick={() => window.print()} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
           Cetak laporan
@@ -80,10 +82,10 @@ export default function LaporanBerkala() {
               Periode kepengurusan
             </label>
             <select id="lp-periode" value={periode} onChange={(e) => setPeriode(e.target.value)} className={input}>
-              <option value="">Semua periode</option>
-              <option value="2026-2027">Periode 2026-2027</option>
-              <option value="2025-2026">Periode 2025-2026</option>
-              <option value="2024-2025">Periode 2024-2025</option>
+              <option value="">{t("Semua periode")}</option>
+              <option value="2026-2027">{t("Periode 2026-2027")}</option>
+              <option value="2025-2026">{t("Periode 2025-2026")}</option>
+              <option value="2024-2025">{t("Periode 2024-2025")}</option>
             </select>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -102,36 +104,36 @@ export default function LaporanBerkala() {
       )}
 
       {loading ? (
-        <p className="text-muted">Memuat laporan...</p>
+        <p className="text-fg-muted">{t("Memuat laporan...")}</p>
       ) : (
         data && (
           <>
             {!statusSaja && (
             <div className="mb-6 flex flex-wrap gap-4">
-              <Stat label="Total proposal diajukan" value={data.ringkasan.total} note={`${data.ringkasan.disetujui} disetujui`} color="#1e40af" />
-              <Stat label="Kegiatan terlaksana (BA lengkap)" value={data.ringkasan.terlaksanaLengkap} note="Berita acara selesai" color="#14532d" />
-              <Stat label="Total peserta hadir" value={data.ringkasan.totalPeserta} note="Akumulasi berita acara" color="#0e1116" />
-              <Stat label="Realisasi biaya kegiatan" value={rupiah(data.ringkasan.totalBiaya)} note="Berdasarkan berita acara" color="#b45309" />
+              <Stat label={t("Total proposal diajukan")} value={data.ringkasan.total} note={`${data.ringkasan.disetujui} disetujui`} color="#1e40af" />
+              <Stat label={t("Kegiatan terlaksana (BA lengkap)")} value={data.ringkasan.terlaksanaLengkap} note="Berita acara selesai" color="#14532d" />
+              <Stat label={t("Total peserta hadir")} value={data.ringkasan.totalPeserta} note="Akumulasi berita acara" color="#0e1116" />
+              <Stat label={t("Realisasi biaya kegiatan")} value={rupiah(data.ringkasan.totalBiaya)} note="Berdasarkan berita acara" color="#b45309" />
             </div>
             )}
 
             {!statusSaja && (
             <Card className="mb-6">
-              <h2 className="mb-3 text-lg font-bold">Rekapitulasi Capaian per Bidang</h2>
+              <h2 className="mb-3 text-lg font-bold">{t("Rekapitulasi Capaian per Bidang")}</h2>
               {!data.perBidang.length ? (
-                <p className="py-4 text-muted">Belum ada data kegiatan pada periode yang dipilih.</p>
+                <p className="py-4 text-fg-muted">{t("Belum ada data kegiatan pada periode yang dipilih.")}</p>
               ) : (
                 <div className="relative overflow-x-auto">
                   <table className="w-full min-w-150 border-collapse text-sm">
-                    <caption className="sr-only">Rekapitulasi capaian per bidang</caption>
+                    <caption className="sr-only">{t("Rekapitulasi capaian per bidang")}</caption>
                     <thead>
-                      <tr className="bg-soft text-left text-[13px] text-muted">
-                        <th scope="col" className="p-3 font-semibold">Bidang</th>
-                        <th scope="col" className="p-3 font-semibold">Proposal</th>
-                        <th scope="col" className="p-3 font-semibold">Disetujui</th>
-                        <th scope="col" className="p-3 font-semibold">BA Lengkap</th>
-                        <th scope="col" className="p-3 font-semibold">Total Peserta</th>
-                        <th scope="col" className="p-3 text-right font-semibold">Total Biaya</th>
+                      <tr className="bg-subtle text-left text-[13px] text-fg-muted">
+                        <th scope="col" className="p-3 font-semibold">{t("Bidang")}</th>
+                        <th scope="col" className="p-3 font-semibold">{t("Proposal")}</th>
+                        <th scope="col" className="p-3 font-semibold">{t("Disetujui")}</th>
+                        <th scope="col" className="p-3 font-semibold">{t("BA Lengkap")}</th>
+                        <th scope="col" className="p-3 font-semibold">{t("Total Peserta")}</th>
+                        <th scope="col" className="p-3 text-right font-semibold">{t("Total Biaya")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -153,22 +155,22 @@ export default function LaporanBerkala() {
 
             )}
             <Card>
-              <h2 className="mb-3 text-lg font-bold">Daftar Rinci Proposal & Kegiatan</h2>
+              <h2 className="mb-3 text-lg font-bold">{t("Daftar Rinci Proposal & Kegiatan")}</h2>
               {!data.kegiatan.length ? (
-                <p className="py-4 text-muted">Tidak ada kegiatan pada rentang waktu ini.</p>
+                <p className="py-4 text-fg-muted">{t("Tidak ada kegiatan pada rentang waktu ini.")}</p>
               ) : (
                 <div className="relative overflow-x-auto">
                   <table className="w-full min-w-170 border-collapse text-sm">
-                    <caption className="sr-only">Daftar rinci proposal dan kegiatan</caption>
+                    <caption className="sr-only">{t("Daftar rinci proposal dan kegiatan")}</caption>
                     <thead>
-                      <tr className="bg-soft text-left text-[13px] text-muted">
-                        <th scope="col" className="p-3 font-semibold">Kegiatan</th>
-                        <th scope="col" className="p-3 font-semibold">Bidang</th>
-                        <th scope="col" className="p-3 font-semibold">Tanggal</th>
-                        <th scope="col" className="p-3 font-semibold">Status Proposal</th>
-                        <th scope="col" className="p-3 font-semibold">Berita Acara</th>
-                        {!statusSaja && <th scope="col" className="p-3 text-right font-semibold">Peserta</th>}
-                        {!statusSaja && <th scope="col" className="p-3 print:hidden"><span className="sr-only">Aksi</span></th>}
+                      <tr className="bg-subtle text-left text-[13px] text-fg-muted">
+                        <th scope="col" className="p-3 font-semibold">{t("Kegiatan")}</th>
+                        <th scope="col" className="p-3 font-semibold">{t("Bidang")}</th>
+                        <th scope="col" className="p-3 font-semibold">{t("Tanggal")}</th>
+                        <th scope="col" className="p-3 font-semibold">{t("Status Proposal")}</th>
+                        <th scope="col" className="p-3 font-semibold">{t("Berita Acara")}</th>
+                        {!statusSaja && <th scope="col" className="p-3 text-right font-semibold">{t("Peserta")}</th>}
+                        {!statusSaja && <th scope="col" className="p-3 print:hidden"><span className="sr-only">{t("Aksi")}</span></th>}
                       </tr>
                     </thead>
                     <tbody>

@@ -161,7 +161,7 @@ export function PromiseToast({ onVisit, onViewLogs, autoplay = false, enableSoun
         touched.current = true;
       }}
     >
-      <div className="relative flex h-[200px] w-full items-end justify-center overflow-hidden rounded-[28px] bg-white p-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.3)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)]">
+      <div className="relative flex h-[200px] w-full items-end justify-center overflow-hidden rounded-[28px] bg-surface p-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.3)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)]">
         <span className="absolute left-5 top-4 text-[12px] font-medium text-[#6e6e73] dark:text-[#a1a1a6]">nexus-ui / marketing-site</span>
         <span className="sr-only" role="status" aria-live="polite">
           {label}
@@ -216,15 +216,15 @@ export function PromiseToast({ onVisit, onViewLogs, autoplay = false, enableSoun
                   <motion.div layout={!reduce} className="relative flex items-center gap-2 px-3.5 pb-3" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.15 } }} exit={{ opacity: 0 }}>
                     {run.state === "ok" ? (
                       <>
-                        <span className="mr-auto min-w-0 truncate rounded-full bg-white/10 px-3 py-1.5 font-mono text-[12px] text-white/80">marketing.nexus.app</span>
-                        <button type="button" onClick={() => onVisit?.()} className={`h-8 flex-none rounded-full bg-white px-3.5 text-[13px] font-semibold text-[#1d1d1f] ${FOCUS_ON_DARK}`}>
+                        <span className="mr-auto min-w-0 truncate rounded-full bg-surface/10 px-3 py-1.5 font-mono text-[12px] text-white/80">marketing.nexus.app</span>
+                        <button type="button" onClick={() => onVisit?.()} className={`h-8 flex-none rounded-full bg-surface px-3.5 text-[13px] font-semibold text-[#1d1d1f] ${FOCUS_ON_DARK}`}>
                           Visit
                         </button>
                       </>
                     ) : (
                       <>
                         <span className="mr-auto min-w-0 truncate font-mono text-[12px] text-[#ff9f9a]">pricing.tsx:42 · Unexpected token</span>
-                        <button type="button" onClick={() => onViewLogs?.()} className={`h-8 flex-none rounded-full bg-white/10 px-3.5 text-[13px] font-semibold hover:bg-white/15 ${FOCUS_ON_DARK}`}>
+                        <button type="button" onClick={() => onViewLogs?.()} className={`h-8 flex-none rounded-full bg-surface/10 px-3.5 text-[13px] font-semibold hover:bg-surface/15 ${FOCUS_ON_DARK}`}>
                           View logs
                         </button>
                       </>
@@ -257,7 +257,7 @@ export function PromiseToast({ onVisit, onViewLogs, autoplay = false, enableSoun
             play("ping");
             start(true, true);
           }}
-          className={`h-10 rounded-full bg-white px-5 text-[14px] font-medium text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.08)] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1)] ${FOCUS}`}
+          className={`h-10 rounded-full bg-surface px-5 text-[14px] font-medium text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.08)] dark:bg-[#2c2c2e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1)] ${FOCUS}`}
         >
           Deploy with a bug
         </motion.button>

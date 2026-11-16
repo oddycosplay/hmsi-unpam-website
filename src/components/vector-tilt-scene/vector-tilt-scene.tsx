@@ -212,7 +212,7 @@ export function VectorTiltScene({
           ))}
           <motion.div className="pointer-events-none absolute left-4 top-4 max-w-[70%]" style={{ z: zLabel }}>
             {children ?? (
-              <div className="rounded-[16px] bg-white/85 px-4 py-3 shadow-[0_10px_30px_-14px_rgba(0,0,0,.4)] dark:bg-[#1c1c1e]/85">
+              <div className="rounded-[16px] bg-surface/85 px-4 py-3 shadow-[0_10px_30px_-14px_rgba(0,0,0,.4)] dark:bg-[#1c1c1e]/85">
                 <p className="m-0 text-[11px] font-medium text-[#0059b3] dark:text-[#6cb6ff]">{eyebrow}</p>
                 <p className="m-0 mt-0.5 text-[18px] font-semibold leading-tight tracking-[-0.025em] text-[#1d1d1f] dark:text-[#f5f5f7]">{title}</p>
                 <p className="m-0 mt-1 text-[12px] leading-snug text-[#6e6e73] dark:text-[#a1a1a6]">{description}</p>

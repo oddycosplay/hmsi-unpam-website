@@ -256,7 +256,7 @@ export function KpiStrip({
                   {on ? (
                     <motion.span
                       layoutId={`${id}-period`}
-                      className="absolute inset-0 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,.12)] dark:bg-[#48484a]"
+                      className="absolute inset-0 rounded-full bg-surface shadow-[0_1px_3px_rgba(0,0,0,.12)] dark:bg-[#48484a]"
                       transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 30 }}
                     />
                   ) : null}
@@ -276,7 +276,7 @@ export function KpiStrip({
               key={k.label}
               whileHover={reduce ? undefined : { y: -3 }}
               transition={{ type: "spring", stiffness: 400, damping: 26 }}
-              className="rounded-[22px] bg-white p-4 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]"
+              className="rounded-[22px] bg-surface p-4 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.9)]"
             >
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[12px] font-medium text-[#6e6e73] dark:text-[#a1a1a6]">{k.label}</p>

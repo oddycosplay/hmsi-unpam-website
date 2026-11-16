@@ -95,11 +95,14 @@ export const aksiLabel: Record<ProposalEvent['aksi'], string> = {
   ditolak_permanen: 'Ditolak permanen',
 }
 
+// Mengikuti bahasa yang dipilih (lang di <html> diatur BahasaProvider); default Indonesia.
+const lokal = () => (document.documentElement.lang === 'en' ? 'en-GB' : 'id-ID')
+
 export const fmtTanggal = (d: string) =>
-  new Date(`${d.slice(0, 10)}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+  new Date(`${d.slice(0, 10)}T00:00:00`).toLocaleDateString(lokal(), { day: 'numeric', month: 'long', year: 'numeric' })
 
 export const fmtWaktu = (iso: string) =>
-  new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  new Date(iso).toLocaleString(lokal(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 // Tanggal paling awal kegiatan: satu bulan dari hari ini (cermin aturan server, hanya untuk petunjuk di formulir).
 export function tanggalPalingAwal(): string {

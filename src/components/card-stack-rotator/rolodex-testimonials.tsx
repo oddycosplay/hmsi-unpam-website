@@ -82,7 +82,7 @@ function Card({ card, i, step, radius, rot }: { card: RolodexCard; i: number; st
   const transform = useTransform(rel, (a) => `translateZ(${-radius}px) rotateX(${a}deg) translateZ(${radius}px)`);
   return (
     <motion.figure
-      className="absolute inset-x-0 top-1/2 m-0 flex flex-col justify-between rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_14px_30px_-18px_rgba(0,0,0,.35)] [backface-visibility:hidden] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1),0_14px_30px_-18px_rgba(0,0,0,.9)]"
+      className="absolute inset-x-0 top-1/2 m-0 flex flex-col justify-between rounded-[20px] bg-surface p-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_14px_30px_-18px_rgba(0,0,0,.35)] [backface-visibility:hidden] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.1),0_14px_30px_-18px_rgba(0,0,0,.9)]"
       style={{ height: CH, marginTop: -CH / 2, transform, opacity }}
     >
       <blockquote className="m-0 text-[16px] leading-[1.4] tracking-[-0.01em] text-[#1d1d1f] dark:text-[#f5f5f7]">“{card.quote}”</blockquote>

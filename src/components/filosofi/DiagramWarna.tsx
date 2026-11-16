@@ -21,7 +21,7 @@ export function DiagramWarna() {
       </div>
       <ul className="flex flex-col gap-4">
         {WARNA_IDENTITAS.map((w) => (
-          <li key={w.nama} className="flex items-start gap-4 rounded-2xl border border-line p-5">
+          <li key={w.nama} className="flex items-start gap-4 rounded-2xl border border-edge p-5">
             <span className="mt-1 h-5 w-5 flex-none rounded-full" style={{ backgroundColor: w.hex }} aria-hidden="true" />
             <div className="flex flex-col gap-1">
               <span className="font-bold">{w.nama}</span>

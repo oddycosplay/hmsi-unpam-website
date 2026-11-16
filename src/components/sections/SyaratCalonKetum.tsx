@@ -38,7 +38,7 @@ export default function SyaratCalonKetum() {
           </li>
         </ol>
       </section>
-      <p className="self-end rounded-xl bg-white/5 p-4 text-sm leading-relaxed text-slate-300">{catatan}</p>
+      <p className="self-end rounded-xl bg-surface/5 p-4 text-sm leading-relaxed text-slate-300">{catatan}</p>
     </div>
   )
 }

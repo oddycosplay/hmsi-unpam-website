@@ -183,7 +183,7 @@ function BouncyAccordionRow({
           onClick={onToggle}
           className={cn(
             "flex min-h-[54px] w-full items-center gap-4 px-5 text-left outline-none transition-colors",
-            "focus-visible:bg-soft",
+            "focus-visible:bg-subtle",
             "disabled:pointer-events-none",
             classNames?.trigger,
           )}

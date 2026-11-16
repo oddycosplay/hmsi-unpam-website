@@ -80,7 +80,7 @@ export function AsciiWake({ cols = 48, rows = 14, className }: AsciiWakeProps) {
 
   return (
     <div
-      className={cn("inline-block cursor-crosshair select-none rounded-xl bg-white p-4 font-mono text-[11px] leading-[1.15] text-ink", className)}
+      className={cn("inline-block cursor-crosshair select-none rounded-xl bg-surface p-4 font-mono text-[11px] leading-[1.15] text-fg", className)}
       onPointerMove={paint}
       onPointerLeave={() => (last.current = null)}
       aria-hidden

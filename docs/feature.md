@@ -1,6 +1,6 @@
 # Matriks Fitur & Modul Fungsional: Portal HMSI UNPAM
 
-Dokumen ini memetakan seluruh modul dan fitur fungsional Portal Web Himpunan Mahasiswa Sistem Informasi (HMSI) Universitas Pamulang berdasarkan [PRD.md](file:///d:/project%20website/hmsi-portal/docs/PRD.md), [MVP.md](file:///d:/project%20website/hmsi-portal/docs/MVP.md), dan implementasi nyata pada server Express serta antarmuka React/Blade.
+Dokumen ini memetakan seluruh modul dan fitur fungsional Portal Web Himpunan Mahasiswa Sistem Informasi (HMSI) Universitas Pamulang berdasarkan [PRD.md](file:///d:/project%20website/hmsi-portal/docs/PRD.md), [MVP.md](file:///d:/project%20website/hmsi-portal/docs/MVP.md), dan implementasi nyata pada server Express 5 serta antarmuka React + TypeScript.
 
 ---
 
@@ -73,6 +73,7 @@ mindmap
 | **PUB-14** | Transparansi Penggalangan Dana | Laporan terbuka kampanye dana sosial/organisasi, mencakup target dana, riwayat mutasi masuk/keluar, dan saldo bersih real-time. | Publik (Semua) | Selesai |
 | **PUB-15** | Repositori Publikasi Ilmiah | Daftar karya tulis, jurnal, prosiding mahasiswa lengkap dengan abstrak, kata kunci, tautan DOI/sumber luar, dan opsi unduh dokumen. | Publik (Semua) | Selesai |
 | **PUB-16** | Alur Seleksi Berkas & Panel Wawancara | Fitur unggah berkas (CV, portofolio, bukti SKS), pemeriksaan kelengkapan berkas oleh PAO/Admin, dan penilaian wawancara oleh 5 anggota panel. | Publik / Panel | Selesai |
+| **PUB-17** | Formulir Kontak Kami | Formulir pengiriman pesan, pertanyaan, dan saran dari pengunjung publik dengan pembatasan laju (*rate limiter*) serta penyimpanan otomatis ke database. | Publik (Semua) | Selesai |
 
 ---
 
@@ -87,6 +88,8 @@ mindmap
 | **AKN-5** | Otorisasi Hak Akses Server-Side | Penjagaan seluruh endpoint API privat menggunakan *middleware* peran, bidang, dan jabatan untuk mencegah manipulasi data. | Sistem Server | Selesai |
 | **AKN-6** | Verifikasi Email | Verifikasi kepemilikan alamat email pengguna via tautan verifikasi otomatis saat SMTP aktif. | Pengguna Baru | Selesai |
 | **AKN-7** | Alur Pemeriksaan Berjenjang Proposal | Penugasan pemeriksaan proposal secara berurutan sesuai peran dan jabatan pengurus dengan notifikasi antrean otomatis. | Sekum/Bendum/Ketum/Pembina/Kaprodi | Selesai |
+| **AKN-8** | Manajemen Akun Anggota Mahasiswa | Pendaftaran langsung akun mahasiswa (`role: 'anggota'`) oleh Admin untuk memberikan akses pengajuan naskah publikasi ilmiah. | Super Admin / Admin | Selesai |
+| **AKN-9** | Pemantauan Log Sesi Masuk | Audit log riwayat aktivitas masuk administrator dan pengurus untuk pemantauan keamanan akses. | Super Admin | Selesai |
 
 ---
 
@@ -144,3 +147,6 @@ mindmap
 | **CMS-10** | Validasi Folder Dokumentasi HUMINKOM | Panel daftar periksa validasi folder kegiatan: verifikasi kelengkapan foto, video, presensi, berita acara, dan persetujuan etika wajah. | Bidang HUMINKOM | Selesai |
 | **CMS-11** | Pustaka Aset Media & Kurasi | Manajemen arsip foto resolusi tinggi, logo resmi organisasi, dan berkas desain dengan tingkatan akses (publik, internal, terbatas bidang). | Bidang HUMINKOM | Selesai |
 | **CMS-12** | Dashboard Berbasis Peran & Bidang | Tampilan ruang kerja dashboard personal yang menyesuaikan menu navigasi dengan tugas bidang pengurus yang sedang masuk. | Seluruh Pengurus | Selesai |
+| **CMS-13** | Manajemen Tugas To-Do Per Bidang | Pengelolaan butir daftar tugas per bidang: penambahan dan pengaturan tenggat oleh Sekum/Bendum, serta pemantauan oleh fungsionaris. | Sekum & Bendahara (Kelola) / Pengurus (Baca) | Selesai |
+| **CMS-14** | Kotak Masuk Pesan Kontak Publik | Pengelolaan pesan masuk dari formulir kontak: peninjauan isi, pembaruan status tindak lanjut (`baru`, `dibaca`, `dibalas`). | Seluruh Pengurus | Selesai |
+| **CMS-15** | Kalender Program Kerja Kaprodi | Tampilan visual kalender pelaksanaan proker seluruh bidang sepanjang tahun berjalan khusus untuk pemantauan pimpinan Prodi. | Kaprodi / Pembina | Selesai |

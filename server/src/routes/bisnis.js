@@ -394,7 +394,11 @@ kelolaBisnis.post('/usaha-perubahan/:pid/keputusan', (req, res) => {
 
 // Unggah logo mitra dan foto produk: isi berkas dikirim mentah, jenisnya dicek dari isinya.
 const rawImage = express.raw({ type: () => true, limit: config.maxImageBytes })
+// Allowlist tabel dan kolom gambar: nama dari luar tidak pernah dimasukkan ke SQL.
+const KOLOM_GAMBAR = { mitra: 'logo_file', usaha: 'foto_file' }
+
 function imageUpload(path, table, column, out, nama) {
+  if (KOLOM_GAMBAR[table] !== column) throw new Error(`Kolom gambar tidak diizinkan: ${table}.${column}`)
   kelolaBisnis.put(path, (req, res, next) => {
     rawImage(req, res, async (err) => {
       if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'Gambar terlalu besar. Maksimal 1 MB.' })

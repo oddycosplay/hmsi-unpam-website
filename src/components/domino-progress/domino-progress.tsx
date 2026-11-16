@@ -388,7 +388,7 @@ export function DominoProgress({ autoplay = false, className = "" }: DominoProgr
 
   return (
     <div
-      className={`w-full max-w-[560px] rounded-[24px] bg-white p-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] ${className}`}
+      className={`w-full max-w-[560px] rounded-[24px] bg-surface p-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] ${className}`}
       onPointerDownCapture={() => (touched.current = true)}
       onKeyDownCapture={() => (touched.current = true)}
     >
@@ -457,7 +457,7 @@ export function DominoProgress({ autoplay = false, className = "" }: DominoProgr
             <AnimatePresence>
               {paused && (
                 <motion.div
-                  className="absolute flex h-7 w-7 items-center justify-center gap-[3px] rounded-full bg-white shadow-[0_0_0_1.5px_#ff9f0a,0_8px_16px_-8px_rgba(255,159,10,.8)]"
+                  className="absolute flex h-7 w-7 items-center justify-center gap-[3px] rounded-full bg-surface shadow-[0_0_0_1.5px_#ff9f0a,0_8px_16px_-8px_rgba(255,159,10,.8)]"
                   style={{ left: -14, top: -14 }}
                   initial={{ scale: 0, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1, y: [0, -4, 0] }}

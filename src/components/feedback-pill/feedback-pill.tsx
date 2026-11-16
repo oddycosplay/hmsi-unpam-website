@@ -101,7 +101,7 @@ export function FeedbackPill({ label = "Feedback", placeholder = "What would mak
         layout
         transition={morph}
         style={{ borderRadius: isPill ? 999 : 24 }}
-        className="overflow-hidden bg-white shadow-[0_0_0_1px_rgba(0,0,0,.06),0_18px_40px_-20px_rgba(0,0,0,.35)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_18px_40px_-20px_rgba(0,0,0,.7)]"
+        className="overflow-hidden bg-surface shadow-[0_0_0_1px_rgba(0,0,0,.06),0_18px_40px_-20px_rgba(0,0,0,.35)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_18px_40px_-20px_rgba(0,0,0,.7)]"
       >
         <AnimatePresence mode="popLayout" initial={false}>
           {isPill && (

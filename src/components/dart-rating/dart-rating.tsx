@@ -314,7 +314,7 @@ export function DartRating({ autoplay = false, className = "" }: DartRatingProps
 
   return (
     <div
-      className={`w-full max-w-[440px] rounded-[24px] bg-white p-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] ${className}`}
+      className={`w-full max-w-[440px] rounded-[24px] bg-surface p-5 shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] ${className}`}
       onPointerDownCapture={() => (touched.current = true)}
       onKeyDownCapture={() => (touched.current = true)}
     >

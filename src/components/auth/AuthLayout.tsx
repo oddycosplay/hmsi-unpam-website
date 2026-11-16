@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 // Halaman masuk dan daftar: satu kolom, fokus ke formulir (catatan pembimbing BRIN).
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-soft">
+    <div className="flex min-h-screen flex-col bg-subtle">
       <header className="w-full px-6 pt-6"><div className="mx-auto w-full max-w-md">
         <Link to="/" className="inline-flex min-h-11 items-center gap-2 rounded-lg pr-3 text-sm font-bold text-brand-blue no-underline">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -18,8 +18,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <div className="flex flex-col items-center gap-3 text-center">
             <img src="/hmsi-logo.png" alt="Logo HMSI" width="88" height="88" className="h-[88px] w-[88px] object-contain" />
             <div className="flex flex-col leading-tight">
-              <b className="text-base text-ink">Himpunan Mahasiswa Sistem Informasi</b>
-              <span className="text-sm text-muted">Universitas Pamulang</span>
+              <b className="text-base text-fg">Himpunan Mahasiswa Sistem Informasi</b>
+              <span className="text-sm text-fg-muted">Universitas Pamulang</span>
             </div>
           </div>
           {children}

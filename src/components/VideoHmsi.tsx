@@ -10,9 +10,9 @@ export default function VideoHmsi({ cari = '' }: { cari?: string }) {
   const kata = cari.trim().toLowerCase()
   const daftar = (data ?? []).filter((v) => v.judul.toLowerCase().includes(kata))
 
-  if (loading) return <p className="text-muted">Memuat video...</p>
+  if (loading) return <p className="text-fg-muted">Memuat video...</p>
   if (error) return <p role="alert" className="text-[#a3162b]">{error}</p>
-  if (!daftar.length) return <p className="rounded-2xl border border-dashed border-line p-8 text-muted">Belum ada video yang tersedia.</p>
+  if (!daftar.length) return <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">Belum ada video yang tersedia.</p>
 
   return (
     <div className="flex flex-col gap-6">
@@ -23,7 +23,7 @@ export default function VideoHmsi({ cari = '' }: { cari?: string }) {
             href={`https://www.youtube.com/watch?v=${v.id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white text-ink no-underline hover:border-brand-blue"
+            className="flex flex-col overflow-hidden rounded-2xl border border-edge bg-surface text-fg no-underline hover:border-brand-blue"
           >
             <div className="relative aspect-video bg-ink">
               <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" className="h-full w-full object-cover" loading="lazy" />

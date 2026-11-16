@@ -30,7 +30,7 @@ const inisial = (nama: string) =>
 function Avatar({ nama, fotoUrl, ukuran }: { nama?: string; fotoUrl?: string; ukuran: 'besar' | 'kecil' }) {
   const kelas = ukuran === 'besar' ? 'h-24 w-24 text-2xl' : 'h-11 w-11 text-sm'
   if (!nama) return null
-  if (fotoUrl) return <img src={fotoUrl} alt={nama} loading="lazy" className={`${kelas} shrink-0 rounded-full border border-line object-cover`} />
+  if (fotoUrl) return <img src={fotoUrl} alt={nama} loading="lazy" className={`${kelas} shrink-0 rounded-full border border-edge object-cover`} />
   return (
     <span aria-hidden="true" className={`${kelas} flex shrink-0 items-center justify-center rounded-full bg-brand-blue font-display font-extrabold text-white`}>
       {inisial(nama)}
@@ -46,7 +46,7 @@ function KotakKetum({ daftar, awal }: { daftar: Pengurus[]; awal?: string }) {
 
 function KotakJabatan({ label, nama, fotoUrl }: { label: string; nama?: string; fotoUrl?: string }) {
   return (
-    <div className="flex w-full max-w-xs flex-col items-center gap-1 rounded-2xl border border-line bg-white px-5 py-4 text-center">
+    <div className="flex w-full max-w-xs flex-col items-center gap-1 rounded-2xl border border-edge bg-surface px-5 py-4 text-center">
       {nama ? <Avatar nama={nama} fotoUrl={fotoUrl} ukuran="besar" /> : null}
       <span className="mt-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#4A5160]">{label}</span>
       <span className="font-display text-lg font-extrabold leading-tight">{nama ?? 'Belum diisi'}</span>
@@ -68,9 +68,9 @@ function KartuBidang({ kode, nama, anggota }: { kode: string; nama: string; angg
       </header>
       {/* Tumpukan: dua lapis di belakang kartu kepala bidang, memberi kesan kartu bertumpuk */}
       <div className="relative pb-3 pr-3">
-        <div className="absolute inset-x-3 bottom-0 top-3 rounded-2xl border border-line bg-soft" aria-hidden="true" />
-        <div className="absolute inset-x-1.5 bottom-1.5 top-1.5 rounded-2xl border border-line bg-white" aria-hidden="true" />
-        <div className="relative flex flex-col gap-4 rounded-2xl border border-line bg-white p-5">
+        <div className="absolute inset-x-3 bottom-0 top-3 rounded-2xl border border-edge bg-subtle" aria-hidden="true" />
+        <div className="absolute inset-x-1.5 bottom-1.5 top-1.5 rounded-2xl border border-edge bg-surface" aria-hidden="true" />
+        <div className="relative flex flex-col gap-4 rounded-2xl border border-edge bg-surface p-5">
           <div className="flex items-center gap-3">
             <Avatar nama={kabid?.nama} fotoUrl={kabid?.fotoUrl} ukuran="kecil" />
             <div className="flex min-w-0 flex-col gap-0.5">
@@ -92,7 +92,7 @@ function KartuBidang({ kode, nama, anggota }: { kode: string; nama: string; angg
         {lainnya.length ? (
           <ul className="flex flex-col gap-1.5 text-[15px]">
             {lainnya.map((a) => (
-              <li key={a.id} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2">
+              <li key={a.id} className="flex items-center gap-3 rounded-xl border border-edge px-3 py-2">
                 <Avatar nama={a.nama} fotoUrl={a.fotoUrl} ukuran="kecil" />
                 <span>{a.nama}</span>
               </li>

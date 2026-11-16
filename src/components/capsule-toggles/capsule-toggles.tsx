@@ -138,7 +138,7 @@ export function CapsuleToggles({ rows = ROWS, title = "Controls", autoplay = fal
 
   return (
     <div
-      className="w-[320px] overflow-hidden rounded-[22px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.8)]"
+      className="w-[320px] overflow-hidden rounded-[22px] bg-surface shadow-[0_0_0_1px_rgba(0,0,0,.05),0_20px_40px_-26px_rgba(0,0,0,.35)] dark:bg-[#1c1c1e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_20px_40px_-26px_rgba(0,0,0,.8)]"
       onPointerDown={() => {
         touched.current = true;
       }}

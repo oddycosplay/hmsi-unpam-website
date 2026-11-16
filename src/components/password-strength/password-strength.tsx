@@ -80,7 +80,7 @@ export function PasswordStrength({ accent = "#0071e3", onChange, autoplay = fals
         Create a password
       </label>
       <motion.div
-        className="relative flex h-14 items-center rounded-2xl bg-white dark:bg-[#2c2c2e]"
+        className="relative flex h-14 items-center rounded-2xl bg-surface dark:bg-[#2c2c2e]"
         animate={{ boxShadow: `inset 0 0 0 1px ${score ? level.color : "rgba(120,120,128,.36)"}, 0 0 0 ${score ? 4 : 0}px ${level.color}22` }}
         transition={{ duration: 0.3 }}
       >

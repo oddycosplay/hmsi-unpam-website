@@ -36,11 +36,11 @@ export function ContextMeter({ segments = DEFAULT_SEGMENTS, total = 200, classNa
     <div className={cn("w-full max-w-md space-y-3", className)}>
       <div className="flex items-baseline justify-between text-sm">
         <span className="font-semibold">Konteks terpakai</span>
-        <span className="text-muted">
+        <span className="text-fg-muted">
           {used}k dari {total}k ({pct}%)
         </span>
       </div>
-      <div className="flex h-4 w-full overflow-hidden rounded-full bg-soft">
+      <div className="flex h-4 w-full overflow-hidden rounded-full bg-subtle">
         {segments.map((s, i) => (
           <motion.div
             key={s.label}
@@ -53,9 +53,9 @@ export function ContextMeter({ segments = DEFAULT_SEGMENTS, total = 200, classNa
           />
         ))}
       </div>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg-muted">
         {segments.map((s, i) => (
-          <li key={s.label} className={cn("flex items-center gap-1.5", active === i && "font-semibold text-ink")}>
+          <li key={s.label} className={cn("flex items-center gap-1.5", active === i && "font-semibold text-fg")}>
             <span className={cn("inline-block h-2.5 w-2.5 rounded-full", s.color)} aria-hidden />
             {s.label} {s.value}k
           </li>

@@ -81,7 +81,7 @@ export function RadioCards({
                 layout
                 transition={spring}
                 key={o.id}
-                className="relative block cursor-pointer rounded-[20px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,.06),0_1px_3px_rgba(0,0,0,.04)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4"
+                className="relative block cursor-pointer rounded-[20px] bg-surface shadow-[0_0_0_1px_rgba(0,0,0,.06),0_1px_3px_rgba(0,0,0,.04)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4"
                 style={{ outlineColor: accent }}
                 whileTap={{ scale: 0.985 }}
               >
@@ -99,7 +99,7 @@ export function RadioCards({
                     className={`flex h-[22px] w-[22px] flex-none items-center justify-center rounded-full transition-[background-color,box-shadow] duration-200 ${on ? "" : "shadow-[inset_0_0_0_1.5px_#c7c7cc] dark:shadow-[inset_0_0_0_1.5px_#636366]"}`}
                     style={{ backgroundColor: on ? accent : "transparent" }}
                   >
-                    <motion.span className="h-2 w-2 rounded-full bg-white" initial={false} animate={{ scale: on ? 1 : 0 }} transition={{ type: "spring", stiffness: 700, damping: 18 }} />
+                    <motion.span className="h-2 w-2 rounded-full bg-surface" initial={false} animate={{ scale: on ? 1 : 0 }} transition={{ type: "spring", stiffness: 700, damping: 18 }} />
                   </motion.span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="text-[16px] font-semibold tracking-[-0.01em] text-[#1d1d1f] dark:text-[#f5f5f7]">{o.title}</span>

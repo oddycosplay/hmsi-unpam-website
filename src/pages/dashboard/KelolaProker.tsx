@@ -7,6 +7,7 @@ import { useAuth } from '../../lib/auth'
 import { periodeLabel, periodeSekarang, statusProkerLabel, statusProkerTone, type Proker, type StatusProker } from '../../lib/proker'
 import { fmtTanggal, type Proposal } from '../../lib/proposals'
 import { useApi } from '../../lib/useApi'
+import { useBahasa } from '../../lib/bahasa'
 
 type Target = 'draf' | 'terbit'
 
@@ -16,6 +17,7 @@ function periodePilihan() {
 }
 
 function ProkerForm({ item, proposals, dipakai, onClose, onSaved }: { item: Proker | null; proposals: Proposal[]; dipakai: Set<string>; onClose: () => void; onSaved: () => void }) {
+  const { t } = useBahasa()
   const { user } = useAuth()
   const [f, setF] = useState({
     periode: item?.periode ?? periodeSekarang(),
@@ -47,25 +49,25 @@ function ProkerForm({ item, proposals, dipakai, onClose, onSaved }: { item: Prok
       <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
         {error && <ErrorBox>{error}</ErrorBox>}
         <div className="grid gap-4 sm:grid-cols-2">
-          <Select id="pk-periode" label="Periode" value={f.periode} onChange={(e) => setF({ ...f, periode: e.target.value })}>
+          <Select id="pk-periode" label={t("Periode")} value={f.periode} onChange={(e) => setF({ ...f, periode: e.target.value })}>
             {[...new Set([...periodePilihan(), f.periode])].sort().map((p) => (
               <option key={p} value={p}>{periodeLabel(p)}</option>
             ))}
           </Select>
-          <Field id="pk-bidang" label="Bidang" value={f.bidang} onChange={(e) => setF({ ...f, bidang: e.target.value })} readOnly={Boolean(user?.bidang)} required />
+          <Field id="pk-bidang" label={t("Bidang")} value={f.bidang} onChange={(e) => setF({ ...f, bidang: e.target.value })} readOnly={Boolean(user?.bidang)} required />
         </div>
-        <Field autoFocus id="pk-nama" label="Nama program kerja" value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} required />
-        <Textarea id="pk-desk" label="Deskripsi singkat (opsional)" rows={3} maxLength={1000} value={f.deskripsi} onChange={(e) => setF({ ...f, deskripsi: e.target.value })} />
-        <Select id="pk-proposal" label="Proposal terhubung (opsional)" value={f.proposalId} onChange={(e) => setF({ ...f, proposalId: e.target.value })}>
-          <option value="">Belum ada proposal</option>
+        <Field autoFocus id="pk-nama" label={t("Nama program kerja")} value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} required />
+        <Textarea id="pk-desk" label={t("Deskripsi singkat (opsional)")} rows={3} maxLength={1000} value={f.deskripsi} onChange={(e) => setF({ ...f, deskripsi: e.target.value })} />
+        <Select id="pk-proposal" label={t("Proposal terhubung (opsional)")} value={f.proposalId} onChange={(e) => setF({ ...f, proposalId: e.target.value })}>
+          <option value="">{t("Belum ada proposal")}</option>
           {opsiProposal.map((p) => (
             <option key={p.id} value={p.id}>{p.namaKegiatan} · {fmtTanggal(p.tanggalPelaksanaan)}</option>
           ))}
         </Select>
         {f.proposalId ? (
-          <p className="text-sm text-muted">Jadwal dan status mengikuti proposal yang dihubungkan.</p>
+          <p className="text-sm text-fg-muted">{t("Jadwal dan status mengikuti proposal yang dihubungkan.")}</p>
         ) : (
-          <Field id="pk-tgl" type="date" label="Rencana tanggal (opsional)" value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} />
+          <Field id="pk-tgl" type="date" label={t("Rencana tanggal (opsional)")} value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} />
         )}
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
           <input type="checkbox" checked={f.batal} onChange={(e) => setF({ ...f, batal: e.target.checked })} className="h-5 w-5" />
@@ -73,7 +75,7 @@ function ProkerForm({ item, proposals, dipakai, onClose, onSaved }: { item: Prok
         </label>
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">{terbit ? 'Simpan perubahan' : 'Tampilkan di situs'}</button>
-          <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-white px-5 font-bold disabled:opacity-60">{terbit ? 'Sembunyikan' : 'Simpan draf'}</button>
+          <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold disabled:opacity-60">{terbit ? 'Sembunyikan' : 'Simpan draf'}</button>
         </div>
       </form>
     </Modal>
@@ -83,6 +85,7 @@ function ProkerForm({ item, proposals, dipakai, onClose, onSaved }: { item: Prok
 const BERJALAN: StatusProker[] = ['persiapan', 'proposal_disusun', 'diperiksa', 'revisi', 'terjadwal']
 
 export default function KelolaProker() {
+  const { t } = useBahasa()
   const { user } = useAuth()
   // Ketua Umum hanya memantau: tidak menambah atau mengubah program kerja.
   const hanyaMemantau = user?.jabatan === 'ketum'
@@ -113,11 +116,11 @@ export default function KelolaProker() {
           text={hanyaMemantau ? 'Pantau program kerja yang sedang berjalan dan yang sudah terlaksana. Perubahan dilakukan oleh pengurus bidang masing-masing.' : 'Rencana kegiatan bidangmu per periode. Hubungkan ke proposal agar statusnya ikut berjalan.'}
         />
         {!hanyaMemantau && (
-          <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">Program kerja baru</button>
+          <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">{t("Program kerja baru")}</button>
         )}
       </div>
       {hanyaMemantau && (
-        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Saring program kerja">
+        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t("Saring program kerja")}>
           {(
             [
               ['semua', 'Semua'],
@@ -130,7 +133,7 @@ export default function KelolaProker() {
               type="button"
               aria-pressed={filter === k}
               onClick={() => setFilter(k)}
-              className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-semibold ${filter === k ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink'}`}
+              className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-semibold ${filter === k ? 'border-ink bg-ink text-white' : 'border-edge bg-surface text-fg'}`}
             >
               {t}
             </button>
@@ -140,17 +143,17 @@ export default function KelolaProker() {
       {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
       <Card>
         {loading ? (
-          <p className="text-muted">Memuat...</p>
+          <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
           <ErrorBox>{error}</ErrorBox>
         ) : !rows.length ? (
-          <p className="py-4 text-muted">Belum ada program kerja. Klik “Program kerja baru” untuk memulai.</p>
+          <p className="py-4 text-fg-muted">{t("Belum ada program kerja. Klik “Program kerja baru” untuk memulai.")}</p>
         ) : (
           rows.map((p) => (
             <div key={p.id} className="flex flex-wrap items-center gap-3 border-b border-[#f1f2f5] py-3.5 text-sm last:border-0">
               <span className="flex min-w-48 flex-[2] flex-col">
                 <span className="font-bold">{p.nama}</span>
-                <span className="text-xs text-muted">{periodeLabel(p.periode)} · {p.bidang}{p.tanggal ? ` · ${fmtTanggal(p.tanggal)}` : ''}</span>
+                <span className="text-xs text-fg-muted">{periodeLabel(p.periode)} · {p.bidang}{p.tanggal ? ` · ${fmtTanggal(p.tanggal)}` : ''}</span>
               </span>
               <span className="flex flex-1 flex-wrap gap-1.5">
                 <Chip tone={statusProkerTone[p.status]}>{statusProkerLabel[p.status]}</Chip>
@@ -158,8 +161,8 @@ export default function KelolaProker() {
               </span>
               {hanyaMemantau ? null : hapus === p.id ? (
                 <span className="flex flex-1 items-center gap-2">
-                  <button type="button" onClick={() => hapusItem(p.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">Ya, hapus</button>
-                  <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-line bg-white px-4 text-sm font-bold">Batal</button>
+                  <button type="button" onClick={() => hapusItem(p.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">{t("Ya, hapus")}</button>
+                  <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold">{t("Batal")}</button>
                 </span>
               ) : (
                 <RowActions onEdit={() => setForm({ item: p })} onDelete={() => setHapus(p.id)} />

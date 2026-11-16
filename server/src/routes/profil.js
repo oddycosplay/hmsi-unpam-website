@@ -14,10 +14,15 @@ const now = () => new Date().toISOString()
 
 const KUNCI = { tentang: 'tentang', visi: 'visi', misi: 'misi', sejarah: 'sejarah', filosofiLogo: 'filosofi_logo', periode: 'periode' }
 
+// Versi bahasa Inggris untuk tentang, visi, dan misi disimpan di tabel profil_en (kosong = tampil teks Indonesia).
+const KUNCI_EN = ['tentang', 'visi', 'misi']
 function bacaProfil() {
   const rows = db.prepare('select kunci, isi from profil').all()
   const m = Object.fromEntries(rows.map((r) => [r.kunci, r.isi]))
-  return Object.fromEntries(Object.entries(KUNCI).map(([k, kolom]) => [k, m[kolom] ?? '']))
+  const en = Object.fromEntries(db.prepare('select kunci, isi from profil_en').all().map((r) => [r.kunci, r.isi]))
+  const hasil = Object.fromEntries(Object.entries(KUNCI).map(([k, kolom]) => [k, m[kolom] ?? '']))
+  for (const k of KUNCI_EN) hasil[k + 'En'] = en[k] ?? ''
+  return hasil
 }
 const strukturOut = (r) => ({
   id: r.id,
@@ -69,6 +74,9 @@ const profilSchema = z.object({
   sejarah: teks(5000, 'Sejarah'),
   filosofiLogo: teks(2000, 'Filosofi logo'),
   periode: teks(20, 'Periode'),
+  tentangEn: teks(1500, 'Pengantar (English)').default(''),
+  visiEn: teks(1000, 'Visi (English)').default(''),
+  misiEn: teks(3000, 'Misi (English)').default(''),
 }).partial()
 
 kelolaProfil.get('/profil', requireRole('pengurus'), (_req, res) => res.json(bacaProfil()))
@@ -78,6 +86,8 @@ kelolaProfil.put('/profil', requireRole('pengurus'), (req, res) => {
   const up = db.prepare("insert into profil (kunci, isi, updated_at) values (?,?,?) on conflict(kunci) do update set isi = excluded.isi, updated_at = excluded.updated_at")
   db.transaction(() => {
     for (const [k, kolom] of Object.entries(KUNCI)) if (has(parsed.data, k) && parsed.data[k] !== undefined) up.run(kolom, parsed.data[k], now())
+    const upEn = db.prepare('insert into profil_en (kunci, isi) values (?,?) on conflict(kunci) do update set isi = excluded.isi')
+    for (const k of KUNCI_EN) if (has(parsed.data, k + 'En') && parsed.data[k + 'En'] !== undefined) upEn.run(k, parsed.data[k + 'En'])
   })()
   res.json(bacaProfil())
 })

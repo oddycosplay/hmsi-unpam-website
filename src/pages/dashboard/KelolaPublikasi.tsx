@@ -1,3 +1,4 @@
+import { useBahasa } from '../../lib/bahasa'
 import { useState, type FormEvent } from 'react'
 import { ErrorBox, Field } from '../../components/auth/ui'
 import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
@@ -7,6 +8,7 @@ import { jenisOpsi, type JenisPublikasi, type Publikasi } from '../../lib/publik
 import { useApi } from '../../lib/useApi'
 
 function PublikasiForm({ item, onClose, onSaved }: { item: Publikasi | null; onClose: () => void; onSaved: () => void }) {
+  const { t } = useBahasa()
   const [f, setF] = useState({
     judul: item?.judul ?? '',
     penulis: item?.penulis ?? '',
@@ -62,33 +64,33 @@ function PublikasiForm({ item, onClose, onSaved }: { item: Publikasi | null; onC
     <Modal title={item ? 'Ubah publikasi' : 'Publikasi baru'} onClose={onClose}>
       <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
         {error && <ErrorBox>{error}</ErrorBox>}
-        <Field autoFocus id="pb-judul" label="Judul" value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
-        <Field id="pb-penulis" label="Penulis" value={f.penulis} onChange={(e) => setF({ ...f, penulis: e.target.value })} hint="Pisahkan dengan koma bila lebih dari satu." required />
+        <Field autoFocus id="pb-judul" label={t("Judul")} value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
+        <Field id="pb-penulis" label={t("Penulis")} value={f.penulis} onChange={(e) => setF({ ...f, penulis: e.target.value })} hint={t("Pisahkan dengan koma bila lebih dari satu.")} required />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Select id="pb-jenis" label="Jenis" value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value as JenisPublikasi })}>
+          <Select id="pb-jenis" label={t("Jenis")} value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value as JenisPublikasi })}>
             {jenisOpsi.map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
             ))}
           </Select>
-          <Field id="pb-tahun" type="number" inputMode="numeric" label="Tahun terbit" value={f.tahun} onChange={(e) => setF({ ...f, tahun: e.target.value })} required />
+          <Field id="pb-tahun" type="number" inputMode="numeric" label={t("Tahun terbit")} value={f.tahun} onChange={(e) => setF({ ...f, tahun: e.target.value })} required />
         </div>
-        <Textarea id="pb-abstrak" label="Abstrak" rows={6} maxLength={3000} value={f.abstrak} onChange={(e) => setF({ ...f, abstrak: e.target.value })} required />
-        <Field id="pb-kunci" label="Kata kunci" value={f.kataKunci} onChange={(e) => setF({ ...f, kataKunci: e.target.value })} hint="Pisahkan dengan koma, paling banyak 8. Contoh: UI, UX, evaluasi." />
-        <Field id="pb-tautan" type="url" label="Tautan ke publikasi (opsional)" value={f.tautan} onChange={(e) => setF({ ...f, tautan: e.target.value })} hint="Alamat penuh, diawali https://. Contoh: halaman di Garuda, Google Scholar, atau repositori." />
+        <Textarea id="pb-abstrak" label={t("Abstrak")} rows={6} maxLength={3000} value={f.abstrak} onChange={(e) => setF({ ...f, abstrak: e.target.value })} required />
+        <Field id="pb-kunci" label={t("Kata kunci")} value={f.kataKunci} onChange={(e) => setF({ ...f, kataKunci: e.target.value })} hint={t("Pisahkan dengan koma, paling banyak 8. Contoh: UI, UX, evaluasi.")} />
+        <Field id="pb-tautan" type="url" label={t("Tautan ke publikasi (opsional)")} value={f.tautan} onChange={(e) => setF({ ...f, tautan: e.target.value })} hint={t("Alamat penuh, diawali https://. Contoh: halaman di Garuda, Google Scholar, atau repositori.")} />
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="pb-berkas" className="text-[13px] font-bold">Dokumen publikasi (opsional)</label>
+          <label htmlFor="pb-berkas" className="text-[13px] font-bold">{t("Dokumen publikasi (opsional)")}</label>
           {berkas.nama && (
-            <div className="flex flex-wrap items-center gap-3 rounded-[10px] bg-soft px-3 py-2 text-sm">
+            <div className="flex flex-wrap items-center gap-3 rounded-[10px] bg-subtle px-3 py-2 text-sm">
               <span className="min-w-0 flex-1 break-words font-semibold">{berkas.nama} ({berkas.tipe})</span>
-              <button type="button" disabled={busy} onClick={hapusBerkas} className="min-h-11 cursor-pointer rounded-lg border border-line bg-white px-3 text-sm font-bold text-[#a3162b]">Hapus dokumen</button>
+              <button type="button" disabled={busy} onClick={hapusBerkas} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-3 text-sm font-bold text-[#a3162b]">{t("Hapus dokumen")}</button>
             </div>
           )}
           <input id="pb-berkas" type="file" accept=".pdf,.docx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-sm" />
-          <span className="text-xs text-muted">PDF atau DOCX, maksimal 10 MB.{berkas.nama ? ' Memilih berkas baru akan menggantikan yang lama.' : ''} Unggah hanya karya yang boleh dibagikan publik.</span>
+          <span className="text-xs text-fg-muted">PDF atau DOCX, maksimal 10 MB.{berkas.nama ? ' Memilih berkas baru akan menggantikan yang lama.' : ''} Unggah hanya karya yang boleh dibagikan publik.</span>
         </div>
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">{terbit ? 'Simpan perubahan' : 'Tampilkan di situs'}</button>
-          <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-white px-5 font-bold disabled:opacity-60">{terbit ? 'Sembunyikan' : 'Simpan draf'}</button>
+          <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold disabled:opacity-60">{terbit ? 'Sembunyikan' : 'Simpan draf'}</button>
         </div>
       </form>
     </Modal>
@@ -96,6 +98,7 @@ function PublikasiForm({ item, onClose, onSaved }: { item: Publikasi | null; onC
 }
 
 export default function KelolaPublikasi() {
+  const { t } = useBahasa()
   const { data, loading, error, reload } = useApi<Publikasi[]>('/kelola/publikasi')
   const [form, setForm] = useState<{ item: Publikasi | null } | null>(null)
   const [hapus, setHapus] = useState<string | null>(null)
@@ -111,23 +114,23 @@ export default function KelolaPublikasi() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageTitle title="Kelola Publikasi" text="Daftar karya ilmiah mahasiswa. Yang disimpan hanya data dan tautan, bukan berkasnya." />
-        <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">Publikasi baru</button>
+        <PageTitle title={t("Kelola Publikasi")} text={t("Daftar karya ilmiah mahasiswa. Yang disimpan hanya data dan tautan, bukan berkasnya.")} />
+        <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">{t("Publikasi baru")}</button>
       </div>
       {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
       <Card>
         {loading ? (
-          <p className="text-muted">Memuat...</p>
+          <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
           <ErrorBox>{error}</ErrorBox>
         ) : !data?.length ? (
-          <p className="py-4 text-muted">Belum ada publikasi.</p>
+          <p className="py-4 text-fg-muted">{t("Belum ada publikasi.")}</p>
         ) : (
           data.map((p) => (
             <div key={p.id} className="flex flex-wrap items-center gap-3 border-b border-[#f1f2f5] py-3.5 text-sm last:border-0">
               <span className="flex min-w-48 flex-[2] flex-col">
                 <span className="font-bold">{p.judul}</span>
-                <span className="text-xs text-muted">{p.penulis} · {p.tahun}{p.kegiatan ? ` · luaran ${p.kegiatan}` : ''}</span>
+                <span className="text-xs text-fg-muted">{p.penulis} · {p.tahun}{p.kegiatan ? ` · luaran ${p.kegiatan}` : ''}</span>
               </span>
               <span className="flex flex-1 flex-wrap gap-1.5">
                 <Chip tone={p.status === 'terbit' ? 'green' : 'gray'}>{p.status === 'terbit' ? 'Tampil' : 'Draf'}</Chip>
@@ -136,8 +139,8 @@ export default function KelolaPublikasi() {
               </span>
               {hapus === p.id ? (
                 <span className="flex flex-1 items-center gap-2">
-                  <button type="button" onClick={() => hapusItem(p.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">Ya, hapus</button>
-                  <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-line bg-white px-4 text-sm font-bold">Batal</button>
+                  <button type="button" onClick={() => hapusItem(p.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">{t("Ya, hapus")}</button>
+                  <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold">{t("Batal")}</button>
                 </span>
               ) : (
                 <RowActions onEdit={() => setForm({ item: p })} onDelete={() => setHapus(p.id)} />

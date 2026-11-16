@@ -7,27 +7,29 @@ import ProdukModal from '../ProdukModal'
 import AjuanModal from '../AjuanModal'
 import { Track, type Logo } from '../logo-clouds/logos'
 import SectionHeading from '../SectionHeading'
+import { useBahasa } from '../../lib/bahasa'
 
 const warna = ['bg-brand-blue', 'bg-brand-red', 'bg-ink']
 
 export function Entrepreneurship() {
+  const { t } = useBahasa()
   const { data, loading, error } = useApi<Usaha[]>('/usaha')
   const [pesan, setPesan] = useState<Usaha | null>(null)
   const [detail, setDetail] = useState<Usaha | null>(null)
   return (
     <section id="kewirausahaan">
       <div className="mx-auto max-w-[1280px] px-5 py-20 md:px-10">
-        <SectionHeading eyebrow="KEWIRAUSAHAAN" title="Produk dan usaha HMSI" icon={<ShoppingCartIcon size={20} />} />
+        <SectionHeading eyebrow={t("KEWIRAUSAHAAN")} title={t("Produk dan usaha HMSI")} icon={<ShoppingCartIcon size={20} />} />
         {loading ? (
-          <p className="text-muted">Memuat produk...</p>
+          <p className="text-fg-muted">{t("Memuat produk...")}</p>
         ) : error ? (
           <p role="alert" className="text-[#a3162b]">{error}</p>
         ) : !data?.length ? (
-          <p className="rounded-2xl border border-dashed border-line p-8 text-muted">Belum ada produk yang ditampilkan.</p>
+          <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">{t("Belum ada produk yang ditampilkan.")}</p>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {data.map((p, i) => (
-              <div key={p.id} className="flex h-full flex-col overflow-hidden rounded-[20px] border border-line bg-white transition duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_12px_30px_-12px_rgba(15,23,42,0.35)]">
+              <div key={p.id} className="flex h-full flex-col overflow-hidden rounded-[20px] border border-edge bg-surface transition duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_12px_30px_-12px_rgba(15,23,42,0.35)]">
                 {p.fotoUrl ? (
                   <img src={p.fotoUrl} alt={p.nama} loading="lazy" className="h-52 w-full object-cover" />
                 ) : (
@@ -36,8 +38,8 @@ export function Entrepreneurship() {
                 <div className="flex flex-1 flex-col gap-1.5 p-5">
                   <span className="text-lg font-bold">{p.nama}</span>
                   {p.harga != null && <span className="font-semibold text-brand-blue">{rupiah(p.harga)}</span>}
-                  {p.stok != null && <span className="text-xs font-bold text-muted">Stok: {p.stok}</span>}
-                  {p.deskripsi && <span className="text-sm text-muted">{p.deskripsi}</span>}
+                  {p.stok != null && <span className="text-xs font-bold text-fg-muted">Stok: {p.stok}</span>}
+                  {p.deskripsi && <span className="text-sm text-fg-muted">{p.deskripsi}</span>}
                   {p.linkPesan && (
                     <a href={p.linkPesan} target="_blank" rel="noopener noreferrer" className="mt-2 flex min-h-11 items-center font-bold text-brand-blue">
                       Pesan lewat HMSI
@@ -83,10 +85,10 @@ function LogoMitra({ m }: { m: Mitra }) {
       ) : (
         <span className="whitespace-nowrap text-lg font-bold">{m.nama}</span>
       )}
-      <span className="mt-1 whitespace-nowrap text-center text-xs font-semibold text-muted">{m.tipe === 'media' ? m.nama : m.bentukKerjasama || tipeLabel[m.tipe]}</span>
+      <span className="mt-1 whitespace-nowrap text-center text-xs font-semibold text-fg-muted">{m.tipe === 'media' ? m.nama : m.bentukKerjasama || tipeLabel[m.tipe]}</span>
     </>
   )
-  const kelas = 'flex flex-col items-center justify-center px-8 text-ink no-underline'
+  const kelas = 'flex flex-col items-center justify-center px-8 text-fg no-underline'
   return m.website ? (
     <a href={m.website} target="_blank" rel="noopener noreferrer" className={`${kelas} hover:text-brand-blue`}>
       {isi}
@@ -111,6 +113,7 @@ function BarisMitra({ daftar, arah, kecepatan }: { daftar: Mitra[]; arah?: boole
 }
 
 export function Partnership() {
+  const { t } = useBahasa()
   const { data, loading, error } = useApi<Mitra[]>('/mitra')
   const [ajuan, setAjuan] = useState(false)
   const daftar = data ?? []
@@ -122,12 +125,12 @@ export function Partnership() {
     { id: 'media', label: 'MEDIA PARTNER', list: daftar.filter((m) => m.tipe === 'media'), arah: false },
   ]
   return (
-    <section id="partnership" className="bg-soft">
+    <section id="partnership" className="bg-subtle">
       <div className="mx-auto max-w-[1280px] px-5 py-20 md:px-10">
         <div className="flex max-w-2xl flex-col gap-4">
-          <div className="text-[13px] font-bold tracking-[0.1em] text-brand-red">SPONSOR DAN KEMITRAAN</div>
-          <h2 className="font-display text-3xl font-extrabold tracking-tight md:text-[40px]">Bergandengan dengan mitra</h2>
-          <p className="text-muted">
+          <div className="text-[13px] font-bold tracking-[0.1em] text-brand-red">{t("SPONSOR DAN KEMITRAAN")}</div>
+          <h2 className="font-display text-3xl font-extrabold tracking-tight md:text-[40px]">{t("Bergandengan dengan mitra")}</h2>
+          <p className="text-fg-muted">
             Mitra yang pernah bekerja sama dengan HMSI beserta bentuk kerja samanya. Ingin mendukung kegiatan kami? Ajukan kerja sama lewat portal.
           </p>
           <button
@@ -140,23 +143,23 @@ export function Partnership() {
         </div>
         <div className="mt-14">
           {loading ? (
-            <p className="text-muted">Memuat mitra...</p>
+            <p className="text-fg-muted">{t("Memuat mitra...")}</p>
           ) : error ? (
             <p role="alert" className="text-[#a3162b]">{error}</p>
           ) : !daftar.length ? (
-            <p className="rounded-2xl border border-dashed border-slate-400 bg-white p-8 text-muted">Belum ada mitra yang ditampilkan.</p>
+            <p className="rounded-2xl border border-dashed border-slate-400 bg-surface p-8 text-fg-muted">{t("Belum ada mitra yang ditampilkan.")}</p>
           ) : (
             <div className="flex flex-col gap-8">
               {hima.length > 0 && (
                 <div className="flex flex-col gap-3">
-                  <span className="text-[13px] font-bold tracking-[0.1em] text-brand-red">HIMA UNIVERSITAS PAMULANG</span>
+                  <span className="text-[13px] font-bold tracking-[0.1em] text-brand-red">{t("HIMA UNIVERSITAS PAMULANG")}</span>
                     <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       {[...hima]
                         .sort((a, b) => a.nama.localeCompare(b.nama, 'id'))
                         .map((m) => (
-                          <li key={m.id} className="flex h-full min-h-16 items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-3">
+                          <li key={m.id} className="flex h-full min-h-16 items-center justify-between gap-3 rounded-xl border border-edge bg-surface px-4 py-3">
                             <span className="flex min-w-0 flex-col gap-2">
-                              <span className="text-sm font-semibold leading-snug text-ink">{m.nama}</span>
+                              <span className="text-sm font-semibold leading-snug text-fg">{m.nama}</span>
                               {m.logoUrl && <img src={m.logoUrl} alt="" loading="lazy" className="h-12 w-auto max-w-[120px] self-start object-contain" />}
                             </span>
                             {m.website && (

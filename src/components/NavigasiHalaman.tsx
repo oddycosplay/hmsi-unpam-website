@@ -43,7 +43,7 @@ export default function NavigasiHalaman({
         onClick={() => onGanti(halaman - 1)}
         disabled={halaman <= 1}
         aria-label="Halaman sebelumnya"
-        className={`${dasar} bg-soft text-slate-700 enabled:cursor-pointer disabled:opacity-40`}
+        className={`${dasar} bg-subtle text-slate-700 enabled:cursor-pointer disabled:opacity-40`}
       >
         <ChevronLeft aria-hidden="true" size={18} />
       </button>
@@ -59,7 +59,7 @@ export default function NavigasiHalaman({
             onClick={() => onGanti(n)}
             aria-label={`Halaman ${n}`}
             aria-current={n === halaman ? 'page' : undefined}
-            className={`${dasar} cursor-pointer ${n === halaman ? 'bg-ink text-white' : 'bg-soft text-slate-700'}`}
+            className={`${dasar} cursor-pointer ${n === halaman ? 'bg-ink text-white' : 'bg-subtle text-slate-700'}`}
           >
             {n}
           </button>
@@ -70,12 +70,12 @@ export default function NavigasiHalaman({
         onClick={() => onGanti(halaman + 1)}
         disabled={halaman >= total}
         aria-label="Halaman berikutnya"
-        className={`${dasar} bg-soft text-slate-700 enabled:cursor-pointer disabled:opacity-40`}
+        className={`${dasar} bg-subtle text-slate-700 enabled:cursor-pointer disabled:opacity-40`}
       >
         <ChevronRight aria-hidden="true" size={18} />
       </button>
       </div>
-      <p className="text-[13px] text-muted">
+      <p className="text-[13px] text-fg-muted">
         Halaman {halaman} dari {total}
       </p>
     </nav>

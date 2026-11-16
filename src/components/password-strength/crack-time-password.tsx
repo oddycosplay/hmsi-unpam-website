@@ -159,7 +159,7 @@ export function CrackTimePassword({ autoplay = false, onChange, className = "", 
   return (
     <div
       ref={card}
-      className={`w-[420px] max-w-full rounded-[28px] bg-white p-6 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] max-[360px]:p-4 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)] ${className}`}
+      className={`w-[420px] max-w-full rounded-[28px] bg-surface p-6 text-[#1d1d1f] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_24px_50px_-30px_rgba(0,0,0,.35)] max-[360px]:p-4 dark:bg-[#1c1c1e] dark:text-[#f5f5f7] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08),0_24px_50px_-30px_rgba(0,0,0,.9)] ${className}`}
     >
       <label className="block text-[13px] font-medium text-[#6e6e73] dark:text-[#a1a1a6]" htmlFor={`${id}-field`}>
         Choose a password
@@ -196,7 +196,7 @@ export function CrackTimePassword({ autoplay = false, onChange, className = "", 
           type="button"
           onClick={() => setShow((v) => !v)}
           aria-label={show ? "Hide password" : "Show password"}
-          className={`flex h-9 w-9 flex-none items-center justify-center rounded-[10px] text-[#6e6e73] hover:bg-black/5 dark:text-[#a1a1a6] dark:hover:bg-white/10 ${FOCUS}`}
+          className={`flex h-9 w-9 flex-none items-center justify-center rounded-[10px] text-[#6e6e73] hover:bg-black/5 dark:text-[#a1a1a6] dark:hover:bg-surface/10 ${FOCUS}`}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
@@ -246,7 +246,7 @@ export function CrackTimePassword({ autoplay = false, onChange, className = "", 
           <motion.div className={`h-full rounded-full transition-colors duration-300 ${tier.fill}`} initial={false} animate={{ width: `${p * 100}%` }} transition={spring} />
         </div>
         <motion.span
-          className={`absolute top-[3px] -ml-[9px] h-[18px] w-[18px] rounded-full border-[3px] bg-white shadow-[0_2px_6px_rgba(0,0,0,.18)] transition-colors duration-300 dark:bg-[#1c1c1e] ${pw ? tier.edge : "border-[#d2d2d7] dark:border-[#48484a]"}`}
+          className={`absolute top-[3px] -ml-[9px] h-[18px] w-[18px] rounded-full border-[3px] bg-surface shadow-[0_2px_6px_rgba(0,0,0,.18)] transition-colors duration-300 dark:bg-[#1c1c1e] ${pw ? tier.edge : "border-[#d2d2d7] dark:border-[#48484a]"}`}
           initial={false}
           animate={{ left: `${p * 100}%` }}
           transition={spring}

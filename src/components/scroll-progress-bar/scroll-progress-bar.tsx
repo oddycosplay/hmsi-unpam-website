@@ -79,7 +79,7 @@ function Marker({
   return (
     <motion.span
       aria-hidden
-      className="absolute flex items-center justify-center rounded-full border-2 border-[#d2d2d7] bg-white dark:border-[#48484a] dark:bg-[#1c1c1e]"
+      className="absolute flex items-center justify-center rounded-full border-2 border-[#d2d2d7] bg-surface dark:border-[#48484a] dark:bg-[#1c1c1e]"
       style={{
         width: size,
         height: size,
@@ -262,7 +262,7 @@ export function ScrollProgressBar({
         {showHead && (
           <motion.span
             aria-hidden
-            className="absolute z-10 rounded-full bg-white shadow-[0_0_0_2.5px_var(--spb-fill),0_4px_12px_-2px_var(--spb-glow)] [--spb-fill:#0071e3] [--spb-glow:rgba(0,113,227,.55)] dark:bg-[#f5f5f7] dark:[--spb-fill:#0a84ff] dark:[--spb-glow:rgba(10,132,255,.6)]"
+            className="absolute z-10 rounded-full bg-surface shadow-[0_0_0_2.5px_var(--spb-fill),0_4px_12px_-2px_var(--spb-glow)] [--spb-fill:#0071e3] [--spb-glow:rgba(0,113,227,.55)] dark:bg-[#f5f5f7] dark:[--spb-fill:#0a84ff] dark:[--spb-glow:rgba(10,132,255,.6)]"
             style={{
               width: headSize,
               height: headSize,

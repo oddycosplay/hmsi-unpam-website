@@ -8,6 +8,7 @@ import { Modal } from '../components/dashboard/forms'
 import { agendaMeta, daftarDiPortal, kuotaPenuh, pendaftaranLabel, type Agenda, type Berita, type Jenis, type Pendaftaran } from '../lib/konten'
 import { fmtTanggal } from '../lib/proposals'
 import { useApi } from '../lib/useApi'
+import { useBahasa } from '../lib/bahasa'
 
 const chip: Record<Pendaftaran, string> = {
   dibuka: 'bg-[#e8eefb] text-blue-900',
@@ -56,21 +57,23 @@ function TombolDaftar({ a, onPortal }: { a: Agenda; onPortal: () => void }) {
 
 // Detail kegiatan: poster penuh dan informasi lengkap, dibuka saat kartu diklik.
 function DetailAgenda({ a, bisaDaftar, onClose, onPortal }: { a: Agenda; bisaDaftar: boolean; onClose: () => void; onPortal: () => void }) {
+  const { t, pilih } = useBahasa()
   const kat = kategoriDari(a.jenis)
   return (
-    <Modal title={a.nama} onClose={onClose}>
-      {a.posterUrl && <img src={a.posterUrl} alt={`Poster ${a.nama}`} className="max-h-[60vh] w-full rounded-xl bg-soft object-contain" />}
+    <Modal title={pilih(a.nama, a.namaEn)} onClose={onClose}>
+      <Link to={`/agenda/${a.id}`} className="mb-4 inline-flex min-h-11 items-center font-bold text-brand-blue">{t("Buka halaman lengkap →")}</Link>
+      {a.posterUrl && <img src={a.posterUrl} alt={`Poster ${pilih(a.nama, a.namaEn)}`} className="max-h-[60vh] w-full rounded-xl bg-subtle object-contain" />}
       <div className="flex flex-col gap-2 text-sm">
         <span className="text-xs font-bold tracking-wider text-brand-blue">
           {kategoriAgendaLabel[kat].toUpperCase()} · {fmtTanggal(a.tanggal)}
           {a.jam ? ` · ${a.jam}` : ''}
         </span>
-        <span className="text-muted">{agendaMeta(a)}</span>
-        {a.deskripsi && <p className="whitespace-pre-line">{a.deskripsi}</p>}
+        <span className="text-fg-muted">{agendaMeta({ ...a, lokasi: pilih(a.lokasi, a.lokasiEn) })}</span>
+        {a.deskripsi && <p className="whitespace-pre-line">{pilih(a.deskripsi, a.deskripsiEn)}</p>}
         {a.biaya != null && a.biaya > 0 && (
-          <div className="rounded-xl bg-soft p-3">
+          <div className="rounded-xl bg-subtle p-3">
             <div className="font-semibold">Biaya Rp {a.biaya.toLocaleString('id-ID')}</div>
-            {a.infoBayar && <div className="mt-1 whitespace-pre-line text-muted">{a.infoBayar}</div>}
+            {a.infoBayar && <div className="mt-1 whitespace-pre-line text-fg-muted">{pilih(a.infoBayar, a.infoBayarEn)}</div>}
           </div>
         )}
         {a.kuota != null && a.pendaftaran === 'dibuka' && (
@@ -88,6 +91,7 @@ function DetailAgenda({ a, bisaDaftar, onClose, onPortal }: { a: Agenda; bisaDaf
 }
 
 export default function AgendaList() {
+  const { t, pilih } = useBahasa()
   const [tab, setTab] = useState<(typeof tabs)[number]['id']>('mendatang')
   const [params] = useSearchParams()
   const [kategori, setKategori] = useState<KategoriAgenda>(params.get('kategori') === 'workshop' ? 'workshop' : 'semua')
@@ -124,11 +128,11 @@ export default function AgendaList() {
 
   return (
     <>
-      <PageBanner crumb="Agenda" eyebrow="AGENDA" title="Kegiatan HMSI" description="Jadwal kegiatan, status pendaftaran, dan kegiatan yang sudah selesai." />
+      <PageBanner crumb={t("Agenda")} eyebrow={t("AGENDA")} title={t("Kegiatan HMSI")} description={t("Jadwal kegiatan, status pendaftaran, dan kegiatan yang sudah selesai.")} />
       <div className="mx-auto max-w-[1280px] px-5 py-16 md:px-10">
         <div ref={daftarRef} className="mb-8 flex scroll-mt-24 flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
-            <div role="group" aria-label="Waktu agenda" className="flex flex-wrap gap-2">
+            <div role="group" aria-label={t("Waktu agenda")} className="flex flex-wrap gap-2">
               {tabs.map((t) => (
                 <button
                   key={t.id}
@@ -138,13 +142,13 @@ export default function AgendaList() {
                     setTab(t.id)
                     setHalaman(1)
                   }}
-                  className={`min-h-11 cursor-pointer rounded-full px-4 text-[13px] font-semibold ${tab === t.id ? 'bg-brand-blue text-white' : 'bg-soft text-slate-700'}`}
+                  className={`min-h-11 cursor-pointer rounded-full px-4 text-[13px] font-semibold ${tab === t.id ? 'bg-brand-blue text-white' : 'bg-subtle text-slate-700'}`}
                 >
                   {t.label}
                 </button>
               ))}
             </div>
-            <div role="group" aria-label="Filter kategori agenda" className="flex flex-wrap gap-2">
+            <div role="group" aria-label={t("Filter kategori agenda")} className="flex flex-wrap gap-2">
               {filters.map((f) => (
                 <button
                   key={f.id}
@@ -154,7 +158,7 @@ export default function AgendaList() {
                     setKategori(f.id)
                     setHalaman(1)
                   }}
-                  className={`min-h-11 cursor-pointer rounded-full px-4 text-[13px] font-semibold ${kategori === f.id ? 'bg-ink text-white' : 'bg-soft text-slate-700'}`}
+                  className={`min-h-11 cursor-pointer rounded-full px-4 text-[13px] font-semibold ${kategori === f.id ? 'bg-ink text-white' : 'bg-subtle text-slate-700'}`}
                 >
                   {f.label}
                 </button>
@@ -167,14 +171,14 @@ export default function AgendaList() {
                 setHanyaDibuka((v) => !v)
                 setHalaman(1)
               }}
-              className={`min-h-11 cursor-pointer rounded-full px-4 text-[13px] font-semibold ${hanyaDibuka ? 'bg-brand-blue text-white' : 'bg-soft text-slate-700'}`}
+              className={`min-h-11 cursor-pointer rounded-full px-4 text-[13px] font-semibold ${hanyaDibuka ? 'bg-brand-blue text-white' : 'bg-subtle text-slate-700'}`}
             >
               Pendaftaran dibuka
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex min-w-[260px] flex-col gap-1.5">
-              <span className="sr-only">Cari agenda</span>
+              <span className="sr-only">{t("Cari agenda")}</span>
               <input
                 type="search"
                 value={cari}
@@ -182,8 +186,8 @@ export default function AgendaList() {
                   setCari(e.target.value)
                   setHalaman(1)
                 }}
-                placeholder="Cari agenda..."
-                className="h-11 rounded-[10px] border border-[#9aa1b0] bg-white px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
+                placeholder={t("Cari agenda...")}
+                className="h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
               />
             </label>
             <PilihTahun
@@ -198,11 +202,11 @@ export default function AgendaList() {
         </div>
 
         {loading ? (
-          <p className="text-muted">Memuat agenda...</p>
+          <p className="text-fg-muted">{t("Memuat agenda...")}</p>
         ) : error ? (
           <p role="alert" className="text-[#a3162b]">{error}</p>
         ) : !tampil.length ? (
-          <p className="rounded-2xl border border-dashed border-line p-8 text-muted">
+          <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">
             {cari || tahunAktif !== 'semua' || hanyaDibuka || kategori !== 'semua'
               ? 'Tidak ada agenda yang cocok dengan pencarian atau filter ini.'
               : tab === 'mendatang'
@@ -216,7 +220,7 @@ export default function AgendaList() {
               const kat = kategoriDari(a.jenis)
               const artikel = tab === 'selesai' ? artikelUntuk(a.nama) : undefined
               return (
-                <article key={a.id} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white">
+                <article key={a.id} className="flex flex-col overflow-hidden rounded-2xl border border-edge bg-surface">
                   <button
                     type="button"
                     onClick={() => setDetail(a)}
@@ -224,7 +228,7 @@ export default function AgendaList() {
                     className="flex flex-1 cursor-pointer flex-col text-left"
                   >
                     {a.posterUrl ? (
-                      <img src={a.posterUrl} alt="" className="h-44 w-full bg-soft object-cover" />
+                      <img src={a.posterUrl} alt="" className="h-44 w-full bg-subtle object-cover" />
                     ) : (
                       <div className={`flex h-44 items-end p-4 text-sm font-bold tracking-wider text-white ${kategoriAgendaWarna[kat]}`}>
                         {kategoriAgendaLabel[kat].toUpperCase()}
@@ -235,8 +239,8 @@ export default function AgendaList() {
                         {kategoriAgendaLabel[kat].toUpperCase()} · {fmtTanggal(a.tanggal)}
                         {a.jam ? ` · ${a.jam}` : ''}
                       </span>
-                      <span className="text-[19px] font-bold leading-snug">{a.nama}</span>
-                      <span className="text-sm text-muted">{agendaMeta(a)}</span>
+                      <span className="text-[19px] font-bold leading-snug">{pilih(a.nama, a.namaEn)}</span>
+                      <span className="text-sm text-fg-muted">{agendaMeta({ ...a, lokasi: pilih(a.lokasi, a.lokasiEn) })}</span>
                       {a.biaya != null && a.biaya > 0 && <span className="text-sm font-semibold">Biaya Rp {a.biaya.toLocaleString('id-ID')}</span>}
                       {a.kuota != null && a.pendaftaran === 'dibuka' && (
                         <span className="text-sm font-semibold text-brand-blue">
@@ -260,10 +264,10 @@ export default function AgendaList() {
               )
             })}
           </div>
-          <p className="mt-6 text-center text-sm text-muted">
+          <p className="mt-6 text-center text-sm text-fg-muted">
             Menampilkan {awal + 1}–{awal + halamanIni.length} dari {tampil.length} agenda
           </p>
-          <NavigasiHalaman halaman={halamanAktif} jumlahHalaman={jumlahHalaman} onGanti={gantiHalaman} label="Halaman agenda" />
+          <NavigasiHalaman halaman={halamanAktif} jumlahHalaman={jumlahHalaman} onGanti={gantiHalaman} label={t("Halaman agenda")} />
           </>
         )}
       </div>

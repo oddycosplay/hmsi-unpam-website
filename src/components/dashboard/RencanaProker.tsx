@@ -21,14 +21,14 @@ export default function RencanaProker() {
       <PageTitle title="Rencana program kerja" text="Rencana tiap bidang dan perkembangannya. Status mengikuti proposal yang terhubung. Tampilan baca saja." />
       {error && <ErrorBox>{error}</ErrorBox>}
       {loading ? (
-        <p className="text-muted">Memuat...</p>
+        <p className="text-fg-muted">Memuat...</p>
       ) : !periodeAda.length ? (
-        <Card><p className="py-4 text-muted">Belum ada rencana program kerja.</p></Card>
+        <Card><p className="py-4 text-fg-muted">Belum ada rencana program kerja.</p></Card>
       ) : (
         <>
           <div className="mb-6 flex max-w-xs flex-col gap-1.5">
             <label htmlFor="rp-periode" className="text-[13px] font-bold">Periode</label>
-            <select id="rp-periode" value={periode} onChange={(e) => setPilih(e.target.value)} className="h-12 rounded-[10px] border border-[#9aa1b0] bg-white px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25">
+            <select id="rp-periode" value={periode} onChange={(e) => setPilih(e.target.value)} className="h-12 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25">
               {periodeAda.map((p) => (
                 <option key={p} value={p}>{periodeLabel(p)}{p === sekarang ? ' (berjalan)' : ''}</option>
               ))}
@@ -48,7 +48,7 @@ export default function RencanaProker() {
                   <table className="w-full min-w-150 border-collapse text-sm">
                     <caption className="sr-only">Rencana program kerja bidang {bidang}</caption>
                     <thead>
-                      <tr className="bg-soft text-left text-[13px] text-muted">
+                      <tr className="bg-subtle text-left text-[13px] text-fg-muted">
                         <th scope="col" className="p-3 font-semibold">Program kerja</th>
                         <th scope="col" className="p-3 font-semibold">Jadwal</th>
                         <th scope="col" className="p-3 font-semibold">Status</th>
@@ -58,7 +58,7 @@ export default function RencanaProker() {
                     <tbody>
                       {items.map((i) => (
                         <tr key={i.id} className="border-t border-[#f1f2f5]">
-                          <td className="p-3"><strong>{i.nama}</strong>{i.deskripsi && <><br /><span className="text-xs text-muted">{i.deskripsi}</span></>}</td>
+                          <td className="p-3"><strong>{i.nama}</strong>{i.deskripsi && <><br /><span className="text-xs text-fg-muted">{i.deskripsi}</span></>}</td>
                           <td className="whitespace-nowrap p-3">{i.tanggal ? fmtTanggal(i.tanggal) : 'Belum ditentukan'}</td>
                           <td className="p-3"><Chip tone={statusProkerTone[i.status]}>{statusProkerLabel[i.status]}</Chip></td>
                           <td className="p-3"><Chip tone={i.terbit === 'terbit' ? 'green' : 'gray'}>{i.terbit === 'terbit' ? 'Tampil' : 'Draf'}</Chip></td>

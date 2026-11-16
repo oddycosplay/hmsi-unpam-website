@@ -36,7 +36,7 @@ export function Switch({ checked, onChange, label, accent = "#34c759", enableSou
         layout
         transition={{ type: "spring", stiffness: 700, damping: 35 }}
         animate={{ width: pressed ? 34 : 27 }}
-        className="h-[27px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,.15),0_3px_1px_rgba(0,0,0,.06)]"
+        className="h-[27px] rounded-full bg-surface shadow-[0_3px_8px_rgba(0,0,0,.15),0_3px_1px_rgba(0,0,0,.06)]"
       />
     </motion.button>
   );
@@ -123,12 +123,12 @@ export function AnimatedTabs({ accent = "#34c759", autoplay = false, enableSound
             onClick={() => go(i)}
             className="relative z-10 h-8 rounded-[9px] text-[13px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0071e3]"
           >
-            {i === index && <motion.span layoutId={`${group}-pill`} transition={{ type: "spring", stiffness: 420, damping: 32 }} className="absolute inset-0 -z-10 rounded-[9px] bg-white shadow-[0_2px_6px_rgba(0,0,0,.1),0_0_0_.5px_rgba(0,0,0,.04)] dark:bg-[#636366]" />}
+            {i === index && <motion.span layoutId={`${group}-pill`} transition={{ type: "spring", stiffness: 420, damping: 32 }} className="absolute inset-0 -z-10 rounded-[9px] bg-surface shadow-[0_2px_6px_rgba(0,0,0,.1),0_0_0_.5px_rgba(0,0,0,.04)] dark:bg-[#636366]" />}
             {t.label}
           </button>
         ))}
       </div>
-      <motion.div layout transition={{ type: "spring", stiffness: 300, damping: 30 }} className="relative overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_10px_30px_-18px_rgba(0,0,0,.25)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)]" id={`${group}-panel`} role="tabpanel">
+      <motion.div layout transition={{ type: "spring", stiffness: 300, damping: 30 }} className="relative overflow-hidden rounded-[20px] bg-surface shadow-[0_0_0_1px_rgba(0,0,0,.05),0_10px_30px_-18px_rgba(0,0,0,.25)] dark:bg-[#2c2c2e] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)]" id={`${group}-panel`} role="tabpanel">
         <AnimatePresence mode="popLayout" initial={false} custom={dir}>
           <motion.ul
             key={tab.id}

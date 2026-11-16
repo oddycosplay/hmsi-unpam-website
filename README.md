@@ -1,35 +1,64 @@
+<div align="center">
+
 # Portal HMSI Universitas Pamulang
 
-Portal digital Himpunan Mahasiswa Sistem Informasi (HMSI) Universitas Pamulang untuk menyampaikan informasi organisasi dan mendukung pengelolaan kegiatan.
+Portal digital Himpunan Mahasiswa Sistem Informasi (HMSI) Universitas Pamulang untuk informasi organisasi dan pengelolaan kegiatan.
 
-## Tampilan website
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-22%2B-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Status](https://img.shields.io/badge/status-in%20development-blue)](#)
 
-Berikut tangkapan layar halaman beranda portal:
+[English README](README.en.md) · [Dokumentasi API](docs/api.md) · [Laporan masalah](../../issues)
 
-![Screenshot halaman beranda Portal HMSI UNPAM](docs/revisi-review/beranda-sesudah-penuh.png)
+</div>
 
-## Fitur utama
+## Tentang proyek
 
-- Informasi publik: berita, agenda, pengumuman, galeri, prestasi, publikasi, dan program kerja.
-- Profil organisasi, sejarah HMSI, struktur kepengurusan, pemilihan, dan rekrutmen.
-- Transparansi dana, kemitraan, kewirausahaan, serta kanal aspirasi dan kontak.
-- Dashboard internal untuk pengurus, pembina, kaprodi, admin, dan anggota dengan akses sesuai peran.
-- Pengelolaan proposal, dokumen, berita acara, notulensi, dan laporan kegiatan.
+Portal HMSI UNPAM menggabungkan situs informasi publik dan dashboard internal dalam satu aplikasi. Mahasiswa dapat menemukan berita, agenda, pengumuman, galeri, profil organisasi, dan informasi kegiatan; pengurus serta pemangku kepentingan mengelola pekerjaan sesuai peran aksesnya.
+
+## Pratinjau
+
+### Beranda
+
+![Tangkapan layar halaman beranda Portal HMSI UNPAM](docs/revisi-review/beranda-sesudah-penuh.png)
+
+### Halaman publik, autentikasi, dan dashboard
+
+<table>
+  <tr>
+    <td align="center" width="33%"><strong>Berita</strong><br><img src="docs/revisi-review/berita-atas.png" alt="Tangkapan layar halaman berita" width="100%"></td>
+    <td align="center" width="33%"><strong>Masuk</strong><br><img src="docs/revisi-review/login-sesudah.png" alt="Tangkapan layar halaman masuk" width="100%"></td>
+    <td align="center" width="33%"><strong>Pemantauan dashboard (mockup)</strong><br><img src="docs/mockups/Pemantauan%20program%20kerja,%20Kaprodi%20(PRO-7,%20PRO-8)@2x.png" alt="Mockup dashboard pemantauan program kerja Kaprodi" width="100%"></td>
+  </tr>
+</table>
+
+> Gambar dashboard di atas adalah **mockup desain**, bukan tangkapan layar aplikasi yang sedang berjalan. Tangkapan layar halaman lain berasal dari dokumentasi revisi proyek.
+
+## Fitur
+
+- **Informasi publik:** berita, agenda, pengumuman, galeri, prestasi, publikasi, dan program kerja.
+- **Profil organisasi:** sejarah HMSI, visi dan misi, filosofi logo, struktur kepengurusan, pemilihan, dan rekrutmen.
+- **Layanan mahasiswa:** aspirasi, kontak, pendaftaran kegiatan, kewirausahaan, kemitraan, dan transparansi dana.
+- **Dashboard internal:** fitur pengelolaan untuk pengurus, pembina, kaprodi, admin, dan anggota dengan akses berbasis peran.
+- **Administrasi kegiatan:** proposal, berita acara, dokumen, notulensi, laporan, dan pemantauan program kerja.
 
 ## Teknologi
 
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, dan React Router.
-- **Backend:** Express 5, SQLite (`better-sqlite3`), dan Node.js.
-- **Validasi dan keamanan:** Zod, bcrypt, cookie httpOnly, JWT, dan pembatasan laju permintaan.
-
-## Persyaratan
-
-- Node.js 22 atau lebih baru.
-- npm.
+| Bagian | Teknologi |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, React Router |
+| Backend | Node.js, Express 5 |
+| Database | SQLite melalui `better-sqlite3` |
+| Validasi dan keamanan | Zod, bcrypt, cookie httpOnly, JWT, pembatasan laju permintaan |
 
 ## Menjalankan secara lokal
 
-Dari direktori proyek:
+**Persyaratan:** Node.js 22 atau lebih baru dan npm.
 
 ```bash
 npm run setup
@@ -38,7 +67,7 @@ cp server/.env.example server/.env
 
 Sunting `server/.env` sebelum menjalankan aplikasi. Ganti `JWT_SECRET`, `ADMIN_EMAIL`, dan `ADMIN_PASSWORD` dengan nilai unik dan aman. Jangan gunakan kredensial contoh untuk lingkungan bersama atau produksi, dan jangan commit file `server/.env`.
 
-Kemudian jalankan frontend dan backend:
+Jalankan frontend dan backend bersama-sama:
 
 ```bash
 npm run dev
@@ -47,45 +76,43 @@ npm run dev
 - Frontend: <http://localhost:5173>
 - API: <http://localhost:3001>
 
-Server membuat akun admin pertama secara otomatis dari `ADMIN_EMAIL` dan `ADMIN_PASSWORD` ketika belum ada akun admin.
+Akun admin pertama dibuat otomatis dari `ADMIN_EMAIL` dan `ADMIN_PASSWORD` ketika belum ada akun admin.
 
-## Perintah yang tersedia
+## Perintah
 
 | Perintah | Keterangan |
 | --- | --- |
 | `npm run setup` | Memasang dependensi frontend dan backend. |
-| `npm run dev` | Menjalankan Vite dan server Express dalam mode pengembangan. |
-| `npm run dev:client` | Menjalankan frontend saja; endpoint API tetap memerlukan backend. |
+| `npm run dev` | Menjalankan Vite dan Express untuk pengembangan. |
+| `npm run dev:client` | Menjalankan frontend saja; API tetap memerlukan backend. |
 | `npm run build` | Memeriksa TypeScript, membangun frontend, dan melakukan prerender. |
 | `npm run typecheck` | Memeriksa tipe TypeScript. |
 | `npm run test` | Menjalankan pengujian frontend dengan Vitest. |
-| `npm --prefix server run dev` | Menjalankan backend saja. |
+| `npm --prefix server run dev` | Menjalankan backend saja dalam mode watch. |
 | `npm --prefix server start` | Menjalankan backend tanpa mode watch. |
 
 ## Struktur proyek
 
 ```text
-src/                 Aplikasi frontend React dan TypeScript
-  components/        Komponen antarmuka dan bagian halaman
-  data/              Data dan konten statis
-  lib/               Klien API, autentikasi, dan utilitas
-  pages/             Halaman publik, autentikasi, dan dashboard
-server/              API Express dan database SQLite
-public/              Aset statis yang disajikan frontend
-scripts/             Skrip build dan prerender
-docs/                Dokumentasi teknis dan panduan proyek
+src/
+  components/    Komponen antarmuka dan bagian halaman
+  data/          Data dan konten statis
+  lib/           Klien API, autentikasi, dan utilitas
+  pages/         Halaman publik, autentikasi, dan dashboard
+server/          API Express dan database SQLite
+public/          Aset statis
+scripts/         Skrip build dan prerender
+docs/            Dokumentasi teknis, mockup, dan tangkapan layar
 ```
 
-## Konfigurasi email
-
-Email verifikasi dan reset kata sandi bersifat opsional. Konfigurasikan variabel `SMTP_*` di `server/.env` untuk mengirim email. Tanpa SMTP, tautan terkait ditampilkan di log server dalam mode pengembangan.
-
-## Dokumentasi
+## Dokumentasi tambahan
 
 - [Dokumentasi API](docs/api.md)
 - [Dokumentasi database](docs/database.md)
 - [Peran dan akses akun](docs/peran-akun.md)
 - [Peta tampilan](docs/peta-tampilan.md)
+
+Email verifikasi dan reset kata sandi bersifat opsional. Konfigurasikan variabel `SMTP_*` di `server/.env` untuk mengirim email. Tanpa SMTP, tautan terkait ditampilkan di log server dalam mode pengembangan.
 
 ## Lisensi
 

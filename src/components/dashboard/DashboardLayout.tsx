@@ -28,7 +28,9 @@ const warnaIkonPeran: Record<Role, string> = {
 // Menu administrasi per jabatan: Ketua Umum ringkas; arsip, notulensi, dan proker masuk job desk Sekretaris Umum;
 // Folder dokumentasi untuk Ketua Bidang dan Wakil Sekretaris Bidang (akun bidang tanpa jabatan atau wakil_kabid).
 // Hak akses menu per job desk (matrix pengurus): jabatan Ketua Umum hanya melihat, sisanya per bidang atau jabatan.
-function bangunGrupPengurus(jabatan: string | undefined, kode: string): MenuGroup[] {
+function bangunGrupPengurus(jabatanAkun: string | undefined, kode: string): MenuGroup[] {
+  // Jabatan kepala_bidang (data lama dari pendaftaran) disamakan dengan akun bidang tanpa jabatan.
+  const jabatan = jabatanAkun === 'kepala_bidang' ? undefined : jabatanAkun
   const punyaBidang = Boolean(kode)
   const ketum = jabatan === 'ketum'
   const bendum = jabatan === 'bendahara'

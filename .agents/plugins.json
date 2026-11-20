@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "path": "~/.gemini/config/plugins/science"
+    }
+  ],
+  "inherits": [],
+  "exclude": [],
+  "include_only": []
+}

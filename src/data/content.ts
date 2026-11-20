@@ -69,9 +69,11 @@ export const navLinks: MenuNode[] = [
   },
   {
     label: 'Pemilihan',
-    href: '/pemilihan',
     anak: [
-      { label: 'Tahapan', href: '/pemilihan/tahapan' },
+      { label: 'Informasi', href: '/pemilihan/informasi' },
+      { label: 'Timeline', href: '/pemilihan/timeline' },
+      { label: 'Persyaratan', href: '/pemilihan/persyaratan' },
+      { label: 'Voting online', href: '/pemilihan/voting-online' },
       { label: 'Hasil', href: '/pemilihan/hasil' },
     ],
   },

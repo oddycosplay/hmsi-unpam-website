@@ -23,7 +23,11 @@ import {
   PartnershipJadiMitraPage,
   PartnershipMitraPage,
   PemilihanHasilPage,
-  PemilihanTahapanPage,
+  PemilihanInformasiPage,
+  PemilihanPersyaratanPage,
+  PemilihanTahapanRedirect,
+  PemilihanTimelinePage,
+  PemilihanVotingPage,
   ProfilAdArtPage,
   ProfilFilosofiLogoPage,
   ProfilSejarahPage,
@@ -112,7 +116,11 @@ export default function App() {
         <Route path="profil/struktur" element={<ProfilStrukturPage />} />
         <Route path="profil/struktur/:periode" element={<StrukturPeriodePage />} />
         <Route path="pemilihan" element={<PemilihanPage />} />
-        <Route path="pemilihan/tahapan" element={<PemilihanTahapanPage />} />
+        <Route path="pemilihan/tahapan" element={<PemilihanTahapanRedirect />} />
+        <Route path="pemilihan/informasi" element={<PemilihanInformasiPage />} />
+        <Route path="pemilihan/timeline" element={<PemilihanTimelinePage />} />
+        <Route path="pemilihan/persyaratan" element={<PemilihanPersyaratanPage />} />
+        <Route path="pemilihan/voting-online" element={<PemilihanVotingPage />} />
         <Route path="pemilihan/hasil" element={<PemilihanHasilPage />} />
         <Route path="kewirausahaan" element={<KewirausahaanPage />} />
         <Route path="kewirausahaan/katalog" element={<KewirausahaanKatalogPage />} />

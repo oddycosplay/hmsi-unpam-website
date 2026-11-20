@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { Breadcrumb } from '../components/PageBanner'
 import Election from '../components/sections/Election'
+import SyaratCalonKetum from '../components/sections/SyaratCalonKetum'
+import { HasilPemilihanPublik, InformasiPemilihanPanel, VotingOnlinePanel } from '../components/sections/PemilihanPublik'
 import { Entrepreneurship, Partnership } from '../components/sections/Business'
 import {
   ALUMNI_INFO, DPKP_INFO, FORUM_RAPAT, IDENTITAS_ORGANISASI, KELEMBAGAAN, KEANGGOTAAN, KEPENGURUSAN, KEWAJIBAN_ANGGOTA,
@@ -476,21 +478,53 @@ export function FilosofiLogoDetailPage() {
 
 const PEMILIHAN = { label: 'Pemilihan', href: '/pemilihan' }
 
-export function PemilihanTahapanPage() {
+// Rute lama /pemilihan/tahapan dialihkan ke timeline.
+export function PemilihanTahapanRedirect() {
+  return <Navigate to="/pemilihan/timeline" replace />
+}
+
+export function PemilihanInformasiPage() {
+  return (
+    <Kerangka induk={PEMILIHAN} crumb="Informasi" judul="Informasi pemilihan">
+      <InformasiPemilihanPanel />
+    </Kerangka>
+  )
+}
+
+export function PemilihanTimelinePage() {
   return (
     <>
       <div className={jejak}>
-        <Breadcrumb crumb="Tahapan" />
+        <Breadcrumb crumb="Timeline" />
       </div>
-      <Election />
+      <Election sertakanSyarat={false} />
     </>
+  )
+}
+
+export function PemilihanPersyaratanPage() {
+  return (
+    <>
+      <div className={jejak}>
+        <Breadcrumb crumb="Persyaratan" />
+      </div>
+      <SyaratCalonKetum />
+    </>
+  )
+}
+
+export function PemilihanVotingPage() {
+  return (
+    <Kerangka induk={PEMILIHAN} crumb="Voting online" judul="Voting online">
+      <VotingOnlinePanel />
+    </Kerangka>
   )
 }
 
 export function PemilihanHasilPage() {
   return (
     <Kerangka induk={PEMILIHAN} crumb="Hasil" judul="Hasil pemilihan">
-      <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">Hasil pemilihan belum diumumkan.</p>
+      <HasilPemilihanPublik />
     </Kerangka>
   )
 }

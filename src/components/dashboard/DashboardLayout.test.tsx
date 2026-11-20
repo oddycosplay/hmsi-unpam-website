@@ -99,6 +99,13 @@ describe('DashboardLayout menu per jabatan', () => {
     expect(screen.getByRole('link', { name: 'Folder dokumentasi' })).toBeInTheDocument()
   })
 
+  it('treats the kepala_bidang jabatan like a kepala bidang without jabatan', () => {
+    authMock.user = pengurus({ jabatan: 'kepala_bidang', bidang: 'MB' })
+    renderLayout()
+    expect(screen.getByRole('link', { name: 'Folder dokumentasi' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Pemeriksaan proposal' })).not.toBeInTheDocument()
+  })
+
   it('shows the folder dokumentasi menu for a wakil sekretaris bidang', () => {
     authMock.user = pengurus({ jabatan: 'wakil_kabid', bidang: 'PA' })
     renderLayout()

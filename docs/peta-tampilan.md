@@ -64,10 +64,13 @@ Catatan: artboard yang baru dibuat memakai placeholder [..] untuk teks dan gamba
 | Rute | Komponen sumber | Artboard (file) | Status |
 | :--- | :--- | :--- | :--- |
 | `/dashboard` (admin) | `pages/dashboard/Admin.tsx` | `DashboardAdmin-uizf.dc.html` | sinkron |
-| `/dashboard/admin/anggota` | `pages/dashboard/DaftarAnggota.tsx` | `DaftarAnggota.dc.html` | sinkron (dashboard) |
+| `/dashboard/admin/anggota` | `pages/dashboard/DaftarAnggota.tsx` | `DaftarAnggota.dc.html` | artboard dibuat 2026-11-20, belum ada di canvas (publish terblokir izin baca) |
 | `/dashboard/admin/peran` | `pages/dashboard/PeranAkun.tsx` | PeranAkun.dc.html | sinkron (baru dibuat, dashboard) |
-| `/dashboard/admin/log` | `pages/dashboard/LogLogin.tsx` | `LogLogin.dc.html` | sinkron (dashboard) |
-| `/dashboard/anggota/publikasi` | `pages/dashboard/AnggotaPublikasi.tsx` | `AnggotaPublikasi.dc.html` | sinkron (dashboard) |
+| `/dashboard/admin/log` | `pages/dashboard/LogLogin.tsx` | `LogLogin.dc.html` | artboard dibuat 2026-11-20, belum ada di canvas (publish terblokir izin baca) |
+| `/dashboard/anggota/publikasi` | `pages/dashboard/AnggotaPublikasi.tsx` | `AnggotaPublikasi.dc.html` | artboard dibuat 2026-11-20, belum ada di canvas (publish terblokir izin baca) |
+| `/dashboard/admin/data` | `pages/dashboard/DataAdmin.tsx` | `DataAdmin.dc.html` | artboard dibuat 2026-11-20, belum ada di canvas (publish terblokir izin baca) |
+| `/dashboard/admin/faq` | `pages/dashboard/KelolaFaq.tsx` | `KelolaFaq.dc.html` | artboard dibuat 2026-11-20, belum ada di canvas (publish terblokir izin baca) |
+| `/dashboard/pengurus/todo` | `pages/dashboard/TodoBidangPage.tsx`, `components/dashboard/TodoBidang.tsx` | `TodoBidang.dc.html` | artboard dibuat 2026-11-20, belum ada di canvas (publish terblokir izin baca) |
 | `/dashboard` (pengurus) | `pages/dashboard/Proposals.tsx` (Pengurus) + `components/dashboard/DashboardKetum.tsx` (khusus jabatan ketum) | `DashboardPengurus-ve4g.dc.html` | perlu update (ringkasan Ketua Umum sudah diedit di salinan lokal, belum dipublish ke canvas karena izin publish) |
 | `/dashboard` (pembina) | `pages/dashboard/Proposals.tsx` (Pembina) | `DashboardPembina-0ig8.dc.html` | sinkron |
 | `/dashboard` (kaprodi) | `pages/dashboard/Proposals.tsx` (Kaprodi) | `DashboardKaprodi-z0g1.dc.html` | sinkron |
@@ -77,7 +80,7 @@ Catatan: artboard yang baru dibuat memakai placeholder [..] untuk teks dan gamba
 | `/dashboard/laporan` | `pages/dashboard/LaporanBerkala.tsx` | Laporan.dc.html | sinkron (baru dibuat, dashboard) |
 | `/dashboard/notulensi` | `pages/dashboard/Notulensi.tsx` | Notulensi.dc.html | sinkron (baru dibuat, dashboard) |
 | `/dashboard/rencana-proker` | `components/dashboard/RencanaProker.tsx` | RencanaProker.dc.html | sinkron (baru dibuat, dashboard) |
-| `/dashboard/kalender-proker` | `pages/dashboard/KalenderProker.tsx` | `KalenderProker.dc.html` | sinkron (dashboard) |
+| `/dashboard/kalender-proker` | `pages/dashboard/KalenderProker.tsx` | `KalenderProker.dc.html` | artboard dibuat 2026-11-20, belum ada di canvas (publish terblokir izin baca) |
 | `/dashboard/kendala` | `pages/dashboard/LaporanKendala.tsx` | Kendala.dc.html | sinkron (dibuat 2026-11-16) |
 | `/dashboard/arsip-dokumen` | `pages/dashboard/ArsipDokumen.tsx` | ArsipDokumen.dc.html | sinkron (baru dibuat, menggantikan artboard sebagian) |
 | `/dashboard/arsip-berita-acara` | `pages/dashboard/ArsipBeritaAcara.tsx` | ArsipBeritaAcara.dc.html | sinkron (baru dibuat, menggantikan artboard sebagian) |
@@ -96,7 +99,7 @@ Catatan: artboard yang baru dibuat memakai placeholder [..] untuk teks dan gamba
 | `pengurus/usaha` | `pages/dashboard/KelolaUsaha.tsx` | `KbKwhProduk.dc.html` | sinkron |
 | `pengurus/galeri` | `pages/dashboard/KelolaGaleri.tsx` | KelolaGaleri.dc.html | sinkron (baru dibuat, dashboard) |
 | `pengurus/aspirasi` | `pages/dashboard/KelolaAspirasi.tsx` | KelolaAspirasi.dc.html | sinkron (baru dibuat, dashboard) |
-| `pengurus/pesan-kontak` | `pages/dashboard/KelolaPesanKontak.tsx` | `KelolaPesanKontak.dc.html` | sinkron (dashboard) |
+| `pengurus/pesan-kontak` | `pages/dashboard/KelolaPesanKontak.tsx` | `KelolaPesanKontak.dc.html` | artboard dibuat 2026-11-20, belum ada di canvas (publish terblokir izin baca) |
 | `pengurus/prestasi` | `pages/dashboard/KelolaPrestasi.tsx` | KelolaPrestasi.dc.html | sinkron (baru dibuat, dashboard) |
 | `pengurus/proker` | `pages/dashboard/KelolaProker.tsx` | `KbPAProker.dc.html`, `KbBphPantau.dc.html` | sinkron |
 | `pengurus/dana` | `pages/dashboard/KelolaDana.tsx` | KelolaDana.dc.html | sinkron (baru dibuat, dashboard) |

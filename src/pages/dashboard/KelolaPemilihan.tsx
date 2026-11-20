@@ -6,6 +6,7 @@ import { Modal, RowActions, Textarea } from '../../components/dashboard/forms'
 import { api } from '../../lib/api'
 import { faseLabel, rentang, type Tahap } from '../../lib/pemilihan'
 import { useApi } from '../../lib/useApi'
+import { HasilCard, KetumCard } from './KelolaHasilPemilihan'
 
 function TahapForm({ item, onClose, onSaved }: { item: Tahap | null; onClose: () => void; onSaved: () => void }) {
   const { t } = useBahasa()
@@ -115,6 +116,10 @@ export default function KelolaPemilihan() {
           ))
         )}
       </Card>
+      <div className="mt-8 flex flex-col gap-6">
+        <KetumCard />
+        <HasilCard />
+      </div>
       {form && (
         <TahapForm
           item={form.item}

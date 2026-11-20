@@ -259,6 +259,33 @@ create table if not exists tahapan_pemilihan (
 );
 `)
 
+// Ketua Umum yang sedang menjabat (satu baris, id 'saat-ini'); ditampilkan saat pendaftaran dibuka.
+db.exec(`
+create table if not exists ketum_pemilihan (
+  id text primary key,
+  nama text not null default '',
+  periode text not null default '',
+  foto text not null default '',
+  visi text not null default '',
+  misi text not null default '',
+  updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+`)
+
+// Perolehan suara per calon Ketua Umum: suara online dan offline.
+db.exec(`
+create table if not exists hasil_calon_pemilihan (
+  id text primary key,
+  nama text not null,
+  suara_online integer,
+  suara_offline integer,
+  terpilih integer not null default 0,
+  urutan integer not null default 100,
+  status text not null default 'draf' check (status in ('draf','terbit')),
+  updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+`)
+
 // Galeri, BILAS, Open Recruitment, dan Prestasi.
 db.exec(`
 create table if not exists album (

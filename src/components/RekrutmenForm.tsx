@@ -154,7 +154,7 @@ export function CekStatus() {
     setBusy(false)
     if (!r.ok) return setError(r.data.error ?? 'Gagal mengirim revisi berkas.')
     setRevMsg('Berkas revisi berhasil dikirim dan kembali menunggu pemeriksaan PAO.')
-    if (hasil) setHasil({ ...hasil, statusBerkas: 'menunggu', label: 'Berkas revisi terkirim — menunggu pemeriksaan ulang' })
+    if (hasil) setHasil({ ...hasil, statusBerkas: 'menunggu', label: 'Berkas revisi terkirim, menunggu pemeriksaan ulang' })
   }
 
   const warna = hasil?.hasil === 'diterima' ? 'bg-[#e8f6ee]' : hasil?.hasil === 'belum_diterima' ? 'bg-[#fdf0f1]' : 'bg-[#e8eefb]'

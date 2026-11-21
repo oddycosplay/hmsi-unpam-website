@@ -61,7 +61,7 @@ function DetailAgenda({ a, bisaDaftar, onClose, onPortal }: { a: Agenda; bisaDaf
   const kat = kategoriDari(a.jenis)
   return (
     <Modal title={pilih(a.nama, a.namaEn)} onClose={onClose}>
-      <Link to={`/agenda/${a.id}`} className="mb-4 inline-flex min-h-11 items-center font-bold text-brand-blue">{t("Buka halaman lengkap →")}</Link>
+      <Link to={`/agenda/${a.id}`} className="mb-4 inline-flex min-h-11 items-center font-bold text-brand-blue">{t("Buka halaman lengkap")}</Link>
       {a.posterUrl && <img src={a.posterUrl} alt={`Poster ${pilih(a.nama, a.namaEn)}`} className="max-h-[60vh] w-full rounded-xl bg-subtle object-contain" />}
       <div className="flex flex-col gap-2 text-sm">
         <span className="text-xs font-bold tracking-wider text-brand-blue">

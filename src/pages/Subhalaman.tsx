@@ -141,7 +141,7 @@ export function ProfilSejarahPage() {
         <h2 className="mb-3 text-lg font-bold">Kisah HMSI</h2>
         {loading ? <p className="text-fg-muted">Memuat...</p> : <Teks isi={data?.sejarah?.trim() ? data.sejarah : SEJARAH_HMSI} kosong={SEJARAH_HMSI} />}
       </div>
-      <Link to="/profil/ad-art" className="inline-flex min-h-11 w-fit items-center font-bold text-brand-blue">Baca dasar organisasi (AD/ART) →</Link>
+      <Link to="/profil/ad-art" className="inline-flex min-h-11 w-fit items-center font-bold text-brand-blue">Baca dasar organisasi (AD/ART)</Link>
     </Kerangka>
   )
 }
@@ -415,7 +415,7 @@ export function StrukturPeriodePage() {
       {periode === '2026-2027' ? (
         <div className="rounded-2xl bg-subtle p-8 text-center">
           <p className="font-display text-2xl font-extrabold">Segera hadir</p>
-          <p className="mt-2 text-[15px] text-[#4A5160]">Struktur pengurus periode 2026-2027 sedang disiapkan. Situs web HMSI masih dalam tahap pengembangan.</p>
+          <p className="mt-2 text-[15px] text-fg-muted">Struktur pengurus periode 2026-2027 sedang disiapkan. Situs web HMSI masih dalam tahap pengembangan.</p>
         </div>
       ) : null}
       {periode === '2025-2026' && (

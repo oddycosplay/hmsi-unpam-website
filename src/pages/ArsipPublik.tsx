@@ -51,10 +51,7 @@ export default function ArsipPublik() {
   return (
     <section className="mx-auto max-w-295 px-6 py-14">
         <div className="max-w-2xl">
-          <span className="inline-block rounded-full bg-[#e8eefb] px-3.5 py-1 text-xs font-extrabold tracking-widest text-brand-blue uppercase">
-            REKAM JEJAK KEGIATAN
-          </span>
-          <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight">Arsip Kegiatan HMSI</h1>
+          <h1 className="font-display text-4xl font-extrabold tracking-tight">Arsip Kegiatan HMSI</h1>
           <p className="mt-2 text-fg-muted">
             Dokumentasi ringkasan kegiatan HMSI yang telah terlaksana beserta capaian peserta dan luarannya, terbuka untuk mahasiswa dan publik.
           </p>

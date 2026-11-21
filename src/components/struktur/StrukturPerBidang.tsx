@@ -66,6 +66,7 @@ export function StrukturPerBidang({ periode, daftar }: { periode: string; daftar
             )}
             <span className="font-bold leading-snug">{p.nama}</span>
             <span className="text-[13px] font-semibold text-brand-blue">{p.jabatan}</span>
+            {p.departemen && <span className="text-xs text-fg-muted">{p.departemen}</span>}
           </li>
         ))}
       </ul>

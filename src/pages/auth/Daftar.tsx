@@ -84,9 +84,9 @@ export default function Daftar() {
             Email sudah diverifikasi lewat Google. Lengkapi data di bawah ini untuk mengirim pendaftaran.
           </div>
         )}
-        <Field id="nama" label="Nama lengkap" placeholder="[Nama lengkap]" value={form.nama} onChange={set('nama')} required />
+        <Field id="nama" label="Nama lengkap" placeholder="Masukkan nama lengkap" value={form.nama} onChange={set('nama')} required />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field id="nim" label="NIM" placeholder="[NIM]" value={form.nim} onChange={set('nim')} required />
+          <Field id="nim" label="NIM" placeholder="Masukkan NIM" value={form.nim} onChange={set('nim')} required />
           <div className="flex flex-col gap-1.5">
             <label htmlFor="bidang" className="text-[13px] font-bold">
               Bidang
@@ -117,7 +117,7 @@ export default function Daftar() {
               onChange={set('departemen')}
               className="h-12 w-full rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
             >
-              <option value="">— Tanpa departemen khusus / Tingkat bidang —</option>
+              <option value="">Tanpa departemen khusus / Tingkat bidang</option>
               {daftarDepartemen.map((d) => (
                 <option key={d} value={d}>
                   {d}

@@ -36,7 +36,7 @@ export default function Masuk() {
         {verified === '1' && <div role="status" className="rounded-xl bg-[#e4f4ea] px-4 py-3 text-sm font-semibold text-[#14532d]">Email terverifikasi. Akunmu menunggu persetujuan admin.</div>}
         {verified === '0' && <ErrorBox>Tautan verifikasi tidak valid atau kedaluwarsa.</ErrorBox>}
         {error && <ErrorBox>{error}</ErrorBox>}
-        <Field id="email" label="Email kampus" type="email" autoComplete="username" placeholder="[nama]@student.unpam.ac.id" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <Field id="email" label="Email kampus" type="email" autoComplete="username" placeholder="nama@student.unpam.ac.id" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <div className="flex flex-col gap-1.5">
           <Field id="password" label="Kata sandi" type={show ? 'text' : 'password'} autoComplete="current-password" placeholder="Masukkan kata sandi" value={password} onChange={(e) => setPassword(e.target.value)} required />
           <div className="flex items-center justify-between text-[13px]">

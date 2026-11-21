@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
-import { Breadcrumb } from '../components/PageBanner'
+import PageBanner, { Breadcrumb } from '../components/PageBanner'
 import Election from '../components/sections/Election'
 import SyaratCalonKetum from '../components/sections/SyaratCalonKetum'
 import { HasilPemilihanPublik, InformasiPemilihanPanel, VotingOnlinePanel } from '../components/sections/PemilihanPublik'
@@ -505,19 +505,30 @@ export function PemilihanTimelinePage() {
 export function PemilihanPersyaratanPage() {
   return (
     <>
-      <div className={jejak}>
-        <Breadcrumb crumb="Persyaratan" />
+      <PageBanner
+        gelap
+        crumb="Pemilihan / Persyaratan"
+        eyebrow="PEMILIHAN"
+        title="Persyaratan calon Ketua Umum"
+        description="Syarat utama, tahapan pendaftaran, dan catatan penting bagi calon Ketua Umum HMSI."
+      />
+      <div className="mx-auto max-w-[1280px] px-5 py-16 md:px-10">
+        <SyaratCalonKetum terang />
       </div>
-      <SyaratCalonKetum />
     </>
   )
 }
 
 export function PemilihanVotingPage() {
   return (
-    <Kerangka induk={PEMILIHAN} crumb="Voting online" judul="Voting online">
-      <VotingOnlinePanel />
-    </Kerangka>
+    <>
+      <PageBanner gelap crumb="Pemilihan / Voting online" eyebrow="PEMILIHAN" title="Voting online" description="Jadwal dan tata cara voting online calon Ketua Umum." />
+      <div className="mx-auto max-w-[1280px] px-5 py-16 md:px-10">
+        <div className="max-w-[760px]">
+          <VotingOnlinePanel />
+        </div>
+      </div>
+    </>
   )
 }
 

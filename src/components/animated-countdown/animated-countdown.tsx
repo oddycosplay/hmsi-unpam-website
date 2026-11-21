@@ -53,11 +53,11 @@ const UNIT_LABELS: Record<CountdownUnitKey, string> = {
 
 const variantClasses: Record<CountdownVariant, string> = {
   modern:
-    "border-border/70 bg-background/75 shadow-2xl shadow-primary/5 backdrop-blur-xl dark:bg-surface/[0.035]",
+    "border-edge bg-surface shadow-sm",
   digital:
-    "border-cyan-400/20 bg-zinc-950 text-white shadow-2xl shadow-cyan-500/10",
+    "border-slate-700 bg-ink text-white",
   minimal: "border-transparent bg-transparent shadow-none",
-  classic: "border-border bg-card shadow-sm dark:bg-zinc-900/80",
+  classic: "border-edge bg-surface shadow-sm",
 };
 
 const unitVariantClasses: Record<CountdownVariant, string> = {

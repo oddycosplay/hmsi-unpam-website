@@ -169,11 +169,11 @@ export function InformasiPemilihanPanel() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Link to="/pemilihan/persyaratan" className="flex flex-col gap-1 rounded-2xl border border-edge bg-surface p-5 text-fg no-underline hover:border-brand-blue">
-              <span className="font-bold text-brand-blue">{t('Persyaratan calon Ketua Umum')} →</span>
+              <span className="font-bold text-brand-blue">{t('Persyaratan calon Ketua Umum')}</span>
               <span className="text-sm text-fg-muted">{t('Lihat daftar syarat utama dan kelengkapan berkas pendaftaran.')}</span>
             </Link>
             <Link to="/pemilihan/timeline" className="flex flex-col gap-1 rounded-2xl border border-edge bg-surface p-5 text-fg no-underline hover:border-brand-blue">
-              <span className="font-bold text-brand-blue">{t('Timeline pemilihan')} →</span>
+              <span className="font-bold text-brand-blue">{t('Timeline pemilihan')}</span>
               <span className="text-sm text-fg-muted">{t('Pantau seluruh tahapan dari pendaftaran hingga pengumuman hasil.')}</span>
             </Link>
           </div>

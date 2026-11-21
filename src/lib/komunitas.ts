@@ -24,6 +24,7 @@ export interface Album {
   namaEn?: string
   deskripsiEn?: string
   jenis: JenisAlbum
+  bidang?: string
   tanggal?: string
   deskripsi: string
   jumlah: number
@@ -36,6 +37,21 @@ export interface Foto {
   keterangan: string
 }
 export type AlbumDetail = Album & { foto: Foto[] }
+
+export interface VideoGaleri {
+  id: string
+  judul: string
+  driveUrl: string
+  driveId: string
+  embedUrl: string
+  thumbnailUrl: string
+  bidang?: string
+  jenis: JenisAlbum
+  tanggal?: string
+  deskripsi: string
+  status: StatusTerbit
+  updatedAt?: string
+}
 
 export type KategoriAspirasi = 'kegiatan' | 'akademik' | 'fasilitas' | 'lainnya'
 export type StatusAspirasi = 'baru' | 'diteruskan' | 'ditanggapi' | 'ditolak'

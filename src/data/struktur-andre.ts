@@ -1,7 +1,7 @@
 import type { Pengurus } from '../lib/profil'
 
 // Daftar pengurus untuk bagan ketua umum ANDRE, periode 2025-2026, sesuai tabel yang dikirim pengurus.
-export const STRUKTUR_ANDRE: { bagian: string; posisi: { jabatan: string; nama: string }[] }[] = [
+export const STRUKTUR_ANDRE: { bagian: string; posisi: { jabatan: string; nama: string; departemen?: string }[] }[] = [
   {
     bagian: 'Pimpinan Inti (BPH)',
     posisi: [
@@ -14,7 +14,14 @@ export const STRUKTUR_ANDRE: { bagian: string; posisi: { jabatan: string; nama: 
     bagian: 'Bidang PAO',
     posisi: [
       { jabatan: 'Kabid PAO', nama: 'Hanif Syuhada' },
-      { jabatan: 'Wasekbid PAO', nama: 'Rini Amelia' },
+      { jabatan: 'Wasekbid PAO', nama: 'Siti Amidah' },
+      { jabatan: 'Kepala Departemen', nama: 'Alfasahdan Redho Fahlevi', departemen: 'Departemen Kaderisasi' },
+      { jabatan: 'Anggota', nama: 'Abdul Khamid', departemen: 'Departemen Kaderisasi' },
+      { jabatan: 'Kepala Departemen', nama: 'Arini Rizka Siregar', departemen: 'Departemen Aparatur' },
+      { jabatan: 'Anggota', nama: 'Putri Malika', departemen: 'Departemen Aparatur' },
+      { jabatan: 'Kepala Departemen', nama: 'Indra Maulana Putra', departemen: 'Departemen SDM (Sumber Daya Manusia)' },
+      { jabatan: 'Anggota', nama: 'Sri Ayu Ningsih', departemen: 'Departemen SDM (Sumber Daya Manusia)' },
+      { jabatan: 'Anggota', nama: 'Andana Aulia Putri', departemen: 'Departemen SDM (Sumber Daya Manusia)' },
     ],
   },
   {
@@ -57,7 +64,17 @@ export function strukturAndreSebagaiPengurus(): Pengurus[] {
       urutan += 1
       const bidang = KODE_BIDANG[g.bagian] ?? 'BPH'
       const jabatan = p.jabatan.replace(/^Kabid /, 'Kepala Bidang ').replace(/^Wasekbid /, 'Wakil Sekretaris Bidang ')
-      return { id: `andre-${urutan}`, nama: p.nama, jabatan, bidang, periode: '2025-2026', urutan, status: 'terbit' as const, updatedAt: '' }
+      return {
+        id: `andre-${urutan}`,
+        nama: p.nama,
+        jabatan,
+        bidang,
+        departemen: p.departemen,
+        periode: '2025-2026',
+        urutan,
+        status: 'terbit' as const,
+        updatedAt: '',
+      }
     }),
   )
 }

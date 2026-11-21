@@ -37,7 +37,7 @@ export default function VideoHmsi({ cari = '' }: { cari?: string }) {
         ))}
       </div>
       <a href={CHANNEL_YOUTUBE} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 w-fit items-center font-bold text-brand-blue">
-        Lihat semua video di YouTube HMSI UNPAM →
+        Lihat semua video di YouTube HMSI UNPAM
       </a>
     </div>
   )

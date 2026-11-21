@@ -179,7 +179,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-edge bg-surface">
-      <div className="mx-auto flex max-w-[1280px] items-center gap-6 px-5 py-3 md:px-10">
+      <div className="mx-auto flex max-w-[1280px] flex-wrap 2xl:flex-nowrap items-center gap-x-6 gap-y-3 px-5 py-3 md:px-10">
         <Link to="/" className="flex items-center gap-3 text-fg no-underline">
           <img src="/hmsi-logo.png" alt="Logo HMSI" width="44" height="44" className="h-11 w-11 flex-none object-contain" />
           <span className="flex flex-col leading-tight">
@@ -188,13 +188,13 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden flex-1 items-center justify-center gap-5 xl:flex 2xl:gap-7" aria-label="Navigasi utama">
+        <nav className="hidden flex-1 items-center justify-center gap-5 2xl:flex 2xl:gap-7" aria-label="Navigasi utama">
           {menu.map((n) => (
             <MenuDesktop key={n.label} node={n} level={0} />
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-3 xl:ml-0">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3 2xl:ml-0">
           <TombolBahasa />
           <TombolTema />
           <Link to="/cari" aria-label="Cari berita dan kegiatan" className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-edge bg-surface text-fg">
@@ -214,7 +214,7 @@ export default function Navbar() {
             aria-label={open ? 'Tutup menu' : 'Buka menu'}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-edge bg-surface xl:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-edge bg-surface 2xl:hidden"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -224,7 +224,7 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <nav className="max-h-[70vh] overflow-y-auto border-t border-edge bg-surface px-5 pb-4 xl:hidden" aria-label="Navigasi seluler">
+        <nav className="max-h-[70vh] overflow-y-auto border-t border-edge bg-surface px-5 pb-4 2xl:hidden" aria-label="Navigasi seluler">
           <MenuMobil nodes={menu} level={0} onPilih={() => setOpen(false)} />
           <Link
             to="/masuk"

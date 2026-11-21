@@ -38,7 +38,7 @@ export function ProfilPage() {
               Sejarah HMSI
             </h2>
             {SEJARAH_HMSI.split(String.fromCharCode(10, 10)).slice(0, 2).map((p) => (
-              <p key={p.slice(0, 24)} className="text-[15px] leading-relaxed text-[#4A5160]">{p}</p>
+              <p key={p.slice(0, 24)} className="text-[15px] leading-relaxed text-fg-muted">{p}</p>
             ))}
           </article>
           <article className="flex flex-col gap-4 rounded-2xl border border-edge bg-surface p-7">
@@ -47,7 +47,7 @@ export function ProfilPage() {
               Tentang HMSI
             </h2>
             {TENTANG_KAMI.map((p) => (
-              <p key={p.slice(0, 24)} className="text-[15px] leading-relaxed text-[#4A5160]">{p}</p>
+              <p key={p.slice(0, 24)} className="text-[15px] leading-relaxed text-fg-muted">{p}</p>
             ))}
           </article>
         </div>

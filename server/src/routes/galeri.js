@@ -11,6 +11,66 @@ const now = () => new Date().toISOString()
 const firstIssue = (parsed) => parsed.error.issues[0]?.message ?? 'Data tidak valid.'
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k)
 
+// Pastikan kolom bidang tersedia pada tabel album untuk filter galeri per bidang.
+try {
+  const cols = db.prepare('pragma table_info(album)').all().map((c) => c.name)
+  if (!cols.includes('bidang')) {
+    db.exec("alter table album add column bidang text not null default ''")
+  }
+} catch {
+  /* tabel belum siap */
+}
+
+// Tabel video kegiatan bersumber dari link Google Drive (ringan untuk web, tanpa simpan file video di server).
+try {
+  db.exec(`create table if not exists video_galeri (
+    id text primary key,
+    judul text not null,
+    drive_url text not null,
+    drive_id text not null,
+    bidang text not null default '',
+    jenis text not null default 'lainnya',
+    tanggal text,
+    deskripsi text not null default '',
+    status text not null default 'terbit' check (status in ('draf', 'terbit')),
+    penulis_id text,
+    created_at text not null,
+    updated_at text not null
+  )`)
+} catch {
+  /* tabel belum siap */
+}
+
+function ekstrakDriveId(rawUrl) {
+  const teks = String(rawUrl ?? '').trim()
+  if (!teks) return null
+  try {
+    const u = new URL(teks)
+    if (!/(^|\.)drive\.google\.com$/i.test(u.hostname)) return null
+    const dariPath = u.pathname.match(/\/file\/d\/([A-Za-z0-9_-]{10,120})/)
+    const id = dariPath?.[1] ?? u.searchParams.get('id')
+    if (!id || !/^[A-Za-z0-9_-]{10,120}$/.test(id)) return null
+    return id
+  } catch {
+    return null
+  }
+}
+
+const BIDANG_DARI_JENIS = {
+  seminar: 'PA',
+  workshop: 'PA',
+  rekrutmen: 'PAO',
+  ldko: 'PAO',
+  pkkmb: 'PAO',
+  makrab: 'PAO',
+  internal: 'PAO',
+  mubes: 'BPH',
+  minat_bakat: 'MB',
+  rakasi: 'MB',
+  hima_excursion: 'HUMINKOM',
+  eksternal: 'HUMINKOM',
+}
+
 const ALBUM = `select a.*,
   (select count(*) from foto_album f where f.album_id = a.id) as jumlah,
   (select f.file from foto_album f where f.album_id = a.id order by f.created_at, f.rowid limit 1) as sampul
@@ -21,6 +81,7 @@ const albumOut = (r) => ({
   namaEn: r.nama_en ?? '',
   deskripsiEn: r.deskripsi_en ?? '',
   jenis: r.jenis,
+  bidang: r.bidang || BIDANG_DARI_JENIS[r.jenis] || '',
   tanggal: r.tanggal ?? undefined,
   deskripsi: r.deskripsi,
   jumlah: r.jumlah,
@@ -29,6 +90,20 @@ const albumOut = (r) => ({
   updatedAt: r.updated_at,
 })
 const fotoOut = (r) => ({ id: r.id, url: imageUrl(r.file), keterangan: r.keterangan })
+const videoOut = (r) => ({
+  id: r.id,
+  judul: r.judul,
+  driveUrl: r.drive_url,
+  driveId: r.drive_id,
+  embedUrl: `https://drive.google.com/file/d/${r.drive_id}/preview`,
+  thumbnailUrl: `https://drive.google.com/thumbnail?id=${r.drive_id}&sz=w800`,
+  bidang: r.bidang || BIDANG_DARI_JENIS[r.jenis] || '',
+  jenis: r.jenis,
+  tanggal: r.tanggal ?? undefined,
+  deskripsi: r.deskripsi,
+  status: r.status,
+  updatedAt: r.updated_at,
+})
 
 export const publikGaleri = Router()
 publikGaleri.get('/galeri', (_req, res) => {
@@ -39,6 +114,14 @@ publikGaleri.get('/galeri/:id', (req, res) => {
   if (!a) return res.status(404).json({ error: 'Album tidak ditemukan.' })
   const foto = db.prepare('select * from foto_album where album_id = ? order by created_at, rowid').all(a.id).map(fotoOut)
   res.json({ ...albumOut(a), foto })
+})
+publikGaleri.get('/video-galeri', (_req, res) => {
+  res.json(
+    db
+      .prepare("select * from video_galeri where status = 'terbit' order by coalesce(tanggal, substr(created_at,1,10)) desc, created_at desc")
+      .all()
+      .map(videoOut),
+  )
 })
 
 export const kelolaGaleri = Router()
@@ -57,9 +140,12 @@ const tanggal = z
 // Kategori album. Harus sama dengan CHECK pada tabel album (db.js) dan jenisAlbumLabel di src/lib/komunitas.ts.
 const JENIS_ALBUM = ['seminar', 'workshop', 'rekrutmen', 'ldko', 'pkkmb', 'makrab', 'internal', 'mubes', 'minat_bakat', 'hima_excursion', 'rakasi', 'eksternal', 'lainnya']
 
+const BIDANG_VALID = ['', 'PA', 'PAO', 'HUMINKOM', 'KWH', 'MB', 'BPH']
+
 const fields = {
   nama: z.string().trim().min(3, 'Nama album minimal 3 huruf.').max(120),
   jenis: z.enum(JENIS_ALBUM, { error: 'Jenis kegiatan tidak valid.' }),
+  bidang: z.enum(BIDANG_VALID, { error: 'Bidang tidak valid.' }).default(''),
   tanggal,
   deskripsi: z.string().trim().max(1000, 'Deskripsi terlalu panjang (maksimal 1000 huruf).'),
   namaEn: z.string().trim().max(120).default(''),
@@ -76,11 +162,11 @@ kelolaGaleri.get('/galeri/:id', (req, res) => {
   res.json({ ...albumOut(a), foto: db.prepare('select * from foto_album where album_id = ? order by created_at, rowid').all(a.id).map(fotoOut) })
 })
 kelolaGaleri.post('/galeri', (req, res) => {
-  const parsed = z.object({ ...fields, jenis: fields.jenis.default('lainnya'), deskripsi: fields.deskripsi.default(''), status: fields.status.default('draf') }).safeParse(req.body)
+  const parsed = z.object({ ...fields, jenis: fields.jenis.default('lainnya'), bidang: fields.bidang.default(''), deskripsi: fields.deskripsi.default(''), status: fields.status.default('draf') }).safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
   const id = randomUUID()
-  db.prepare('insert into album (id, nama, jenis, tanggal, deskripsi, status, penulis_id, nama_en, deskripsi_en) values (?,?,?,?,?,?,?,?,?)').run(id, d.nama, d.jenis, d.tanggal, d.deskripsi, d.status, req.user.id, d.namaEn, d.deskripsiEn)
+  db.prepare('insert into album (id, nama, jenis, bidang, tanggal, deskripsi, status, penulis_id, nama_en, deskripsi_en) values (?,?,?,?,?,?,?,?,?,?)').run(id, d.nama, d.jenis, d.bidang, d.tanggal, d.deskripsi, d.status, req.user.id, d.namaEn, d.deskripsiEn)
   res.status(201).json(albumOut(db.prepare(`${ALBUM} where a.id = ?`).get(id)))
 })
 kelolaGaleri.patch('/galeri/:id', (req, res) => {
@@ -90,8 +176,8 @@ kelolaGaleri.patch('/galeri/:id', (req, res) => {
   const parsed = z.object(fields).partial().safeParse(body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const p = parsed.data
-  db.prepare('update album set nama=?, jenis=?, tanggal=?, deskripsi=?, status=?, updated_at=?, nama_en=?, deskripsi_en=? where id=?').run(
-    p.nama ?? cur.nama, p.jenis ?? cur.jenis, has(body, 'tanggal') ? p.tanggal : cur.tanggal, p.deskripsi ?? cur.deskripsi, p.status ?? cur.status, now(), p.namaEn ?? cur.nama_en ?? '', p.deskripsiEn ?? cur.deskripsi_en ?? '', cur.id,
+  db.prepare('update album set nama=?, jenis=?, bidang=?, tanggal=?, deskripsi=?, status=?, updated_at=?, nama_en=?, deskripsi_en=? where id=?').run(
+    p.nama ?? cur.nama, p.jenis ?? cur.jenis, p.bidang ?? cur.bidang ?? '', has(body, 'tanggal') ? p.tanggal : cur.tanggal, p.deskripsi ?? cur.deskripsi, p.status ?? cur.status, now(), p.namaEn ?? cur.nama_en ?? '', p.deskripsiEn ?? cur.deskripsi_en ?? '', cur.id,
   )
   res.json(albumOut(db.prepare(`${ALBUM} where a.id = ?`).get(cur.id)))
 })
@@ -115,7 +201,7 @@ kelolaGaleri.post('/galeri/:id/foto', (req, res, next) => {
     const buf = req.body
     if (!Buffer.isBuffer(buf) || buf.length === 0) return res.status(400).json({ error: 'Foto kosong.' })
     const type = detectImage(buf)
-    if (!type) return res.status(415).json({ error: 'Foto harus PNG, JPEG, WebP, atau SVG.' })
+    if (!type) return res.status(415).json({ error: 'Foto harus berformat JPG, JPEG, PNG, GIF, AVIF, BMP, TIFF, WebP, atau SVG.' })
     const { n } = db.prepare('select count(*) as n from foto_album where album_id = ?').get(a.id)
     if (n >= MAKS_FOTO) return res.status(409).json({ error: `Satu album maksimal ${MAKS_FOTO} foto.` })
     const ket = String(req.query.keterangan ?? '').trim().slice(0, 200)
@@ -132,5 +218,66 @@ kelolaGaleri.delete('/galeri/:id/foto/:fid', (req, res) => {
   if (!f) return res.status(404).json({ error: 'Foto tidak ditemukan.' })
   db.prepare('delete from foto_album where id = ?').run(f.id)
   removeImage(f.file)
+  res.status(204).end()
+})
+
+const videoFields = {
+  judul: z.string().trim().min(3, 'Judul video minimal 3 huruf.').max(160),
+  driveUrl: z
+    .string()
+    .trim()
+    .url('Link Google Drive tidak valid.')
+    .refine((v) => Boolean(ekstrakDriveId(v)), 'Gunakan link file Google Drive yang valid (contoh: https://drive.google.com/file/d/.../view).'),
+  bidang: z.enum(BIDANG_VALID, { error: 'Bidang tidak valid.' }).default(''),
+  jenis: z.enum(JENIS_ALBUM, { error: 'Kategori kegiatan tidak valid.' }).default('lainnya'),
+  tanggal,
+  deskripsi: z.string().trim().max(1000, 'Deskripsi terlalu panjang (maksimal 1000 huruf).').default(''),
+  status: z.enum(['draf', 'terbit'], { error: 'Status harus draf atau terbit.' }).default('terbit'),
+}
+
+kelolaGaleri.get('/video-galeri', (_req, res) => {
+  res.json(db.prepare('select * from video_galeri order by updated_at desc').all().map(videoOut))
+})
+kelolaGaleri.post('/video-galeri', (req, res) => {
+  const parsed = z.object(videoFields).safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const d = parsed.data
+  const driveId = ekstrakDriveId(d.driveUrl)
+  const id = randomUUID()
+  const ts = now()
+  db.prepare(
+    'insert into video_galeri (id, judul, drive_url, drive_id, bidang, jenis, tanggal, deskripsi, status, penulis_id, created_at, updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?)',
+  ).run(id, d.judul, d.driveUrl, driveId, d.bidang, d.jenis, d.tanggal, d.deskripsi, d.status, req.user.id, ts, ts)
+  res.status(201).json(videoOut(db.prepare('select * from video_galeri where id = ?').get(id)))
+})
+kelolaGaleri.patch('/video-galeri/:id', (req, res) => {
+  const cur = db.prepare('select * from video_galeri where id = ?').get(req.params.id)
+  if (!cur) return res.status(404).json({ error: 'Video tidak ditemukan.' })
+  const body = req.body ?? {}
+  const parsed = z.object(videoFields).partial().safeParse(body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const p = parsed.data
+  const driveUrl = p.driveUrl ?? cur.drive_url
+  const driveId = p.driveUrl ? ekstrakDriveId(p.driveUrl) : cur.drive_id
+  db.prepare(
+    'update video_galeri set judul=?, drive_url=?, drive_id=?, bidang=?, jenis=?, tanggal=?, deskripsi=?, status=?, updated_at=? where id=?',
+  ).run(
+    p.judul ?? cur.judul,
+    driveUrl,
+    driveId,
+    p.bidang ?? cur.bidang ?? '',
+    p.jenis ?? cur.jenis,
+    has(body, 'tanggal') ? p.tanggal : cur.tanggal,
+    p.deskripsi ?? cur.deskripsi,
+    p.status ?? cur.status,
+    now(),
+    cur.id,
+  )
+  res.json(videoOut(db.prepare('select * from video_galeri where id = ?').get(cur.id)))
+})
+kelolaGaleri.delete('/video-galeri/:id', (req, res) => {
+  const cur = db.prepare('select id from video_galeri where id = ?').get(req.params.id)
+  if (!cur) return res.status(404).json({ error: 'Video tidak ditemukan.' })
+  db.prepare('delete from video_galeri where id = ?').run(cur.id)
   res.status(204).end()
 })

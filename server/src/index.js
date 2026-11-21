@@ -41,7 +41,32 @@ z.config(z.locales.id())
 const app = express()
 app.disable('x-powered-by')
 app.set('trust proxy', 1)
-app.use(helmet({ contentSecurityPolicy: false }))
+const cspDirectives = {
+  defaultSrc: ["'self'"],
+  scriptSrc: ["'self'"],
+  styleSrc: ["'self'", "'unsafe-inline'"],
+  imgSrc: ["'self'", 'data:', 'blob:', 'https://i.ytimg.com', 'https://drive.google.com', 'https://lh3.googleusercontent.com'],
+  fontSrc: ["'self'", 'data:'],
+  connectSrc: ["'self'"],
+  frameSrc: ["'self'", 'https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://drive.google.com'],
+  frameAncestors: ["'none'"],
+  objectSrc: ["'none'"],
+  baseUri: ["'self'"],
+  formAction: ["'self'", 'https://accounts.google.com'],
+  upgradeInsecureRequests: config.isProd ? [] : null,
+}
+
+app.use(
+  helmet({
+    contentSecurityPolicy: { directives: cspDirectives },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    hsts: config.isProd ? { maxAge: 31536000, includeSubDomains: true } : false,
+  }),
+)
+app.use((_req, res, next) => {
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()')
+  next()
+})
 app.use(express.json({ limit: '100kb' }))
 app.use(cookieParser())
 app.use(loadUser)

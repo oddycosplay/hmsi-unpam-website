@@ -8,13 +8,27 @@ export const imageDir = join(config.uploadDir, 'gambar')
 
 // Lebar maksimum hasil. Gambar lebih lebar dikecilkan; yang lebih kecil dibiarkan.
 const LEBAR_MAKS = 1600
-const KUALITAS_WEBP = 82
+const KUALITAS_WEBP = 80
 
-// Jenis gambar dikenali dari isi berkas, bukan dari nama atau header yang dikirim pengguna.
+// Jenis gambar dikenali dari isi berkas (magic bytes), bukan dari nama atau header yang dikirim pengguna.
+// Mendukung JPG/JPEG, PNG, GIF, AVIF, BMP, TIFF, WebP, dan SVG — semuanya otomatis dikonversi ke WebP.
 export function detectImage(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 4) return null
   if (buf.length > 12 && buf[0] === 0x89 && buf.subarray(1, 4).toString('latin1') === 'PNG') return { ext: 'png', mime: 'image/png' }
-  if (buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return { ext: 'jpg', mime: 'image/jpeg' }
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return { ext: 'jpg', mime: 'image/jpeg' }
   if (buf.length > 12 && buf.subarray(0, 4).toString('latin1') === 'RIFF' && buf.subarray(8, 12).toString('latin1') === 'WEBP') return { ext: 'webp', mime: 'image/webp' }
+  if (buf.length > 6 && (buf.subarray(0, 6).toString('latin1') === 'GIF87a' || buf.subarray(0, 6).toString('latin1') === 'GIF89a')) return { ext: 'gif', mime: 'image/gif' }
+  if (buf.length > 12 && buf.subarray(4, 8).toString('latin1') === 'ftyp') {
+    const brand = buf.subarray(8, 12).toString('latin1')
+    if (brand === 'avif' || brand === 'avis') return { ext: 'avif', mime: 'image/avif' }
+  }
+  if (buf[0] === 0x42 && buf[1] === 0x4d) return { ext: 'bmp', mime: 'image/bmp' }
+  if (
+    (buf[0] === 0x49 && buf[1] === 0x49 && buf[2] === 0x2a && buf[3] === 0x00) ||
+    (buf[0] === 0x4d && buf[1] === 0x4d && buf[2] === 0x00 && buf[3] === 0x2a)
+  ) {
+    return { ext: 'tiff', mime: 'image/tiff' }
+  }
   if (esSvg(buf)) return { ext: 'svg', mime: 'image/svg+xml' }
   return null
 }

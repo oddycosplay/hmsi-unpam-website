@@ -8,7 +8,8 @@ if (isProd && (!process.env.JWT_SECRET || process.env.JWT_SECRET.startsWith('gan
 
 export const config = {
   isProd,
-  port: Number(process.env.PORT ?? 3001),
+  // API_PORT menang atas PORT: peladen dev kadang memberi PORT milik Vite, sedangkan Vite mengarahkan /api ke 3001.
+  port: Number(process.env.API_PORT ?? process.env.PORT ?? 3001),
   jwtSecret: process.env.JWT_SECRET ?? 'dev-only-secret-jangan-dipakai-di-produksi',
   appUrl: (process.env.APP_URL ?? 'http://localhost:5173').replace(/\/$/, ''),
   uploadDir: process.env.UPLOAD_DIR ?? fileURLToPath(new URL('../data/berkas', import.meta.url)),

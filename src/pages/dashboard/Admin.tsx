@@ -67,7 +67,7 @@ export default function Admin() {
 
   async function act(p: Profile, approve: boolean) {
     if (!approve && !alasan.trim()) {
-      setMsg('Tulis alasan penolakan terlebih dulu.')
+      setMsg(t('Tulis alasan penolakan terlebih dulu.'))
       return
     }
     const res = await decide(p.id, approve, role, alasan.trim(), jabatan || null, bidang.trim(), departemen.trim(), nim.trim())
@@ -93,20 +93,20 @@ export default function Admin() {
       </div>
       {msg && (
         <div role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">
-          {msg}
+          {msg && t(msg)}
         </div>
       )}
       <div className="flex flex-wrap items-start gap-6">
         <Card className="min-w-0 flex-[1.6_1_520px]">
           <div className="mb-4 flex flex-wrap gap-2">
-            {tabs.map((t) => (
+            {tabs.map((tb) => (
               <button
-                key={t.key}
+                key={tb.key}
                 type="button"
-                onClick={() => setTab(t.key)}
-                className={`cursor-pointer rounded-full border-2 px-4 py-2 text-sm font-semibold ${tab === t.key ? 'border-brand-blue bg-[#e8eefb] text-[#1e3a8a]' : 'border-edge bg-surface'}`}
+                onClick={() => setTab(tb.key)}
+                className={`cursor-pointer rounded-full border-2 px-4 py-2 text-sm font-semibold ${tab === tb.key ? 'border-brand-blue bg-[#e8eefb] text-[#1e3a8a]' : 'border-edge bg-surface'}`}
               >
-                {t.label}
+                {t(tb.label)}
               </button>
             ))}
           </div>
@@ -136,7 +136,7 @@ export default function Admin() {
                       <td className="text-fg-muted">{fmt(p.createdAt)}</td>
                       <td>
                         <Chip tone={p.status === 'approved' ? 'green' : p.status === 'rejected' ? 'red' : 'blue'}>
-                          {p.status === 'approved' ? 'Disetujui' : p.status === 'rejected' ? 'Ditolak' : 'Menunggu'}
+                          {p.status === 'approved' ? t('Disetujui') : p.status === 'rejected' ? t('Ditolak') : t('Menunggu')}
                         </Chip>
                       </td>
                     </tr>
@@ -160,18 +160,18 @@ export default function Admin() {
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Chip tone="gray">Bidang {selected.bidang || '-'}</Chip>
+                <Chip tone="gray">{t('Bidang')}{' '}{selected.bidang || '-'}</Chip>
                 {selected.departemen && <Chip tone="gray">{selected.departemen}</Chip>}
-                <Chip tone="blue">Mengajukan {roleLabel[selected.peranDiajukan]}</Chip>
-                <Chip tone="gray">Status {selected.statusAnggota ?? 'aktif'}</Chip>
-                <Chip tone="gray">Posisi {selected.posisi ?? 'Anggota'}</Chip>
+                <Chip tone="blue">{t('Mengajukan')}{' '}{t(roleLabel[selected.peranDiajukan])}</Chip>
+                <Chip tone="gray">{t('Status')}{' '}{selected.statusAnggota ?? t('aktif')}</Chip>
+                <Chip tone="gray">{t('Posisi')}{' '}{selected.posisi ?? t('Anggota')}</Chip>
               </div>
               {selected.status === 'pending' || selected.status === 'approved' ? (
                 <>
-                  {selected.status === 'approved' && <p className="text-sm text-fg-muted">Disetujui sebagai {peranTeks(selected)}.</p>}
+                  {selected.status === 'approved' && <p className="text-sm text-fg-muted">{t('Disetujui sebagai')}{' '}{peranTeks(selected)}.</p>}
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor={selected.status === 'pending' ? 'peran' : 'peran-ubah'} className="text-[13px] font-bold">
-                      Peran yang diberikan
+                      {t('Peran yang diberikan')}
                     </label>
                     <select
                       id={selected.status === 'pending' ? 'peran' : 'peran-ubah'}
@@ -188,7 +188,7 @@ export default function Admin() {
                     <>
                       <div className="flex flex-col gap-1.5">
                         <label htmlFor={selected.status === 'pending' ? 'jabatan' : 'jabatan-ubah'} className="text-[13px] font-bold">
-                          Jabatan pemeriksa proposal
+                          {t('Jabatan pemeriksa proposal')}
                         </label>
                         <select
                           id={selected.status === 'pending' ? 'jabatan' : 'jabatan-ubah'}
@@ -203,12 +203,12 @@ export default function Admin() {
                           <option value="wakil_kabid">{t("Wakil Sekretaris Bidang")}</option>
                         </select>
                         <p className="text-xs text-fg-muted">
-                          Pemegang jabatan memeriksa proposal berurutan sebelum Pembimbing & Pembina: Sekretaris Umum, Bendahara, Ketua Umum.
+                          {t('Pemegang jabatan memeriksa proposal berurutan sebelum Pembimbing & Pembina: Sekretaris Umum, Bendahara, Ketua Umum.')}
                         </p>
                       </div>
                       <div className="flex flex-col gap-1.5">
                         <label htmlFor="admin-nim" className="text-[13px] font-bold">
-                          NIM (diisi saat menyetujui)
+                          {t('NIM (diisi saat menyetujui)')}
                         </label>
                         <input
                           id="admin-nim"
@@ -220,7 +220,7 @@ export default function Admin() {
                       </div>
                       <div className="flex flex-col gap-1.5">
                         <label htmlFor="admin-bidang" className="text-[13px] font-bold">
-                          Bidang pengurus
+                          {t('Bidang pengurus')}
                         </label>
                         <input
                           id="admin-bidang"
@@ -244,7 +244,7 @@ export default function Admin() {
                       {daftarDepartemen.length > 0 && (
                         <div className="flex flex-col gap-1.5">
                           <label htmlFor="admin-departemen" className="text-[13px] font-bold">
-                            Departemen
+                            {t('Departemen')}
                           </label>
                           <select
                             id="admin-departemen"
@@ -267,7 +267,7 @@ export default function Admin() {
                     <>
                       <div className="flex flex-col gap-1.5">
                         <label htmlFor="alasan" className="text-[13px] font-bold">
-                          Alasan penolakan (bila ditolak)
+                          {t('Alasan penolakan (bila ditolak)')}
                         </label>
                         <textarea
                           id="alasan"
@@ -283,14 +283,14 @@ export default function Admin() {
                           onClick={() => act(selected, true)}
                           className="min-h-12 flex-1 cursor-pointer rounded-xl border-0 bg-[#14532d] font-bold text-white"
                         >
-                          Setujui akun
+                          {t('Setujui akun')}
                         </button>
                         <button
                           type="button"
                           onClick={() => act(selected, false)}
                           className="min-h-12 flex-1 cursor-pointer rounded-xl border-2 border-[#a3162b] bg-surface font-bold text-[#a3162b]"
                         >
-                          Tolak
+                          {t('Tolak')}
                         </button>
                       </div>
                     </>
@@ -300,12 +300,12 @@ export default function Admin() {
                       onClick={() => act(selected, true)}
                       className="min-h-12 cursor-pointer rounded-xl border-0 bg-brand-blue font-bold text-white"
                     >
-                      Simpan perubahan peran
+                      {t('Simpan perubahan peran')}
                     </button>
                   )}
                 </>
               ) : (
-                <p className="text-sm text-fg-muted">Ditolak. Alasan: {selected.alasan ?? '-'}</p>
+                <p className="text-sm text-fg-muted">{t('Ditolak. Alasan:')}{' '}{selected.alasan ?? '-'}</p>
               )}
             </>
           )}

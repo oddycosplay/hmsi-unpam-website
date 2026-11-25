@@ -18,13 +18,13 @@ export default function AjuanKerjasama() {
   async function ubah(id: string, status: StatusAjuan) {
     setErr('')
     const r = await api(`/kelola/ajuan/${id}`, { method: 'PATCH', body: { status } })
-    if (!r.ok) return setErr(r.data.error ?? 'Status gagal diubah.')
+    if (!r.ok) return setErr(r.data.error ?? t('Status gagal diubah.'))
     reload()
   }
   async function hapusAjuan(id: string) {
     const r = await api(`/kelola/ajuan/${id}`, { method: 'DELETE' })
     setHapus(null)
-    if (!r.ok) return setErr(r.data.error ?? 'Ajuan gagal dihapus.')
+    if (!r.ok) return setErr(r.data.error ?? t('Ajuan gagal dihapus.'))
     reload()
   }
 
@@ -42,9 +42,9 @@ export default function AjuanKerjasama() {
             <div key={a.id} className="flex flex-col gap-2 border-b border-[#f1f2f5] py-4 text-sm last:border-0">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="font-bold">{a.instansi}</span>
-                <Chip tone={tone[a.status]}>{ajuanLabel[a.status]}</Chip>
+                <Chip tone={tone[a.status]}>{t(ajuanLabel[a.status])}</Chip>
                 <span className="text-xs text-fg-muted">
-                  {bentukLabel[a.bentuk]} · {fmtWaktu(a.createdAt)}
+                  {t(bentukLabel[a.bentuk])} · {fmtWaktu(a.createdAt)}
                 </span>
               </div>
               <div className="text-fg-muted">
@@ -57,7 +57,7 @@ export default function AjuanKerjasama() {
               <p className="whitespace-pre-wrap">{a.pesan}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <label htmlFor={`st-${a.id}`} className="text-xs font-bold">
-                  Status
+                  {t('Status')}
                 </label>
                 <select
                   id={`st-${a.id}`}
@@ -67,22 +67,22 @@ export default function AjuanKerjasama() {
                 >
                   {(Object.keys(ajuanLabel) as StatusAjuan[]).map((k) => (
                     <option key={k} value={k}>
-                      {ajuanLabel[k]}
+                      {t(ajuanLabel[k])}
                     </option>
                   ))}
                 </select>
                 {hapus === a.id ? (
                   <>
                     <button type="button" onClick={() => hapusAjuan(a.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">
-                      Ya, hapus
+                      {t('Ya, hapus')}
                     </button>
                     <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold">
-                      Batal
+                      {t('Batal')}
                     </button>
                   </>
                 ) : (
                   <button type="button" onClick={() => setHapus(a.id)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-[#a3162b]">
-                    Hapus
+                    {t('Hapus')}
                   </button>
                 )}
               </div>

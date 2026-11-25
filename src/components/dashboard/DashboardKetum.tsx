@@ -101,7 +101,7 @@ export default function DashboardKetum() {
   const { data, loading, error } = useApi<DashboardKetumData>(`/kelola/dashboard-ketum${periodePilih ? `?periode=${encodeURIComponent(periodePilih)}` : ''}`)
 
   if (loading) return <p className="mb-6 text-fg-muted">{t("Memuat ringkasan Ketua Umum...")}</p>
-  if (error) return <p role="alert" className="mb-6 rounded-xl bg-[#fdecef] px-4 py-3 text-sm font-semibold text-[#a3162b]">{error}</p>
+  if (error) return <p role="alert" className="mb-6 rounded-xl bg-[#fdecef] px-4 py-3 text-sm font-semibold text-[#a3162b]">{error && t(error)}</p>
   if (!data) return null
 
   const bidang = data.bidang

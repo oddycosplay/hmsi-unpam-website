@@ -81,9 +81,9 @@ export default function AsetMedia() {
     e.preventDefault()
     setErr('')
     const r = await api('/kelola/aset', { method: 'POST', body: fAset })
-    if (!r.ok) return setErr(r.data.error ?? 'Gagal menambah aset media.')
+    if (!r.ok) return setErr(r.data.error ?? t('Gagal menambah aset media.'))
     setBukaTambah(false)
-    setMsg('Aset media berhasil ditambahkan ke pustaka.')
+    setMsg(t('Aset media berhasil ditambahkan ke pustaka.'))
     setFAset({ judul: '', kategori: 'template', bidang: 'HUMINKOM', tautan: '', deskripsi: '' })
     reload()
   }
@@ -92,7 +92,7 @@ export default function AsetMedia() {
     setHapusId(null)
     const r = await api(`/kelola/aset/${id}`, { method: 'DELETE' })
     if (r.ok) {
-      setMsg('Aset media dihapus.')
+      setMsg(t('Aset media dihapus.'))
       reload()
     }
   }
@@ -101,9 +101,9 @@ export default function AsetMedia() {
     e.preventDefault()
     setErr('')
     const r = await api('/kelola/aset/permintaan', { method: 'POST', body: fMinta })
-    if (!r.ok) return setErr(r.data.error ?? 'Gagal mengirim permintaan aset.')
+    if (!r.ok) return setErr(r.data.error ?? t('Gagal mengirim permintaan aset.'))
     setBukaMinta(false)
-    setMsg('Permintaan aset baru telah dikirim ke HUMINKOM.')
+    setMsg(t('Permintaan aset baru telah dikirim ke HUMINKOM.'))
     setFMinta({ judulPermintaan: '', kebutuhan: '', tenggat: '' })
     reloadPermintaan()
   }
@@ -112,9 +112,9 @@ export default function AsetMedia() {
     e.preventDefault()
     if (!prosesItem) return
     const r = await api(`/kelola/aset/permintaan/${prosesItem.id}`, { method: 'PATCH', body: fProses })
-    if (!r.ok) return setErr(r.data.error ?? 'Gagal memperbarui permintaan aset.')
+    if (!r.ok) return setErr(r.data.error ?? t('Gagal memperbarui permintaan aset.'))
     setProsesItem(null)
-    setMsg('Status permintaan aset diperbarui.')
+    setMsg(t('Status permintaan aset diperbarui.'))
     reloadPermintaan()
   }
 
@@ -131,11 +131,11 @@ export default function AsetMedia() {
             onClick={() => setBukaMinta(true)}
             className="min-h-12 cursor-pointer rounded-xl border-2 border-brand-blue bg-surface px-5 font-bold text-brand-blue"
           >
-            Ajukan permintaan aset
+            {t('Ajukan permintaan aset')}
           </button>
           {adalahHuminkom && (
             <button type="button" onClick={() => setBukaTambah(true)} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white">
-              Tambah aset baru
+              {t('Tambah aset baru')}
             </button>
           )}
         </div>
@@ -143,7 +143,7 @@ export default function AsetMedia() {
 
       {msg && (
         <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">
-          {msg}
+          {msg && t(msg)}
         </p>
       )}
       {(error || err) && (
@@ -164,7 +164,7 @@ export default function AsetMedia() {
               <div key={a.id} className="flex flex-col justify-between gap-3 rounded-xl border border-edge p-4 text-sm">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <Chip tone="blue">{kategoriLabel[a.kategori]}</Chip>
+                    <Chip tone="blue">{t(kategoriLabel[a.kategori])}</Chip>
                     <span className="text-xs text-fg-muted">{a.bidang}</span>
                   </div>
                   <h3 className="mt-2 font-bold">{a.judul}</h3>
@@ -172,21 +172,21 @@ export default function AsetMedia() {
                 </div>
                 <div className="flex items-center justify-between border-t border-edge pt-3">
                   <a href={a.tautan} target="_blank" rel="noopener noreferrer" className="font-bold text-brand-blue">
-                    Unduh / Buka Aset ↗
+                    {t('Unduh / Buka Aset ↗')}
                   </a>
                   {adalahHuminkom &&
                     (hapusId === a.id ? (
                       <div className="flex items-center gap-2">
                         <button type="button" onClick={() => void hapusAset(a.id)} className="cursor-pointer rounded-lg bg-[#a3162b] px-3 py-1 text-xs font-bold text-white">
-                          Ya, hapus
+                          {t('Ya, hapus')}
                         </button>
                         <button type="button" onClick={() => setHapusId(null)} className="cursor-pointer rounded-lg border border-edge bg-surface px-3 py-1 text-xs font-bold">
-                          Batal
+                          {t('Batal')}
                         </button>
                       </div>
                     ) : (
                       <button type="button" onClick={() => setHapusId(a.id)} className="cursor-pointer rounded-lg border border-edge bg-surface px-3 py-1 text-xs font-bold text-[#a3162b]">
-                        Hapus
+                        {t('Hapus')}
                       </button>
                     ))}
                 </div>
@@ -217,7 +217,7 @@ export default function AsetMedia() {
                 <p className="text-xs text-fg/90">{p.kebutuhan}</p>
                 {p.tautanHasil && (
                   <a href={p.tautanHasil} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-brand-blue">
-                    Buka hasil aset dari HUMINKOM ↗
+                    {t('Buka hasil aset dari HUMINKOM ↗')}
                   </a>
                 )}
                 {p.catatanValidator && (
@@ -239,7 +239,7 @@ export default function AsetMedia() {
                       }}
                       className="min-h-9 cursor-pointer rounded-lg border border-edge bg-surface px-3.5 text-xs font-bold text-brand-blue"
                     >
-                      Proses permintaan
+                      {t('Proses permintaan')}
                     </button>
                   </div>
                 )}
@@ -256,7 +256,7 @@ export default function AsetMedia() {
             <Select id="as-kat" label={t("Kategori aset")} value={fAset.kategori} onChange={(e) => setFAset({ ...fAset, kategori: e.target.value as AsetItem['kategori'] })}>
               {(Object.keys(kategoriLabel) as AsetItem['kategori'][]).map((k) => (
                 <option key={k} value={k}>
-                  {kategoriLabel[k]}
+                  {t(kategoriLabel[k])}
                 </option>
               ))}
             </Select>
@@ -271,7 +271,7 @@ export default function AsetMedia() {
             />
             <Textarea id="as-desk" label={t("Deskripsi singkat")} rows={2} value={fAset.deskripsi} onChange={(e) => setFAset({ ...fAset, deskripsi: e.target.value })} />
             <button type="submit" className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white">
-              Simpan ke Pustaka Aset
+              {t('Simpan ke Pustaka Aset')}
             </button>
           </form>
         </Modal>
@@ -304,14 +304,14 @@ export default function AsetMedia() {
               required
             />
             <button type="submit" className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white">
-              Kirim permintaan ke HUMINKOM
+              {t('Kirim permintaan ke HUMINKOM')}
             </button>
           </form>
         </Modal>
       )}
 
       {prosesItem && (
-        <Modal title={`Proses Permintaan: ${prosesItem.judulPermintaan}`} onClose={() => setProsesItem(null)}>
+        <Modal title={`${t('Proses Permintaan:')} ${prosesItem.judulPermintaan}`} onClose={() => setProsesItem(null)}>
           <form onSubmit={simpanProses} className="flex flex-col gap-4">
             <Select
               id="pa-status"
@@ -340,7 +340,7 @@ export default function AsetMedia() {
               onChange={(e) => setFProses({ ...fProses, catatanValidator: e.target.value })}
             />
             <button type="submit" className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white">
-              Simpan perubahan
+              {t('Simpan perubahan')}
             </button>
           </form>
         </Modal>

@@ -93,8 +93,8 @@ export default function LaporanKendala() {
       <Card className="mb-6">
         <h2 className="mb-3 text-lg font-bold">{t('Lapor kendala baru')}</h2>
         <form onSubmit={kirim} className="flex flex-col gap-4">
-          {err && <ErrorBox>{err}</ErrorBox>}
-          {msg && <p className="text-sm font-semibold text-[#14532d]">{msg}</p>}
+          {err && <ErrorBox>{err && t(err)}</ErrorBox>}
+          {msg && <p className="text-sm font-semibold text-[#14532d]">{msg && t(msg)}</p>}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="kd-kategori" className="text-[13px] font-bold">{t('Tujuan kendala')}</label>
             <select
@@ -127,7 +127,7 @@ export default function LaporanKendala() {
       </Card>
       <Card>
         <h2 className="mb-3 text-lg font-bold">{t('Daftar kendala')}</h2>
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         {loading ? (
           <p className="py-4 text-fg-muted">{t('Memuat...')}</p>
         ) : !data?.length ? (
@@ -171,7 +171,7 @@ function KartuKendala({ kendala: k, onChange }: { kendala: Kendala; onChange: ()
   return (
     <li className="flex flex-col gap-3 py-4 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-bold">{k.judul}</span>
+        <span className="font-bold">{t(k.judul)}</span>
         {tampilBaru && <span className="rounded-full bg-[#14532d] px-2 py-0.5 text-xs font-bold text-white">{t('Baru')}</span>}
         <span className="rounded-full bg-[#eef2ff] px-2 py-0.5 text-xs font-bold text-brand-blue">{t(kategoriLabel[k.kategori])}</span>
         {k.tiketKode && <span className="rounded-full bg-[#f1f2f5] px-2 py-0.5 text-xs font-bold">{t('Tiket testcase')} {k.tiketKode}</span>}
@@ -191,7 +191,7 @@ function KartuKendala({ kendala: k, onChange }: { kendala: Kendala; onChange: ()
         </div>
       )}
 
-      {err && <ErrorBox>{err}</ErrorBox>}
+      {err && <ErrorBox>{err && t(err)}</ErrorBox>}
 
       {k.bisaUbahStatus && (
         <div className="flex flex-col gap-2">

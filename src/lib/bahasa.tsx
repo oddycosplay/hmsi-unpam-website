@@ -1,9 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { EN_DASHBOARD } from './bahasa-dashboard'
 
 // Bahasa situs: Indonesia (bawaan) dan Inggris. Teks dari kode dibungkus t("Teks Indonesia").
 // Kalau belum ada terjemahannya, teks Indonesia tetap ditampilkan, jadi halaman bisa diterjemahkan bertahap.
 export type Bahasa = 'id' | 'en'
 const KUNCI = 'bahasa'
+// Bahasa Inggris dikunci selama terjemahannya belum lengkap. Buka saat mengembangkan: jalankan dev server dengan variabel lingkungan VITE_INGGRIS=1.
+export const INGGRIS_AKTIF = import.meta.env.VITE_INGGRIS === '1'
 
 const EN: Record<string, string> = {
   'Beranda': 'Home',
@@ -143,10 +146,10 @@ const EN: Record<string, string> = {
   'Administrasi & Kegiatan': 'Administration & Activities',
   'Ajuan kerja sama': 'Partnership proposals',
   'Antrean pemeriksaan': 'Review queue',
-  'Arsip berita acara': 'Meeting minutes archive',
+  'Arsip berita acara': 'Activity report archive',
   'Arsip dokumen': 'Document archive',
   'BILAS': 'BILAS',
-  'Berita acara': 'Meeting minutes',
+  'Berita acara': 'Activity reports',
   'Daftarkan anggota': 'Register members',
   'Dashboard bidang': 'Division dashboard',
   'Data admin': 'Admin data',
@@ -158,7 +161,7 @@ const EN: Record<string, string> = {
   'Konten, Media & Bakat': 'Content, Media & Talent',
   'Laporan berkala': 'Periodic reports',
   'Log login & akses': 'Login log & access',
-  'Notulensi': 'Minutes',
+  'Notulensi': 'Meeting minutes',
   'Open Recruitment': 'Open Recruitment',
   'Organisasi & Keuangan': 'Organization & Finance',
   'Pemantauan & Validasi': 'Monitoring & Validation',
@@ -290,7 +293,7 @@ const KonteksBahasa = createContext<Konteks>({ bahasa: 'id', setBahasa: () => {}
 export function BahasaProvider({ children }: { children: ReactNode }) {
   const [bahasa, setBahasaState] = useState<Bahasa>(() => {
     try {
-      return localStorage.getItem(KUNCI) === 'en' ? 'en' : 'id'
+      return INGGRIS_AKTIF && localStorage.getItem(KUNCI) === 'en' ? 'en' : 'id'
     } catch {
       return 'id'
     }
@@ -306,7 +309,7 @@ export function BahasaProvider({ children }: { children: ReactNode }) {
       /* penyimpanan tidak tersedia; pilihan tetap berlaku untuk halaman ini */
     }
   }
-  const t = (teks: string) => (bahasa === 'en' ? (EN[teks] ?? teks) : teks)
+  const t = (teks: string) => (bahasa === 'en' ? (EN[teks] ?? EN_DASHBOARD[teks] ?? teks) : teks)
   // Konten dari database: pakai versi Inggris bila dipilih dan sudah diisi; selain itu teks Indonesia.
   const pilih = (id: string, en?: string | null) => (bahasa === 'en' && en ? en : id)
   return <KonteksBahasa.Provider value={{ bahasa, setBahasa, t, pilih }}>{children}</KonteksBahasa.Provider>

@@ -27,7 +27,7 @@ function BeritaForm({ id, onClose, onSaved }: { id: string | null; onClose: () =
       if (r.ok) {
         setF({ judul: r.data.judul, ringkasan: r.data.ringkasan, isi: r.data.isi ?? '', judulEn: r.data.judulEn ?? '', ringkasanEn: r.data.ringkasanEn ?? '', isiEn: r.data.isiEn ?? '', kategori: r.data.kategori, videoUrl: r.data.videoId ? `https://www.youtube.com/watch?v=${r.data.videoId}` : '', tanggal: r.data.tanggal ?? '', lokasi: r.data.lokasi ?? '' })
         setStatus(r.data.status)
-      } else setError(r.data.error ?? 'Berita gagal dimuat.')
+      } else setError(r.data.error ?? t('Berita gagal dimuat.'))
       setLoading(false)
     })
     return () => {
@@ -41,23 +41,23 @@ function BeritaForm({ id, onClose, onSaved }: { id: string | null; onClose: () =
     setError('')
     const r = await api<Berita>(id ? `/kelola/berita/${id}` : '/kelola/berita', { method: id ? 'PATCH' : 'POST', body: { ...f, status: target } })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'Berita gagal disimpan.')
+    if (!r.ok) return setError(r.data.error ?? t('Berita gagal disimpan.'))
     onSaved()
   }
 
   const terbit = status === 'terbit'
   return (
-    <Modal title={id ? 'Ubah berita' : 'Berita baru'} onClose={onClose}>
+    <Modal title={id ? t('Ubah berita') : t('Berita baru')} onClose={onClose}>
       {loading ? (
         <p className="text-fg-muted">{t("Memuat...")}</p>
       ) : (
         <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
-          {error && <ErrorBox>{error}</ErrorBox>}
+          {error && <ErrorBox>{error && t(error)}</ErrorBox>}
           <Field autoFocus id="b-judul" label={t("Judul")} value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
           <Select id="b-kat" label={t("Kategori")} value={f.kategori} onChange={(e) => setF({ ...f, kategori: e.target.value as Kategori })}>
             {(Object.keys(kategoriLabel) as Kategori[]).map((k) => (
               <option key={k} value={k}>
-                {kategoriLabel[k]}
+                {t(kategoriLabel[k])}
               </option>
             ))}
           </Select>
@@ -76,10 +76,10 @@ function BeritaForm({ id, onClose, onSaved }: { id: string | null; onClose: () =
           <Textarea id="b-isi" label={t("Isi berita")} rows={10} value={f.isi} onChange={(e) => setF({ ...f, isi: e.target.value })} required hint={t("Tulis sebagai berita, bukan opini. Pisahkan paragraf dengan baris kosong.")} />
           <div className="flex flex-wrap gap-3">
             <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
-              {terbit ? 'Simpan perubahan' : 'Terbitkan'}
+              {terbit ? t('Simpan perubahan') : t('Terbitkan')}
             </button>
             <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold text-fg disabled:opacity-60">
-              {terbit ? 'Tarik ke draf' : 'Simpan draf'}
+              {terbit ? t('Tarik ke draf') : t('Simpan draf')}
             </button>
           </div>
         </form>
@@ -98,7 +98,7 @@ export default function KelolaBerita() {
   async function hapusBerita(id: string) {
     const r = await api(`/kelola/berita/${id}`, { method: 'DELETE' })
     setHapus(null)
-    setMsg(r.ok ? 'Berita dihapus.' : (r.data.error ?? 'Berita gagal dihapus.'))
+    setMsg(r.ok ? t('Berita dihapus.') : (r.data.error ?? t('Berita gagal dihapus.')))
     if (r.ok) reload()
   }
 
@@ -107,15 +107,15 @@ export default function KelolaBerita() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageTitle title={t("Kelola Berita")} text={t("Tulis, terbitkan, atau tarik berita. Hanya berita berstatus Terbit yang tampil di situs.")} />
         <button type="button" onClick={() => setForm({ id: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
-          Berita baru
+          {t('Berita baru')}
         </button>
       </div>
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
       <Card>
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         ) : !data?.length ? (
           <p className="py-4 text-fg-muted">{t("Belum ada berita. Klik “Berita baru” untuk menulis yang pertama.")}</p>
         ) : (
@@ -124,20 +124,20 @@ export default function KelolaBerita() {
               <span className="flex min-w-48 flex-[2] flex-col">
                 <span className="font-bold">{b.judul}</span>
                 <span className="text-xs text-fg-muted">
-                  {kategoriLabel[b.kategori]} · {b.penulis}
-                  {b.terbitAt ? ` · terbit ${fmtTanggal(b.terbitAt)}` : ''}
+                  {t(kategoriLabel[b.kategori])} · {b.penulis}
+                  {b.terbitAt ? ` · ${t('terbit')} ${fmtTanggal(b.terbitAt)}` : ''}
                 </span>
               </span>
               <span className="flex-1">
-                <Chip tone={b.status === 'terbit' ? 'green' : 'gray'}>{b.status === 'terbit' ? 'Terbit' : 'Draf'}</Chip>
+                <Chip tone={b.status === 'terbit' ? 'green' : 'gray'}>{b.status === 'terbit' ? t('Terbit') : t('Draf')}</Chip>
               </span>
               {hapus === b.id ? (
                 <span className="flex flex-1 items-center gap-2">
                   <button type="button" onClick={() => hapusBerita(b.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">
-                    Ya, hapus
+                    {t('Ya, hapus')}
                   </button>
                   <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold">
-                    Batal
+                    {t('Batal')}
                   </button>
                 </span>
               ) : (
@@ -153,7 +153,7 @@ export default function KelolaBerita() {
           onClose={() => setForm(null)}
           onSaved={() => {
             setForm(null)
-            setMsg('Berita disimpan.')
+            setMsg(t('Berita disimpan.'))
             reload()
           }}
         />

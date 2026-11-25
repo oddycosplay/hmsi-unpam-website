@@ -259,8 +259,8 @@ publik.get('/cari', cariLimiter, (req, res) => {
     .all({ p: pola })
   const publikasi = db
     .prepare(
-      `select id, judul, jenis, tahun, penulis, ringkasan, berkas_nama, terbit_at from publikasi
-       where status = 'terbit' and (judul like @p escape '\\' or penulis like @p escape '\\' or ringkasan like @p escape '\\')
+      `select id, judul, jenis, tahun, penulis, abstrak as ringkasan, berkas_nama, terbit_at from publikasi
+       where status = 'terbit' and (judul like @p escape '\\' or penulis like @p escape '\\' or abstrak like @p escape '\\')
        order by tahun desc, terbit_at desc limit 20`,
     )
     .all({ p: pola })

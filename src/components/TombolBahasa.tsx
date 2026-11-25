@@ -1,4 +1,4 @@
-import { useBahasa } from '../lib/bahasa'
+import { INGGRIS_AKTIF, useBahasa } from '../lib/bahasa'
 
 // Pilihan bahasa ID / EN untuk navbar.
 export default function TombolBahasa() {
@@ -10,8 +10,10 @@ export default function TombolBahasa() {
           key={b}
           type="button"
           aria-pressed={bahasa === b}
+          disabled={b === 'en' && !INGGRIS_AKTIF}
+          title={b === 'en' && !INGGRIS_AKTIF ? 'Bahasa Inggris masih dalam pengembangan' : undefined}
           onClick={() => setBahasa(b)}
-          className={`min-h-10 cursor-pointer rounded-[8px] px-3 ${bahasa === b ? 'bg-brand-blue text-white' : ''}`}
+          className={`min-h-10 cursor-pointer rounded-[8px] px-3 disabled:cursor-not-allowed disabled:opacity-40 ${bahasa === b ? 'bg-brand-blue text-white' : ''}`}
         >
           {b === 'id' ? 'ID' : 'EN'}
         </button>

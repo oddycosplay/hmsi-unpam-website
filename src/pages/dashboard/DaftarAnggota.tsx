@@ -45,8 +45,8 @@ export default function DaftarAnggota() {
   return (
     <>
       <PageTitle title={t("Daftarkan anggota")} text={t("Anggota HMSI yang didaftarkan di sini dapat mengajukan publikasi.")} />
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
-      {error && <ErrorBox>{error}</ErrorBox>}
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
+      {error && <ErrorBox>{error && t(error)}</ErrorBox>}
       <Card>
         <form onSubmit={simpan} className="flex flex-col gap-4 sm:max-w-xl">
           <div className="flex flex-col gap-1.5">
@@ -58,7 +58,7 @@ export default function DaftarAnggota() {
               className="h-12 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
             >
               {(Object.keys(kategoriLabel) as Kategori[]).map((k) => (
-                <option key={k} value={k}>{kategoriLabel[k]}</option>
+                <option key={k} value={k}>{t(kategoriLabel[k])}</option>
               ))}
             </select>
           </div>
@@ -91,7 +91,7 @@ export default function DaftarAnggota() {
           {(f.kategori === 'anggota' || f.kategori === 'pengurus') && (
           <div className="flex flex-col gap-1.5">
             <label htmlFor="da-jabatan" className="text-[13px] font-bold">
-              Jabatan (opsional)
+              {t('Jabatan (opsional)')}
             </label>
             <select
               id="da-jabatan"
@@ -109,7 +109,7 @@ export default function DaftarAnggota() {
           </div>
           )}
           <button type="submit" disabled={busy} className="min-h-12 w-fit cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white disabled:opacity-60">
-            Daftarkan anggota
+            {t('Daftarkan anggota')}
           </button>
         </form>
       </Card>

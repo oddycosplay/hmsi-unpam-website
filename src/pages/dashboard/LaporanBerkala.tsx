@@ -71,7 +71,7 @@ export default function LaporanBerkala() {
           text={t("Ringkasan capaian proposal, pelaksanaan kegiatan, jumlah peserta, dan realisasi anggaran per periode/bulan untuk Pembina & Kaprodi.")}
         />
         <button type="button" onClick={() => window.print()} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
-          Cetak laporan
+          {t('Cetak laporan')}
         </button>
       </div>
 
@@ -79,7 +79,7 @@ export default function LaporanBerkala() {
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="lp-periode" className="text-[13px] font-bold">
-              Periode kepengurusan
+              {t('Periode kepengurusan')}
             </label>
             <select id="lp-periode" value={periode} onChange={(e) => setPeriode(e.target.value)} className={input}>
               <option value="">{t("Semua periode")}</option>
@@ -90,7 +90,7 @@ export default function LaporanBerkala() {
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="lp-bulan" className="text-[13px] font-bold">
-              Bulan pelaksanaan (opsional)
+              {t('Bulan pelaksanaan (opsional)')}
             </label>
             <input id="lp-bulan" type="month" value={bulan} onChange={(e) => setBulan(e.target.value)} className={input} />
           </div>
@@ -99,7 +99,7 @@ export default function LaporanBerkala() {
 
       {error && (
         <div className="mb-4">
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         </div>
       )}
 
@@ -186,14 +186,14 @@ export default function LaporanBerkala() {
                             </td>
                             <td className="p-3">
                               <Chip tone={k.statusBeritaAcara === 'lengkap' ? 'green' : 'gray'}>
-                                {k.statusBeritaAcara === 'lengkap' ? 'Lengkap' : 'Belum lengkap'}
+                                {k.statusBeritaAcara === 'lengkap' ? t('Lengkap') : t('Belum lengkap')}
                               </Chip>
                             </td>
                             {!statusSaja && <td className="p-3 text-right">{k.jumlahPeserta}</td>}
                             {!statusSaja && (
                             <td className="p-3 text-right print:hidden">
                               <Link to={`/dashboard/proposal/${k.id}`} className="font-bold text-brand-blue no-underline">
-                                Lihat
+                                {t('Lihat')}
                               </Link>
                             </td>
                             )}

@@ -50,15 +50,15 @@ function StrukturForm({ item, onClose, onSaved, onChanged }: { item: Pengurus | 
       },
     })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'Data gagal disimpan.')
+    if (!r.ok) return setError(r.data.error ?? t('Data gagal disimpan.'))
     onSaved()
   }
 
   const terbit = item?.status === 'terbit'
   return (
-    <Modal title={item ? 'Ubah pengurus' : 'Pengurus baru'} onClose={onClose}>
+    <Modal title={item ? t('Ubah pengurus') : t('Pengurus baru')} onClose={onClose}>
       <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Field autoFocus id="s-nama" label={t("Nama")} value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} required />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="s-jabatan" label={t("Jabatan")} placeholder={t("Ketua Umum / Ketua Bidang / Anggota")} value={f.jabatan} onChange={(e) => setF({ ...f, jabatan: e.target.value })} required />
@@ -67,7 +67,7 @@ function StrukturForm({ item, onClose, onSaved, onChanged }: { item: Pengurus | 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="s-bidang" className="text-[13px] font-bold">
-              Bidang (opsional)
+              {t('Bidang (opsional)')}
             </label>
             <input
               id="s-bidang"
@@ -87,7 +87,7 @@ function StrukturForm({ item, onClose, onSaved, onChanged }: { item: Pengurus | 
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="s-dept" className="text-[13px] font-bold">
-              Departemen (opsional)
+              {t('Departemen (opsional)')}
             </label>
             <input
               id="s-dept"
@@ -107,7 +107,7 @@ function StrukturForm({ item, onClose, onSaved, onChanged }: { item: Pengurus | 
         {item ? (
           <div className="flex flex-col gap-2 rounded-xl bg-subtle p-4">
             <label htmlFor="s-foto" className="text-[13px] font-bold">{t("Foto (PNG, JPEG, WebP, atau SVG (otomatis diubah ke WebP), maksimal 1 MB)")}</label>
-            {fotoUrl && <img src={fotoUrl} alt={`Foto ${item.nama}`} width="80" height="80" className="h-20 w-20 rounded-full object-cover" />}
+            {fotoUrl && <img src={fotoUrl} alt={`${t('Foto')} ${item.nama}`} width="80" height="80" className="h-20 w-20 rounded-full object-cover" />}
             <input
               id="s-foto"
               type="file"
@@ -120,7 +120,7 @@ function StrukturForm({ item, onClose, onSaved, onChanged }: { item: Pengurus | 
                 setError('')
                 const r = await uploadGambar(`/kelola/struktur/${item.id}/foto`, file, 'POST')
                 setBusy(false)
-                if (!r.ok) return setError(r.error ?? 'Foto gagal diunggah.')
+                if (!r.ok) return setError(r.error ?? t('Foto gagal diunggah.'))
                 setFotoUrl(URL.createObjectURL(file))
                 onChanged()
               }}
@@ -134,13 +134,13 @@ function StrukturForm({ item, onClose, onSaved, onChanged }: { item: Pengurus | 
                   setBusy(true)
                   const r = await api(`/kelola/struktur/${item.id}/foto`, { method: 'DELETE' })
                   setBusy(false)
-                  if (!r.ok) return setError(r.data.error ?? 'Foto gagal dihapus.')
+                  if (!r.ok) return setError(r.data.error ?? t('Foto gagal dihapus.'))
                   setFotoUrl('')
                   onChanged()
                 }}
                 className="min-h-11 w-fit cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-[#a3162b]"
               >
-                Hapus foto
+                {t('Hapus foto')}
               </button>
             )}
           </div>
@@ -159,7 +159,7 @@ function StrukturForm({ item, onClose, onSaved, onChanged }: { item: Pengurus | 
         />
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
-            {terbit ? 'Simpan perubahan' : 'Tampilkan di situs'}
+            {terbit ? t('Simpan perubahan') : t('Tampilkan di situs')}
           </button>
           <button
             type="button"
@@ -167,7 +167,7 @@ function StrukturForm({ item, onClose, onSaved, onChanged }: { item: Pengurus | 
             onClick={() => simpan('draf')}
             className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold text-fg disabled:opacity-60"
           >
-            {terbit ? 'Sembunyikan' : 'Simpan draf'}
+            {terbit ? t('Sembunyikan') : t('Simpan draf')}
           </button>
         </div>
       </form>
@@ -187,7 +187,7 @@ export default function KelolaStruktur() {
   async function hapusItem(id: string) {
     const r = await api(`/kelola/struktur/${id}`, { method: 'DELETE' })
     setHapus(null)
-    setMsg(r.ok ? 'Pengurus dihapus.' : (r.data.error ?? 'Gagal menghapus.'))
+    setMsg(r.ok ? t('Pengurus dihapus.') : (r.data.error ?? t('Gagal menghapus.')))
     if (r.ok) reload()
   }
 
@@ -197,20 +197,20 @@ export default function KelolaStruktur() {
         <PageTitle title={t("Kelola Struktur Pengurus")} text={t("Daftar pengurus per bidang, departemen, dan periode yang tampil di halaman Profil & landing.")} />
         {bolehBaru && (
           <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
-            Pengurus baru
+            {t('Pengurus baru')}
           </button>
         )}
       </div>
       {msg && (
         <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">
-          {msg}
+          {msg && t(msg)}
         </p>
       )}
       <Card>
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         ) : !data?.length ? (
           <p className="py-4 text-fg-muted">{t("Belum ada pengurus. Klik “Pengurus baru” untuk menambah.")}</p>
         ) : (
@@ -228,17 +228,17 @@ export default function KelolaStruktur() {
                 </span>
               </span>
               <span className="flex-1">
-                <Chip tone={s.status === 'terbit' ? 'green' : 'gray'}>{s.status === 'terbit' ? 'Tampil' : 'Draf'}</Chip>
+                <Chip tone={s.status === 'terbit' ? 'green' : 'gray'}>{s.status === 'terbit' ? t('Tampil') : t('Draf')}</Chip>
               </span>
               {!bolehUbahStruktur(user, s.periode ?? '') ? (
                 <span className="text-xs text-fg-muted">{t("Hanya dapat dilihat")}</span>
               ) : hapus === s.id ? (
                 <span className="flex flex-1 items-center gap-2">
                   <button type="button" onClick={() => hapusItem(s.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">
-                    Ya, hapus
+                    {t('Ya, hapus')}
                   </button>
                   <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold">
-                    Batal
+                    {t('Batal')}
                   </button>
                 </span>
               ) : (
@@ -255,7 +255,7 @@ export default function KelolaStruktur() {
           onClose={() => setForm(null)}
           onSaved={() => {
             setForm(null)
-            setMsg('Pengurus disimpan.')
+            setMsg(t('Pengurus disimpan.'))
             reload()
           }}
         />

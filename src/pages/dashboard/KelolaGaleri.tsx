@@ -34,14 +34,14 @@ function AlbumForm({ album, onClose, onSaved }: { album: Album | null; onClose: 
       body: { ...f, tanggal: f.tanggal || null, status: target },
     })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'Album gagal disimpan.')
+    if (!r.ok) return setError(r.data.error ?? t('Album gagal disimpan.'))
     onSaved(r.data)
   }
   const terbit = album?.status === 'terbit'
   return (
-    <Modal title={album ? 'Ubah album' : 'Album baru'} onClose={onClose}>
+    <Modal title={album ? t('Ubah album') : t('Album baru')} onClose={onClose}>
       <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Field autoFocus id="a-nama" label={t('Nama album')} value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} required />
         <Select id="a-bidang" label={t('Bidang (opsional)')} value={f.bidang} onChange={(e) => setF({ ...f, bidang: e.target.value as KodeBidang | '' })}>
           <option value="">{t('Otomatis dari kategori kegiatan')}</option>
@@ -54,7 +54,7 @@ function AlbumForm({ album, onClose, onSaved }: { album: Album | null; onClose: 
         <Select id="a-jenis" label={t('Kategori kegiatan')} value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value as JenisAlbum })}>
           {(Object.keys(jenisAlbumLabel) as JenisAlbum[]).map((k) => (
             <option key={k} value={k}>
-              {jenisAlbumLabel[k]}
+              {t(jenisAlbumLabel[k])}
             </option>
           ))}
         </Select>
@@ -70,10 +70,10 @@ function AlbumForm({ album, onClose, onSaved }: { album: Album | null; onClose: 
         <p className="text-xs text-fg-muted">{t('Foto diunggah setelah album disimpan.')}</p>
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
-            {terbit ? 'Simpan perubahan' : 'Tampilkan di situs'}
+            {terbit ? t('Simpan perubahan') : t('Tampilkan di situs')}
           </button>
           <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold disabled:opacity-60">
-            {terbit ? 'Sembunyikan' : 'Simpan draf'}
+            {terbit ? t('Sembunyikan') : t('Simpan draf')}
           </button>
         </div>
       </form>
@@ -103,15 +103,15 @@ function VideoDriveForm({ video, onClose, onSaved }: { video: VideoGaleri | null
       body: { ...f, tanggal: f.tanggal || null, status: target },
     })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'Video gagal disimpan.')
+    if (!r.ok) return setError(r.data.error ?? t('Video gagal disimpan.'))
     onSaved()
   }
 
   const terbit = video?.status === 'terbit'
   return (
-    <Modal title={video ? 'Ubah video Google Drive' : 'Tambah video Google Drive'} onClose={onClose}>
+    <Modal title={video ? t('Ubah video Google Drive') : t('Tambah video Google Drive')} onClose={onClose}>
       <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Field autoFocus id="v-judul" label={t('Judul video kegiatan')} value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
         <div className="flex flex-col gap-1">
           <Field
@@ -138,7 +138,7 @@ function VideoDriveForm({ video, onClose, onSaved }: { video: VideoGaleri | null
         <Select id="v-jenis" label={t('Kategori kegiatan')} value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value as JenisAlbum })}>
           {(Object.keys(jenisAlbumLabel) as JenisAlbum[]).map((k) => (
             <option key={k} value={k}>
-              {jenisAlbumLabel[k]}
+              {t(jenisAlbumLabel[k])}
             </option>
           ))}
         </Select>
@@ -146,10 +146,10 @@ function VideoDriveForm({ video, onClose, onSaved }: { video: VideoGaleri | null
         <Textarea id="v-desk" label={t('Deskripsi singkat (opsional)')} rows={3} value={f.deskripsi} onChange={(e) => setF({ ...f, deskripsi: e.target.value })} />
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
-            {terbit ? 'Simpan perubahan' : 'Tampilkan di situs'}
+            {terbit ? t('Simpan perubahan') : t('Tampilkan di situs')}
           </button>
           <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold disabled:opacity-60">
-            {terbit ? 'Sembunyikan' : 'Simpan draf'}
+            {terbit ? t('Sembunyikan') : t('Simpan draf')}
           </button>
         </div>
       </form>
@@ -169,7 +169,7 @@ function FotoPanel({ album, onClose, onChanged }: { album: Album; onClose: () =>
 
   async function unggah(e: FormEvent) {
     e.preventDefault()
-    if (!files.length) return setPesanError('Pilih minimal satu foto.')
+    if (!files.length) return setPesanError(t('Pilih minimal satu foto.'))
     setBusy(true)
     setPesanError('')
     setMsg('')
@@ -196,7 +196,7 @@ function FotoPanel({ album, onClose, onChanged }: { album: Album; onClose: () =>
   async function hapus(fid: string) {
     setHapusFotoId(null)
     const r = await api(`/kelola/galeri/${album.id}/foto/${fid}`, { method: 'DELETE' })
-    if (!r.ok) return setPesanError(r.data.error ?? 'Foto gagal dihapus.')
+    if (!r.ok) return setPesanError(r.data.error ?? t('Foto gagal dihapus.'))
     reload()
     onChanged()
   }
@@ -204,8 +204,8 @@ function FotoPanel({ album, onClose, onChanged }: { album: Album; onClose: () =>
   return (
     <Modal title={`Foto: ${album.nama}`} onClose={onClose}>
       <form onSubmit={unggah} className="flex flex-col gap-3">
-        {pesanError && <ErrorBox>{pesanError}</ErrorBox>}
-        {msg && <p role="status" className="rounded-xl bg-[#e8f6ee] px-4 py-2 text-sm font-semibold text-[#14653a]">{msg}</p>}
+        {pesanError && <ErrorBox>{pesanError && t(pesanError)}</ErrorBox>}
+        {msg && <p role="status" className="rounded-xl bg-[#e8f6ee] px-4 py-2 text-sm font-semibold text-[#14653a]">{msg && t(msg)}</p>}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="f-berkas" className="text-[13px] font-bold">
             {t('Pilih foto (bisa lebih dari satu)')}
@@ -217,20 +217,20 @@ function FotoPanel({ album, onClose, onChanged }: { album: Album; onClose: () =>
         </div>
         <Field id="f-ket" label={t('Keterangan (opsional, berlaku untuk semua foto yang dipilih)')} value={ket} maxLength={200} onChange={(e) => setKet(e.target.value)} />
         <button type="submit" disabled={busy} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
-          {busy ? 'Mengunggah & mengompres...' : 'Unggah foto'}
+          {busy ? t('Mengunggah & mengompres...') : t('Unggah foto')}
         </button>
       </form>
       {loading ? (
         <p className="text-fg-muted">{t('Memuat foto...')}</p>
       ) : error ? (
-        <ErrorBox>{error}</ErrorBox>
+        <ErrorBox>{error && t(error)}</ErrorBox>
       ) : !data?.foto.length ? (
         <p className="text-sm text-fg-muted">{t('Belum ada foto di album ini.')}</p>
       ) : (
         <ul className="grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3">
           {data.foto.map((f) => (
             <li key={f.id} className="flex flex-col gap-1">
-              <img src={f.url} alt={f.keterangan || 'Foto album'} className="h-24 w-full rounded-lg border border-edge object-cover" />
+              <img src={f.url} alt={f.keterangan || t('Foto album')} className="h-24 w-full rounded-lg border border-edge object-cover" />
               {f.keterangan && <span className="text-xs text-fg-muted">{f.keterangan}</span>}
               {hapusFotoId === f.id ? (
                 <span className="flex gap-2">
@@ -270,14 +270,14 @@ export default function KelolaGaleri() {
   async function hapusAlbum(id: string) {
     const r = await api(`/kelola/galeri/${id}`, { method: 'DELETE' })
     setHapus(null)
-    setMsg(r.ok ? 'Album dan semua fotonya dihapus.' : (r.data.error ?? 'Album gagal dihapus.'))
+    setMsg(r.ok ? t('Album dan semua fotonya dihapus.') : (r.data.error ?? t('Album gagal dihapus.')))
     if (r.ok) reload()
   }
 
   async function hapusVideo(id: string) {
     const r = await api(`/kelola/video-galeri/${id}`, { method: 'DELETE' })
     setHapusVideoId(null)
-    setMsg(r.ok ? 'Video kegiatan dihapus.' : (r.data.error ?? 'Video gagal dihapus.'))
+    setMsg(r.ok ? t('Video kegiatan dihapus.') : (r.data.error ?? t('Video gagal dihapus.')))
     if (r.ok) reloadVideo()
   }
 
@@ -317,14 +317,14 @@ export default function KelolaGaleri() {
         </button>
       </div>
 
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
 
       {tab === 'album' && (
         <Card>
           {loading ? (
             <p className="text-fg-muted">{t('Memuat...')}</p>
           ) : error ? (
-            <ErrorBox>{error}</ErrorBox>
+            <ErrorBox>{error && t(error)}</ErrorBox>
           ) : !data?.length ? (
             <p className="py-4 text-fg-muted">{t('Belum ada album.')}</p>
           ) : (
@@ -333,12 +333,12 @@ export default function KelolaGaleri() {
                 <span className="flex min-w-48 flex-[2] flex-col">
                   <span className="font-bold">{a.nama}</span>
                   <span className="text-xs text-fg-muted">
-                    {jenisAlbumLabel[a.jenis]}
-                    {a.bidang ? ` · ${a.bidang}` : ''} · {a.jumlah} foto
+                    {t(jenisAlbumLabel[a.jenis])}
+                    {a.bidang ? ` · ${a.bidang}` : ''} · {a.jumlah}{' '}{t('foto')}
                   </span>
                 </span>
                 <span className="flex-1">
-                  <Chip tone={a.status === 'terbit' ? 'green' : 'gray'}>{a.status === 'terbit' ? 'Tampil' : 'Draf'}</Chip>
+                  <Chip tone={a.status === 'terbit' ? 'green' : 'gray'}>{a.status === 'terbit' ? t('Tampil') : t('Draf')}</Chip>
                 </span>
                 <button type="button" onClick={() => setFoto(a)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-brand-blue">
                   {t('Kelola foto')}
@@ -375,13 +375,13 @@ export default function KelolaGaleri() {
                 <span className="flex min-w-48 flex-[2] flex-col">
                   <span className="font-bold">{v.judul}</span>
                   <span className="text-xs text-fg-muted">
-                    {jenisAlbumLabel[v.jenis]}
+                    {t(jenisAlbumLabel[v.jenis])}
                     {v.bidang ? ` · ${v.bidang}` : ''}
                     {v.tanggal ? ` · ${v.tanggal}` : ''}
                   </span>
                 </span>
                 <span className="flex-1">
-                  <Chip tone={v.status === 'terbit' ? 'green' : 'gray'}>{v.status === 'terbit' ? 'Tampil' : 'Draf'}</Chip>
+                  <Chip tone={v.status === 'terbit' ? 'green' : 'gray'}>{v.status === 'terbit' ? t('Tampil') : t('Draf')}</Chip>
                 </span>
                 <a
                   href={v.driveUrl}
@@ -416,7 +416,7 @@ export default function KelolaGaleri() {
           onSaved={(a) => {
             const baru = !form.album
             setForm(null)
-            setMsg('Album disimpan.')
+            setMsg(t('Album disimpan.'))
             reload()
             if (baru) setFoto(a)
           }}
@@ -428,7 +428,7 @@ export default function KelolaGaleri() {
           onClose={() => setVideoForm(null)}
           onSaved={() => {
             setVideoForm(null)
-            setMsg('Video Google Drive disimpan.')
+            setMsg(t('Video Google Drive disimpan.'))
             setTab('video')
             reloadVideo()
           }}

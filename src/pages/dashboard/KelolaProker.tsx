@@ -40,14 +40,14 @@ function ProkerForm({ item, proposals, dipakai, onClose, onSaved }: { item: Prok
     const body = { periode: f.periode, bidang: f.bidang, nama: f.nama, deskripsi: f.deskripsi, tanggal: f.proposalId ? null : f.tanggal || null, proposalId: f.proposalId || null, batal: f.batal, status: target }
     const r = await api(item ? `/kelola/proker/${item.id}` : '/kelola/proker', { method: item ? 'PATCH' : 'POST', body })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'Program kerja gagal disimpan.')
+    if (!r.ok) return setError(r.data.error ?? t('Program kerja gagal disimpan.'))
     onSaved()
   }
 
   return (
-    <Modal title={item ? 'Ubah program kerja' : 'Program kerja baru'} onClose={onClose}>
+    <Modal title={item ? t('Ubah program kerja') : t('Program kerja baru')} onClose={onClose}>
       <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <div className="grid gap-4 sm:grid-cols-2">
           <Select id="pk-periode" label={t("Periode")} value={f.periode} onChange={(e) => setF({ ...f, periode: e.target.value })}>
             {[...new Set([...periodePilihan(), f.periode])].sort().map((p) => (
@@ -71,11 +71,11 @@ function ProkerForm({ item, proposals, dipakai, onClose, onSaved }: { item: Prok
         )}
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
           <input type="checkbox" checked={f.batal} onChange={(e) => setF({ ...f, batal: e.target.checked })} className="h-5 w-5" />
-          Program kerja ini dibatalkan
+          {t('Program kerja ini dibatalkan')}
         </label>
         <div className="flex flex-wrap gap-3">
-          <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">{terbit ? 'Simpan perubahan' : 'Tampilkan di situs'}</button>
-          <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold disabled:opacity-60">{terbit ? 'Sembunyikan' : 'Simpan draf'}</button>
+          <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">{terbit ? t('Simpan perubahan') : t('Tampilkan di situs')}</button>
+          <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold disabled:opacity-60">{terbit ? t('Sembunyikan') : t('Simpan draf')}</button>
         </div>
       </form>
     </Modal>
@@ -104,7 +104,7 @@ export default function KelolaProker() {
   async function hapusItem(id: string) {
     const r = await api(`/kelola/proker/${id}`, { method: 'DELETE' })
     setHapus(null)
-    setMsg(r.ok ? 'Program kerja dihapus.' : (r.data.error ?? 'Program kerja gagal dihapus.'))
+    setMsg(r.ok ? t('Program kerja dihapus.') : (r.data.error ?? t('Program kerja gagal dihapus.')))
     if (r.ok) reload()
   }
 
@@ -112,8 +112,8 @@ export default function KelolaProker() {
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageTitle
-          title={hanyaMemantau ? 'Pemantauan Program Kerja' : 'Kelola Program Kerja'}
-          text={hanyaMemantau ? 'Pantau program kerja yang sedang berjalan dan yang sudah terlaksana. Perubahan dilakukan oleh pengurus bidang masing-masing.' : 'Rencana kegiatan bidangmu per periode. Hubungkan ke proposal agar statusnya ikut berjalan.'}
+          title={hanyaMemantau ? t('Pemantauan Program Kerja') : t('Kelola Program Kerja')}
+          text={hanyaMemantau ? t('Pantau program kerja yang sedang berjalan dan yang sudah terlaksana. Perubahan dilakukan oleh pengurus bidang masing-masing.') : t('Rencana kegiatan bidangmu per periode. Hubungkan ke proposal agar statusnya ikut berjalan.')}
         />
         {!hanyaMemantau && (
           <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">{t("Program kerja baru")}</button>
@@ -127,7 +127,7 @@ export default function KelolaProker() {
               ['berjalan', 'Berjalan'],
               ['terlaksana', 'Terlaksana'],
             ] as const
-          ).map(([k, t]) => (
+          ).map(([k, label]) => (
             <button
               key={k}
               type="button"
@@ -135,17 +135,17 @@ export default function KelolaProker() {
               onClick={() => setFilter(k)}
               className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-semibold ${filter === k ? 'border-ink bg-ink text-white' : 'border-edge bg-surface text-fg'}`}
             >
-              {t}
+              {t(label)}
             </button>
           ))}
         </div>
       )}
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
       <Card>
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         ) : !rows.length ? (
           <p className="py-4 text-fg-muted">{t("Belum ada program kerja. Klik “Program kerja baru” untuk memulai.")}</p>
         ) : (
@@ -156,8 +156,8 @@ export default function KelolaProker() {
                 <span className="text-xs text-fg-muted">{periodeLabel(p.periode)} · {p.bidang}{p.tanggal ? ` · ${fmtTanggal(p.tanggal)}` : ''}</span>
               </span>
               <span className="flex flex-1 flex-wrap gap-1.5">
-                <Chip tone={statusProkerTone[p.status]}>{statusProkerLabel[p.status]}</Chip>
-                <Chip tone={p.terbit === 'terbit' ? 'green' : 'gray'}>{p.terbit === 'terbit' ? 'Tampil' : 'Draf'}</Chip>
+                <Chip tone={statusProkerTone[p.status]}>{t(statusProkerLabel[p.status])}</Chip>
+                <Chip tone={p.terbit === 'terbit' ? 'green' : 'gray'}>{p.terbit === 'terbit' ? t('Tampil') : t('Draf')}</Chip>
               </span>
               {hanyaMemantau ? null : hapus === p.id ? (
                 <span className="flex flex-1 items-center gap-2">
@@ -179,7 +179,7 @@ export default function KelolaProker() {
           onClose={() => setForm(null)}
           onSaved={() => {
             setForm(null)
-            setMsg('Program kerja disimpan.')
+            setMsg(t('Program kerja disimpan.'))
             reload()
           }}
         />

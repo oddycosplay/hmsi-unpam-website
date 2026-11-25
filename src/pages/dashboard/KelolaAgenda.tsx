@@ -74,7 +74,7 @@ function AgendaForm({ agenda, onClose, onSaved }: { agenda: Agenda | null; onClo
     const r = await api<Agenda>(agenda ? `/kelola/agenda/${agenda.id}` : '/kelola/agenda', { method: agenda ? 'PATCH' : 'POST', body })
     if (!r.ok) {
       setBusy(false)
-      return setError(r.data.error ?? 'Agenda gagal disimpan.')
+      return setError(r.data.error ?? t('Agenda gagal disimpan.'))
     }
     // Agenda sudah tersimpan; bila poster gagal, pesannya dibawa ke daftar agar tidak membuat agenda ganda saat diulang.
     let pesan: string | undefined
@@ -88,15 +88,15 @@ function AgendaForm({ agenda, onClose, onSaved }: { agenda: Agenda | null; onClo
 
   const terbit = agenda?.status === 'terbit'
   return (
-    <Modal title={agenda ? 'Ubah agenda' : 'Agenda baru'} onClose={onClose}>
+    <Modal title={agenda ? t('Ubah agenda') : t('Agenda baru')} onClose={onClose}>
       <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Field autoFocus id="a-nama" label={t("Nama kegiatan")} value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} required />
         <div className="grid gap-4 sm:grid-cols-2">
           <Select id="a-jenis" label={t("Jenis")} value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value as Jenis })}>
             {(Object.keys(jenisLabel) as Jenis[]).map((k) => (
               <option key={k} value={k}>
-                {jenisLabel[k]}
+                {t(jenisLabel[k])}
               </option>
             ))}
           </Select>
@@ -128,7 +128,7 @@ function AgendaForm({ agenda, onClose, onSaved }: { agenda: Agenda | null; onClo
         <Select id="a-daftar" label={t("Status pendaftaran")} value={f.pendaftaran} onChange={(e) => setF({ ...f, pendaftaran: e.target.value as Pendaftaran })}>
           {(Object.keys(pendaftaranLabel) as Pendaftaran[]).map((k) => (
             <option key={k} value={k}>
-              {pendaftaranLabel[k]}
+              {t(pendaftaranLabel[k])}
             </option>
           ))}
         </Select>
@@ -174,20 +174,20 @@ function AgendaForm({ agenda, onClose, onSaved }: { agenda: Agenda | null; onClo
         )}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="a-poster" className="text-[13px] font-bold">
-            Poster kegiatan (opsional)
+            {t('Poster kegiatan (opsional)')}
           </label>
           <input id="a-poster" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => setPoster(e.target.files?.[0] ?? null)} className="text-sm" />
           <span className="text-xs text-fg-muted">
-            {agenda?.posterUrl && !poster ? 'Poster saat ini sudah ada. Pilih berkas baru untuk menggantinya. ' : ''}
-            PNG, JPEG, WebP, atau SVG, maksimal 1 MB. Poster tampil sebagai header kartu agenda dan di popup detail.
+            {agenda?.posterUrl && !poster ? t('Poster saat ini sudah ada. Pilih berkas baru untuk menggantinya. ') : ''}
+            {t('PNG, JPEG, WebP, atau SVG, maksimal 1 MB. Poster tampil sebagai header kartu agenda dan di popup detail.')}
           </span>
         </div>
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
-            {terbit ? 'Simpan perubahan' : 'Terbitkan'}
+            {terbit ? t('Simpan perubahan') : t('Terbitkan')}
           </button>
           <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold text-fg disabled:opacity-60">
-            {terbit ? 'Tarik ke draf' : 'Simpan draf'}
+            {terbit ? t('Tarik ke draf') : t('Simpan draf')}
           </button>
         </div>
       </form>
@@ -206,27 +206,27 @@ function PendaftarModal({ agenda, onClose, onChanged }: { agenda: Agenda; onClos
   async function tandaiHadir(p: Pendaftar) {
     setErr('')
     const r = await api(`/kelola/agenda/${agenda.id}/pendaftar/${p.id}`, { method: 'PATCH', body: { hadir: !p.hadir } })
-    if (!r.ok) return setErr(r.data.error ?? 'Kehadiran gagal disimpan.')
+    if (!r.ok) return setErr(r.data.error ?? t('Kehadiran gagal disimpan.'))
     reload()
   }
 
   async function tandaiLunas(p: Pendaftar) {
     setErr('')
     const r = await api(`/kelola/agenda/${agenda.id}/pendaftar/${p.id}`, { method: 'PATCH', body: { lunas: !p.lunas } })
-    if (!r.ok) return setErr(r.data.error ?? 'Status lunas gagal disimpan.')
+    if (!r.ok) return setErr(r.data.error ?? t('Status lunas gagal disimpan.'))
     reload()
   }
 
   async function hapusPeserta(id: string) {
     const r = await api(`/kelola/agenda/${agenda.id}/pendaftar/${id}`, { method: 'DELETE' })
     setHapus(null)
-    if (!r.ok) return setErr(r.data.error ?? 'Peserta gagal dihapus.')
+    if (!r.ok) return setErr(r.data.error ?? t('Peserta gagal dihapus.'))
     reload()
     onChanged()
   }
 
   return (
-    <Modal title={`Pendaftar ${agenda.nama}`} onClose={onClose}>
+    <Modal title={`${t('Pendaftar')} ${agenda.nama}`} onClose={onClose}>
       {(error || err) && <ErrorBox>{error || err}</ErrorBox>}
       {loading ? (
         <p className="text-fg-muted">{t("Memuat...")}</p>
@@ -236,11 +236,11 @@ function PendaftarModal({ agenda, onClose, onChanged }: { agenda: Agenda; onClos
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-sm font-semibold">
-              {data.length} pendaftar{agenda.kuota ? ` dari kuota ${agenda.kuota}` : ''} · {data.filter((p) => p.hadir).length} hadir
+              {data.length}{' '}{t('pendaftar')}{agenda.kuota ? ` ${t('dari kuota')} ${agenda.kuota}` : ''} · {data.filter((p) => p.hadir).length}{' '}{t('hadir')}
               {agenda.biaya ? ` · ${data.filter((p) => p.lunas).length} lunas` : ''}
             </span>
             <a href={`/api/kelola/agenda/${agenda.id}/pendaftar.csv`} className="flex min-h-11 items-center rounded-xl border-2 border-ink px-4 text-sm font-bold text-fg no-underline">
-              Unduh CSV
+              {t('Unduh CSV')}
             </a>
           </div>
           {!!agenda.biaya && !bolehUbahLunas && (
@@ -271,7 +271,7 @@ function PendaftarModal({ agenda, onClose, onChanged }: { agenda: Agenda; onClos
                           checked={p.lunas}
                           disabled={!bolehUbahLunas}
                           onChange={() => tandaiLunas(p)}
-                          aria-label={`Tandai ${p.nama} sudah membayar`}
+                          aria-label={`${t('Tandai')} ${p.nama} ${t('sudah membayar')}`}
                           className="h-6 w-6 cursor-pointer accent-[#1e40af] disabled:cursor-not-allowed disabled:opacity-50"
                         />
                       </td>
@@ -281,7 +281,7 @@ function PendaftarModal({ agenda, onClose, onChanged }: { agenda: Agenda; onClos
                         type="checkbox"
                         checked={p.hadir}
                         onChange={() => tandaiHadir(p)}
-                        aria-label={`Tandai ${p.nama} hadir`}
+                        aria-label={`${t('Tandai')} ${p.nama} ${t('hadir')}`}
                         className="h-6 w-6 cursor-pointer accent-[#1e40af]"
                       />
                     </td>
@@ -289,15 +289,15 @@ function PendaftarModal({ agenda, onClose, onChanged }: { agenda: Agenda; onClos
                       {hapus === p.id ? (
                         <span className="flex justify-end gap-2">
                           <button type="button" onClick={() => hapusPeserta(p.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-3 font-bold text-white">
-                            Ya, hapus
+                            {t('Ya, hapus')}
                           </button>
                           <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold">
-                            Batal
+                            {t('Batal')}
                           </button>
                         </span>
                       ) : (
                         <button type="button" onClick={() => setHapus(p.id)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold text-[#a3162b]">
-                          Hapus
+                          {t('Hapus')}
                         </button>
                       )}
                     </td>
@@ -323,7 +323,7 @@ export default function KelolaAgenda() {
   async function hapusAgenda(id: string) {
     const r = await api(`/kelola/agenda/${id}`, { method: 'DELETE' })
     setHapus(null)
-    setMsg(r.ok ? 'Agenda dihapus.' : (r.data.error ?? 'Agenda gagal dihapus.'))
+    setMsg(r.ok ? t('Agenda dihapus.') : (r.data.error ?? t('Agenda gagal dihapus.')))
     if (r.ok) reload()
   }
 
@@ -332,19 +332,19 @@ export default function KelolaAgenda() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageTitle title={t("Kelola Agenda")} text={t("Jadwalkan kegiatan. Hanya agenda berstatus Terbit dan bertanggal hari ini atau setelahnya yang tampil di landing.")} />
         <button type="button" onClick={() => setForm({ agenda: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
-          Agenda baru
+          {t('Agenda baru')}
         </button>
       </div>
       {msg && (
         <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">
-          {msg}
+          {msg && t(msg)}
         </p>
       )}
       <Card>
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         ) : !data?.length ? (
           <p className="py-4 text-fg-muted">{t("Belum ada agenda. Klik “Agenda baru” untuk menambah yang pertama.")}</p>
         ) : (
@@ -353,17 +353,17 @@ export default function KelolaAgenda() {
               <span className="flex min-w-48 flex-[2] flex-col">
                 <span className="font-bold">
                   {a.nama}
-                  {a.labelBakat && <span className="ml-2 rounded-full bg-[#e8eefb] px-2.5 py-0.5 text-xs font-semibold text-[#1e3a8a]">Bakat: {a.labelBakat}</span>}
+                  {a.labelBakat && <span className="ml-2 rounded-full bg-[#e8eefb] px-2.5 py-0.5 text-xs font-semibold text-[#1e3a8a]">{t('Bakat:')}{' '}{a.labelBakat}</span>}
                 </span>
                 <span className="text-xs text-fg-muted">
-                  {fmtTanggal(a.tanggal)} · {agendaMeta(a)} · {pendaftaranLabel[a.pendaftaran]}
+                  {fmtTanggal(a.tanggal)} · {agendaMeta(a)} · {t(pendaftaranLabel[a.pendaftaran])}
                 </span>
               </span>
               <span className="flex flex-1 flex-col items-start gap-1.5">
-                <Chip tone={a.status === 'terbit' ? 'green' : 'gray'}>{a.status === 'terbit' ? 'Terbit' : 'Draf'}</Chip>
+                <Chip tone={a.status === 'terbit' ? 'green' : 'gray'}>{a.status === 'terbit' ? t('Terbit') : t('Draf')}</Chip>
                 {!a.linkDaftar && (
                   <button type="button" onClick={() => setPeserta(a)} className="min-h-11 cursor-pointer bg-transparent text-left text-sm font-bold text-brand-blue">
-                    Pendaftar ({a.terdaftar}
+                    {t('Pendaftar (')}{a.terdaftar}
                     {a.kuota ? `/${a.kuota}` : ''})
                   </button>
                 )}
@@ -371,10 +371,10 @@ export default function KelolaAgenda() {
               {hapus === a.id ? (
                 <span className="flex flex-1 items-center gap-2">
                   <button type="button" onClick={() => hapusAgenda(a.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">
-                    Ya, hapus
+                    {t('Ya, hapus')}
                   </button>
                   <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold">
-                    Batal
+                    {t('Batal')}
                   </button>
                 </span>
               ) : (
@@ -391,7 +391,7 @@ export default function KelolaAgenda() {
           onClose={() => setForm(null)}
           onSaved={(pesan) => {
             setForm(null)
-            setMsg(pesan ?? 'Agenda disimpan.')
+            setMsg(pesan ?? t('Agenda disimpan.'))
             reload()
           }}
         />

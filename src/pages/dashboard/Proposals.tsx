@@ -90,8 +90,8 @@ function KartuTemplatePengesahan() {
           )}
         </div>
       </div>
-      {err && <div className="mt-3"><ErrorBox>{err}</ErrorBox></div>}
-      {pesan && <p className="mt-3 text-sm font-semibold text-[#14532d]">{pesan}</p>}
+      {err && <div className="mt-3"><ErrorBox>{err && t(err)}</ErrorBox></div>}
+      {pesan && <p className="mt-3 text-sm font-semibold text-[#14532d]">{pesan && t(pesan)}</p>}
     </Card>
   )
 }
@@ -206,7 +206,7 @@ export function Kaprodi() {
 
       <Card>
         <h2 className="mb-3 text-lg font-bold">{t("Program kerja menurut jadwal")}</h2>
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         {loading ? (
           <p className="py-4 text-fg-muted">{t("Memuat...")}</p>
         ) : !rows.length ? (

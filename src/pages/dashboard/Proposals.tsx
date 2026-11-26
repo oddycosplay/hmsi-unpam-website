@@ -230,7 +230,7 @@ export function Kaprodi() {
                 {rows.map((r) => (
                   <tr key={r.proposalId} className="border-t border-[#f1f2f5]">
                     <td className="p-3 font-bold">{r.namaKegiatan}</td>
-                    <td className="p-3">{r.bidang}</td>
+                    <td className="p-3">{t(r.bidang)}</td>
                     <td className="whitespace-nowrap p-3">{fmtTanggal(r.tanggal)}</td>
                     <td className="p-3"><Chip tone={statusInfo[r.proposal].tone}>{t(statusInfo[r.proposal].label)}</Chip></td>
                     <td className="p-3"><Chip tone={kegTone[r.kegiatan]}>{t(kegLabel[r.kegiatan])}</Chip></td>

@@ -12,17 +12,17 @@ export default function Rekrutmen() {
 
   return (
     <div className="mx-auto max-w-[1280px] px-5 py-16 md:px-10">
-      <SectionHeading eyebrow={t("OPEN RECRUITMENT")} title={data?.judul || 'Open recruitment pengurus HMSI'} description={t("Tahapan, bidang, dan syarat pendaftaran pengurus.")} />
+      <SectionHeading eyebrow={t("OPEN RECRUITMENT")} title={data?.judul || t('Open recruitment pengurus HMSI')} description={t("Tahapan, bidang, dan syarat pendaftaran pengurus.")} />
       {loading ? (
         <p className="text-fg-muted">{t("Memuat...")}</p>
       ) : error || !data ? (
-        <p role="alert" className="text-[#a3162b]">{error || 'Data rekrutmen tidak tersedia.'}</p>
+        <p role="alert" className="text-[#a3162b]">{error || t('Data rekrutmen tidak tersedia.')}</p>
       ) : (
         <div className="flex flex-col gap-10">
           <div className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6 ${data.dibuka ? 'bg-[#e8f6ee]' : 'bg-[#f1f2f5]'}`}>
             <div>
-              <strong className="block text-lg">{data.dibuka ? 'Pendaftaran dibuka' : 'Pendaftaran belum dibuka'}</strong>
-              <span className="text-sm text-fg-muted">{data.dibuka ? (data.terima ? (data.tutup ? `Ditutup ${fmtTanggal(data.tutup)}` : 'Daftar sebelum tahap seleksi dimulai.') : 'Batas pendaftaran sudah lewat.') : 'Pantau halaman ini untuk jadwal berikutnya.'}</span>
+              <strong className="block text-lg">{data.dibuka ? t('Pendaftaran dibuka') : t('Pendaftaran belum dibuka')}</strong>
+              <span className="text-sm text-fg-muted">{data.dibuka ? (data.terima ? (data.tutup ? `${t('Ditutup')} ${fmtTanggal(data.tutup)}` : t('Daftar sebelum tahap seleksi dimulai.')) : t('Batas pendaftaran sudah lewat.')) : t('Pantau halaman ini untuk jadwal berikutnya.')}</span>
             </div>
             {data.terima && (
               <a href="#formulir" className="inline-flex min-h-12 items-center rounded-xl bg-brand-red px-6 font-bold text-white no-underline">{t("Daftar sekarang")}</a>
@@ -33,11 +33,11 @@ export default function Rekrutmen() {
             <section aria-labelledby="r-tahap">
               <h2 id="r-tahap" className="mb-4 font-display text-2xl font-extrabold">{t("Tahapan")}</h2>
               <ol className="grid list-none gap-3 p-0 md:grid-cols-2 lg:grid-cols-4">
-                {data.tahap.map((t, i) => (
-                  <li key={t.id} className="flex flex-col gap-1 rounded-2xl border border-edge bg-surface p-4">
-                    <span className="text-xs font-bold text-brand-blue">Tahap {i + 1} · {faseLabel[t.fase]}</span>
-                    <strong>{t.nama}</strong>
-                    <span className="text-[13px] text-fg-muted">{rentang(t)}</span>
+                {data.tahap.map((x, i) => (
+                  <li key={x.id} className="flex flex-col gap-1 rounded-2xl border border-edge bg-surface p-4">
+                    <span className="text-xs font-bold text-brand-blue">{t('Tahap')} {i + 1} · {t(faseLabel[x.fase])}</span>
+                    <strong>{x.nama}</strong>
+                    <span className="text-[13px] text-fg-muted">{rentang(x)}</span>
                   </li>
                 ))}
               </ol>
@@ -52,7 +52,7 @@ export default function Rekrutmen() {
                   <article key={b.id} className="flex flex-col gap-1.5 rounded-2xl border border-edge bg-surface p-5">
                     <h3 className="font-bold">{b.nama}</h3>
                     {b.tugas && <p className="text-sm text-fg-muted">{b.tugas}</p>}
-                    {b.kuota != null && <span className="text-[13px] font-semibold text-brand-blue">Kuota {b.kuota} orang</span>}
+                    {b.kuota != null && <span className="text-[13px] font-semibold text-brand-blue">{t('Kuota')}{' '}{b.kuota}{' '}{t('orang')}</span>}
                   </article>
                 ))}
               </div>
@@ -68,7 +68,7 @@ export default function Rekrutmen() {
 
           {data.linkDaftar && (
             <section aria-labelledby="r-barcode" className="flex flex-col items-start gap-4 rounded-2xl bg-[#f7f8fa] p-6 md:flex-row md:items-center">
-              <img src="/rekrutmen/barcode-hmsiunpam2023.jpg" alt="Barcode pendaftaran open recruitment HMSI" width="262" height="262" className="h-auto w-[180px] rounded-lg bg-surface p-2" />
+              <img src="/rekrutmen/barcode-hmsiunpam2023.jpg" alt={t('Barcode pendaftaran open recruitment HMSI')} width="262" height="262" className="h-auto w-[180px] rounded-lg bg-surface p-2" />
               <div>
                 <h2 id="r-barcode" className="font-display text-xl font-extrabold">{t("Scan barcode untuk pendaftaran")}</h2>
                 <p className="mt-1 text-sm text-fg-muted">{t("Atau buka tautan berikut:")}</p>
@@ -81,14 +81,14 @@ export default function Rekrutmen() {
             <h2 id="r-pengurus-2023" className="mb-4 font-display text-2xl font-extrabold">{t("Pengurus periode 2023")}</h2>
             <div className="grid gap-4 sm:grid-cols-3">
               {[1, 2, 3].map((n) => (
-                <img key={n} src={`/rekrutmen/pengurus-2023-${n}.jpg`} alt={`Foto pengurus HMSI periode 2023 (${n})`} width="1000" height="1000" loading="lazy" className="aspect-square w-full rounded-2xl object-cover" />
+                <img key={n} src={`/rekrutmen/pengurus-2023-${n}.jpg`} alt={`${t('Foto pengurus HMSI periode 2023')} (${n})`} width="1000" height="1000" loading="lazy" className="aspect-square w-full rounded-2xl object-cover" />
               ))}
             </div>
           </section>
 
           <section id="status" aria-labelledby="r-status" className="scroll-mt-24">
             <h2 id="r-status" className="mb-2 font-display text-2xl font-extrabold">{t("Cek status pendaftaran")}</h2>
-            <p className="mb-4 max-w-2xl text-sm text-fg-muted">{data.hasilDiumumkan ? 'Hasil seleksi sudah diumumkan. Masukkan NIM dan email saat mendaftar untuk melihat hasilmu.' : 'Masukkan NIM dan email saat mendaftar untuk melihat perkembangan seleksimu.'}</p>
+            <p className="mb-4 max-w-2xl text-sm text-fg-muted">{data.hasilDiumumkan ? t('Hasil seleksi sudah diumumkan. Masukkan NIM dan email saat mendaftar untuk melihat hasilmu.') : t('Masukkan NIM dan email saat mendaftar untuk melihat perkembangan seleksimu.')}</p>
             <CekStatus />
           </section>
 

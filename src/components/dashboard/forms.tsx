@@ -18,13 +18,14 @@ export function Select({ label, id, children, ...rest }: { label: string; id: st
 }
 
 export function Textarea({ label, id, hint, ...rest }: { label: string; id: string; hint?: string } & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const { t } = useBahasa()
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-[13px] font-bold">
         {label}
       </label>
       <textarea id={id} {...rest} className={`py-3 ${base}`} />
-      {hint && <span className="text-xs text-fg-muted">{hint}</span>}
+      {hint && <span className="text-xs text-fg-muted">{t(hint)}</span>}
     </div>
   )
 }

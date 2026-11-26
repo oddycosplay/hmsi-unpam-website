@@ -47,7 +47,7 @@ function AlbumForm({ album, onClose, onSaved }: { album: Album | null; onClose: 
           <option value="">{t('Otomatis dari kategori kegiatan')}</option>
           {BIDANG_BAKU.map((b) => (
             <option key={b.kode} value={b.kode}>
-              {b.singkat} - {b.nama}
+              {b.singkat} - {t(b.nama)}
             </option>
           ))}
         </Select>
@@ -131,7 +131,7 @@ function VideoDriveForm({ video, onClose, onSaved }: { video: VideoGaleri | null
           <option value="">{t('Otomatis dari kategori kegiatan')}</option>
           {BIDANG_BAKU.map((b) => (
             <option key={b.kode} value={b.kode}>
-              {b.singkat} - {b.nama}
+              {b.singkat} - {t(b.nama)}
             </option>
           ))}
         </Select>
@@ -202,7 +202,7 @@ function FotoPanel({ album, onClose, onChanged }: { album: Album; onClose: () =>
   }
 
   return (
-    <Modal title={`Foto: ${album.nama}`} onClose={onClose}>
+    <Modal title={`${t('Foto')}: ${album.nama}`} onClose={onClose}>
       <form onSubmit={unggah} className="flex flex-col gap-3">
         {pesanError && <ErrorBox>{pesanError && t(pesanError)}</ErrorBox>}
         {msg && <p role="status" className="rounded-xl bg-[#e8f6ee] px-4 py-2 text-sm font-semibold text-[#14653a]">{msg && t(msg)}</p>}

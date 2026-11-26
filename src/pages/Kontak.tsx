@@ -37,14 +37,14 @@ export default function Kontak() {
     setError('')
     setSukses(false)
     if (!form.nama.trim() || !form.email.trim() || !form.pesan.trim()) {
-      setError('Nama, email, dan pesan wajib diisi.')
+      setError(t('Nama, email, dan pesan wajib diisi.'))
       return
     }
     setBusy(true)
     const res = await api('/kontak', { method: 'POST', body: form })
     setBusy(false)
     if (!res.ok) {
-      setError(res.data.error ?? 'Pesan belum terkirim. Coba lagi.')
+      setError(res.data.error ?? t('Pesan belum terkirim. Coba lagi.'))
       return
     }
     setSukses(true)
@@ -74,7 +74,7 @@ export default function Kontak() {
               <div className="text-[14px] font-bold text-brand-red">{t("Tulis pesan")}</div>
               <h2 className="font-display text-2xl font-extrabold">{t("Kirim pesan kepada kami")}</h2>
             </div>
-            {error && <p role="alert" className="rounded-xl bg-[#fdecef] px-4 py-3 text-sm font-semibold text-[#a3162b]">{error}</p>}
+            {error && <p role="alert" className="rounded-xl bg-[#fdecef] px-4 py-3 text-sm font-semibold text-[#a3162b]">{error && t(error)}</p>}
             {sukses && <p role="status" className="rounded-xl bg-[#e4f4ea] px-4 py-3 text-sm font-semibold text-[#14532d]">{t("Terima kasih. Pesan kamu sudah terkirim ke pengurus HMSI.")}</p>}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5 text-[14px] font-bold">
@@ -155,9 +155,9 @@ export default function Kontak() {
 
         <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {MEDIA.map((m) => (
-            <a key={m.ajakan} href={m.href} className="flex flex-col gap-1 rounded-2xl border border-edge bg-subtle p-5 no-underline transition-colors hover:border-brand-blue">
+            <a key={t(m.ajakan)} href={m.href} className="flex flex-col gap-1 rounded-2xl border border-edge bg-subtle p-5 no-underline transition-colors hover:border-brand-blue">
               <span className="font-display text-base font-bold text-fg">{m.nama}</span>
-              <span className="text-[14px] text-fg-muted">{m.ajakan}</span>
+              <span className="text-[14px] text-fg-muted">{t(m.ajakan)}</span>
             </a>
           ))}
         </div>

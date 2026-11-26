@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { useBahasa } from '../lib/bahasa'
 
 const KUNCI = 'hmsi-sambutan-dilihat'
 
 // Ucapan terima kasih yang muncul sekali saat pengunjung pertama kali membuka beranda.
 // Setelah ditutup, tidak muncul lagi di peramban yang sama.
 export default function SambutanPopup() {
+  const { t } = useBahasa()
   const [buka, setBuka] = useState(false)
   const tombolTutup = useRef<HTMLButtonElement>(null)
 
@@ -43,7 +45,7 @@ export default function SambutanPopup() {
         <button
           ref={tombolTutup}
           type="button"
-          aria-label="Tutup"
+          aria-label={t('Tutup')}
           onClick={tutup}
           className="absolute right-3 top-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-0 bg-subtle text-fg hover:bg-ink hover:text-white"
         >
@@ -51,13 +53,13 @@ export default function SambutanPopup() {
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
-        <img src="/hmsi-logo.png" alt="Logo HMSI" width="72" height="72" className="h-[72px] w-[72px] object-contain" />
+        <img src="/hmsi-logo.png" alt={t('Logo HMSI')} width="72" height="72" className="h-[72px] w-[72px] object-contain" />
         <h2 id="sambutan-judul" className="font-display text-2xl font-extrabold leading-tight text-fg">
-          Terima kasih telah mengunjungi situs web kami
+          {t('Terima kasih telah mengunjungi situs web kami')}
         </h2>
-        <p className="text-fg-muted">Selamat datang di situs web resmi HMSI UNPAM. Temukan agenda, berita, dan dokumentasi kegiatan terbaru.</p>
+        <p className="text-fg-muted">{t('Selamat datang di situs web resmi HMSI UNPAM. Temukan agenda, berita, dan dokumentasi kegiatan terbaru.')}</p>
         <button type="button" onClick={tutup} className="mt-2 min-h-12 cursor-pointer rounded-xl border-0 bg-brand-blue px-8 font-bold text-white hover:bg-ink">
-          Lanjut ke beranda
+          {t('Lanjut ke beranda')}
         </button>
       </div>
     </div>

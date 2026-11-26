@@ -1,3 +1,4 @@
+import { useBahasa } from '../../lib/bahasa'
 import type { InputHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -17,6 +18,7 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export function Field({ label, hint, id, ...rest }: FieldProps) {
+  const { t } = useBahasa()
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-[13px] font-bold">
@@ -27,7 +29,7 @@ export function Field({ label, hint, id, ...rest }: FieldProps) {
         {...rest}
         className="h-12 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
       />
-      {hint && <span className="text-xs text-fg-muted">{hint}</span>}
+      {hint && <span className="text-xs text-fg-muted">{t(hint)}</span>}
     </div>
   )
 }

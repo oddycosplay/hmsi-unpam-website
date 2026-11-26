@@ -1,5 +1,6 @@
 import { BIDANG_BAKU } from '../../lib/types'
 import type { Pengurus } from '../../lib/profil'
+import { useBahasa } from '../../lib/bahasa'
 
 // Susunan struktur: Ketua Umum → Sekretaris Umum → Bendahara Umum → tiap bidang.
 // Jabatan dikenali dari teks yang diisi pengurus, karena kolom jabatan berupa teks bebas.
@@ -40,16 +41,18 @@ function Avatar({ nama, fotoUrl, ukuran }: { nama?: string; fotoUrl?: string; uk
 
 // Satu bagan hanya memuat satu ketua umum: yang disebut `awal`, atau yang pertama bila tidak disebut.
 function KotakKetum({ daftar, awal }: { daftar: Pengurus[]; awal?: string }) {
+  const { t } = useBahasa()
   const terpilih = daftar.find((k) => k.nama === awal) ?? daftar[0]
-  return <KotakJabatan label="Ketua umum" nama={terpilih?.nama} fotoUrl={terpilih?.fotoUrl} />
+  return <KotakJabatan label={t('Ketua umum')} nama={terpilih?.nama} fotoUrl={terpilih?.fotoUrl} />
 }
 
 function KotakJabatan({ label, nama, fotoUrl }: { label: string; nama?: string; fotoUrl?: string }) {
+  const { t } = useBahasa()
   return (
     <div className="flex w-full max-w-xs flex-col items-center gap-1 rounded-2xl border border-edge bg-surface px-5 py-4 text-center">
       {nama ? <Avatar nama={nama} fotoUrl={fotoUrl} ukuran="besar" /> : null}
       <span className="mt-2 text-[11px] font-bold uppercase tracking-[0.1em] text-fg-muted">{label}</span>
-      <span className="font-display text-lg font-extrabold leading-tight">{nama ?? 'Belum diisi'}</span>
+      <span className="font-display text-lg font-extrabold leading-tight">{nama ?? t('Belum diisi')}</span>
     </div>
   )
 }
@@ -57,6 +60,7 @@ function KotakJabatan({ label, nama, fotoUrl }: { label: string; nama?: string; 
 const Garis = () => <div className="h-8 w-px bg-line" aria-hidden="true" />
 
 function KartuBidang({ kode, nama, anggota }: { kode: string; nama: string; anggota: Pengurus[] }) {
+  const { t } = useBahasa()
   const kabid = anggota.find((a) => peran(a.jabatan) === 'kabid')
   const wakil = anggota.find((a) => peran(a.jabatan) === 'wakil')
   const lainnya = anggota.filter((a) => a !== kabid && a !== wakil)
@@ -74,21 +78,21 @@ function KartuBidang({ kode, nama, anggota }: { kode: string; nama: string; angg
           <div className="flex items-center gap-3">
             <Avatar nama={kabid?.nama} fotoUrl={kabid?.fotoUrl} ukuran="kecil" />
             <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-fg-muted">Kepala bidang</span>
-              <span className="font-bold leading-snug">{kabid?.nama ?? 'Belum diisi'}</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-fg-muted">{t('Kepala bidang')}</span>
+              <span className="font-bold leading-snug">{kabid?.nama ?? t('Belum diisi')}</span>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <Avatar nama={wakil?.nama} fotoUrl={wakil?.fotoUrl} ukuran="kecil" />
             <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-fg-muted">Wakil sekretaris bidang</span>
-              <span className="font-semibold leading-snug">{wakil?.nama ?? 'Belum diisi'}</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-fg-muted">{t('Wakil sekretaris bidang')}</span>
+              <span className="font-semibold leading-snug">{wakil?.nama ?? t('Belum diisi')}</span>
             </div>
           </div>
         </div>
       </div>
       <div className="mt-auto flex flex-col gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-fg-muted">Anggota bidang</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-fg-muted">{t('Anggota bidang')}</span>
         {lainnya.length ? (
           <ul className="flex flex-col gap-1.5 text-[15px]">
             {lainnya.map((a) => (
@@ -106,7 +110,7 @@ function KartuBidang({ kode, nama, anggota }: { kode: string; nama: string; angg
             ))}
           </ul>
         ) : (
-          <p className="text-[14px] text-fg-muted">Belum ada anggota.</p>
+          <p className="text-[14px] text-fg-muted">{t('Belum ada anggota.')}</p>
         )}
       </div>
     </section>
@@ -114,6 +118,7 @@ function KartuBidang({ kode, nama, anggota }: { kode: string; nama: string; angg
 }
 
 export function StrukturOrganisasi({ items, ketumAwal }: { items: Pengurus[]; ketumAwal?: string }) {
+  const { t } = useBahasa()
   const pusat = (kode: 'ketum' | 'sekum' | 'bendum') => items.find((i) => peran(i.jabatan) === kode)
   const daftarKetum = items.filter((i) => peran(i.jabatan) === 'ketum')
   const sekum = pusat('sekum')
@@ -140,9 +145,9 @@ export function StrukturOrganisasi({ items, ketumAwal }: { items: Pengurus[]; ke
       <div className="flex flex-col items-center">
         <KotakKetum daftar={daftarKetum} awal={ketumAwal} />
         <Garis />
-        <KotakJabatan label="Sekretaris umum" nama={sekum?.nama} fotoUrl={sekum?.fotoUrl} />
+        <KotakJabatan label={t('Sekretaris umum')} nama={sekum?.nama} fotoUrl={sekum?.fotoUrl} />
         <Garis />
-        <KotakJabatan label="Bendahara umum" nama={bendum?.nama} fotoUrl={bendum?.fotoUrl} />
+        <KotakJabatan label={t('Bendahara umum')} nama={bendum?.nama} fotoUrl={bendum?.fotoUrl} />
       </div>
 
       {urutan.length > 0 && (

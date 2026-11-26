@@ -281,7 +281,7 @@ function PendaftarModal({ agenda, onClose, onChanged }: { agenda: Agenda; onClos
                         type="checkbox"
                         checked={p.hadir}
                         onChange={() => tandaiHadir(p)}
-                        aria-label={`${t('Tandai')} ${p.nama} ${t('hadir')}`}
+                        aria-label={t('Tandai {nama} hadir').replace('{nama}', p.nama)}
                         className="h-6 w-6 cursor-pointer accent-[#1e40af]"
                       />
                     </td>

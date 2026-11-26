@@ -18,7 +18,7 @@ export default function News() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeading eyebrow={t("BERITA")} title={t("Kabar terbaru dari HMSI")} />
           <Link to="/berita" className="mb-8 flex min-h-11 items-center font-bold text-brand-blue">
-            Semua berita
+            {t('Semua berita')}
           </Link>
         </div>
         {data && data.length > 0 && (
@@ -39,7 +39,7 @@ export default function News() {
         {loading ? (
           <p className="text-fg-muted">{t("Memuat berita...")}</p>
         ) : error ? (
-          <p role="alert" className="text-[#a3162b]">{error}</p>
+          <p role="alert" className="text-[#a3162b]">{error && t(error)}</p>
         ) : !utama ? (
           <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">{t("Belum ada berita yang diterbitkan.")}</p>
         ) : (
@@ -48,10 +48,10 @@ export default function News() {
               <div className={`relative flex h-60 items-end overflow-hidden rounded-[20px] p-5 text-sm font-bold tracking-wider text-white md:h-80 ${kategoriWarna[utama.kategori]}`}>
                 {utama.sampulUrl && <img src={utama.sampulUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
                 {utama.sampulUrl && <span className="absolute inset-0 bg-ink/35" aria-hidden="true" />}
-                <span className="relative">{kategoriLabel[utama.kategori].toUpperCase()}</span>
+                <span className="relative">{t(kategoriLabel[utama.kategori]).toUpperCase()}</span>
               </div>
               <span className="text-xs font-bold tracking-wider text-brand-blue">
-                {kategoriLabel[utama.kategori].toUpperCase()} · {utama.terbitAt ? fmtTanggal(utama.terbitAt) : ''}
+                {t(kategoriLabel[utama.kategori]).toUpperCase()} · {utama.terbitAt ? fmtTanggal(utama.terbitAt) : ''}
               </span>
               <h3 className="font-display text-2xl font-extrabold leading-tight md:text-3xl">{pilih(utama.judul, utama.judulEn)}</h3>
               {utama.ringkasan && <p className="text-fg-muted">{pilih(utama.ringkasan, utama.ringkasanEn)}</p>}
@@ -64,7 +64,7 @@ export default function News() {
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <span className="text-xs font-bold tracking-wider text-fg-muted">
-                      {kategoriLabel[b.kategori].toUpperCase()} · {b.terbitAt ? fmtTanggal(b.terbitAt) : ''}
+                      {t(kategoriLabel[b.kategori]).toUpperCase()} · {b.terbitAt ? fmtTanggal(b.terbitAt) : ''}
                     </span>
                     <h4 className="text-[17px] font-semibold leading-snug">{pilih(b.judul, b.judulEn)}</h4>
                   </div>

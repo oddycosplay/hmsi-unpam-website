@@ -75,7 +75,7 @@ function MenuDesktop({ node, level }: { node: MenuNode; level: number }) {
     if (node.terkunci) {
       return (
         <span aria-disabled="true" className={`${gaya} cursor-not-allowed text-fg-muted`}>
-          {t(node.label)} <span className="text-[11px] font-bold uppercase tracking-wide text-brand-red">Segera hadir</span>
+          {t(node.label)} <span className="text-[11px] font-bold uppercase tracking-wide text-brand-red">{t('Segera hadir')}</span>
         </span>
       )
     }
@@ -143,7 +143,7 @@ function MenuMobil({ nodes, level, onPilih }: { nodes: MenuNode[]; level: number
           <div key={`${n.label}-${n.href ?? ''}`}>
             {n.terkunci ? (
               <div style={indent} aria-disabled="true" className="flex min-h-11 items-center gap-2 text-sm font-semibold text-fg-muted">
-                {n.label} <span className="text-[11px] font-bold uppercase tracking-wide text-brand-red">Segera hadir</span>
+                {t(n.label)} <span className="text-[11px] font-bold uppercase tracking-wide text-brand-red">{t('Segera hadir')}</span>
               </div>
             ) : n.href ? (
               <NavLink
@@ -152,11 +152,11 @@ function MenuMobil({ nodes, level, onPilih }: { nodes: MenuNode[]; level: number
                 style={indent}
                 className={({ isActive }) => `flex min-h-11 items-center text-sm font-semibold no-underline ${isActive ? 'text-brand-blue' : level > 0 ? 'text-fg-muted' : 'text-fg'}`}
               >
-                {n.label}
+                {t(n.label)}
               </NavLink>
             ) : (
               <div style={indent} className="flex min-h-11 items-center text-sm font-bold text-fg-muted">
-                {n.label}
+                {t(n.label)}
               </div>
             )}
             {n.anak?.length ? <MenuMobil nodes={n.anak} level={level + 1} onPilih={onPilih} /> : null}
@@ -181,23 +181,23 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 border-b border-edge bg-surface">
       <div className="mx-auto flex max-w-[1280px] flex-wrap 2xl:flex-nowrap items-center gap-x-6 gap-y-3 px-5 py-3 md:px-10">
         <Link to="/" className="flex items-center gap-3 text-fg no-underline">
-          <img src="/hmsi-logo.png" alt="Logo HMSI" width="44" height="44" className="h-11 w-11 flex-none object-contain" />
+          <img src="/hmsi-logo.png" alt={t('Logo HMSI')} width="44" height="44" className="h-11 w-11 flex-none object-contain" />
           <span className="flex flex-col leading-tight">
             <span className="font-bold">HMSI</span>
-            <span className="text-xs text-fg-muted">Universitas Pamulang</span>
+            <span className="text-xs text-fg-muted">{t('Universitas Pamulang')}</span>
           </span>
         </Link>
 
-        <nav className="hidden flex-1 items-center justify-center gap-5 2xl:flex 2xl:gap-7" aria-label="Navigasi utama">
+        <nav className="hidden flex-1 items-center justify-center gap-5 2xl:flex 2xl:gap-7" aria-label={t('Navigasi utama')}>
           {menu.map((n) => (
-            <MenuDesktop key={n.label} node={n} level={0} />
+            <MenuDesktop key={t(n.label)} node={n} level={0} />
           ))}
         </nav>
 
         <div className="ml-auto flex items-center gap-2 sm:gap-3 2xl:ml-0">
           <TombolBahasa />
           <TombolTema />
-          <Link to="/cari" aria-label="Cari berita dan kegiatan" className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-edge bg-surface text-fg">
+          <Link to="/cari" aria-label={t('Cari berita dan kegiatan')} className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-edge bg-surface text-fg">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-3.5-3.5" />
@@ -211,7 +211,7 @@ export default function Navbar() {
           </Link>
           <button
             type="button"
-            aria-label={open ? 'Tutup menu' : 'Buka menu'}
+            aria-label={open ? t('Tutup menu') : t('Buka menu')}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
             className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-edge bg-surface 2xl:hidden"
@@ -224,7 +224,7 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <nav className="max-h-[70vh] overflow-y-auto border-t border-edge bg-surface px-5 pb-4 2xl:hidden" aria-label="Navigasi seluler">
+        <nav className="max-h-[70vh] overflow-y-auto border-t border-edge bg-surface px-5 pb-4 2xl:hidden" aria-label={t('Navigasi seluler')}>
           <MenuMobil nodes={menu} level={0} onPilih={() => setOpen(false)} />
           <Link
             to="/masuk"

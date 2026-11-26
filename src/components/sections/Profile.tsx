@@ -63,13 +63,13 @@ export default function Profile({ ringkas = false }: { ringkas?: boolean }) {
           </Link>
           {buka && (
             <Teks
-              judul={buka === 'sejarah' ? 'Sejarah' : buka === 'maskot' ? 'Maskot' : 'Filosofi logo'}
+              judul={buka === 'sejarah' ? t('Sejarah') : buka === 'maskot' ? t('Maskot') : t('Filosofi logo')}
               isi={buka === 'maskot' ? maskot : (p?.[buka] ?? '')}
             />
           )}
         </div>
         <div className="flex min-w-[280px] flex-[1.3_1_480px] flex-col gap-4">
-          <div className="text-[13px] font-bold tracking-[0.1em] text-fg-muted">STRUKTUR PENGURUS{p?.periode ? ` · PERIODE ${p.periode}` : ''}</div>
+          <div className="text-[13px] font-bold tracking-[0.1em] text-fg-muted">{t('STRUKTUR PENGURUS')}{p?.periode ? ` · PERIODE ${p.periode}` : ''}</div>
           {struktur.loading ? (
             <p className="text-fg-muted">{t("Memuat...")}</p>
           ) : struktur.error ? (
@@ -101,7 +101,7 @@ export default function Profile({ ringkas = false }: { ringkas?: boolean }) {
           )}
           {ringkas && tersembunyi > 0 && (
             <Link to="/profil" className="inline-flex min-h-11 w-fit items-center rounded-full border-2 border-ink px-5 text-sm font-bold text-fg no-underline">
-              Lihat semua pengurus dan anggota ({periodeIni.length})
+              {t('Lihat semua pengurus dan anggota (')}{periodeIni.length})
             </Link>
           )}
           <div className="mt-4 flex flex-col gap-3">
@@ -111,7 +111,7 @@ export default function Profile({ ringkas = false }: { ringkas?: boolean }) {
                 {ketum.map((k) => (
                   <li key={k.id} className="flex items-center justify-between gap-3 p-4">
                     <span className="font-bold">{k.nama}</span>
-                    <span className="text-[13px] text-fg-muted">Periode {k.periode}</span>
+                    <span className="text-[13px] text-fg-muted">{t('Periode')}{' '}{k.periode}</span>
                   </li>
                 ))}
               </ul>

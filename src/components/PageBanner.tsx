@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom'
+import { useBahasa } from '../lib/bahasa'
 
 export function Breadcrumb({ crumb, gelap = false }: { crumb: string; gelap?: boolean }) {
+  const { t } = useBahasa()
   const warna = gelap ? 'text-slate-300' : 'text-fg-muted'
   return (
-    <nav aria-label="Lokasi halaman" className={`mb-3 text-[13px] ${warna}`}>
+    <nav aria-label={t('Lokasi halaman')} className={`mb-3 text-[13px] ${warna}`}>
       <Link to="/" className={warna}>
-        Beranda
+        {t('Beranda')}
       </Link>{' '}
       / <span aria-current="page">{crumb}</span>
     </nav>

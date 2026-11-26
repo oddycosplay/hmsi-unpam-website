@@ -7,6 +7,7 @@ import { useApi } from '../lib/useApi'
 import { useBahasa } from '../lib/bahasa'
 
 export default function GaleriAlbum() {
+  const { t } = useBahasa()
   const { pilih } = useBahasa()
   const { id } = useParams()
   const { data, loading, error } = useApi<AlbumDetail>(`/galeri/${id}`)
@@ -16,21 +17,21 @@ export default function GaleriAlbum() {
 
   return (
     <div className="mx-auto max-w-[1280px] px-5 py-16 md:px-10">
-      <Link to="/galeri" className="font-bold text-brand-blue">← Kembali ke galeri</Link>
+      <Link to="/galeri" className="font-bold text-brand-blue">{t('← Kembali ke galeri')}</Link>
       {loading ? (
-        <p className="mt-6 text-fg-muted">Memuat album...</p>
+        <p className="mt-6 text-fg-muted">{t('Memuat album...')}</p>
       ) : error || !data ? (
-        <p role="alert" className="mt-6 text-[#a3162b]">{error || 'Album tidak ditemukan.'}</p>
+        <p role="alert" className="mt-6 text-[#a3162b]">{error || t('Album tidak ditemukan.')}</p>
       ) : (
         <>
           <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight md:text-[40px]">{pilih(data.nama, data.namaEn)}</h1>
           <p className="mt-2 text-sm text-fg-muted">
-            {jenisAlbumLabel[data.jenis]}
-            {data.tanggal ? ` · ${fmtTanggal(data.tanggal)}` : ''} · {data.foto.length} foto
+            {t(jenisAlbumLabel[data.jenis])}
+            {data.tanggal ? ` · ${fmtTanggal(data.tanggal)}` : ''} · {data.foto.length}{' '}{t('foto')}
           </p>
           {data.deskripsi && <p className="mt-3 max-w-2xl text-fg-muted">{data.deskripsi}</p>}
           {!data.foto.length ? (
-            <p className="mt-8 rounded-2xl border border-dashed border-edge p-8 text-fg-muted">Album ini belum berisi foto.</p>
+            <p className="mt-8 rounded-2xl border border-dashed border-edge p-8 text-fg-muted">{t('Album ini belum berisi foto.')}</p>
           ) : (
             <ul className="mt-8 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
               {data.foto.map((f, i) => (
@@ -39,11 +40,11 @@ export default function GaleriAlbum() {
                     type="button"
                     onClick={() => setBesar(i)}
                     className="group block w-full cursor-pointer overflow-hidden rounded-2xl border-2 border-ink bg-surface p-0 shadow-[6px_6px_0_0_#0f172a] transition duration-300 ease-out hover:-translate-y-1"
-                    aria-label={`Perbesar foto ${i + 1}${f.keterangan ? `: ${f.keterangan}` : ''}`}
+                    aria-label={`${t('Perbesar foto')} ${i + 1}${f.keterangan ? `: ${f.keterangan}` : ''}`}
                   >
                     <img
                       src={f.url}
-                      alt={f.keterangan || `Foto ${i + 1} dari ${data.nama}`}
+                      alt={f.keterangan || `${t('Foto')} ${i + 1} ${t('dari')} ${data.nama}`}
                       loading="lazy"
                       className="h-64 w-full object-cover transition duration-300 group-hover:scale-[1.02]"
                     />
@@ -56,15 +57,15 @@ export default function GaleriAlbum() {
         </>
       )}
       {fotoBesar && data && (
-        <Modal title="Foto kegiatan" onClose={() => setBesar(null)}>
+        <Modal title={t('Foto kegiatan')} onClose={() => setBesar(null)}>
           {/* Gaya kartu yang sama dengan kartu album: gambar di atas, judul dan keterangan di bawah. */}
           <div className="overflow-hidden rounded-2xl border border-edge bg-surface">
-            <img src={fotoBesar.url} alt={fotoBesar.keterangan || `Foto dari ${data.nama}`} className="max-h-[60vh] w-full object-contain bg-[#0f172a]" />
+            <img src={fotoBesar.url} alt={fotoBesar.keterangan || `${t('Foto dari')} ${data.nama}`} className="max-h-[60vh] w-full object-contain bg-[#0f172a]" />
             <div className="flex flex-col gap-1 p-4">
               <span className="font-bold leading-snug">{fotoBesar.keterangan || pilih(data.nama, data.namaEn)}</span>
               <span className="text-[13px] text-fg-muted">
-                {pilih(data.nama, data.namaEn)} · {jenisAlbumLabel[data.jenis]}
-                {data.tanggal ? ` · ${fmtTanggal(data.tanggal)}` : ''} · Foto {(besar ?? 0) + 1} dari {data.foto.length}
+                {pilih(data.nama, data.namaEn)} · {t(jenisAlbumLabel[data.jenis])}
+                {data.tanggal ? ` · ${fmtTanggal(data.tanggal)}` : ''}{' '}{t('· Foto')}{' '}{(besar ?? 0) + 1}{' '}{t('dari')}{' '}{data.foto.length}
               </span>
             </div>
           </div>

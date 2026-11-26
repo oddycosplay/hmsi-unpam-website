@@ -210,7 +210,7 @@ export default function DashboardBidang() {
           {user?.bidang && (
             <div className="rounded-xl bg-subtle px-4 py-2.5 text-xs">
               <div>
-                {t('Bidang akun kamu:')}{' '}<b>{user.bidang}</b>
+                {t('Bidang akun kamu:')}{' '}<b>{t(user.bidang)}</b>
               </div>
               {user.departemen && (
                 <div>

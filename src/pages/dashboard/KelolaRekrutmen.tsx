@@ -44,7 +44,7 @@ function InfoForm({ data, onSaved }: { data: Rekrutmen; onSaved: (m: string) => 
 }
 
 function TahapForm({ item, onClose, onSaved }: { item: TahapRekrutmen | null; onClose: () => void; onSaved: () => void }) {
-  const { t } = useBahasa()
+  const { t, pilih } = useBahasa()
   const [f, setF] = useState({ nama: item?.nama ?? '', urutan: String(item?.urutan ?? 100), mulai: item?.mulai ?? '', selesai: item?.selesai ?? '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -66,7 +66,7 @@ function TahapForm({ item, onClose, onSaved }: { item: TahapRekrutmen | null; on
         <Field id="t-urut" type="number" min={0} label={t("Urutan")} value={f.urutan} onChange={(e) => setF({ ...f, urutan: e.target.value })} hint={t("Angka kecil tampil lebih dulu.")} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="t-mulai" type="date" label={t("Mulai")} value={f.mulai} onChange={(e) => setF({ ...f, mulai: e.target.value })} />
-          <Field id="t-selesai" type="date" label={t("Selesai")} value={f.selesai} onChange={(e) => setF({ ...f, selesai: e.target.value })} />
+          <Field id="t-selesai" type="date" label={pilih('Selesai', 'End')} value={f.selesai} onChange={(e) => setF({ ...f, selesai: e.target.value })} />
         </div>
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">{terbit ? t('Simpan perubahan') : t('Tampilkan di situs')}</button>

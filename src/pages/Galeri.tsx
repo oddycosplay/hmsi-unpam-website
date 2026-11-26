@@ -244,9 +244,9 @@ export default function Galeri() {
             rel="noopener noreferrer"
             className="flex max-w-xl flex-col gap-2 rounded-2xl border border-edge bg-surface p-6 text-fg no-underline hover:border-brand-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
           >
-            <span className="text-[13px] font-bold tracking-wider text-brand-red">{sumber === 'tiktok' ? 'TIKTOK' : 'INSTAGRAM'}</span>
+            <span className="text-[13px] font-bold tracking-wider text-brand-red">{sumber === 'tiktok' ? t('TIKTOK') : t('INSTAGRAM')}</span>
             <span className="font-display text-2xl font-extrabold">{profilSosmed[sumber].judul}</span>
-            <span className="text-[15px] text-fg-muted">Akun {profilSosmed[sumber].akun}. Buka profil untuk melihat konten terbaru HMSI UNPAM.</span>
+            <span className="text-[15px] text-fg-muted">{t('Akun')}{' '}{profilSosmed[sumber].akun}{t('. Buka profil untuk melihat konten terbaru HMSI UNPAM.')}</span>
             <span className="mt-2 font-bold text-brand-blue">{t('Buka profil')}</span>
           </a>
         </div>
@@ -282,7 +282,7 @@ export default function Galeri() {
                 <option value="">{t('Semua bidang')}</option>
                 {BIDANG_BAKU.map((b) => (
                   <option key={b.kode} value={b.kode}>
-                    {b.singkat} - {b.nama}
+                    {b.singkat} - {t(b.nama)}
                   </option>
                 ))}
               </select>
@@ -370,7 +370,7 @@ export default function Galeri() {
                           </div>
                         )}
                         <span className="absolute left-3 top-3 rounded-md bg-brand-blue px-2 py-0.5 text-[11px] font-bold tracking-wider text-white">
-                          FOTO
+                          {t('FOTO')}
                         </span>
                         {item.bidang && (
                           <span className="absolute right-3 top-3 rounded-md bg-ink/80 px-2 py-0.5 text-[11px] font-bold tracking-wider text-white">
@@ -382,7 +382,7 @@ export default function Galeri() {
                         <span className="font-bold leading-snug">{item.namaTampil}</span>
                         <span className="text-[13px] text-fg-muted">
                           {t(jenisAlbumLabel[item.album.jenis])}
-                          {item.album.tanggal ? ` · ${fmtTanggal(item.album.tanggal)}` : ''} · {item.album.jumlah} foto
+                          {item.album.tanggal ? ` · ${fmtTanggal(item.album.tanggal)}` : ''} · {item.album.jumlah}{' '}{t('foto')}
                         </span>
                       </div>
                     </Link>
@@ -409,7 +409,7 @@ export default function Galeri() {
                           </span>
                         </span>
                         <span className="absolute left-3 top-3 rounded-md bg-brand-red px-2 py-0.5 text-[11px] font-bold tracking-wider text-white">
-                          VIDEO
+                          {t('VIDEO')}
                         </span>
                         {item.bidang && (
                           <span className="absolute right-3 top-3 rounded-md bg-ink/80 px-2 py-0.5 text-[11px] font-bold tracking-wider text-white">
@@ -421,7 +421,7 @@ export default function Galeri() {
                         <span className="font-bold leading-snug">{item.namaTampil}</span>
                         <span className="text-[13px] text-fg-muted">
                           {t(jenisAlbumLabel[item.video.jenis])}
-                          {item.video.tanggal ? ` · ${fmtTanggal(item.video.tanggal)}` : ''} · Google Drive
+                          {item.video.tanggal ? ` · ${fmtTanggal(item.video.tanggal)}` : ''}{' '}{t('· Google Drive')}
                         </span>
                       </div>
                     </button>
@@ -441,7 +441,7 @@ export default function Galeri() {
                           className="h-full w-full object-cover"
                         />
                         <span className="absolute left-3 top-3 rounded-md bg-brand-red px-2 py-0.5 text-[11px] font-bold tracking-wider text-white">
-                          VIDEO
+                          {t('VIDEO')}
                         </span>
                         {item.bidang && (
                           <span className="absolute right-3 top-3 rounded-md bg-ink/80 px-2 py-0.5 text-[11px] font-bold tracking-wider text-white">
@@ -452,7 +452,7 @@ export default function Galeri() {
                       <div className="flex flex-col gap-1 p-4">
                         <span className="font-bold leading-snug">{item.namaTampil}</span>
                         <span className="text-[13px] text-fg-muted">
-                          YouTube{item.video.terbit ? ` · ${formatTanggalIso(item.video.terbit)}` : ''}
+                          {t('YouTube')}{item.video.terbit ? ` · ${formatTanggalIso(item.video.terbit)}` : ''}
                         </span>
                       </div>
                     </a>
@@ -461,7 +461,7 @@ export default function Galeri() {
               </div>
 
               <p className="mt-6 text-center text-sm text-fg-muted">
-                Menampilkan {awal + 1}–{awal + halamanIni.length} dari {daftar.length} {labelItem}
+                {t('Menampilkan')}{' '}{awal + 1}–{awal + halamanIni.length}{' '}{t('dari')}{' '}{daftar.length} {t(labelItem)}
               </p>
               <NavigasiHalaman
                 halaman={halamanAktif}
@@ -472,7 +472,7 @@ export default function Galeri() {
 
               {sumber === 'video' && (
                 <p className="mt-6 text-center text-[15px] text-fg-muted">
-                  Video juga tersedia di channel YouTube{' '}
+                  {t('Video juga tersedia di channel YouTube')}{' '}
                   <a href={CHANNEL_YOUTUBE} target="_blank" rel="noopener noreferrer" className="font-bold text-brand-blue">
                     {t('HMSI UNPAM')}
                   </a>

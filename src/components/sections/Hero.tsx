@@ -33,8 +33,8 @@ export function Announcement() {
                     className="flex min-h-11 items-center font-bold underline"
                 >
                     {sisa > 0
-                        ? `Lihat ${sisa + 1} pengumuman`
-                        : "Baca selengkapnya"}
+                        ? `${t('Lihat')} ${sisa + 1} ${t('pengumuman')}`
+                        : t('Baca selengkapnya')}
                 </Link>
             </div>
         </div>

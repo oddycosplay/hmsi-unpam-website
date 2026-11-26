@@ -6,9 +6,11 @@ import PilihTahun from '../components/PilihTahun'
 import { bentukLabel, jenisPrestasiLabel, kategoriPrestasiLabel, tingkatLabel, type JenisPrestasi, type Prestasi as P } from '../lib/komunitas'
 import { fmtTanggal } from '../lib/proposals'
 import { useApi } from '../lib/useApi'
+import { useBahasa } from '../lib/bahasa'
 
 // Daftar prestasi: 3 kolom x 10 baris per halaman, dengan pencarian, filter jenis dan filter tahun.
 export default function Prestasi() {
+  const { t } = useBahasa()
   const { data, loading, error } = useApi<P[]>('/prestasi')
   const [jenis, setJenis] = useState<JenisPrestasi | ''>('')
   const [cari, setCari] = useState('')
@@ -34,10 +36,10 @@ export default function Prestasi() {
 
   return (
     <div className="mx-auto max-w-[1280px] px-5 py-16 md:px-10">
-      <SectionHeading eyebrow="PRESTASI" title="Prestasi mahasiswa dan HMSI" description="Lomba, karya, dan publikasi yang dicatat pengurus." />
+      <SectionHeading eyebrow={t('PRESTASI')} title={t('Prestasi mahasiswa dan HMSI')} description={t('Lomba, karya, dan publikasi yang dicatat pengurus.')} />
       <div ref={daftarRef} className="mb-8 flex scroll-mt-24 flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Saring jenis prestasi">
-          {([['', 'Semua'], ...Object.entries(jenisPrestasiLabel)] as [JenisPrestasi | '', string][]).map(([k, t]) => (
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t('Saring jenis prestasi')}>
+          {([['', 'Semua'], ...Object.entries(jenisPrestasiLabel)] as [JenisPrestasi | '', string][]).map(([k, nama]) => (
             <button
               key={k || 'semua'}
               type="button"
@@ -48,13 +50,13 @@ export default function Prestasi() {
               }}
               className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-semibold ${jenis === k ? 'border-brand-blue bg-brand-blue text-white' : 'border-edge bg-surface text-fg'}`}
             >
-              {t}
+              {t(nama)}
             </button>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex min-w-[260px] flex-col gap-1.5">
-            <span className="sr-only">Cari prestasi</span>
+            <span className="sr-only">{t('Cari prestasi')}</span>
             <input
               type="search"
               value={cari}
@@ -62,7 +64,7 @@ export default function Prestasi() {
                 setCari(e.target.value)
                 setHalaman(1)
               }}
-              placeholder="Cari prestasi..."
+              placeholder={t('Cari prestasi...')}
               className="h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
             />
           </label>
@@ -77,16 +79,16 @@ export default function Prestasi() {
         </div>
       </div>
       {loading ? (
-        <p className="text-fg-muted">Memuat prestasi...</p>
+        <p className="text-fg-muted">{t('Memuat prestasi...')}</p>
       ) : error ? (
-        <p role="alert" className="text-[#a3162b]">{error}</p>
+        <p role="alert" className="text-[#a3162b]">{error && t(error)}</p>
       ) : !data?.length ? (
-        <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">Belum ada prestasi yang dipublikasikan.</p>
+        <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">{t('Belum ada prestasi yang dipublikasikan.')}</p>
       ) : !daftar.length ? (
-        <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">Tidak ada prestasi yang cocok dengan pencarian atau filter ini.</p>
+        <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">{t('Tidak ada prestasi yang cocok dengan pencarian atau filter ini.')}</p>
       ) : (
         <>
-          <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" aria-label="Daftar prestasi">
+          <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" aria-label={t('Daftar prestasi')}>
             {halamanIni.map((p) => (
               <li key={p.id} className="flex">
                 <KartuPrestasi p={p} />
@@ -94,9 +96,9 @@ export default function Prestasi() {
             ))}
           </ul>
           <p className="mt-6 text-center text-sm text-fg-muted">
-            Menampilkan {awal + 1}–{awal + halamanIni.length} dari {daftar.length} prestasi
+            {t('Menampilkan')}{' '}{awal + 1}–{awal + halamanIni.length}{' '}{t('dari')}{' '}{daftar.length}{' '}{t('prestasi')}
           </p>
-          <NavigasiHalaman halaman={halamanAktif} jumlahHalaman={jumlahHalaman} onGanti={gantiHalaman} label="Halaman prestasi" />
+          <NavigasiHalaman halaman={halamanAktif} jumlahHalaman={jumlahHalaman} onGanti={gantiHalaman} label={t('Halaman prestasi')} />
         </>
       )}
     </div>
@@ -104,6 +106,7 @@ export default function Prestasi() {
 }
 
 function KartuPrestasi({ p }: { p: P }) {
+  const { t } = useBahasa()
   return (
     <article className="flex w-full flex-col overflow-hidden rounded-2xl border border-edge bg-surface">
       <div className="relative h-52 bg-brand-blue">
@@ -117,15 +120,15 @@ function KartuPrestasi({ p }: { p: P }) {
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex flex-wrap gap-2">
-          {p.tingkat && <Pill icon={<Globe size={13} aria-hidden="true" />}>{tingkatLabel[p.tingkat]}</Pill>}
-          {p.bentuk && <Pill icon={<Star size={13} aria-hidden="true" />}>{bentukLabel[p.bentuk]}</Pill>}
+          {p.tingkat && <Pill icon={<Globe size={13} aria-hidden="true" />}>{t(tingkatLabel[p.tingkat])}</Pill>}
+          {p.bentuk && <Pill icon={<Star size={13} aria-hidden="true" />}>{t(bentukLabel[p.bentuk])}</Pill>}
         </div>
         <h2 className="font-display text-lg font-extrabold leading-snug line-clamp-3">{p.judul}</h2>
-        <span className="text-sm text-[#4A5160]">{p.kategori ? kategoriPrestasiLabel[p.kategori] : jenisPrestasiLabel[p.jenis]}</span>
+        <span className="text-sm text-[#4A5160]">{p.kategori ? t(kategoriPrestasiLabel[p.kategori]) : t(jenisPrestasiLabel[p.jenis])}</span>
         <dl className="mt-auto flex flex-col gap-3 border-t border-edge pt-4 text-sm">
-          {p.siapa && <Baris icon={<User size={16} aria-hidden="true" />} label="Mahasiswa" isi={p.siapa} />}
-          {p.penyelenggara && <Baris icon={<Building2 size={16} aria-hidden="true" />} label="Penyelenggara" isi={p.penyelenggara} />}
-          <Baris icon={<CalendarDays size={16} aria-hidden="true" />} label="Tanggal pelaksanaan" isi={p.tanggal ? fmtTanggal(p.tanggal) : String(p.tahun)} />
+          {p.siapa && <Baris icon={<User size={16} aria-hidden="true" />} label={t('Mahasiswa')} isi={p.siapa} />}
+          {p.penyelenggara && <Baris icon={<Building2 size={16} aria-hidden="true" />} label={t('Penyelenggara')} isi={p.penyelenggara} />}
+          <Baris icon={<CalendarDays size={16} aria-hidden="true" />} label={t('Tanggal pelaksanaan')} isi={p.tanggal ? fmtTanggal(p.tanggal) : String(p.tahun)} />
         </dl>
         {p.link && (
           <a
@@ -135,7 +138,7 @@ function KartuPrestasi({ p }: { p: P }) {
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-edge bg-surface px-4 text-[13px] font-bold text-fg no-underline hover:border-brand-blue hover:text-brand-blue"
           >
             <Eye size={16} aria-hidden="true" />
-            Lihat dokumentasi
+            {t('Lihat dokumentasi')}
           </a>
         )}
       </div>

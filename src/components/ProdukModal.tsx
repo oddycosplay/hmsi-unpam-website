@@ -1,8 +1,10 @@
 import { Modal } from './dashboard/forms'
 import { rupiah, type Usaha } from '../lib/bisnis'
+import { useBahasa } from '../lib/bahasa'
 
 // Detail satu produk Kewirausahaan: foto, harga, stok, deskripsi, dan dua cara memesan.
 export default function ProdukModal({ produk, onClose, onPreOrder }: { produk: Usaha; onClose: () => void; onPreOrder: () => void }) {
+  const { t } = useBahasa()
   const habis = produk.stok === 0
   return (
     <Modal title={produk.nama} onClose={onClose}>
@@ -15,7 +17,7 @@ export default function ProdukModal({ produk, onClose, onPreOrder }: { produk: U
         <div className="flex flex-wrap items-center gap-3">
           {produk.harga != null && <span className="font-display text-2xl font-extrabold text-brand-blue">{rupiah(produk.harga)}</span>}
           {produk.stok != null && (
-            <span className="rounded-full border border-cyan-500 px-3 py-0.5 text-xs font-bold text-cyan-700">Stok: {produk.stok}</span>
+            <span className="rounded-full border border-cyan-500 px-3 py-0.5 text-xs font-bold text-cyan-700">{t('Stok:')}{' '}{produk.stok}</span>
           )}
         </div>
         {produk.deskripsi && <p className="whitespace-pre-line text-[15px] leading-relaxed text-fg">{produk.deskripsi}</p>}
@@ -27,7 +29,7 @@ export default function ProdukModal({ produk, onClose, onPreOrder }: { produk: U
               rel="noopener noreferrer"
               className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-brand-blue px-5 font-bold text-white no-underline hover:bg-ink"
             >
-              Pesan lewat Google Form
+              {t('Pesan lewat Google Form')}
             </a>
           )}
           <button
@@ -36,7 +38,7 @@ export default function ProdukModal({ produk, onClose, onPreOrder }: { produk: U
             onClick={onPreOrder}
             className="min-h-12 flex-1 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold text-fg hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {habis ? 'Stok habis' : 'Pra-pesan lewat situs web'}
+            {habis ? t('Stok habis') : t('Pra-pesan lewat situs web')}
           </button>
         </div>
       </div>

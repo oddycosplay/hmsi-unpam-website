@@ -5,6 +5,7 @@ import { useApi } from '../lib/useApi'
 import { useBahasa } from '../lib/bahasa'
 
 export default function BeritaBaca() {
+  const { t } = useBahasa()
   const { pilih } = useBahasa()
   const { id } = useParams()
   const { data: b, loading, error } = useApi<Berita>(`/berita/${id}`)
@@ -12,7 +13,7 @@ export default function BeritaBaca() {
   if (loading) {
     return (
       <div className="mx-auto max-w-[760px] px-5 py-16 md:px-10">
-        <p className="text-fg-muted">Memuat berita...</p>
+        <p className="text-fg-muted">{t('Memuat berita...')}</p>
       </div>
     )
   }
@@ -20,9 +21,9 @@ export default function BeritaBaca() {
     return (
       <div className="mx-auto max-w-[760px] px-5 py-16 md:px-10">
         <Link to="/berita" className="mb-6 inline-flex min-h-11 items-center font-bold text-brand-blue no-underline">
-          ← Semua berita
+          {t('← Semua berita')}
         </Link>
-        <p role="alert" className="text-[#a3162b]">{error || 'Berita tidak ditemukan.'}</p>
+        <p role="alert" className="text-[#a3162b]">{error || t('Berita tidak ditemukan.')}</p>
       </div>
     )
   }
@@ -35,7 +36,7 @@ export default function BeritaBaca() {
         <figure className="m-0">
           <img
             src={sampul}
-            alt={`Foto sampul: ${b.judul}`}
+            alt={`${t('Foto sampul')}: ${b.judul}`}
             className="h-[280px] w-full object-cover md:h-[460px]"
           />
         </figure>
@@ -43,16 +44,16 @@ export default function BeritaBaca() {
 
       <div className="mx-auto max-w-[760px] px-5 pb-16 pt-10 md:px-10">
         <Link to="/berita" className="mb-8 inline-flex min-h-11 items-center font-bold text-brand-blue no-underline">
-          ← Semua berita
+          {t('← Semua berita')}
         </Link>
 
         <header className="flex flex-col items-center gap-3 text-center">
           <div className="text-xs font-bold tracking-wider text-brand-blue">
-            {kategoriLabel[b.kategori].toUpperCase()}
+            {t(kategoriLabel[b.kategori]).toUpperCase()}
             {b.terbitAt ? ` · ${fmtTanggal(b.terbitAt)}` : ''}
           </div>
           <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">{pilih(b.judul, b.judulEn)}</h1>
-          {b.penulis && <p className="text-sm text-fg-muted">Oleh {b.penulis}</p>}
+          {b.penulis && <p className="text-sm text-fg-muted">{t('Oleh')}{' '}{b.penulis}</p>}
         </header>
 
         {b.ringkasan && <p className="mt-8 text-justify text-lg font-semibold leading-relaxed">{pilih(b.ringkasan, b.ringkasanEn)}</p>}
@@ -78,7 +79,7 @@ export default function BeritaBaca() {
               <figure key={src} className="m-0">
                 <img
                   src={src}
-                  alt={`Foto kegiatan ${i + 2}: ${b.judul}`}
+                  alt={`${t('Foto kegiatan')} ${i + 2}: ${b.judul}`}
                   loading="lazy"
                   className="w-full rounded-2xl border border-edge object-cover"
                 />

@@ -132,7 +132,7 @@ export default function Admin() {
                           {p.nim} · @{p.username ?? '-'} · {p.email}
                         </div>
                       </td>
-                      <td className="font-semibold">{peranTeks(p)}</td>
+                      <td className="font-semibold">{peranTeks(p).split(' · ').map(t).join(' · ')}</td>
                       <td className="text-fg-muted">{fmt(p.createdAt)}</td>
                       <td>
                         <Chip tone={p.status === 'approved' ? 'green' : p.status === 'rejected' ? 'red' : 'blue'}>
@@ -168,7 +168,7 @@ export default function Admin() {
               </div>
               {selected.status === 'pending' || selected.status === 'approved' ? (
                 <>
-                  {selected.status === 'approved' && <p className="text-sm text-fg-muted">{t('Disetujui sebagai')}{' '}{peranTeks(selected)}.</p>}
+                  {selected.status === 'approved' && <p className="text-sm text-fg-muted">{t('Disetujui sebagai')}{' '}{peranTeks(selected).split(' · ').map(t).join(' · ')}.</p>}
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor={selected.status === 'pending' ? 'peran' : 'peran-ubah'} className="text-[13px] font-bold">
                       {t('Peran yang diberikan')}

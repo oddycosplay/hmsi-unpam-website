@@ -19,27 +19,27 @@ export default function Footer() {
           <div className="flex items-center gap-3 text-white">
             <img
               src="/hmsi-logo.png"
-              alt="Logo HMSI"
+              alt={t('Logo HMSI')}
               width="48"
               height="48"
               className="h-12 w-12 flex-none rounded-xl bg-white/95 object-contain p-1 shadow-sm"
             />
             <div className="flex flex-col leading-tight">
               <span className="text-base font-bold tracking-tight">HMSI</span>
-              <span className="text-xs font-medium text-slate-300">Universitas Pamulang</span>
+              <span className="text-xs font-medium text-slate-300">{t('Universitas Pamulang')}</span>
             </div>
           </div>
           <div className="flex items-center gap-2.5">
             <img
               src="/logo-unpam.png"
-              alt="Logo Universitas Pamulang"
+              alt={t('Logo Universitas Pamulang')}
               height="40"
               loading="lazy"
               className="h-10 w-auto rounded-lg bg-white/95 object-contain px-2 py-1 shadow-sm"
             />
             <img
               src="/logo-prodi-si.png"
-              alt="Logo Program Studi Sistem Informasi"
+              alt={t('Logo Program Studi Sistem Informasi')}
               height="40"
               loading="lazy"
               className="h-10 w-auto rounded-lg bg-white/95 object-contain px-2 py-1 shadow-sm"
@@ -62,14 +62,14 @@ export default function Footer() {
           <span className="mb-2 text-sm font-bold text-white">{t("Tentang HMSI")}</span>
           <Link to="/profil/sejarah">{t("Sejarah HMSI")}</Link>
           <Link to="/profil/visi-misi">{t("Visi dan misi")}</Link>
-          <Link to="/profil/ad-art">AD/ART</Link>
+          <Link to="/profil/ad-art">{t('AD/ART')}</Link>
           <Link to="/profil/struktur">{t("Struktur organisasi")}</Link>
           <Link to="/profil/filosofi-logo">{t("Filosofi logo")}</Link>
         </div>
 
         <div className={col}>
           <span className="mb-2 text-sm font-bold text-white">{t("Layanan")}</span>
-          <Link to="/agenda?kategori=workshop">Workshop</Link>
+          <Link to="/agenda?kategori=workshop">{t('Workshop')}</Link>
           <Link to="/bilas">BILAS</Link>
           <Link to="/kewirausahaan">{t("Kewirausahaan")}</Link>
           <Link to="/partnership">{t("Kemitraan")}</Link>
@@ -104,17 +104,17 @@ export default function Footer() {
             href="mailto:hmsi.unpam@gmail.com"
             className="w-fit font-medium text-slate-200 no-underline transition-colors hover:text-white hover:underline"
           >
-            hmsi.unpam@gmail.com
+            {t('hmsi.unpam@gmail.com')}
           </a>
           <p className="leading-relaxed text-slate-400">
-            Kampus 2 Universitas Pamulang Viktor, Gedung C Lantai 9, Jl. Raya Puspiptek, Buaran, Kec. Pamulang, Kota Tangerang Selatan, Banten 15310
+            {t('Kampus 2 Universitas Pamulang Viktor, Gedung C Lantai 9, Jl. Raya Puspiptek, Buaran, Kec. Pamulang, Kota Tangerang Selatan, Banten 15310')}
           </p>
         </div>
       </div>
 
       <div className="border-t border-white/10">
         <div className="mx-auto max-w-[1280px] px-5 py-6 text-[13px] text-slate-400 md:px-10">
-          © 2026 HMSI Universitas Pamulang
+          {t('© 2026 HMSI Universitas Pamulang')}
         </div>
       </div>
     </footer>

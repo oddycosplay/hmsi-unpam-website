@@ -156,7 +156,7 @@ export default function DokumentasiKegiatan() {
                         {ok ? '✓' : '✗'} {t(String(label))}
                       </span>
                     ))}
-                    <span className="self-center text-fg-muted">({jmlCek}/5 lengkap)</span>
+                    <span className="self-center text-fg-muted">({jmlCek}/5 {t('lengkap')})</span>
                   </div>
 
                   {d.catatanValidator && (

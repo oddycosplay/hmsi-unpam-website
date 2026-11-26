@@ -4,6 +4,7 @@ import type { Proker, ProkerPublik } from '../../lib/proker'
 import { DESKRIPSI_BIDANG } from '../../data/deskripsi-bidang'
 import { BIDANG_BAKU, type KodeBidang } from '../../lib/types'
 import { useApi } from '../../lib/useApi'
+import { useBahasa } from '../../lib/bahasa'
 
 // Urutan tampil bidang: BPH lebih dulu, lalu bidang lain menurut urutan kode.
 const urutBidang = (a: string, b: string) => (a === 'BPH' ? -1 : b === 'BPH' ? 1 : a.localeCompare(b, 'id'))
@@ -18,6 +19,7 @@ const inisial = (nama: string) =>
 
 // Struktur satu periode dipisah per bidang: anggota dengan foto, lalu program kerja bidang itu.
 export function StrukturPerBidang({ periode, daftar }: { periode: string; daftar: Pengurus[] }) {
+  const { t } = useBahasa()
   const { data: program } = useApi<ProkerPublik>('/proker')
   const bidang = useMemo(() => [...new Set(daftar.map((p) => p.bidang).filter(Boolean))].sort(urutBidang), [daftar])
   const [aktif, setAktif] = useState<string | null>(null)
@@ -31,9 +33,9 @@ export function StrukturPerBidang({ periode, daftar }: { periode: string; daftar
   return (
     <section aria-labelledby="struktur-per-bidang" className="mt-12">
       <h2 id="struktur-per-bidang" className="font-display text-2xl font-extrabold tracking-tight">
-        Struktur per bidang
+        {t('Struktur per bidang')}
       </h2>
-      <div role="tablist" aria-label="Pilih bidang" className="mt-4 flex flex-wrap gap-2">
+      <div role="tablist" aria-label={t('Pilih bidang')} className="mt-4 flex flex-wrap gap-2">
         {bidang.map((b) => (
           <button
             key={b}
@@ -43,17 +45,17 @@ export function StrukturPerBidang({ periode, daftar }: { periode: string; daftar
             onClick={() => setAktif(b)}
             className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-bold ${b === pilih ? 'border-brand-blue bg-brand-blue text-white' : 'border-edge bg-surface text-fg hover:border-ink'}`}
           >
-            {namaBidang(b)}
+            {t(namaBidang(b))}
           </button>
         ))}
       </div>
 
       <div className="mt-6 rounded-2xl border border-edge bg-surface p-6">
-        <h3 className="font-display text-xl font-extrabold">Deskripsi bidang {namaBidang(pilih)}</h3>
-        <p className="mt-2 text-[15px] leading-relaxed text-fg-muted">{DESKRIPSI_BIDANG[pilih as KodeBidang] ?? 'Deskripsi bidang belum tersedia.'}</p>
+        <h3 className="font-display text-xl font-extrabold">{t('Deskripsi bidang')}{' '}{t(namaBidang(pilih))}</h3>
+        <p className="mt-2 text-[15px] leading-relaxed text-fg-muted">{t(DESKRIPSI_BIDANG[pilih as KodeBidang] ?? 'Deskripsi bidang belum tersedia.')}</p>
       </div>
 
-      <h3 className="mt-8 text-[13px] font-bold tracking-[0.1em] text-brand-red">ANGGOTA BIDANG {namaBidang(pilih).toUpperCase()}</h3>
+      <h3 className="mt-8 text-[13px] font-bold tracking-[0.1em] text-brand-red">{t('ANGGOTA BIDANG')}{' '}{t(namaBidang(pilih)).toUpperCase()}</h3>
       <ul className="mt-4 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {anggota.map((p) => (
           <li key={p.id} className="flex flex-col items-center gap-3 rounded-2xl border border-edge bg-surface p-5 text-center">
@@ -71,9 +73,9 @@ export function StrukturPerBidang({ periode, daftar }: { periode: string; daftar
         ))}
       </ul>
 
-      <h3 className="mt-10 text-[13px] font-bold tracking-[0.1em] text-brand-red">PROGRAM KERJA</h3>
+      <h3 className="mt-10 text-[13px] font-bold tracking-[0.1em] text-brand-red">{t('PROGRAM KERJA')}</h3>
       {proker.length === 0 ? (
-        <p className="mt-4 rounded-2xl border border-dashed border-edge p-5 text-fg-muted">Program kerja bidang ini belum dipublikasikan.</p>
+        <p className="mt-4 rounded-2xl border border-dashed border-edge p-5 text-fg-muted">{t('Program kerja bidang ini belum dipublikasikan.')}</p>
       ) : (
         <ul className="mt-4 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {proker.map((x) => (

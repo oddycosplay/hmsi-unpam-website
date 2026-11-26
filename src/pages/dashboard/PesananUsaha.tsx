@@ -49,7 +49,7 @@ export default function PesananUsaha() {
               <span className="flex min-w-48 flex-[2] flex-col">
                 <span className="font-bold">
                   {p.jumlah} × {p.produk}
-                  {p.ukuran ? ` (ukuran ${p.ukuran})` : ''}
+                  {p.ukuran ? ` (${t('ukuran')} ${p.ukuran})` : ''}
                 </span>
                 <span className="text-xs text-fg-muted">
                   {p.namaPemesan} · {p.kontak}
@@ -61,7 +61,7 @@ export default function PesananUsaha() {
                 <Chip tone={statusWarna[p.status]}>{t(statusLabel[p.status])}</Chip>
               </span>
               <label htmlFor={`status-pesanan-${p.id}`} className="sr-only">
-                {t('Status pesanan')}{' '}{p.produk}{' '}{t('dari')}{' '}{p.namaPemesan}
+                {t('Status pesanan {produk} dari {nama}').replace('{produk}', p.produk).replace('{nama}', p.namaPemesan)}
               </label>
               <select
                 id={`status-pesanan-${p.id}`}

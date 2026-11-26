@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { EN_DASHBOARD } from './bahasa-dashboard'
+import { EN_PUBLIK } from './bahasa-publik'
+import { EN_SERVER, polaServer } from './bahasa-server'
 
 // Bahasa situs: Indonesia (bawaan) dan Inggris. Teks dari kode dibungkus t("Teks Indonesia").
 // Kalau belum ada terjemahannya, teks Indonesia tetap ditampilkan, jadi halaman bisa diterjemahkan bertahap.
@@ -365,7 +367,8 @@ export function BahasaProvider({ children }: { children: ReactNode }) {
       /* penyimpanan tidak tersedia; pilihan tetap berlaku untuk halaman ini */
     }
   }
-  const t = (teks: string) => (bahasa === 'en' ? (EN[teks] ?? EN_DASHBOARD[teks] ?? teks) : teks)
+  const cari = (teks: string) => EN[teks] ?? EN_DASHBOARD[teks] ?? EN_PUBLIK[teks] ?? EN_SERVER[teks]
+  const t = (teks: string) => (bahasa === 'en' ? (cari(teks) ?? polaServer(teks, (s) => cari(s) ?? s) ?? teks) : teks)
   // Konten dari database: pakai versi Inggris bila dipilih dan sudah diisi; selain itu teks Indonesia.
   const pilih = (id: string, en?: string | null) => (bahasa === 'en' && en ? en : id)
   return <KonteksBahasa.Provider value={{ bahasa, setBahasa, t, pilih }}>{children}</KonteksBahasa.Provider>

@@ -56,7 +56,7 @@ function MutasiForm({ danaId, item, onClose, onSaved }: { danaId: string; item: 
 }
 
 export default function KelolaDanaCatatan() {
-  const { t } = useBahasa()
+  const { t, pilih } = useBahasa()
   const { id = '' } = useParams()
   const { data: d, loading, error, reload } = useApi<DanaDetail>(`/kelola/dana/${id}`)
   const [form, setForm] = useState<{ item: Mutasi | null } | null>(null)
@@ -108,7 +108,7 @@ export default function KelolaDanaCatatan() {
                     {d.mutasi.map((m) => (
                       <tr key={m.id} className="border-t border-[#f1f2f5]">
                         <td className="whitespace-nowrap p-3">{fmtTanggal(m.tanggal)}</td>
-                        <td className="p-3"><Chip tone={m.jenis === 'masuk' ? 'green' : 'red'}>{m.jenis === 'masuk' ? t('Masuk') : t('Keluar')}</Chip></td>
+                        <td className="p-3"><Chip tone={m.jenis === 'masuk' ? 'green' : 'red'}>{m.jenis === 'masuk' ? pilih('Masuk', 'Income') : pilih('Keluar', 'Expense')}</Chip></td>
                         <td className="p-3"><strong>{m.pihak || '-'}</strong>{m.jenis === 'masuk' && <> <span className="text-xs text-fg-muted">({m.tampilNama ? t('nama tampil') : t('tampil sebagai Anonim')})</span></>}{m.keterangan && <><br /><span className="text-xs text-fg-muted">{m.keterangan}</span></>}</td>
                         <td className="whitespace-nowrap p-3 text-right font-bold">{rp(m.jumlah)}</td>
                         <td className="whitespace-nowrap p-3 text-right">

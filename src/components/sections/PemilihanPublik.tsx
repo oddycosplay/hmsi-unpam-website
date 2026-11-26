@@ -183,7 +183,7 @@ export function InformasiPemilihanPanel() {
           <div role="status" className="rounded-2xl border border-dashed border-edge bg-subtle p-6">
             <p className="text-xs font-extrabold tracking-[0.1em] text-brand-red uppercase">{t('INFORMASI PENDAFTARAN')}</p>
             <p className="mt-1 font-display text-2xl font-extrabold text-fg">{judulTutup}</p>
-            <p className="mt-2 text-sm text-fg-muted">{pesanTutup}</p>
+            <p className="mt-2 text-sm text-fg-muted">{pesanTutup && t(pesanTutup)}</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link to="/pemilihan/timeline" className="inline-flex min-h-11 items-center rounded-xl bg-brand-blue px-5 text-sm font-bold text-white no-underline hover:bg-ink">
                 {t('Lihat timeline')}
@@ -222,7 +222,7 @@ export function InformasiPemilihanPanel() {
                 <h2 id="popup-pendaftaran-judul" className="font-display text-2xl font-extrabold leading-tight text-fg">
                   {judulTutup}
                 </h2>
-                <p className="text-sm leading-relaxed text-fg-muted">{pesanTutup}</p>
+                <p className="text-sm leading-relaxed text-fg-muted">{pesanTutup && t(pesanTutup)}</p>
                 <div className="mt-2 flex flex-wrap justify-center gap-3">
                   <Link
                     to="/pemilihan/timeline"

@@ -364,7 +364,7 @@ export default function DashboardLayout() {
               <span className="truncate font-bold text-fg">{user.nama}</span>
               <span className="text-xs leading-snug text-fg-muted">
                 {peranTeks(user).split(' · ').map(t).join(' · ')}
-                {user.bidang && user.bidang !== '-' ? ` · ${user.bidang}` : ''}
+                {user.bidang && user.bidang !== '-' ? ` · ${t(user.bidang)}` : ''}
                 {user.departemen ? ` (${user.departemen})` : ''}
               </span>
             </div>

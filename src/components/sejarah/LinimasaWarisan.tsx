@@ -1,13 +1,15 @@
 import { Link } from 'react-router-dom'
+import { useBahasa } from '../../lib/bahasa'
 
 export type ItemWarisan = { id: string; tahun?: string; judul: string; isi?: string; href?: string }
 
 // Linimasa bergantian kiri-kanan dengan garis tengah. Pada layar kecil semua kartu berada di kanan garis.
 export function LinimasaWarisan({ items, kosong = 'Belum ada data.' }: { items: ItemWarisan[]; kosong?: string }) {
+  const { t } = useBahasa()
   if (!items.length) return <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">{kosong}</p>
 
   return (
-    <ol className="relative flex flex-col gap-8" aria-label="Linimasa warisan">
+    <ol className="relative flex flex-col gap-8" aria-label={t('Linimasa warisan')}>
       <span className="absolute bottom-2 left-4 top-2 w-px bg-line md:left-1/2 md:-translate-x-1/2" aria-hidden="true" />
       {items.map((item, i) => {
         const kanan = i % 2 === 1
@@ -26,7 +28,7 @@ export function LinimasaWarisan({ items, kosong = 'Belum ada data.' }: { items: 
               {item.isi ? (
                 <p className="text-[15px] leading-relaxed text-fg-muted">{item.isi}</p>
               ) : (
-                <p className="text-[14px] text-fg-muted">Keterangan belum diisi pengurus.</p>
+                <p className="text-[14px] text-fg-muted">{t('Keterangan belum diisi pengurus.')}</p>
               )}
             </div>
           </li>

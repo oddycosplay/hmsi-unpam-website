@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { useBahasa } from '../../lib/bahasa'
 
 // Tombol login Google. Hanya tampil bila server sudah diatur (GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET).
 export default function GoogleMasuk({ label = 'Masuk dengan Google' }: { label?: string }) {
   const [aktif, setAktif] = useState(false)
+  const { t } = useBahasa()
 
   useEffect(() => {
     let batal = false
@@ -26,7 +28,7 @@ export default function GoogleMasuk({ label = 'Masuk dengan Google' }: { label?:
       href="/api/auth/google"
       className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-ink bg-surface px-5 font-bold text-fg no-underline"
     >
-      {label}
+      {t(label)}
     </a>
   )
 }

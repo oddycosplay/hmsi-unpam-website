@@ -6,8 +6,9 @@ import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { auditMutasi, loadUser } from './auth.js'
 import { config } from './config.js'
-import { ensureAdmin } from './db.js'
+import { db, ensureAdmin } from './db.js'
 import adminRoutes from './routes/admin.js'
+import roleAksesRoutes from './routes/roleAkses.js'
 import authRoutes from './routes/auth.js'
 import googleRoutes from './routes/google.js'
 import { kelolaBisnis, publikBisnis } from './routes/bisnis.js'
@@ -41,15 +42,58 @@ z.config(z.locales.id())
 const app = express()
 app.disable('x-powered-by')
 app.set('trust proxy', 1)
-app.use(helmet({ contentSecurityPolicy: false }))
+const cspDirectives = {
+  defaultSrc: ["'self'"],
+  scriptSrc: ["'self'"],
+  styleSrc: ["'self'", "'unsafe-inline'"],
+  imgSrc: ["'self'", 'data:', 'blob:', 'https://i.ytimg.com', 'https://drive.google.com', 'https://lh3.googleusercontent.com'],
+  fontSrc: ["'self'", 'data:'],
+  connectSrc: ["'self'"],
+  frameSrc: ["'self'", 'https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://drive.google.com'],
+  frameAncestors: ["'none'"],
+  objectSrc: ["'none'"],
+  baseUri: ["'self'"],
+  formAction: ["'self'", 'https://accounts.google.com'],
+  upgradeInsecureRequests: config.isProd ? [] : null,
+}
+
+app.use(
+  helmet({
+    contentSecurityPolicy: { directives: cspDirectives },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    hsts: config.isProd ? { maxAge: 31536000, includeSubDomains: true } : false,
+  }),
+)
+app.use((_req, res, next) => {
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()')
+  next()
+})
 app.use(express.json({ limit: '100kb' }))
 app.use(cookieParser())
+// Proteksi CSRF tambahan di produksi: tolak request mutasi bila Origin tidak cocok dengan APP_URL.
+const allowedOrigin = (() => {
+  try {
+    return new URL(config.appUrl).origin
+  } catch {
+    return null
+  }
+})()
+app.use((req, res, next) => {
+  if (config.isProd && allowedOrigin && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    const origin = req.get('origin')
+    if (origin && origin !== allowedOrigin) {
+      return res.status(403).json({ error: 'Origin tidak diizinkan.' })
+    }
+  }
+  next()
+})
 app.use(loadUser)
 app.use(auditMutasi)
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }))
 app.use('/api/auth/google', googleRoutes)
 app.use('/api/auth', authRoutes)
+app.use('/api/admin/akses-fitur', roleAksesRoutes)
 app.use('/api/admin', adminRoutes)
 app.use('/api/super', logSesi)
 app.use('/api/kelola', kelolaTambahan)
@@ -64,6 +108,7 @@ app.use('/api/kelola', kelolaFitur)
 app.use('/api/kendala', kendalaRouter)
 app.use('/api/kelola', dashboardKetum)
 app.use('/api/kelola', todoRouter)
+app.use('/api/kelola', kelolaPendaftar)
 app.use('/api/kelola', kelola)
 app.use('/api/kelola', kelolaBisnis)
 app.use('/api/kelola', kelolaProfil)
@@ -82,7 +127,6 @@ app.use('/api', publikKontak)
 app.use('/api', publikProker)
 app.use('/api/kelola', kelolaPengumuman)
 app.use('/api', publikPengumuman)
-app.use('/api/kelola', kelolaPendaftar)
 app.use('/api', publikPendaftar)
 app.use('/api/kelola', kelolaPublikasi)
 app.use('/api/anggota', anggotaPublikasi)
@@ -92,11 +136,99 @@ app.use('/api', publikDana)
 app.use('/api', publikFitur)
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Rute tidak ditemukan.' }))
 
-// Produksi: Express ikut menyajikan hasil build React.
+// Dynamic SEO endpoints: robots.txt dan sitemap.xml memakai APP_URL/SITE_URL dan konten terbit dari database.
+const seoBaseUrl = (process.env.SITE_URL ?? config.appUrl).replace(/\/+$/, '')
+const STATIC_SITEMAP_PATHS = [
+  '/',
+  '/berita',
+  '/agenda',
+  '/pengumuman',
+  '/faq',
+  '/profil',
+  '/profil/sejarah',
+  '/profil/sejarah/angkatan',
+  '/profil/visi-misi',
+  '/profil/ad-art',
+  '/profil/struktur',
+  '/profil/filosofi-logo',
+  '/pemilihan',
+  '/kewirausahaan',
+  '/partnership',
+  '/program-kerja',
+  '/arsip',
+  '/galeri',
+  '/prestasi',
+  '/publikasi',
+  '/bilas',
+  '/rekrutmen',
+  '/transparansi-dana',
+  '/kontak',
+]
+const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+app.get('/robots.txt', (_req, res) => {
+  res.type('text/plain; charset=utf-8').send(
+    [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /dashboard',
+      'Disallow: /masuk',
+      'Disallow: /daftar',
+      'Disallow: /lupa-password',
+      'Disallow: /reset',
+      'Disallow: /cari',
+      '',
+      `Sitemap: ${seoBaseUrl}/sitemap.xml`,
+    ].join('\n'),
+  )
+})
+
+app.get('/sitemap.xml', (_req, res) => {
+  const urls = STATIC_SITEMAP_PATHS.map((p) => ({ loc: `${seoBaseUrl}${p}` }))
+  try {
+    for (const r of db.prepare("select id, updated_at from berita where status = 'terbit'").all()) {
+      urls.push({ loc: `${seoBaseUrl}/berita/${encodeURIComponent(r.id)}`, lastmod: r.updated_at })
+    }
+    for (const r of db.prepare("select id, updated_at from agenda where status = 'terbit'").all()) {
+      urls.push({ loc: `${seoBaseUrl}/agenda/${encodeURIComponent(r.id)}`, lastmod: r.updated_at })
+    }
+    for (const r of db.prepare("select id, updated_at from album where status = 'terbit'").all()) {
+      urls.push({ loc: `${seoBaseUrl}/galeri/${encodeURIComponent(r.id)}`, lastmod: r.updated_at })
+    }
+    for (const r of db.prepare("select id, updated_at from dana where status = 'terbit'").all()) {
+      urls.push({ loc: `${seoBaseUrl}/transparansi-dana/${encodeURIComponent(r.id)}`, lastmod: r.updated_at })
+    }
+  } catch {
+    /* fallback ke rute statis jika tabel opsional belum tersedia */
+  }
+  const body = urls
+    .map((u) => {
+      const lm = u.lastmod ? `<lastmod>${xmlEsc(String(u.lastmod).slice(0, 10))}</lastmod>` : ''
+      return `  <url><loc>${xmlEsc(u.loc)}</loc>${lm}</url>`
+    })
+    .join('\n')
+  res.set('Cache-Control', 'public, max-age=300')
+  res.type('application/xml; charset=utf-8').send(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>`,
+  )
+})
+
+// Produksi: Express ikut menyajikan hasil build React dengan kebijakan cache optimal.
 const dist = fileURLToPath(new URL('../../dist', import.meta.url))
 if (config.isProd && existsSync(dist)) {
   // extensions: /berita dilayani dari berkas berita.html hasil prerender.
-  app.use(express.static(dist, { extensions: ['html'] }))
+  app.use(
+    express.static(dist, {
+      extensions: ['html'],
+      setHeaders: (res, filePath) => {
+        if (filePath.includes(`${filePath.includes('\\') ? '\\' : '/'}assets${filePath.includes('\\') ? '\\' : '/'}`)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+        } else if (filePath.endsWith('.html')) {
+          res.setHeader('Cache-Control', 'no-cache')
+        }
+      },
+    }),
+  )
   app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(`${dist}/index.html`))
 }
 

@@ -64,36 +64,36 @@ export default function LogLogin() {
 
   async function ubahIzin(a: AkunLog) {
     const r = await api(`/super/akun/${a.id}/izin-masuk`, { method: 'PATCH', body: { bolehMasuk: !a.bolehMasuk } })
-    setPesan(r.ok ? `${a.nama} ${a.bolehMasuk ? 'tidak lagi boleh masuk' : 'boleh masuk kembali'}.` : (r.data.error ?? 'Izin gagal diubah.'))
+    setPesan(r.ok ? `${a.nama} ${a.bolehMasuk ? 'tidak lagi boleh masuk' : 'boleh masuk kembali'}.` : (r.data.error ?? t('Izin gagal diubah.')))
     reload()
   }
 
   if (loading) return <p className="text-fg-muted">{t("Memuat log...")}</p>
-  if (error || !data) return <p role="alert" className="text-[#a3162b]">{error || 'Log tidak tersedia.'}</p>
+  if (error || !data) return <p role="alert" className="text-[#a3162b]">{error || t('Log tidak tersedia.')}</p>
 
   const kata = cari.trim().toLowerCase()
   const akunTampil = data.akun.filter((a) => !kata || a.nama.toLowerCase().includes(kata) || a.email.toLowerCase().includes(kata))
 
   return (
     <>
-      <PageTitle title={t("Log login & hak akses masuk")} text={`Akun yang aktif dalam ${data.onlineMenit} menit terakhir dihitung online. Trafik adalah jumlah permintaan ke sistem.`} />
-      {pesan && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{pesan}</p>}
+      <PageTitle title={t("Log login & hak akses masuk")} text={`${t('Akun yang aktif dalam')} ${data.onlineMenit} ${t('menit terakhir dihitung online. Trafik adalah jumlah permintaan ke sistem.')}`} />
+      {pesan && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{pesan && t(pesan)}</p>}
 
       <Card className="mb-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold">{t("Sedang online")}</h2>
-          <Chip tone="green">{data.online.length} akun</Chip>
+          <Chip tone="green">{data.online.length}{' '}{t('akun')}</Chip>
         </div>
         {data.online.length === 0 ? (
-          <p className="text-sm text-fg-muted">Tidak ada akun yang aktif dalam {data.onlineMenit} menit terakhir.</p>
+          <p className="text-sm text-fg-muted">{t('Tidak ada akun yang aktif dalam')}{' '}{data.onlineMenit}{' '}{t('menit terakhir.')}</p>
         ) : (
           <ul className="flex flex-col">
             {data.online.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center gap-3 border-b border-[#f1f2f5] py-2.5 text-sm last:border-0">
                 <span className="flex-1 font-semibold">{o.nama}</span>
-                <span className="text-fg-muted">{roleLabel[o.role]}{o.jabatan ? ` · ${jabatanLabel[o.jabatan]}` : ''}</span>
-                <span className="text-fg-muted">Aktif {waktu(o.terakhirAktif)}</span>
-                <span className="font-semibold tabular-nums">{o.jumlahHariIni} permintaan hari ini</span>
+                <span className="text-fg-muted">{t(roleLabel[o.role])}{o.jabatan ? ` · ${t(jabatanLabel[o.jabatan])}` : ''}</span>
+                <span className="text-fg-muted">{t('Aktif')}{' '}{waktu(o.terakhirAktif)}</span>
+                <span className="font-semibold tabular-nums">{o.jumlahHariIni}{' '}{t('permintaan hari ini')}</span>
               </li>
             ))}
           </ul>
@@ -132,7 +132,7 @@ export default function LogLogin() {
                     <span className="block font-semibold">{a.nama}</span>
                     <span className="text-xs text-fg-muted">{a.email}</span>
                   </td>
-                  <td>{roleLabel[a.role]}{a.jabatan ? ` · ${jabatanLabel[a.jabatan]}` : ''}</td>
+                  <td>{t(roleLabel[a.role])}{a.jabatan ? ` · ${t(jabatanLabel[a.jabatan])}` : ''}</td>
                   <td>{waktu(a.terakhirMasuk)}</td>
                   <td>{waktu(a.terakhirAktif)}</td>
                   <td className="text-right tabular-nums">{a.trafikHariIni}</td>
@@ -144,7 +144,7 @@ export default function LogLogin() {
                       onClick={() => ubahIzin(a)}
                       className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-bold ${a.bolehMasuk ? 'border-[#1f7a4d] bg-[#e8f6ee] text-[#1f7a4d]' : 'border-[#a3162b] bg-[#fdecef] text-[#a3162b]'}`}
                     >
-                      {a.bolehMasuk ? 'Boleh' : 'Dinonaktifkan'}
+                      {a.bolehMasuk ? t('Boleh') : t('Dinonaktifkan')}
                     </button>
                   </td>
                 </tr>
@@ -167,7 +167,7 @@ export default function LogLogin() {
                   <th className="py-2">{t("Waktu")}</th>
                   <th>{t("Akun")}</th>
                   <th>{t("Kejadian")}</th>
-                  <th>IP</th>
+                  <th>{t('IP')}</th>
                   <th>{t("Perangkat")}</th>
                 </tr>
               </thead>
@@ -179,7 +179,7 @@ export default function LogLogin() {
                       <span className="block font-semibold">{k.nama || '-'}</span>
                       <span className="text-xs text-fg-muted">{k.email}</span>
                     </td>
-                    <td><Chip tone={peristiwaTone[k.peristiwa]}>{peristiwaLabel[k.peristiwa]}</Chip></td>
+                    <td><Chip tone={peristiwaTone[k.peristiwa]}>{t(peristiwaLabel[k.peristiwa])}</Chip></td>
                     <td className="text-xs">{k.ip || '-'}</td>
                     <td className="max-w-[260px] truncate text-xs text-fg-muted" title={k.agen}>{k.agen || '-'}</td>
                   </tr>
@@ -210,10 +210,10 @@ export default function LogLogin() {
                 {audit.data.map((a, i) => (
                   <tr key={`${a.created_at}-${i}`} className="border-t border-[#f1f2f5]">
                     <td className="py-2">{waktu(a.created_at)}</td>
-                    <td>{a.nama || 'Tidak dikenal'}</td>
+                    <td>{a.nama || t('Tidak dikenal')}</td>
                     <td className="font-semibold">{a.metode}</td>
                     <td className="max-w-[320px] truncate text-xs text-fg-muted" title={a.jalur}>{a.jalur}</td>
-                    <td>{a.status < 400 ? 'Berhasil' : `Gagal (${a.status})`}</td>
+                    <td>{a.status < 400 ? t('Berhasil') : `${t('Gagal (')}${a.status})`}</td>
                   </tr>
                 ))}
               </tbody>

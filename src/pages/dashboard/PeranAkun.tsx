@@ -22,7 +22,7 @@ export default function PeranAkun() {
   async function hapusAkun(p: Profile) {
     const r = await api<{ hasil: 'dihapus' | 'dinonaktifkan'; nama: string }>(`/admin/akun/${p.id}`, { method: 'DELETE' })
     setKonfirmasiHapus(null)
-    if (!r.ok) return setMsg(r.data.error ?? 'Akun tidak dapat dihapus.')
+    if (!r.ok) return setMsg(r.data.error ?? t('Akun tidak dapat dihapus.'))
     setMsg(r.data.hasil === 'dihapus' ? `Akun ${p.nama} dihapus.` : `Akun ${p.nama} punya riwayat, jadi hanya dinonaktifkan dan tidak bisa masuk.`)
     await muat()
   }
@@ -35,14 +35,14 @@ export default function PeranAkun() {
       return
     }
     const res = await api<{ ok: boolean }>(`/admin/akun/${p.id}/kata-sandi`, { method: 'PATCH', body: { password } })
-    setMsg(res.ok ? `Kata sandi ${p.nama} sudah diganti.` : (res.data.error ?? 'Kata sandi tidak dapat diganti.'))
+    setMsg(res.ok ? `Kata sandi ${p.nama} sudah diganti.` : (res.data.error ?? t('Kata sandi tidak dapat diganti.')))
     if (res.ok) setSandi((s) => ({ ...s, [p.id]: '' }))
   }
 
   async function muat() {
     const res = await api<Profile[]>('/admin/akun')
     if (!res.ok) {
-      setMsg(res.data.error ?? 'Daftar akun tidak dapat dimuat.')
+      setMsg(res.data.error ?? t('Daftar akun tidak dapat dimuat.'))
     } else {
       setRows(res.data as unknown as Profile[])
     }
@@ -75,7 +75,7 @@ export default function PeranAkun() {
       if (res.ok) pesan.push(bid ? `Divisi ${p.nama} diubah menjadi ${bid}.` : `Divisi ${p.nama} dikosongkan.`)
       else gagal = res.data.error ?? 'Divisi tidak dapat diubah.'
     }
-    setMsg(gagal || pesan.join(' ') || 'Tidak ada perubahan.')
+    setMsg(gagal || pesan.join(' ') || t('Tidak ada perubahan.'))
     setDraf((d) => {
       const { [p.id]: _, ...sisa } = d
       return sisa
@@ -96,7 +96,7 @@ export default function PeranAkun() {
       <PageTitle title={t("Peran Akun")} text={t("Super admin mengatur peran setiap akun. Urutannya: super admin, admin, pembina, kaprodi, lalu pengurus.")} />
       {msg && (
         <div role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">
-          {msg}
+          {msg && t(msg)}
         </div>
       )}
       <Card>
@@ -128,11 +128,11 @@ export default function PeranAkun() {
                       <div className="text-[13px] text-fg-muted">{p.email}</div>
                     </td>
                     <td>
-                      <Chip tone="gray">{p.role ? roleLabel[p.role] : '-'}</Chip>
+                      <Chip tone="gray">{p.role ? t(roleLabel[p.role]) : '-'}</Chip>
                     </td>
                     <td>
                       <label htmlFor={`bidang-${p.id}`} className="sr-only">
-                        Divisi untuk {p.nama}
+                        {t('Divisi untuk')}{' '}{p.nama}
                       </label>
                       <select
                         id={`bidang-${p.id}`}
@@ -151,7 +151,7 @@ export default function PeranAkun() {
                     </td>
                     <td>
                       <label htmlFor={`jabatan-${p.id}`} className="sr-only">
-                        Jabatan untuk {p.nama}
+                        {t('Jabatan untuk')}{' '}{p.nama}
                       </label>
                       <select
                         id={`jabatan-${p.id}`}
@@ -162,21 +162,21 @@ export default function PeranAkun() {
                         <option value="">{t("Tanpa jabatan")}</option>
                         {(Object.keys(jabatanLabel) as Jabatan[]).map((j) => (
                           <option key={j} value={j}>
-                            {jabatanLabel[j]}
+                            {t(jabatanLabel[j])}
                           </option>
                         ))}
                       </select>
                     </td>
                     <td>
                       <label htmlFor={`status-anggota-${p.id}`} className="sr-only">
-                        Status keanggotaan untuk {p.nama}
+                        {t('Status keanggotaan untuk')}{' '}{p.nama}
                       </label>
                       <select
                         id={`status-anggota-${p.id}`}
                         value={p.statusAnggota ?? 'aktif'}
                         onChange={async (e) => {
                           const r = await api(`/admin/akun/${p.id}/status-anggota`, { method: 'PATCH', body: { statusAnggota: e.target.value } })
-                          setMsg(r.ok ? `Status keanggotaan ${p.nama} diubah.` : (r.data.error ?? 'Status gagal diubah.'))
+                          setMsg(r.ok ? `Status keanggotaan ${p.nama} diubah.` : (r.data.error ?? t('Status gagal diubah.')))
                           await muat()
                         }}
                         className="h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3"
@@ -188,7 +188,7 @@ export default function PeranAkun() {
                     </td>
                     <td>
                       <label htmlFor={`peran-${p.id}`} className="sr-only">
-                        Peran baru untuk {p.nama}
+                        {t('Peran baru untuk')}{' '}{p.nama}
                       </label>
                       <select
                         id={`peran-${p.id}`}
@@ -198,7 +198,7 @@ export default function PeranAkun() {
                       >
                         {URUTAN_PERAN.map((r) => (
                           <option key={r} value={r}>
-                            {roleLabel[r]}
+                            {t(roleLabel[r])}
                           </option>
                         ))}
                       </select>
@@ -206,7 +206,7 @@ export default function PeranAkun() {
                     <td>
                       <div className="flex flex-nowrap items-center gap-3">
                         <label htmlFor={`sandi-${p.id}`} className="sr-only">
-                          Kata sandi baru untuk {p.nama}
+                          {t('Kata sandi baru untuk')}{' '}{p.nama}
                         </label>
                         <input
                           id={`sandi-${p.id}`}
@@ -223,7 +223,7 @@ export default function PeranAkun() {
                           onClick={() => gantiKataSandi(p)}
                           className="min-h-11 cursor-pointer whitespace-nowrap rounded-xl border-2 border-ink bg-surface px-4 font-bold text-fg"
                         >
-                          Ganti kata sandi
+                          {t('Ganti kata sandi')}
                         </button>
                       </div>
                     </td>
@@ -238,7 +238,7 @@ export default function PeranAkun() {
                         }
                         className="min-h-11 cursor-pointer rounded-xl bg-brand-blue px-4 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        Simpan
+                        {t('Simpan')}
                       </button>
                     </td>
                     <td>

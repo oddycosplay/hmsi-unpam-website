@@ -1,13 +1,21 @@
 import { Router } from 'express'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { requireAuth, requireRole } from '../auth.js'
+import { requireAuth, requireFitur, requireRole } from '../auth.js'
 import { db } from '../db.js'
 
 // Transparansi penggalangan dana: kampanye, pemasukan, dan penggunaan dana yang bisa dilihat publik.
 export const publik = Router()
 export const kelola = Router()
 kelola.use(requireAuth, requireRole('pengurus'))
+// Pemeriksaan fitur dibatasi ke jalur milik router ini: router-router /api/kelola berbagi jalur, jadi use() tanpa jalur ikut menutup rute lain.
+kelola.use(['/dana'], requireFitur('/dashboard/pengurus/dana', '/dashboard/pengurus/keuangan'))
+
+// Nomor rekening donasi tampil di halaman publik, jadi hanya Bendahara dan Super Admin yang boleh menulis.
+const hanyaBendahara = (req, res, next) =>
+  req.user.role === 'super_admin' || (req.user.role === 'pengurus' && req.user.jabatan === 'bendahara')
+    ? next()
+    : res.status(403).json({ error: 'Penggalangan dana hanya dapat diubah Bendahara.' })
 
 const now = () => new Date().toISOString()
 const todayWIB = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
@@ -78,7 +86,7 @@ kelola.get('/dana/:id', (req, res) => {
   res.json({ ...out(r), mutasi: mutasi(r.id, true) })
 })
 const cekRentang = (mulai, selesai) => (selesai && selesai < mulai ? 'Tanggal selesai tidak boleh sebelum tanggal mulai.' : null)
-kelola.post('/dana', (req, res) => {
+kelola.post('/dana', hanyaBendahara, (req, res) => {
   const parsed = z.object({ ...kampanyeFields, deskripsi: kampanyeFields.deskripsi.default(''), infoRekening: kampanyeFields.infoRekening.default(''), ditutup: kampanyeFields.ditutup.default(false), status: kampanyeFields.status.default('draf') }).safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
@@ -88,7 +96,7 @@ kelola.post('/dana', (req, res) => {
   db.prepare('insert into dana (id, judul, deskripsi, target, mulai, selesai, info_rekening, ditutup, status, penulis_id) values (?,?,?,?,?,?,?,?,?,?)').run(id, d.judul, d.deskripsi, d.target, d.mulai, d.selesai, d.infoRekening, d.ditutup ? 1 : 0, d.status, req.user.id)
   res.status(201).json(out(db.prepare('select * from dana where id = ?').get(id)))
 })
-kelola.patch('/dana/:id', (req, res) => {
+kelola.patch('/dana/:id', hanyaBendahara, (req, res) => {
   const cur = db.prepare('select * from dana where id = ?').get(req.params.id)
   if (!cur) return res.status(404).json({ error: 'Penggalangan dana tidak ditemukan.' })
   const body = req.body ?? {}
@@ -104,7 +112,7 @@ kelola.patch('/dana/:id', (req, res) => {
   )
   res.json(out(db.prepare('select * from dana where id = ?').get(cur.id)))
 })
-kelola.delete('/dana/:id', (req, res) => {
+kelola.delete('/dana/:id', hanyaBendahara, (req, res) => {
   const r = db.prepare('delete from dana where id = ?').run(req.params.id)
   if (!r.changes) return res.status(404).json({ error: 'Penggalangan dana tidak ditemukan.' })
   res.status(204).end()
@@ -130,7 +138,7 @@ function saldoSetelah(danaId, tanpaId, jenis, jumlah) {
 }
 const cekTanggal = (t) => (t > todayWIB() ? 'Tanggal transaksi tidak boleh di masa depan.' : null)
 
-kelola.post('/dana/:id/mutasi', (req, res) => {
+kelola.post('/dana/:id/mutasi', hanyaBendahara, (req, res) => {
   const dana = db.prepare('select * from dana where id = ?').get(req.params.id)
   if (!dana) return res.status(404).json({ error: 'Penggalangan dana tidak ditemukan.' })
   const parsed = z.object({ ...mutFields, pihak: mutFields.pihak.default(''), keterangan: mutFields.keterangan.default(''), tampilNama: mutFields.tampilNama.default(false) }).safeParse(req.body)
@@ -142,7 +150,7 @@ kelola.post('/dana/:id/mutasi', (req, res) => {
   db.prepare('insert into dana_mutasi (id, dana_id, jenis, tanggal, pihak, jumlah, keterangan, tampil_nama) values (?,?,?,?,?,?,?,?)').run(id, dana.id, d.jenis, d.tanggal, d.pihak, d.jumlah, d.keterangan, d.jenis === 'masuk' && d.tampilNama && d.pihak ? 1 : 0)
   res.status(201).json(mutOut(db.prepare('select * from dana_mutasi where id = ?').get(id), true))
 })
-kelola.patch('/dana/mutasi/:mid', (req, res) => {
+kelola.patch('/dana/mutasi/:mid', hanyaBendahara, (req, res) => {
   const cur = db.prepare('select * from dana_mutasi where id = ?').get(req.params.mid)
   if (!cur) return res.status(404).json({ error: 'Catatan tidak ditemukan.' })
   const body = req.body ?? {}
@@ -155,7 +163,7 @@ kelola.patch('/dana/mutasi/:mid', (req, res) => {
   db.prepare('update dana_mutasi set tanggal=?, pihak=?, jumlah=?, keterangan=?, tampil_nama=? where id=?').run(d.tanggal, d.pihak, d.jumlah, d.keterangan, cur.jenis === 'masuk' && d.tampil && d.pihak ? 1 : 0, cur.id)
   res.json(mutOut(db.prepare('select * from dana_mutasi where id = ?').get(cur.id), true))
 })
-kelola.delete('/dana/mutasi/:mid', (req, res) => {
+kelola.delete('/dana/mutasi/:mid', hanyaBendahara, (req, res) => {
   const cur = db.prepare('select * from dana_mutasi where id = ?').get(req.params.mid)
   if (!cur) return res.status(404).json({ error: 'Catatan tidak ditemukan.' })
   if (saldoSetelah(cur.dana_id, cur.id, null, 0) < 0) return res.status(409).json({ error: 'Catatan ini tidak bisa dihapus karena pengeluaran akan melebihi dana yang terkumpul.' })

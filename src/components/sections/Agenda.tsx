@@ -4,6 +4,7 @@ import { useApi } from '../../lib/useApi'
 import { CalendarIcon } from '../icons/CalendarIcon'
 import DaftarModal from '../DaftarModal'
 import SectionHeading from '../SectionHeading'
+import { useBahasa } from '../../lib/bahasa'
 
 const chip: Record<Pendaftaran, string> = {
   dibuka: 'bg-[#e8eefb] text-blue-900',
@@ -13,19 +14,20 @@ const chip: Record<Pendaftaran, string> = {
 }
 
 export default function Agenda() {
+  const { t } = useBahasa()
   const { data, loading, error, reload } = useApi<AgendaItem[]>('/agenda?limit=6')
   const [daftar, setDaftar] = useState<AgendaItem | null>(null)
 
   return (
     <section id="agenda" className="bg-subtle">
       <div className="mx-auto max-w-[1280px] px-5 py-20 md:px-10">
-        <SectionHeading eyebrow="AGENDA" title="Kegiatan yang akan datang" icon={<CalendarIcon size={20} />} />
+        <SectionHeading eyebrow={t('AGENDA')} title={t('Kegiatan yang akan datang')} icon={<CalendarIcon size={20} />} />
         {loading ? (
-          <p className="text-fg-muted">Memuat agenda...</p>
+          <p className="text-fg-muted">{t('Memuat agenda...')}</p>
         ) : error ? (
-          <p role="alert" className="text-[#a3162b]">{error}</p>
+          <p role="alert" className="text-[#a3162b]">{error && t(error)}</p>
         ) : !data?.length ? (
-          <p className="rounded-2xl border border-dashed border-edge bg-surface p-8 text-fg-muted">Belum ada kegiatan yang dijadwalkan.</p>
+          <p className="rounded-2xl border border-dashed border-edge bg-surface p-8 text-fg-muted">{t('Belum ada kegiatan yang dijadwalkan.')}</p>
         ) : (
           <div className="flex flex-col gap-3">
             {data.map((a) => (
@@ -38,22 +40,22 @@ export default function Agenda() {
                   <span className="text-lg font-bold">{a.nama}</span>
                   <span className="text-sm text-fg-muted">{agendaMeta(a)}</span>
                   {a.biaya != null && a.biaya > 0 && (
-                    <span className="text-sm font-semibold">Biaya Rp {a.biaya.toLocaleString('id-ID')}</span>
+                    <span className="text-sm font-semibold">{t('Biaya Rp')}{' '}{a.biaya.toLocaleString('id-ID')}</span>
                   )}
                   {a.kuota != null && a.pendaftaran === 'dibuka' && (
                     <span className="text-sm font-semibold text-brand-blue">
-                      {kuotaPenuh(a) ? 'Kuota penuh' : `Sisa ${a.kuota - a.terdaftar} dari ${a.kuota} kursi`}
+                      {kuotaPenuh(a) ? t('Kuota penuh') : t('Sisa {sisa} dari {kuota} kursi').replace('{sisa}', String(a.kuota - a.terdaftar)).replace('{kuota}', String(a.kuota))}
                     </span>
                   )}
                 </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-bold ${chip[a.pendaftaran]}`}>{pendaftaranLabel[a.pendaftaran]}</span>
+                <span className={`rounded-full px-3 py-1 text-xs font-bold ${chip[a.pendaftaran]}`}>{t(pendaftaranLabel[a.pendaftaran])}</span>
                 {daftarDiPortal(a) && !kuotaPenuh(a) && (
                   <button
                     type="button"
                     onClick={() => setDaftar(a)}
                     className="min-h-11 cursor-pointer rounded-[10px] bg-ink px-5 text-sm font-semibold text-white hover:bg-brand-blue"
                   >
-                    Daftar
+                    {t('Daftar')}
                   </button>
                 )}
                 {a.pendaftaran === 'dibuka' && a.linkDaftar && (
@@ -63,7 +65,7 @@ export default function Agenda() {
                     rel="noopener noreferrer"
                     className="flex min-h-11 items-center rounded-[10px] bg-ink px-5 text-sm font-semibold text-white no-underline hover:bg-brand-blue"
                   >
-                    Daftar
+                    {t('Daftar')}
                   </a>
                 )}
               </div>

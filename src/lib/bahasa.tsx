@@ -1,9 +1,14 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { EN_DASHBOARD } from './bahasa-dashboard'
+import { EN_PUBLIK } from './bahasa-publik'
+import { EN_SERVER, polaServer } from './bahasa-server'
 
 // Bahasa situs: Indonesia (bawaan) dan Inggris. Teks dari kode dibungkus t("Teks Indonesia").
 // Kalau belum ada terjemahannya, teks Indonesia tetap ditampilkan, jadi halaman bisa diterjemahkan bertahap.
 export type Bahasa = 'id' | 'en'
 const KUNCI = 'bahasa'
+// Bahasa Inggris dikunci selama terjemahannya belum lengkap. Buka saat mengembangkan: jalankan dev server dengan variabel lingkungan VITE_INGGRIS=1.
+export const INGGRIS_AKTIF = import.meta.env.VITE_INGGRIS === '1'
 
 const EN: Record<string, string> = {
   'Beranda': 'Home',
@@ -30,6 +35,7 @@ const EN: Record<string, string> = {
   'Kemitraan': 'Partnership',
   'Sponsor dan mitra': 'Sponsors and partners',
   'Jadi mitra': 'Become a partner',
+  'Laporan': 'Reports',
   'Program kerja': 'Work programs',
   'Arsip kegiatan': 'Activity archive',
   'Transparansi dana': 'Fund transparency',
@@ -48,7 +54,7 @@ const EN: Record<string, string> = {
   'Pendaftaran dibuka': 'Registration open',
   'Belum ada poster': 'No poster yet',
   'Memuat agenda...': 'Loading agenda...',
-  'Buka halaman lengkap →': 'Open full page →',
+  'Buka halaman lengkap': 'Open full page',
   'Pertanyaan yang sering diajukan': 'Frequently asked questions',
   'Langganan kabar terbaru': 'Subscribe to the latest updates',
   'Belum ada pertanyaan.': 'No questions yet.',
@@ -140,13 +146,14 @@ const EN: Record<string, string> = {
   'Foto kegiatan': 'Activity photos',
   'Semua': 'All',
   'Lainnya': 'Other',
+  'Akun, Sistem & Laporan': 'Account, System & Reports',
   'Administrasi & Kegiatan': 'Administration & Activities',
   'Ajuan kerja sama': 'Partnership proposals',
   'Antrean pemeriksaan': 'Review queue',
-  'Arsip berita acara': 'Meeting minutes archive',
+  'Arsip berita acara': 'Activity report archive',
   'Arsip dokumen': 'Document archive',
   'BILAS': 'BILAS',
-  'Berita acara': 'Meeting minutes',
+  'Berita acara': 'Activity reports',
   'Daftarkan anggota': 'Register members',
   'Dashboard bidang': 'Division dashboard',
   'Data admin': 'Admin data',
@@ -157,8 +164,16 @@ const EN: Record<string, string> = {
   'Konten sosmed': 'Social media content',
   'Konten, Media & Bakat': 'Content, Media & Talent',
   'Laporan berkala': 'Periodic reports',
+  'Laporan kendala': 'Issue reports',
+  'To-do bidang': 'Division to-do',
   'Log login & akses': 'Login log & access',
-  'Notulensi': 'Minutes',
+  'Notulensi': 'Meeting minutes',
+  'Eksternal': 'External',
+  'Akses menentukan siapa yang bisa membuka berkas:': 'Access determines who can open a file:',
+  'Internal pada folder kegiatan: pengunggah, pengusul dan pengurus sebidang, Pembina, Kaprodi, dan Super Admin.': 'Internal in an activity folder: the uploader, the proposer and officers of the same division, Advisor, Head of Program, and Super Admin.',
+  'Internal pada Dokumen umum: hanya pengunggah, Pembina, Kaprodi, dan Super Admin.': 'Internal in General documents: only the uploader, Advisor, Head of Program, and Super Admin.',
+  'Pengurus: seluruh pengurus, Pembina, Kaprodi, dan Super Admin.': 'Officers: all officers, Advisor, Head of Program, and Super Admin.',
+  'Internal: pengunggah, sebidang (folder kegiatan), Pembina, Kaprodi': 'Internal: uploader, same division (activity folder), Advisor, Head of Program',
   'Open Recruitment': 'Open Recruitment',
   'Organisasi & Keuangan': 'Organization & Finance',
   'Pemantauan & Validasi': 'Monitoring & Validation',
@@ -177,7 +192,7 @@ const EN: Record<string, string> = {
   'Keluar': 'Log out',
   'Keluar dari akun': 'Log out of account',
   'Panel': 'Panel',
-  'Buka profil →': 'Open profile →',
+  'Buka profil': 'Open profile',
   'Semua tahun': 'All years',
   'Memuat galeri...': 'Loading gallery...',
   'Belum ada foto': 'No photos yet',
@@ -270,6 +285,7 @@ const EN: Record<string, string> = {
   'dan temukan informasi terbarunya.': 'and find the latest information.',
   'Lihat agenda': 'View agenda',
   'Baca berita': 'Read news',
+  'Bilik aspirasi mahasiswa': 'Student aspiration booth',
   'Kabar terbaru dari HMSI': 'Latest news from HMSI',
   'Berita kegiatan, prestasi, dan pengumuman organisasi yang ditulis sebagai dokumentasi.': 'Activity, achievement, and organizational news written as documentation.',
   'Kegiatan HMSI': 'HMSI activities',
@@ -282,6 +298,51 @@ const EN: Record<string, string> = {
   'Struktur organisasi': 'Organizational structure',
   'Workshop': 'Workshop',
   'Hak cipta': 'Copyright',
+  'Semua media': 'All media',
+  'Video kegiatan': 'Activity videos',
+  'Filter jenis media galeri': 'Filter gallery media type',
+  'Cari kegiatan': 'Search activities',
+  'Nama kegiatan, album, atau video': 'Activity, album, or video name',
+  'Semua bidang': 'All divisions',
+  'Kategori kegiatan': 'Activity category',
+  'Semua kategori': 'All categories',
+  'Tahun': 'Year',
+  'Reset filter': 'Reset filters',
+  'Tidak ada dokumentasi yang cocok dengan filter yang dipilih.': 'No documentation matches the selected filters.',
+  'Belum ada dokumentasi yang dipublikasikan.': 'No documentation has been published yet.',
+  'Halaman galeri': 'Gallery page',
+  'Tutup pemutar video': 'Close video player',
+  'Buka di Google Drive': 'Open in Google Drive',
+  'Tutup': 'Close',
+  'Album foto baru': 'New photo album',
+  'Tambah video Drive': 'Add Drive video',
+  'Album foto': 'Photo albums',
+  'Video Google Drive': 'Google Drive videos',
+  'Buka Drive': 'Open Drive',
+  'Tanpa departemen khusus': 'No specific department',
+  'Pilih': 'Select',
+  'Role': 'Role',
+  'Akses fitur': 'Feature access',
+  'Akses Fitur': 'Feature Access',
+  'Atur hak akses menu dan fitur untuk setiap peran, jabatan, dan bidang sesuai matriks akses sistem.': 'Configure menu and feature access permissions for each role, position, and division according to the system access matrix.',
+  'Pilih peran / bidang': 'Select role / division',
+  'fitur aktif': 'active features',
+  'Pilih semua': 'Select all',
+  'Kosongkan': 'Clear all',
+  'Reset bawaan diagram': 'Reset to diagram defaults',
+  'Simpan perubahan': 'Save changes',
+  'Menyimpan...': 'Saving...',
+  'Mereset...': 'Resetting...',
+  'Diubah dari bawaan': 'Modified from default',
+  'Belum disimpan': 'Unsaved changes',
+  'Semua perubahan sudah tersimpan.': 'All changes saved.',
+  'Manajemen Akun & Sistem': 'Account & System Management',
+  'Administrasi & Proposal': 'Administration & Proposals',
+  'Konten & Media': 'Content & Media',
+  'Tidak ada fitur pada kategori ini.': 'No features in this category.',
+  'Daftar akses fitur tidak dapat dimuat.': 'Could not load feature access list.',
+  'Perubahan akses fitur berhasil disimpan.': 'Feature access changes saved successfully.',
+  'Akses fitur dikembalikan ke bawaan diagram.': 'Feature access reset to diagram defaults.',
 }
 
 type Konteks = { bahasa: Bahasa; setBahasa: (b: Bahasa) => void; t: (teks: string) => string; pilih: (id: string, en?: string | null) => string }
@@ -290,7 +351,7 @@ const KonteksBahasa = createContext<Konteks>({ bahasa: 'id', setBahasa: () => {}
 export function BahasaProvider({ children }: { children: ReactNode }) {
   const [bahasa, setBahasaState] = useState<Bahasa>(() => {
     try {
-      return localStorage.getItem(KUNCI) === 'en' ? 'en' : 'id'
+      return INGGRIS_AKTIF && localStorage.getItem(KUNCI) === 'en' ? 'en' : 'id'
     } catch {
       return 'id'
     }
@@ -306,7 +367,8 @@ export function BahasaProvider({ children }: { children: ReactNode }) {
       /* penyimpanan tidak tersedia; pilihan tetap berlaku untuk halaman ini */
     }
   }
-  const t = (teks: string) => (bahasa === 'en' ? (EN[teks] ?? teks) : teks)
+  const cari = (teks: string) => EN[teks] ?? EN_DASHBOARD[teks] ?? EN_PUBLIK[teks] ?? EN_SERVER[teks]
+  const t = (teks: string) => (bahasa === 'en' ? (cari(teks) ?? polaServer(teks, (s) => cari(s) ?? s) ?? teks) : teks)
   // Konten dari database: pakai versi Inggris bila dipilih dan sudah diisi; selain itu teks Indonesia.
   const pilih = (id: string, en?: string | null) => (bahasa === 'en' && en ? en : id)
   return <KonteksBahasa.Provider value={{ bahasa, setBahasa, t, pilih }}>{children}</KonteksBahasa.Provider>

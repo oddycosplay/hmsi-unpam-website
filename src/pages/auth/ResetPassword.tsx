@@ -3,8 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom'
 import AuthLayout from '../../components/auth/AuthLayout'
 import { CheckIcon, ErrorBox, Field, Heading, NoteBox, PrimaryButton, StatusIcon } from '../../components/auth/ui'
 import { useAuth } from '../../lib/auth'
+import { useBahasa } from '../../lib/bahasa'
 
 export default function ResetPassword() {
+  const { t } = useBahasa()
   const { resetPassword } = useAuth()
   const [params] = useSearchParams()
   const [password, setPassword] = useState('')
@@ -20,7 +22,7 @@ export default function ResetPassword() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setError('')
-    if (!okLen || !okMix || !okSame) return setError('Lengkapi semua syarat kata sandi.')
+    if (!okLen || !okMix || !okSame) return setError(t('Lengkapi semua syarat kata sandi.'))
     setBusy(true)
     const res = await resetPassword(params.get('token') ?? '', password)
     setBusy(false)
@@ -32,9 +34,9 @@ export default function ResetPassword() {
     return (
       <AuthLayout>
         <StatusIcon tone="green">{CheckIcon}</StatusIcon>
-        <Heading eyebrow="SELESAI" title="Kata sandi berhasil diubah" text="Masuk lagi dengan kata sandi baru." />
+        <Heading eyebrow={t('SELESAI')} title={t('Kata sandi berhasil diubah')} text={t('Masuk lagi dengan kata sandi baru.')} />
         <Link to="/masuk" className="flex min-h-12 items-center justify-center rounded-xl bg-brand-blue font-bold text-white no-underline">
-          Masuk sekarang
+          {t('Masuk sekarang')}
         </Link>
       </AuthLayout>
     )
@@ -49,19 +51,19 @@ export default function ResetPassword() {
 
   return (
     <AuthLayout>
-      <Heading eyebrow="ATUR ULANG" title="Buat kata sandi baru" text="Pilih kata sandi yang belum pernah kamu pakai di portal ini." />
+      <Heading eyebrow={t('ATUR ULANG')} title={t('Buat kata sandi baru')} text={t('Pilih kata sandi yang belum pernah kamu pakai di portal ini.')} />
       <form onSubmit={onSubmit} className="flex flex-col gap-5">
-        {error && <ErrorBox>{error}</ErrorBox>}
-        <Field id="baru" label="Kata sandi baru" type="password" autoComplete="new-password" placeholder="Minimal 8 karakter" value={password} onChange={(e) => setPassword(e.target.value)} />
-        <Field id="ulang" label="Ulangi kata sandi baru" type="password" autoComplete="new-password" placeholder="Ketik ulang kata sandi" value={ulang} onChange={(e) => setUlang(e.target.value)} />
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
+        <Field id="baru" label={t('Kata sandi baru')} type="password" autoComplete="new-password" placeholder={t('Minimal 8 karakter')} value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Field id="ulang" label={t('Ulangi kata sandi baru')} type="password" autoComplete="new-password" placeholder={t('Ketik ulang kata sandi')} value={ulang} onChange={(e) => setUlang(e.target.value)} />
         <NoteBox>
           <div className="flex flex-col gap-1.5">
-            <Req ok={okLen}>Minimal 8 karakter</Req>
-            <Req ok={okMix}>Mengandung huruf dan angka</Req>
-            <Req ok={okSame}>Kedua kolom sama</Req>
+            <Req ok={okLen}>{t('Minimal 8 karakter')}</Req>
+            <Req ok={okMix}>{t('Mengandung huruf dan angka')}</Req>
+            <Req ok={okSame}>{t('Kedua kolom sama')}</Req>
           </div>
         </NoteBox>
-        <PrimaryButton disabled={busy}>{busy ? 'Menyimpan...' : 'Simpan kata sandi baru'}</PrimaryButton>
+        <PrimaryButton disabled={busy}>{busy ? t('Menyimpan...') : t('Simpan kata sandi baru')}</PrimaryButton>
       </form>
     </AuthLayout>
   )

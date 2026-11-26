@@ -70,9 +70,9 @@ export default function KontenSosmed() {
     e.preventDefault()
     setErr('')
     const r = await api('/kelola/sosmed', { method: 'POST', body: f })
-    if (!r.ok) return setErr(r.data.error ?? 'Gagal menyimpan jadwal konten sosmed.')
+    if (!r.ok) return setErr(r.data.error ?? t('Gagal menyimpan jadwal konten sosmed.'))
     setBukaTambah(false)
-    setMsg(adalahHuminkom ? 'Jadwal konten sosial media berhasil ditambahkan.' : 'Pengajuan konten sosial media berhasil dikirim ke HUMINKOM.')
+    setMsg(adalahHuminkom ? t('Jadwal konten sosial media berhasil ditambahkan.') : t('Pengajuan konten sosial media berhasil dikirim ke HUMINKOM.'))
     setF({ judul: '', platform: 'instagram', jenis: 'feed', jadwalTayang: '', tautanKonten: '', tautanDesain: '', takrir: '', status: 'terjadwal', catatanValidator: '' })
     reload()
   }
@@ -82,9 +82,9 @@ export default function KontenSosmed() {
     if (!editItem) return
     setErr('')
     const r = await api(`/kelola/sosmed/${editItem.id}`, { method: 'PATCH', body: f })
-    if (!r.ok) return setErr(r.data.error ?? 'Gagal memperbarui konten sosmed.')
+    if (!r.ok) return setErr(r.data.error ?? t('Gagal memperbarui konten sosmed.'))
     setEditItem(null)
-    setMsg('Status & jadwal konten sosial media diperbarui.')
+    setMsg(t('Status & jadwal konten sosial media diperbarui.'))
     reload()
   }
 
@@ -92,7 +92,7 @@ export default function KontenSosmed() {
     setHapusId(null)
     const r = await api(`/kelola/sosmed/${id}`, { method: 'DELETE' })
     if (r.ok) {
-      setMsg('Jadwal konten dihapus.')
+      setMsg(t('Jadwal konten dihapus.'))
       reload()
     }
   }
@@ -105,13 +105,13 @@ export default function KontenSosmed() {
           text={t("Kalender jadwal tayang dan validasi materi publikasi sosial media HMSI oleh bidang HUMINKOM.")}
         />
         <button type="button" onClick={() => setBukaTambah(true)} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
-          {adalahHuminkom ? 'Jadwalkan konten baru' : 'Ajukan konten sosmed'}
+          {adalahHuminkom ? t('Jadwalkan konten baru') : t('Ajukan konten sosmed')}
         </button>
       </div>
 
       {msg && (
         <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">
-          {msg}
+          {msg && t(msg)}
         </p>
       )}
       {(error || err) && (
@@ -132,36 +132,36 @@ export default function KontenSosmed() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-bold text-brand-blue">{platformLabel[k.platform]}</span>
-                      <span>· {jenisLabel[k.jenis]}</span>
-                      <span>· Bidang {k.bidang}</span>
-                      <span>· Tayang {fmtTanggal(k.jadwalTayang)}</span>
+                      <span className="font-bold text-brand-blue">{t(platformLabel[k.platform])}</span>
+                      <span>· {t(jenisLabel[k.jenis])}</span>
+                      <span>{t('· Bidang')}{' '}{k.bidang}</span>
+                      <span>{t('· Tayang')}{' '}{fmtTanggal(k.jadwalTayang)}</span>
                     </div>
-                    <h3 className="mt-1 font-bold">{k.judul}</h3>
+                    <h3 className="mt-1 font-bold">{t(k.judul)}</h3>
                   </div>
                   <Chip tone={k.status === 'tayang' ? 'green' : k.status === 'revisi' ? 'red' : k.status === 'terjadwal' ? 'blue' : 'gray'}>
-                    {k.status === 'tayang' ? 'Sudah Tayang' : k.status === 'terjadwal' ? 'Terjadwal' : k.status === 'revisi' ? 'Perlu Revisi' : 'Menunggu Validasi'}
+                    {k.status === 'tayang' ? t('Sudah Tayang') : k.status === 'terjadwal' ? t('Terjadwal') : k.status === 'revisi' ? t('Perlu Revisi') : t('Menunggu Validasi')}
                   </Chip>
                 </div>
-                {k.takrir && <p className="whitespace-pre-line text-xs text-fg-muted">Takarir: {k.takrir}</p>}
+                {k.takrir && <p className="whitespace-pre-line text-xs text-fg-muted">{t('Takarir:')}{' '}{k.takrir}</p>}
                 {k.catatanValidator && (
                   <div className="rounded-lg bg-subtle p-2 text-xs">
-                    <b>Catatan HUMINKOM ({k.validatorNama}):</b> {k.catatanValidator}
+                    <b>{t('Catatan HUMINKOM (')}{k.validatorNama}):</b> {k.catatanValidator}
                   </div>
                 )}
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
                   <div className="flex flex-wrap gap-3">
                     {k.tautanDesain && (
                       <a href={k.tautanDesain} target="_blank" rel="noopener noreferrer" className="font-bold text-brand-blue">
-                        Draf Desain ↗
+                        {t('Draf Desain ↗')}
                       </a>
                     )}
                     {k.tautanKonten && (
                       <a href={k.tautanKonten} target="_blank" rel="noopener noreferrer" className="font-bold text-[#14532d]">
-                        Tautan Tayang ↗
+                        {t('Tautan Tayang ↗')}
                       </a>
                     )}
-                    <span className="text-fg-muted">Diajukan oleh {k.pengajuNama}</span>
+                    <span className="text-fg-muted">{t('Diajukan oleh')}{' '}{k.pengajuNama}</span>
                   </div>
                   {adalahHuminkom && (
                     <div className="flex gap-2">
@@ -183,20 +183,20 @@ export default function KontenSosmed() {
                         }}
                         className="min-h-9 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold text-brand-blue"
                       >
-                        Validasi / Ubah
+                        {t('Validasi / Ubah')}
                       </button>
                       {hapusId === k.id ? (
                         <>
                           <button type="button" onClick={() => void hapus(k.id)} className="min-h-9 cursor-pointer rounded-lg bg-[#a3162b] px-3 font-bold text-white">
-                            Ya, hapus
+                            {t('Ya, hapus')}
                           </button>
                           <button type="button" onClick={() => setHapusId(null)} className="min-h-9 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold">
-                            Batal
+                            {t('Batal')}
                           </button>
                         </>
                       ) : (
                         <button type="button" onClick={() => setHapusId(k.id)} className="min-h-9 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold text-[#a3162b]">
-                          Hapus
+                          {t('Hapus')}
                         </button>
                       )}
                     </div>
@@ -210,7 +210,7 @@ export default function KontenSosmed() {
 
       {(bukaTambah || editItem) && (
         <Modal
-          title={editItem ? `Validasi Konten: ${editItem.judul}` : 'Jadwalkan / Ajukan Konten Sosial Media'}
+          title={editItem ? `${t('Validasi Konten:')} ${editItem.judul}` : t('Jadwalkan / Ajukan Konten Sosial Media')}
           onClose={() => {
             setBukaTambah(false)
             setEditItem(null)
@@ -222,14 +222,14 @@ export default function KontenSosmed() {
               <Select id="sm-plat" label={t("Platform")} value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value as KontenSosmedItem['platform'] })}>
                 {(Object.keys(platformLabel) as KontenSosmedItem['platform'][]).map((p) => (
                   <option key={p} value={p}>
-                    {platformLabel[p]}
+                    {t(platformLabel[p])}
                   </option>
                 ))}
               </Select>
               <Select id="sm-jenis" label={t("Format konten")} value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value as KontenSosmedItem['jenis'] })}>
                 {(Object.keys(jenisLabel) as KontenSosmedItem['jenis'][]).map((j) => (
                   <option key={j} value={j}>
-                    {jenisLabel[j]}
+                    {t(jenisLabel[j])}
                   </option>
                 ))}
               </Select>
@@ -270,7 +270,7 @@ export default function KontenSosmed() {
               </>
             )}
             <button type="submit" className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white">
-              Simpan
+              {t('Simpan')}
             </button>
           </form>
         </Modal>

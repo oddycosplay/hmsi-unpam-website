@@ -64,4 +64,7 @@ export const tipeLabel: Record<TipeMitra, string> = { sponsor: 'Sponsor', mitra:
 export const bentukLabel: Record<BentukKerjasama, string> = { sponsor: 'Sponsor kegiatan', kolaborasi: 'Kolaborasi kegiatan', media: 'Media partner', lainnya: 'Lainnya' }
 export const ajuanLabel: Record<StatusAjuan, string> = { baru: 'Baru', dihubungi: 'Sudah dihubungi', selesai: 'Selesai' }
 
-export const rupiah = (n: number) => (n === 0 ? 'Gratis' : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n))
+/** Jumlah uang (total, saldo): nol tetap tertulis Rp 0. */
+export const uang = (n: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n)
+/** Harga atau biaya tiket: nol berarti gratis. */
+export const rupiah = (n: number) => (n === 0 ? 'Gratis' : uang(n))

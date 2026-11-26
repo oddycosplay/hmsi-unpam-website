@@ -26,14 +26,14 @@ function FormFaq({ item, onClose, onSaved }: { item: FaqRow | null; onClose: () 
     setError('')
     const r = await api(item ? `/kelola/faq/${item.id}` : '/kelola/faq', { method: item ? 'PATCH' : 'POST', body: f })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'FAQ gagal disimpan.')
+    if (!r.ok) return setError(r.data.error ?? t('FAQ gagal disimpan.'))
     onSaved()
   }
 
   return (
-    <Modal title={item ? 'Ubah FAQ' : 'FAQ baru'} onClose={onClose}>
+    <Modal title={item ? t('Ubah FAQ') : t('FAQ baru')} onClose={onClose}>
       <form onSubmit={simpan} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Field id="faq-tanya" label={t("Pertanyaan")} value={f.pertanyaan} onChange={(e) => setF({ ...f, pertanyaan: e.target.value })} required />
         <Textarea id="faq-jawab" label={t("Jawaban")} rows={6} value={f.jawaban} onChange={(e) => setF({ ...f, jawaban: e.target.value })} required />
         <details className="rounded-xl border border-line p-4">
@@ -60,7 +60,7 @@ export default function KelolaFaq() {
   async function hapusItem(id: number) {
     const r = await api(`/kelola/faq/${id}`, { method: 'DELETE' })
     setHapus(null)
-    setMsg(r.ok ? 'FAQ dihapus.' : (r.data.error ?? 'Gagal menghapus.'))
+    setMsg(r.ok ? t('FAQ dihapus.') : (r.data.error ?? t('Gagal menghapus.')))
     if (r.ok) reload()
   }
 
@@ -70,12 +70,12 @@ export default function KelolaFaq() {
         <PageTitle title={t("FAQ")} text={t("Pertanyaan dan jawaban yang tampil di halaman FAQ publik.")} />
         <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">{t("FAQ baru")}</button>
       </div>
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
       <Card>
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         ) : !data?.length ? (
           <p className="py-4 text-fg-muted">{t("Belum ada FAQ. Klik “FAQ baru” untuk menambah.")}</p>
         ) : (
@@ -103,7 +103,7 @@ export default function KelolaFaq() {
           onClose={() => setForm(null)}
           onSaved={() => {
             setForm(null)
-            setMsg('FAQ disimpan.')
+            setMsg(t('FAQ disimpan.'))
             reload()
           }}
         />

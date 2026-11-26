@@ -60,7 +60,7 @@ export default function BeritaList() {
                 }}
                 className={`min-h-11 cursor-pointer rounded-full px-4 text-[13px] font-semibold ${kategori === f.id ? 'bg-ink text-white' : 'bg-subtle text-slate-700'}`}
               >
-                {f.label}
+                {t(f.label)}
               </button>
             ))}
           </div>
@@ -96,7 +96,7 @@ export default function BeritaList() {
         ) : loading ? (
           <p className="text-fg-muted">{t("Memuat berita...")}</p>
         ) : error ? (
-          <p role="alert" className="text-[#a3162b]">{error}</p>
+          <p role="alert" className="text-[#a3162b]">{error && t(error)}</p>
         ) : !data?.length ? (
           <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">{t("Belum ada berita yang diterbitkan.")}</p>
         ) : !tampil.length ? (
@@ -109,11 +109,11 @@ export default function BeritaList() {
                 <div className={`relative flex h-44 items-end overflow-hidden p-4 text-sm font-bold tracking-wider text-white ${kategoriWarna[b.kategori]}`}>
                   {b.sampulUrl && <img src={b.sampulUrl} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />}
                   {b.sampulUrl && <span className="absolute inset-0 bg-ink/35" aria-hidden="true" />}
-                  <span className="relative">{kategoriLabel[b.kategori].toUpperCase()}</span>
+                  <span className="relative">{t(kategoriLabel[b.kategori]).toUpperCase()}</span>
                 </div>
                 <div className="flex flex-1 flex-col gap-2 p-5">
                   <span className="text-xs font-bold tracking-wider text-brand-blue">
-                    {kategoriLabel[b.kategori].toUpperCase()} · {b.terbitAt ? fmtTanggal(b.terbitAt) : ''}
+                    {t(kategoriLabel[b.kategori]).toUpperCase()} · {b.terbitAt ? fmtTanggal(b.terbitAt) : ''}
                   </span>
                   <h2 className="text-[19px] font-bold leading-snug">{pilih(b.judul, b.judulEn)}</h2>
                   {b.ringkasan && <p className="line-clamp-2 text-sm text-fg-muted">{pilih(b.ringkasan, b.ringkasanEn)}</p>}
@@ -123,7 +123,7 @@ export default function BeritaList() {
             ))}
           </div>
           <p className="mt-6 text-center text-sm text-fg-muted">
-            Menampilkan {awal + 1}–{awal + halamanIni.length} dari {tampil.length} berita
+            {t('Menampilkan')}{' '}{awal + 1}–{awal + halamanIni.length}{' '}{t('dari')}{' '}{tampil.length}{' '}{t('berita')}
           </p>
           <NavigasiHalaman halaman={halamanAktif} jumlahHalaman={jumlahHalaman} onGanti={gantiHalaman} label={t("Halaman berita")} />
           </>

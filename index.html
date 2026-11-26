@@ -1,14 +1,44 @@
 <!doctype html>
 <html lang="id">
   <head>
-    <script>try{var t=localStorage.getItem("tema");if(t==="gelap"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
+    <script src="/tema-init.js"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>HMSI Portal UNPAM</title>
     <meta name="description" content="Portal resmi Himpunan Mahasiswa Sistem Informasi Universitas Pamulang: berita, agenda, profil pengurus, dan kegiatan HMSI." />
     <meta property="og:title" content="HMSI Portal UNPAM" />
     <meta property="og:description" content="Portal resmi Himpunan Mahasiswa Sistem Informasi Universitas Pamulang." />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og-hmsi.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="HMSI Portal UNPAM" />
+    <meta name="twitter:description" content="Portal resmi Himpunan Mahasiswa Sistem Informasi Universitas Pamulang." />
+    <meta name="twitter:image" content="/og-hmsi.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "HMSI Universitas Pamulang",
+        "alternateName": "Himpunan Mahasiswa Sistem Informasi Universitas Pamulang",
+        "email": "hmsi.unpam@gmail.com",
+        "logo": "/hmsi-logo.png",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Kampus 2 Universitas Pamulang Viktor, Gedung C Lantai 9, Jl. Raya Puspiptek, Buaran",
+          "addressLocality": "Pamulang, Tangerang Selatan",
+          "addressRegion": "Banten",
+          "postalCode": "15310",
+          "addressCountry": "ID"
+        },
+        "sameAs": [
+          "https://www.youtube.com/@hmsi_unpam",
+          "https://www.instagram.com/hmsi_unpam",
+          "https://www.tiktok.com/@hmsi_unpam"
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

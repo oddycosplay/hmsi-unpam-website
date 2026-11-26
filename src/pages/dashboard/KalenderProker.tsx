@@ -45,7 +45,7 @@ export default function KalenderProker() {
   return (
     <>
       <PageTitle title={t("Kalender program kerja HIMA")} text={t("Kegiatan program kerja dari seluruh bidang, sesuai tanggal pelaksanaannya. Tampilan baca saja.")} />
-      {error && <p role="alert" className="mb-4 text-[#a3162b]">{error}</p>}
+      {error && <p role="alert" className="mb-4 text-[#a3162b]">{error && t(error)}</p>}
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <button
@@ -53,17 +53,17 @@ export default function KalenderProker() {
             onClick={() => setBulan(new Date(bulan.getFullYear(), bulan.getMonth() - 1, 1))}
             className="min-h-11 cursor-pointer rounded-xl border border-edge bg-surface px-4 font-bold"
           >
-            ← Sebelumnya
+            {t('Sebelumnya')}
           </button>
           <h2 className="font-display text-xl font-extrabold">
-            {BULAN[bulan.getMonth()]} {bulan.getFullYear()}
+            {t(BULAN[bulan.getMonth()])} {bulan.getFullYear()}
           </h2>
           <button
             type="button"
             onClick={() => setBulan(new Date(bulan.getFullYear(), bulan.getMonth() + 1, 1))}
             className="min-h-11 cursor-pointer rounded-xl border border-edge bg-surface px-4 font-bold"
           >
-            Berikutnya →
+            {t('Berikutnya')}
           </button>
         </div>
 
@@ -73,7 +73,7 @@ export default function KalenderProker() {
           <div className="grid grid-cols-7 gap-1 text-center text-[13px]">
             {HARI.map((h) => (
               <div key={h} className="py-2 font-bold text-fg-muted">
-                {h}
+                {t(h)}
               </div>
             ))}
             {sel.map((d, i) => {
@@ -99,7 +99,7 @@ export default function KalenderProker() {
       </Card>
 
       <Card className="mt-6">
-        <h2 className="mb-3 text-lg font-bold">{pilih ? `Kegiatan ${fmtTanggal(pilih)}` : `Kegiatan bulan ${BULAN[bulan.getMonth()]}`}</h2>
+        <h2 className="mb-3 text-lg font-bold">{pilih ? `${t('Kegiatan')} ${fmtTanggal(pilih)}` : `${t('Kegiatan bulan')} ${t(BULAN[bulan.getMonth()])}`}</h2>
         {daftarTampil.length === 0 ? (
           <p className="py-2 text-fg-muted">{t("Tidak ada kegiatan.")}</p>
         ) : (
@@ -108,7 +108,7 @@ export default function KalenderProker() {
               <li key={p.id} className="rounded-xl border border-edge p-4">
                 <div className="font-bold">{p.nama}</div>
                 <div className="text-[13px] text-fg-muted">
-                  {fmtTanggal(p.tanggal!)} · {p.bidang} · Periode {p.periode}
+                  {fmtTanggal(p.tanggal!)} · {p.bidang}{' '}{t('· Periode')}{' '}{p.periode}
                 </div>
                 {p.deskripsi && <p className="mt-2 text-[14px] text-fg">{p.deskripsi}</p>}
               </li>

@@ -28,19 +28,19 @@ export default function PesananUsaha() {
 
   async function ubahStatus(id: string, status: StatusPesanan) {
     const r = await api<Pesanan>(`/kelola/pesanan-usaha/${id}`, { method: 'PATCH', body: { status } })
-    setMsg(r.ok ? 'Status pesanan diperbarui.' : (r.data.error ?? 'Status pesanan gagal diubah.'))
+    setMsg(r.ok ? t('Status pesanan diperbarui.') : (r.data.error ?? t('Status pesanan gagal diubah.')))
     if (r.ok) reload()
   }
 
   return (
     <div className="mb-8">
       <h2 className="mb-3 font-display text-2xl font-extrabold">{t("Pesanan pre-order")}</h2>
-      {msg && <p role="status" className="mb-3 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
+      {msg && <p role="status" className="mb-3 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
       <Card>
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <p role="alert" className="text-[#a3162b]">{error}</p>
+          <p role="alert" className="text-[#a3162b]">{error && t(error)}</p>
         ) : !data?.length ? (
           <p className="py-4 text-fg-muted">{t("Belum ada pesanan.")}</p>
         ) : (
@@ -49,19 +49,19 @@ export default function PesananUsaha() {
               <span className="flex min-w-48 flex-[2] flex-col">
                 <span className="font-bold">
                   {p.jumlah} × {p.produk}
-                  {p.ukuran ? ` (ukuran ${p.ukuran})` : ''}
+                  {p.ukuran ? ` (${t('ukuran')} ${p.ukuran})` : ''}
                 </span>
                 <span className="text-xs text-fg-muted">
                   {p.namaPemesan} · {p.kontak}
                 </span>
-                {p.catatan && <span className="text-xs text-fg-muted">Catatan: {p.catatan}</span>}
+                {p.catatan && <span className="text-xs text-fg-muted">{t('Catatan:')}{' '}{p.catatan}</span>}
               </span>
               <span className="flex-1 text-xs text-fg-muted">{new Date(p.createdAt).toLocaleString('id-ID')}</span>
               <span className="flex-1">
-                <Chip tone={statusWarna[p.status]}>{statusLabel[p.status]}</Chip>
+                <Chip tone={statusWarna[p.status]}>{t(statusLabel[p.status])}</Chip>
               </span>
               <label htmlFor={`status-pesanan-${p.id}`} className="sr-only">
-                Status pesanan {p.produk} dari {p.namaPemesan}
+                {t('Status pesanan {produk} dari {nama}').replace('{produk}', p.produk).replace('{nama}', p.namaPemesan)}
               </label>
               <select
                 id={`status-pesanan-${p.id}`}
@@ -71,7 +71,7 @@ export default function PesananUsaha() {
               >
                 {(Object.keys(statusLabel) as StatusPesanan[]).map((s) => (
                   <option key={s} value={s}>
-                    {statusLabel[s]}
+                    {t(statusLabel[s])}
                   </option>
                 ))}
               </select>

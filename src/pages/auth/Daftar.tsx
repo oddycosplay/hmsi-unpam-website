@@ -5,6 +5,7 @@ import GoogleMasuk from '../../components/auth/GoogleMasuk'
 import { ErrorBox, Field, Heading, PrimaryButton } from '../../components/auth/ui'
 import { useAuth } from '../../lib/auth'
 import { BIDANG_BAKU, DEPARTEMEN_PER_BIDANG, normKodeBidang, type RequestedRole } from '../../lib/types'
+import { useBahasa } from '../../lib/bahasa'
 
 const peranOptions: { value: RequestedRole; label: string }[] = [
   { value: 'pengurus', label: 'Pengurus' },
@@ -13,6 +14,7 @@ const peranOptions: { value: RequestedRole; label: string }[] = [
 ]
 
 export default function Daftar() {
+  const { t } = useBahasa()
   const { signUp } = useAuth()
   const navigate = useNavigate()
   const [form, setForm] = useState({ nama: '', username: '', nim: '', bidang: '', departemen: '', email: '', password: '', ulang: '' })
@@ -50,12 +52,12 @@ export default function Daftar() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setError('')
-    if (!form.nama.trim() || !form.nim.trim() || !form.email.trim()) return setError('Nama, NIM, dan email wajib diisi.')
-    if (!/^[a-z0-9_]{3,20}$/.test(form.username.trim().toLowerCase())) return setError('Username 3 sampai 20 karakter: huruf kecil, angka, atau garis bawah.')
-    if (wajibEmailKampus && !emailKampus) return setError('Pembina dan kaprodi wajib memakai email kampus (unpam.ac.id).')
-    if (form.password.length < 8) return setError('Kata sandi minimal 8 karakter.')
-    if (form.password !== form.ulang) return setError('Kedua kata sandi harus sama.')
-    if (!setuju) return setError('Centang persetujuan data dan ketentuan terlebih dulu.')
+    if (!form.nama.trim() || !form.nim.trim() || !form.email.trim()) return setError(t('Nama, NIM, dan email wajib diisi.'))
+    if (!/^[a-z0-9_]{3,20}$/.test(form.username.trim().toLowerCase())) return setError(t('Username 3 sampai 20 karakter: huruf kecil, angka, atau garis bawah.'))
+    if (wajibEmailKampus && !emailKampus) return setError(t('Pembina dan kaprodi wajib memakai email kampus (unpam.ac.id).'))
+    if (form.password.length < 8) return setError(t('Kata sandi minimal 8 karakter.'))
+    if (form.password !== form.ulang) return setError(t('Kedua kata sandi harus sama.'))
+    if (!setuju) return setError(t('Centang persetujuan data dan ketentuan terlebih dulu.'))
     setBusy(true)
     const res = await signUp({
       nama: form.nama.trim(),
@@ -76,20 +78,20 @@ export default function Daftar() {
 
   return (
     <AuthLayout>
-      <Heading eyebrow="DAFTAR" title="Daftar akun" text="Isi data diri. Akun aktif setelah email diverifikasi dan peran disetujui." />
+      <Heading eyebrow={t('DAFTAR')} title={t('Daftar akun')} text={t('Isi data diri. Akun aktif setelah email diverifikasi dan peran disetujui.')} />
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         {dariGoogle && (
           <div role="status" className="rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">
-            Email sudah diverifikasi lewat Google. Lengkapi data di bawah ini untuk mengirim pendaftaran.
+            {t('Email sudah diverifikasi lewat Google. Lengkapi data di bawah ini untuk mengirim pendaftaran.')}
           </div>
         )}
-        <Field id="nama" label="Nama lengkap" placeholder="[Nama lengkap]" value={form.nama} onChange={set('nama')} required />
+        <Field id="nama" label={t('Nama lengkap')} placeholder={t('Masukkan nama lengkap')} value={form.nama} onChange={set('nama')} required />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field id="nim" label="NIM" placeholder="[NIM]" value={form.nim} onChange={set('nim')} required />
+          <Field id="nim" label="NIM" placeholder={t('Masukkan NIM')} value={form.nim} onChange={set('nim')} required />
           <div className="flex flex-col gap-1.5">
             <label htmlFor="bidang" className="text-[13px] font-bold">
-              Bidang
+              {t('Bidang')}
             </label>
             <select
               id="bidang"
@@ -97,10 +99,10 @@ export default function Daftar() {
               onChange={(e) => setForm({ ...form, bidang: e.target.value, departemen: '' })}
               className="h-12 w-full rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
             >
-              <option value="">Pilih bidang</option>
+              <option value="">{t('Pilih bidang')}</option>
               {BIDANG_BAKU.map((b) => (
                 <option key={b.kode} value={b.nama}>
-                  {b.nama} ({b.singkat})
+                  {t(b.nama)} ({b.singkat})
                 </option>
               ))}
             </select>
@@ -109,7 +111,7 @@ export default function Daftar() {
         {daftarDepartemen.length > 0 && (
           <div className="flex flex-col gap-1.5">
             <label htmlFor="departemen" className="text-[13px] font-bold">
-              Departemen (opsional)
+              {t('Departemen (opsional)')}
             </label>
             <select
               id="departemen"
@@ -117,7 +119,7 @@ export default function Daftar() {
               onChange={set('departemen')}
               className="h-12 w-full rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
             >
-              <option value="">— Tanpa departemen khusus / Tingkat bidang —</option>
+              <option value="">{t('Tanpa departemen khusus / Tingkat bidang')}</option>
               {daftarDepartemen.map((d) => (
                 <option key={d} value={d}>
                   {d}
@@ -126,15 +128,15 @@ export default function Daftar() {
             </select>
           </div>
         )}
-        <Field id="username" label="Username" autoComplete="username" placeholder="Huruf kecil, angka, atau garis bawah" value={form.username} onChange={set('username')} required />
+        <Field id="username" label={t('Username')} autoComplete="username" placeholder={t('Huruf kecil, angka, atau garis bawah')} value={form.username} onChange={set('username')} required />
         <div className="flex flex-col gap-1.5">
-          <Field id="email" label="Email" type="email" autoComplete="email" placeholder={wajibEmailKampus ? '[nama]@unpam.ac.id' : 'Email apa pun'} value={form.email} onChange={set('email')} readOnly={dariGoogle} required />
+          <Field id="email" label={t('Email')} type="email" autoComplete="email" placeholder={wajibEmailKampus ? t('[nama]@unpam.ac.id') : t('Email apa pun')} value={form.email} onChange={set('email')} readOnly={dariGoogle} required />
           <span className="text-xs text-fg-muted">
-            {wajibEmailKampus ? 'Pembina dan kaprodi wajib memakai email kampus (unpam.ac.id).' : 'Pengurus boleh memakai email apa pun.'}
+            {wajibEmailKampus ? t('Pembina dan kaprodi wajib memakai email kampus (unpam.ac.id).') : t('Pengurus boleh memakai email apa pun.')}
           </span>
         </div>
         <fieldset className="flex flex-col gap-3">
-          <legend className="pb-2 text-[13px] font-bold">Peran yang diajukan</legend>
+          <legend className="pb-2 text-[13px] font-bold">{t('Peran yang diajukan')}</legend>
           <div className="mt-2 grid grid-cols-3 gap-2">
             {peranOptions.map((o) => (
               <label
@@ -142,16 +144,16 @@ export default function Daftar() {
                 className={`flex h-12 cursor-pointer items-center justify-center rounded-[10px] border text-sm font-semibold transition-colors ${peran === o.value ? 'border-brand-blue bg-[#e8eefb] text-[#1e3a8a]' : 'border-[#9aa1b0] bg-surface text-fg hover:border-brand-blue'}`}
               >
                 <input type="radio" name="peran" value={o.value} checked={peran === o.value} onChange={() => setPeran(o.value)} className="sr-only" />
-                {o.label}
+                {t(o.label)}
               </label>
             ))}
           </div>
-          <span className="mt-1 text-xs text-fg-muted">Peran divalidasi admin sebelum akun aktif.</span>
+          <span className="mt-1 text-xs text-fg-muted">{t('Peran divalidasi admin sebelum akun aktif.')}</span>
         </fieldset>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="status-anggota" className="text-[13px] font-bold">
-              Status
+              {t('Status')}
             </label>
             <select
               id="status-anggota"
@@ -159,35 +161,35 @@ export default function Daftar() {
               onChange={(e) => setStatusAnggota(e.target.value as 'aktif' | 'nonaktif' | 'demisioner')}
               className="h-12 w-full rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
             >
-              <option value="aktif">Aktif</option>
-              <option value="nonaktif">Nonaktif</option>
-              <option value="demisioner">Demisioner</option>
+              <option value="aktif">{t('Aktif')}</option>
+              <option value="nonaktif">{t('Nonaktif')}</option>
+              <option value="demisioner">{t('Demisioner')}</option>
             </select>
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="posisi" className="text-[13px] font-bold">
-              Posisi
+              {t('Posisi')}
             </label>
             <select id="posisi" value={posisi} disabled className="h-12 w-full rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25">
-              <option value="Anggota">Anggota</option>
+              <option value="Anggota">{t('Anggota')}</option>
             </select>
           </div>
         </div>
-        <Field id="password" label="Kata sandi" type="password" autoComplete="new-password" placeholder="Minimal 8 karakter" value={form.password} onChange={set('password')} required />
-        <Field id="ulang" label="Ulangi kata sandi" type="password" autoComplete="new-password" placeholder="Ketik ulang kata sandi" value={form.ulang} onChange={set('ulang')} required />
+        <Field id="password" label={t('Kata sandi')} type="password" autoComplete="new-password" placeholder={t('Minimal 8 karakter')} value={form.password} onChange={set('password')} required />
+        <Field id="ulang" label={t('Ulangi kata sandi')} type="password" autoComplete="new-password" placeholder={t('Ketik ulang kata sandi')} value={form.ulang} onChange={set('ulang')} required />
         <label className="flex cursor-pointer items-start gap-2.5 text-sm">
           <input type="checkbox" checked={setuju} onChange={(e) => setSetuju(e.target.checked)} className="mt-0.5 h-5 w-5 flex-none" />
-          Data yang saya isi benar dan saya setuju dengan ketentuan penggunaan portal.
+          {t('Data yang saya isi benar dan saya setuju dengan ketentuan penggunaan portal.')}
         </label>
-        <PrimaryButton disabled={busy}>{busy ? 'Mengirim...' : 'Daftar'}</PrimaryButton>
+        <PrimaryButton disabled={busy}>{busy ? t('Mengirim...') : t('Daftar')}</PrimaryButton>
       </form>
       <div className="flex flex-col gap-3">
-        <GoogleMasuk label="Daftar dengan Google" />
+        <GoogleMasuk label={t('Daftar dengan Google')} />
       </div>
       <p className="text-center text-sm text-fg-muted">
-        Sudah punya akun?{' '}
+        {t('Sudah punya akun?')}{' '}
         <Link to="/masuk" className="font-bold text-brand-blue no-underline">
-          Masuk
+          {t('Masuk')}
         </Link>
       </p>
     </AuthLayout>

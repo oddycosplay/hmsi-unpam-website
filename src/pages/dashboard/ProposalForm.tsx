@@ -31,16 +31,16 @@ export default function ProposalForm({ onClose, onSaved }: { onClose: () => void
     e?.preventDefault()
     setError('')
     if (jenis === 'workshop_seminar' && !adalahPA) {
-      return setError('Proposal kegiatan Workshop atau Seminar hanya dapat diajukan oleh bidang Pengembangan Akademik.')
+      return setError(t('Proposal kegiatan Workshop atau Seminar hanya dapat diajukan oleh bidang Pengembangan Akademik.'))
     }
-    if (kirim && !file) return setError('Pilih berkas proposal (PDF atau DOCX) sebelum mengirim.')
+    if (kirim && !file) return setError(t('Pilih berkas proposal (PDF atau DOCX) sebelum mengirim.'))
     setBusy(true)
     const created = await api<Proposal>('/proposals', {
       body: { namaKegiatan: nama, jenis, tanggalPelaksanaan: tanggal, penanggungJawab: pj, deskripsi },
     })
     if (!created.ok) {
       setBusy(false)
-      return setError(created.data.error ?? 'Proposal gagal disimpan.')
+      return setError(created.data.error ?? t('Proposal gagal disimpan.'))
     }
     const id = created.data.id
     if (file) {
@@ -78,7 +78,7 @@ export default function ProposalForm({ onClose, onSaved }: { onClose: () => void
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="judul-form" className="font-display text-2xl font-extrabold">
-              Formulir proposal
+              {t('Formulir proposal')}
             </h2>
             <p className="mt-1 text-sm text-fg-muted">{t("Ajukan paling lambat satu bulan sebelum kegiatan.")}</p>
           </div>
@@ -86,12 +86,12 @@ export default function ProposalForm({ onClose, onSaved }: { onClose: () => void
             ×
           </button>
         </div>
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Field autoFocus id="f-nama" label={t("Nama kegiatan")} value={nama} onChange={(e) => setNama(e.target.value)} required />
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="f-jenis" className="text-[13px] font-bold">
-              Jenis kegiatan
+              {t('Jenis kegiatan')}
             </label>
             <select
               id="f-jenis"
@@ -122,7 +122,7 @@ export default function ProposalForm({ onClose, onSaved }: { onClose: () => void
         <Field id="f-pj" label={t("Penanggung jawab")} value={pj} onChange={(e) => setPj(e.target.value)} required />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="f-desk" className="text-[13px] font-bold">
-            Deskripsi singkat (opsional)
+            {t('Deskripsi singkat (opsional)')}
           </label>
           <textarea
             id="f-desk"
@@ -134,14 +134,14 @@ export default function ProposalForm({ onClose, onSaved }: { onClose: () => void
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="f-file" className="text-[13px] font-bold">
-            Berkas proposal
+            {t('Berkas proposal')}
           </label>
           <input id="f-file" type="file" accept=".pdf,.docx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-sm" />
           <span className="text-xs text-fg-muted">{t("PDF atau DOCX, maksimal 10 MB.")}</span>
         </div>
         <div className="mt-2 flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
-            {busy ? 'Menyimpan...' : 'Kirim untuk diperiksa'}
+            {busy ? t('Menyimpan...') : t('Kirim untuk diperiksa')}
           </button>
           <button
             type="button"
@@ -149,7 +149,7 @@ export default function ProposalForm({ onClose, onSaved }: { onClose: () => void
             onClick={() => submit(false)}
             className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold text-fg disabled:opacity-60"
           >
-            Simpan draf
+            {t('Simpan draf')}
           </button>
         </div>
       </form>

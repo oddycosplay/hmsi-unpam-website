@@ -1,44 +1,154 @@
-import { faseLabel, rentang, type Tahap } from '../../lib/pemilihan'
+import { useEffect, useState } from 'react'
+import { cn } from 'cn'
+import { CheckIcon, CircleIcon, PlayIcon } from 'lucide-react'
+import { pendaftaranDibuka, rentang, type Tahap } from '../../lib/pemilihan'
 import { useApi } from '../../lib/useApi'
 import SectionHeading from '../SectionHeading'
 import SyaratCalonKetum from './SyaratCalonKetum'
+import { KetumSaatIni, PendaftaranBanner } from './PemilihanPublik'
 import { useBahasa } from '../../lib/bahasa'
+import { Badge } from '@/components/reui/badge'
+import {
+  Timeline,
+  TimelineContent,
+  TimelineDate,
+  TimelineHeader,
+  TimelineIndicator,
+  TimelineItem,
+  TimelineSeparator,
+  TimelineTitle,
+} from '@/components/reui/timeline'
 
-const lencana = { belum: 'bg-slate-600', akan: 'bg-brand-blue', berlangsung: 'bg-brand-red', selesai: 'bg-slate-500' } as const
-
-export default function Election() {
+// Timeline pemilihan.
+// - Ketika pendaftaran dibuka: memakai desain ReUI Release Timeline (CheckIcon, PlayIcon + Badge, CircleIcon).
+// - Ketika pendaftaran belum dibuka: memakai desain ReUI Cycle Timeline (indikator lingkaran berongga minimalis).
+export default function Election({ sertakanSyarat = true }: { sertakanSyarat?: boolean }) {
   const { t } = useBahasa()
   const { data, loading, error } = useApi<Tahap[]>('/pemilihan')
   const daftar = data ?? []
+  const dibuka = pendaftaranDibuka(daftar)
+  const [isDesktop, setIsDesktop] = useState(true)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)')
+    const sync = () => setIsDesktop(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  let activeStep = 0
+  daftar.forEach((item, idx) => {
+    if (item.fase === 'berlangsung' || item.fase === 'selesai') {
+      activeStep = idx + 1
+    }
+  })
+
   return (
     <section id="pemilihan" className="bg-ink text-white">
       <div className="mx-auto max-w-[1280px] px-5 py-20 md:px-10">
         <SectionHeading
           dark
           eyebrow={t("PEMILIHAN")}
-          title={t("Pemilihan Calon Ketua Umum")}
+          title={t("Timeline Pemilihan Calon Ketua Umum")}
           description={t("Tahapan pemilihan disampaikan terbuka dan terdokumentasi. Setiap tahap punya tanggal dan status yang jelas.")}
         />
+        {!loading && !error && daftar.length > 0 && <PendaftaranBanner daftar={daftar} />}
         {loading ? (
           <p className="text-slate-300">{t("Memuat...")}</p>
         ) : error ? (
           <p className="text-slate-300">{t("Tahapan belum dapat dimuat.")}</p>
         ) : !daftar.length ? (
           <p className="rounded-2xl border border-dashed border-slate-600 p-5 text-slate-300">{t("Tahapan pemilihan belum diumumkan.")}</p>
-        ) : (
-          <ol className="flex flex-wrap gap-4">
-            {daftar.map((t, i) => (
-              <li key={t.id} aria-current={t.fase === 'berlangsung' ? 'step' : undefined} className={`flex min-w-[200px] flex-1 flex-col gap-2 rounded-2xl border p-5 ${t.fase === 'berlangsung' ? 'border-brand-red' : 'border-slate-600'}`}>
-                <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${lencana[t.fase]}`}>{i + 1}</span>
-                <span className="font-bold">{t.nama}</span>
-                <span className="text-[13px] text-slate-300">{rentang(t)}</span>
-                <span className="text-xs font-bold tracking-wide text-slate-200">{faseLabel[t.fase]}</span>
-                {t.keterangan && <span className="text-[13px] text-slate-300">{t.keterangan}</span>}
-              </li>
+        ) : dibuka ? (
+          <Timeline
+            value={activeStep || 1}
+            orientation={isDesktop ? 'horizontal' : 'vertical'}
+            className="mb-12 mt-4 w-full"
+          >
+            {daftar.map((x, i) => (
+              <TimelineItem
+                key={x.id}
+                step={i + 1}
+                aria-current={x.fase === 'berlangsung' ? 'step' : undefined}
+                className={isDesktop ? 'mt-8 not-last:pe-6' : 'ms-10 not-last:pb-8'}
+              >
+                <TimelineHeader>
+                  <TimelineSeparator
+                    className={cn(
+                      'bg-slate-700!',
+                      isDesktop
+                        ? '-top-6 left-2.5 w-[calc(100%-2.25rem)]'
+                        : '-left-6 top-1 h-[calc(100%-2rem)]'
+                    )}
+                  />
+                  <TimelineDate className="text-slate-400">{t(rentang(x))}</TimelineDate>
+                  <TimelineTitle className="flex flex-wrap items-center gap-2 text-base font-bold text-white">
+                    <span>{x.nama}</span>
+                    {x.fase === 'berlangsung' && (
+                      <Badge variant="primary-light" size="sm">
+                        {t("Berlangsung")}
+                      </Badge>
+                    )}
+                  </TimelineTitle>
+                  <TimelineIndicator
+                    className={cn(
+                      'flex size-6 items-center justify-center border-none',
+                      x.fase === 'selesai' && 'bg-emerald-500 text-white',
+                      x.fase === 'berlangsung' && 'bg-white text-ink',
+                      (x.fase === 'akan' || x.fase === 'belum') && 'bg-slate-800 text-slate-400'
+                    )}
+                  >
+                    {x.fase === 'selesai' ? (
+                      <CheckIcon className="size-3.5" />
+                    ) : x.fase === 'berlangsung' ? (
+                      <PlayIcon className="size-3" />
+                    ) : (
+                      <CircleIcon className="size-3" />
+                    )}
+                  </TimelineIndicator>
+                </TimelineHeader>
+                {x.keterangan && (
+                  <TimelineContent className="mt-1 text-xs leading-relaxed text-slate-400">
+                    {x.keterangan}
+                  </TimelineContent>
+                )}
+              </TimelineItem>
             ))}
-          </ol>
+          </Timeline>
+        ) : (
+          <Timeline
+            value={activeStep}
+            orientation={isDesktop ? 'horizontal' : 'vertical'}
+            className="mb-12 mt-4 w-full"
+          >
+            {daftar.map((x, i) => (
+              <TimelineItem
+                key={x.id}
+                step={i + 1}
+                aria-current={x.fase === 'berlangsung' ? 'step' : undefined}
+                className={cn(
+                  isDesktop ? 'mt-8 not-last:pe-6' : 'ms-8 not-last:pb-8',
+                  'has-[+[data-completed]]:**:data-[slot=timeline-separator]:bg-white'
+                )}
+              >
+                <TimelineHeader>
+                  <TimelineSeparator className="bg-slate-700" />
+                  <TimelineDate className="text-slate-400">{t(rentang(x))}</TimelineDate>
+                  <TimelineTitle className="text-base font-bold text-white">{x.nama}</TimelineTitle>
+                  <TimelineIndicator className="border-slate-600 bg-ink group-data-completed/timeline-item:border-white" />
+                </TimelineHeader>
+                {x.keterangan && (
+                  <TimelineContent className="mt-1 text-sm leading-relaxed text-slate-400">
+                    {x.keterangan}
+                  </TimelineContent>
+                )}
+              </TimelineItem>
+            ))}
+          </Timeline>
         )}
-        <SyaratCalonKetum />
+        {dibuka && <KetumSaatIni />}
+        {sertakanSyarat && <SyaratCalonKetum />}
       </div>
     </section>
   )

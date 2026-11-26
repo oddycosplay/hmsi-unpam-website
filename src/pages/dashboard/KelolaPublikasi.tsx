@@ -36,7 +36,7 @@ function PublikasiForm({ item, onClose, onSaved }: { item: Publikasi | null; onC
     })
     if (!r.ok) {
       setBusy(false)
-      return setError(r.data.error ?? 'Publikasi gagal disimpan.')
+      return setError(r.data.error ?? t('Publikasi gagal disimpan.'))
     }
     const id = r.data.id
     setSavedId(id)
@@ -56,20 +56,20 @@ function PublikasiForm({ item, onClose, onSaved }: { item: Publikasi | null; onC
     setBusy(true)
     const r = await api(`/kelola/publikasi/${savedId}/berkas`, { method: 'DELETE' })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'Berkas gagal dihapus.')
+    if (!r.ok) return setError(r.data.error ?? t('Berkas gagal dihapus.'))
     setBerkas({})
   }
 
   return (
-    <Modal title={item ? 'Ubah publikasi' : 'Publikasi baru'} onClose={onClose}>
+    <Modal title={item ? t('Ubah publikasi') : t('Publikasi baru')} onClose={onClose}>
       <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Field autoFocus id="pb-judul" label={t("Judul")} value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
         <Field id="pb-penulis" label={t("Penulis")} value={f.penulis} onChange={(e) => setF({ ...f, penulis: e.target.value })} hint={t("Pisahkan dengan koma bila lebih dari satu.")} required />
         <div className="grid gap-4 sm:grid-cols-2">
           <Select id="pb-jenis" label={t("Jenis")} value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value as JenisPublikasi })}>
             {jenisOpsi.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
+              <option key={o.value} value={o.value}>{t(o.label)}</option>
             ))}
           </Select>
           <Field id="pb-tahun" type="number" inputMode="numeric" label={t("Tahun terbit")} value={f.tahun} onChange={(e) => setF({ ...f, tahun: e.target.value })} required />
@@ -86,11 +86,11 @@ function PublikasiForm({ item, onClose, onSaved }: { item: Publikasi | null; onC
             </div>
           )}
           <input id="pb-berkas" type="file" accept=".pdf,.docx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-sm" />
-          <span className="text-xs text-fg-muted">PDF atau DOCX, maksimal 10 MB.{berkas.nama ? ' Memilih berkas baru akan menggantikan yang lama.' : ''} Unggah hanya karya yang boleh dibagikan publik.</span>
+          <span className="text-xs text-fg-muted">{t('PDF atau DOCX, maksimal 10 MB.')}{berkas.nama ? t(' Memilih berkas baru akan menggantikan yang lama.') : ''}{' '}{t('Unggah hanya karya yang boleh dibagikan publik.')}</span>
         </div>
         <div className="flex flex-wrap gap-3">
-          <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">{terbit ? 'Simpan perubahan' : 'Tampilkan di situs'}</button>
-          <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold disabled:opacity-60">{terbit ? 'Sembunyikan' : 'Simpan draf'}</button>
+          <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">{terbit ? t('Simpan perubahan') : t('Tampilkan di situs')}</button>
+          <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold disabled:opacity-60">{terbit ? t('Sembunyikan') : t('Simpan draf')}</button>
         </div>
       </form>
     </Modal>
@@ -107,7 +107,7 @@ export default function KelolaPublikasi() {
   async function hapusItem(id: string) {
     const r = await api(`/kelola/publikasi/${id}`, { method: 'DELETE' })
     setHapus(null)
-    setMsg(r.ok ? 'Publikasi dihapus.' : (r.data.error ?? 'Publikasi gagal dihapus.'))
+    setMsg(r.ok ? t('Publikasi dihapus.') : (r.data.error ?? t('Publikasi gagal dihapus.')))
     if (r.ok) reload()
   }
 
@@ -117,12 +117,12 @@ export default function KelolaPublikasi() {
         <PageTitle title={t("Kelola Publikasi")} text={t("Daftar karya ilmiah mahasiswa. Yang disimpan hanya data dan tautan, bukan berkasnya.")} />
         <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">{t("Publikasi baru")}</button>
       </div>
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
       <Card>
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         ) : !data?.length ? (
           <p className="py-4 text-fg-muted">{t("Belum ada publikasi.")}</p>
         ) : (
@@ -133,7 +133,7 @@ export default function KelolaPublikasi() {
                 <span className="text-xs text-fg-muted">{p.penulis} · {p.tahun}{p.kegiatan ? ` · luaran ${p.kegiatan}` : ''}</span>
               </span>
               <span className="flex flex-1 flex-wrap gap-1.5">
-                <Chip tone={p.status === 'terbit' ? 'green' : 'gray'}>{p.status === 'terbit' ? 'Tampil' : 'Draf'}</Chip>
+                <Chip tone={p.status === 'terbit' ? 'green' : 'gray'}>{p.status === 'terbit' ? t('Tampil') : t('Draf')}</Chip>
                 <Chip tone="blue">{p.jenisLabel}</Chip>
                 {p.berkasNama && <Chip tone="gray">{p.berkasTipe}</Chip>}
               </span>
@@ -155,7 +155,7 @@ export default function KelolaPublikasi() {
           onClose={() => setForm(null)}
           onSaved={() => {
             setForm(null)
-            setMsg('Publikasi disimpan.')
+            setMsg(t('Publikasi disimpan.'))
             reload()
           }}
         />

@@ -16,3 +16,39 @@ export function rentang(t: Pick<Tahap, 'mulai' | 'selesai'>) {
   if (!t.mulai) return 'Jadwal menyusul'
   return t.selesai && t.selesai !== t.mulai ? `${tgl(t.mulai)} – ${tgl(t.selesai)}` : tgl(t.mulai)
 }
+
+// Pendaftaran dibuka bila ada tahap yang namanya memuat "daftar" dan sedang berlangsung.
+export function pendaftaranDibuka(daftar: Tahap[]) {
+  return daftar.some((t) => /daftar/i.test(t.nama) && t.fase === 'berlangsung')
+}
+
+// Sisa hari sampai pendaftaran ditutup (WIB). Null bila tidak sedang dibuka atau tanggal selesai belum ada.
+export function sisaHariPendaftaran(daftar: Tahap[]) {
+  const t = daftar.find((x) => /daftar/i.test(x.nama) && x.fase === 'berlangsung')
+  const akhir = t?.selesai ?? t?.mulai
+  if (!akhir) return null
+  return Math.ceil((new Date(`${akhir}T23:59:59+07:00`).getTime() - Date.now()) / 86400000)
+}
+
+export interface KetumPublik {
+  nama: string
+  periode: string
+  foto: string
+  visi: string
+  misi: string
+}
+export interface HasilCalon {
+  id: string
+  nama: string
+  urutan: number
+  suaraOnline: number | null
+  suaraOffline: number | null
+  total: number | null
+  terpilih: boolean
+}
+export interface HasilPublik {
+  dibuka: boolean
+  tahap: Fase | null
+  items: HasilCalon[]
+  terpilih: HasilCalon | null
+}

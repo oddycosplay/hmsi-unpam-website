@@ -33,7 +33,7 @@ export default function KelolaProfil() {
     setOk(false)
     const r = await api<Profil>('/kelola/profil', { method: 'PUT', body: f })
     setBusy(false)
-    if (!r.ok) return setErr(r.data.error ?? 'Profil gagal disimpan.')
+    if (!r.ok) return setErr(r.data.error ?? t('Profil gagal disimpan.'))
     setF(r.data)
     setOk(true)
   }
@@ -45,10 +45,10 @@ export default function KelolaProfil() {
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         ) : (
           <form onSubmit={simpan} className="flex max-w-2xl flex-col gap-4">
-            {err && <ErrorBox>{err}</ErrorBox>}
+            {err && <ErrorBox>{err && t(err)}</ErrorBox>}
             <Field id="p-periode" label={t("Periode kepengurusan")} placeholder={t("2026–2027")} maxLength={20} value={f.periode} onChange={set('periode')} />
             <Textarea id="p-tentang" label={t("Pengantar singkat")} rows={3} maxLength={1500} value={f.tentang} onChange={set('tentang')} hint={t("Kosong berarti teks bawaan yang tampil.")} />
             <Textarea id="p-visi" label={t("Visi")} rows={3} maxLength={1000} value={f.visi} onChange={set('visi')} />
@@ -65,7 +65,7 @@ export default function KelolaProfil() {
             <Textarea id="p-logo" label={t("Filosofi logo")} rows={5} maxLength={2000} value={f.filosofiLogo} onChange={set('filosofiLogo')} />
             <div className="flex items-center gap-4">
               <button type="submit" disabled={busy} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white disabled:opacity-60">
-                {busy ? 'Menyimpan...' : 'Simpan profil'}
+                {busy ? t('Menyimpan...') : t('Simpan profil')}
               </button>
               {ok && <span role="status" className="text-sm font-semibold text-[#14632f]">{t("Tersimpan dan sudah tampil di landing.")}</span>}
             </div>

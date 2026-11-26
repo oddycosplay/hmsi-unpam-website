@@ -22,12 +22,12 @@ function Baris({ a, onDone }: { a: Aspirasi; onDone: (m: string) => void }) {
     setError('')
     const r = await api(`/kelola/aspirasi/${a.id}`, { method: 'PATCH', body: { status, tanggapan } })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'Gagal menyimpan.')
+    if (!r.ok) return setError(r.data.error ?? t('Gagal menyimpan.'))
     onDone('Aspirasi diperbarui.')
   }
   async function hapus() {
     const r = await api(`/kelola/aspirasi/${a.id}`, { method: 'DELETE' })
-    if (!r.ok) return setError(r.data.error ?? 'Gagal menghapus.')
+    if (!r.ok) return setError(r.data.error ?? t('Gagal menghapus.'))
     onDone('Aspirasi dihapus.')
   }
   const perluTanggapan = status === 'diteruskan' || status === 'ditanggapi'
@@ -35,17 +35,17 @@ function Baris({ a, onDone }: { a: Aspirasi; onDone: (m: string) => void }) {
   return (
     <article className="flex flex-col gap-3 border-b border-[#f1f2f5] py-5 last:border-0">
       <div className="flex flex-wrap items-center gap-2">
-        <Chip tone={tone[a.status]}>{statusAspirasiLabel[a.status]}</Chip>
-        <span className="text-xs text-fg-muted">{kategoriAspirasiLabel[a.kategori]} · {new Date(a.createdAt).toLocaleDateString('id-ID')}</span>
-        <span className="text-xs text-fg-muted">{a.email ? `Email: ${a.email}` : 'Tanpa nama'}</span>
+        <Chip tone={tone[a.status]}>{t(statusAspirasiLabel[a.status])}</Chip>
+        <span className="text-xs text-fg-muted">{t(kategoriAspirasiLabel[a.kategori])} · {new Date(a.createdAt).toLocaleDateString('id-ID')}</span>
+        <span className="text-xs text-fg-muted">{a.email ? `Email: ${a.email}` : t('Tanpa nama')}</span>
       </div>
       <h3 className="font-bold">{a.judul}</h3>
       <p className="text-sm">{a.isi}</p>
-      {error && <ErrorBox>{error}</ErrorBox>}
+      {error && <ErrorBox>{error && t(error)}</ErrorBox>}
       <div className="grid gap-3 md:grid-cols-[220px_1fr]">
         <Select id={`s-${a.id}`} label={t("Status")} value={status} onChange={(e) => setStatus(e.target.value as StatusAspirasi)}>
           {(Object.keys(statusAspirasiLabel) as StatusAspirasi[]).map((k) => (
-            <option key={k} value={k}>{statusAspirasiLabel[k]}</option>
+            <option key={k} value={k}>{t(statusAspirasiLabel[k])}</option>
           ))}
         </Select>
         <Textarea id={`t-${a.id}`} label={t("Tanggapan")} rows={2} value={tanggapan} onChange={(e) => setTanggapan(e.target.value)} hint={perluTanggapan ? 'Wajib diisi. Tanggapan tampil di halaman BILAS.' : 'Tidak ditampilkan di situs.'} />
@@ -73,13 +73,13 @@ export default function KelolaAspirasi() {
 
   return (
     <>
-      <PageTitle title={t("Kelola BILAS")} text={`Aspirasi dari mahasiswa. ${baru} belum diproses.`} />
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
+      <PageTitle title={t("Kelola BILAS")} text={`${t('Aspirasi dari mahasiswa.')} ${baru} ${t('belum diproses.')}`} />
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
       <Card>
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         ) : !data?.length ? (
           <p className="py-4 text-fg-muted">{t("Belum ada aspirasi masuk.")}</p>
         ) : (

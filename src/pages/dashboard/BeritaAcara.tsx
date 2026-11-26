@@ -44,17 +44,17 @@ function BaForm({ row, onClose, onSaved }: { row: BaRow; onClose: () => void; on
       },
     })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'Berita acara gagal disimpan.')
+    if (!r.ok) return setError(r.data.error ?? t('Berita acara gagal disimpan.'))
     onSaved()
   }
 
   const adaLuaran = f.luaran !== 'tidak_ada'
   return (
-    <Modal title={`Berita acara: ${row.namaKegiatan}`} onClose={onClose}>
+    <Modal title={`${t('Berita acara:')} ${row.namaKegiatan}`} onClose={onClose}>
       <form onSubmit={(e) => simpan(true, e)} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <p className="text-sm text-fg-muted">
-          {row.bidang} · {fmtTanggal(row.tanggal)} · PJ {row.penanggungJawab}
+          {row.bidang} · {fmtTanggal(row.tanggal)}{' '}{t('· PJ')}{' '}{row.penanggungJawab}
         </p>
         <Textarea id="ba-ring" label={t("Ringkasan kegiatan")} rows={4} maxLength={3000} value={f.ringkasan} onChange={(e) => setF({ ...f, ringkasan: e.target.value })} hint={t("Minimal 20 huruf untuk ditandai lengkap.")} />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -64,7 +64,7 @@ function BaForm({ row, onClose, onSaved }: { row: BaRow; onClose: () => void; on
         <Select id="ba-luaran" label={t("Jenis luaran")} value={f.luaran} onChange={(e) => setF({ ...f, luaran: e.target.value as Luaran })}>
           {(Object.keys(luaranLabel) as Luaran[]).map((k) => (
             <option key={k} value={k}>
-              {luaranLabel[k]}
+              {t(luaranLabel[k])}
             </option>
           ))}
         </Select>
@@ -83,7 +83,7 @@ function BaForm({ row, onClose, onSaved }: { row: BaRow; onClose: () => void; on
                 <option value="">{t("Tidak dihubungkan")}</option>
                 {(daftarPublikasi ?? []).map((x) => (
                   <option key={x.id} value={x.id}>
-                    {x.judul} ({x.tahun})
+                    {t(x.judul)} ({x.tahun})
                   </option>
                 ))}
               </Select>
@@ -96,10 +96,10 @@ function BaForm({ row, onClose, onSaved }: { row: BaRow; onClose: () => void; on
         <Textarea id="ba-cat" label={t("Catatan (opsional)")} rows={2} maxLength={1000} value={f.catatan} onChange={(e) => setF({ ...f, catatan: e.target.value })} />
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
-            Simpan sebagai lengkap
+            {t('Simpan sebagai lengkap')}
           </button>
           <button type="button" disabled={busy} onClick={() => simpan(false)} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold disabled:opacity-60">
-            Simpan draf
+            {t('Simpan draf')}
           </button>
         </div>
       </form>
@@ -119,12 +119,12 @@ export function BeritaAcara() {
         <PageTitle title={t("Berita Acara Kegiatan")} text={t("Lengkapi berita acara setelah kegiatan dilaksanakan agar masuk arsip. Hanya proposal yang sudah disetujui yang muncul di sini.")} />
         <Link to="/dashboard/arsip-berita-acara" className="inline-flex min-h-12 items-center rounded-xl bg-brand-blue px-6 font-bold text-white no-underline">{t("Daftar berita acara")}</Link>
       </div>
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
       <Card>
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         ) : !data?.length ? (
           <p className="py-4 text-fg-muted">{t("Belum ada proposal yang disetujui.")}</p>
         ) : (
@@ -142,7 +142,7 @@ export function BeritaAcara() {
               <span className="flex flex-1">
                 {r.sudahWaktunya ? (
                   <button type="button" onClick={() => setForm(r)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-brand-blue">
-                    {r.ba ? 'Ubah' : 'Isi'}
+                    {r.ba ? t('Ubah') : t('Isi')}
                   </button>
                 ) : (
                   <span className="text-xs text-fg-muted">{t("Bisa diisi setelah kegiatan")}</span>
@@ -158,7 +158,7 @@ export function BeritaAcara() {
           onClose={() => setForm(null)}
           onSaved={() => {
             setForm(null)
-            setMsg('Berita acara disimpan.')
+            setMsg(t('Berita acara disimpan.'))
             reload()
           }}
         />

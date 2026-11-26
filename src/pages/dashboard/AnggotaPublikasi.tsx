@@ -26,7 +26,7 @@ export default function AnggotaPublikasi() {
   async function muat() {
     const r = await api<PublikasiSaya[]>('/anggota/publikasi-saya')
     if (r.ok) setDaftar(r.data)
-    else setError(r.data.error ?? 'Publikasi gagal dimuat.')
+    else setError(r.data.error ?? t('Publikasi gagal dimuat.'))
   }
   if (daftar === null && !error) void muat()
 
@@ -47,8 +47,8 @@ export default function AnggotaPublikasi() {
       },
     })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'Publikasi gagal diajukan.')
-    setMsg('Publikasi diajukan sebagai draf. HUMINKOM akan memeriksa dan menerbitkannya.')
+    if (!r.ok) return setError(r.data.error ?? t('Publikasi gagal diajukan.'))
+    setMsg(t('Publikasi diajukan sebagai draf. HUMINKOM akan memeriksa dan menerbitkannya.'))
     setF({ ...f, judul: '', abstrak: '', kataKunci: '', tautan: '' })
     void muat()
   }
@@ -56,8 +56,8 @@ export default function AnggotaPublikasi() {
   return (
     <>
       <PageTitle title={t("Publikasi saya")} text={t("Ajukan jurnal, prosiding, artikel, atau karya tulis. Pengajuan tersimpan sebagai draf sampai diterbitkan HUMINKOM.")} />
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
-      {error && <ErrorBox>{error}</ErrorBox>}
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
+      {error && <ErrorBox>{error && t(error)}</ErrorBox>}
       <Card className="mb-6">
         <form onSubmit={kirim} className="flex flex-col gap-4">
           <Field id="pb-judul" label={t("Judul")} value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
@@ -76,7 +76,7 @@ export default function AnggotaPublikasi() {
           <Field id="pb-kunci" label={t("Kata kunci (pisahkan dengan koma)")} value={f.kataKunci} onChange={(e) => setF({ ...f, kataKunci: e.target.value })} />
           <Field id="pb-tautan" label={t("Tautan (opsional)")} value={f.tautan} onChange={(e) => setF({ ...f, tautan: e.target.value })} />
           <button type="submit" disabled={busy} className="min-h-12 w-fit cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white disabled:opacity-60">
-            Ajukan publikasi
+            {t('Ajukan publikasi')}
           </button>
         </form>
       </Card>
@@ -89,7 +89,7 @@ export default function AnggotaPublikasi() {
             <div key={p.id} className="flex flex-wrap items-center gap-3 border-b border-[#f1f2f5] py-3 text-sm last:border-0">
               <span className="flex-1 font-bold">{p.judul}</span>
               <span className="text-fg-muted">{p.tahun}</span>
-              <span className="font-semibold">{p.status === 'terbit' ? 'Diterbitkan' : 'Draf'}</span>
+              <span className="font-semibold">{p.status === 'terbit' ? t('Diterbitkan') : t('Draf')}</span>
             </div>
           ))
         )}

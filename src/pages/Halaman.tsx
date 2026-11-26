@@ -15,19 +15,20 @@ const TENTANG_KAMI = [
 ]
 
 export function ProfilPage() {
+  const { t } = useBahasa()
   return (
     <>
       <div className={jejak}>
-        <Breadcrumb crumb="Tentang Kami" />
+        <Breadcrumb crumb={t('Tentang Kami')} />
       </div>
       <section className="mx-auto max-w-[1280px] px-5 pb-6 pt-8 md:px-10" aria-labelledby="tentang-kami">
         <div className="flex flex-col items-center gap-6 text-center">
-          <div className="text-[13px] font-bold tracking-[0.1em] text-brand-red">TENTANG</div>
+          <div className="text-[13px] font-bold tracking-[0.1em] text-brand-red">{t('TENTANG')}</div>
           <h1 id="tentang-kami" className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight md:text-[52px]">
-            Tentang kami
+            {t('Tentang kami')}
           </h1>
           <div className="flex h-44 w-44 items-center justify-center rounded-3xl border-2 border-brand-blue bg-surface p-4">
-            <img src="/hmsi-logo.png" alt="Logo HMSI" width="140" height="140" className="h-full w-full object-contain" />
+            <img src="/hmsi-logo.png" alt={t('Logo HMSI')} width="140" height="140" className="h-full w-full object-contain" />
           </div>
         </div>
 
@@ -35,19 +36,19 @@ export function ProfilPage() {
           <article className="flex flex-col gap-4 rounded-2xl border border-edge bg-surface p-7">
             <h2 className="flex items-center gap-3 font-display text-2xl font-extrabold">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-blue text-lg text-white" aria-hidden="true">+</span>
-              Sejarah HMSI
+              {t('Sejarah HMSI')}
             </h2>
             {SEJARAH_HMSI.split(String.fromCharCode(10, 10)).slice(0, 2).map((p) => (
-              <p key={p.slice(0, 24)} className="text-[15px] leading-relaxed text-[#4A5160]">{p}</p>
+              <p key={p.slice(0, 24)} className="text-[15px] leading-relaxed text-fg-muted">{t(p)}</p>
             ))}
           </article>
           <article className="flex flex-col gap-4 rounded-2xl border border-edge bg-surface p-7">
             <h2 className="flex items-center gap-3 font-display text-2xl font-extrabold">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-red text-lg text-white" aria-hidden="true">i</span>
-              Tentang HMSI
+              {t('Tentang HMSI')}
             </h2>
             {TENTANG_KAMI.map((p) => (
-              <p key={p.slice(0, 24)} className="text-[15px] leading-relaxed text-[#4A5160]">{p}</p>
+              <p key={p.slice(0, 24)} className="text-[15px] leading-relaxed text-fg-muted">{p}</p>
             ))}
           </article>
         </div>
@@ -56,11 +57,11 @@ export function ProfilPage() {
       <section className="mt-12 bg-[#eef3ff] py-16" aria-labelledby="visi-misi-beranda">
         <div className="mx-auto max-w-[1000px] px-5 md:px-10">
           <div className="mx-auto max-w-[760px] rounded-3xl border-2 border-ink bg-surface p-8 text-center md:p-12">
-            <h2 id="visi-misi-beranda" className="font-display text-3xl font-extrabold text-brand-blue">Visi HMSI</h2>
+            <h2 id="visi-misi-beranda" className="font-display text-3xl font-extrabold text-brand-blue">{t('Visi HMSI')}</h2>
             <p className="mt-5 text-lg font-semibold leading-relaxed text-fg">&ldquo;{VISI_HMSI}&rdquo;</p>
           </div>
 
-          <h2 className="mt-14 text-center font-display text-3xl font-extrabold">Misi HMSI</h2>
+          <h2 className="mt-14 text-center font-display text-3xl font-extrabold">{t('Misi HMSI')}</h2>
           <ol className="mt-8 grid gap-5 md:grid-cols-2">
             {MISI_HMSI.map((m, i) => (
               <li key={m} className="flex gap-4 rounded-2xl border-2 border-ink bg-surface p-6">
@@ -72,12 +73,12 @@ export function ProfilPage() {
         </div>
       </section>
       <section className="mx-auto max-w-[1000px] px-5 py-16 md:px-10" aria-labelledby="video-profil">
-        <h2 id="video-profil" className="text-center font-display text-3xl font-extrabold">Video profil HMSI</h2>
+        <h2 id="video-profil" className="text-center font-display text-3xl font-extrabold">{t('Video profil HMSI')}</h2>
         <div className="mt-8 aspect-video w-full overflow-hidden rounded-2xl border border-edge bg-ink">
           <iframe
             className="h-full w-full"
             src="https://www.youtube-nocookie.com/embed/52fAm7mXLjw"
-            title="Video profil HMSI UNPAM"
+            title={t('Video profil HMSI UNPAM')}
             loading="lazy"
             referrerPolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -102,10 +103,11 @@ export function PemilihanPage() {
 }
 
 export function KewirausahaanPage() {
+  const { t } = useBahasa()
   return (
     <>
       <div className={jejak}>
-        <Breadcrumb crumb="Kewirausahaan" />
+        <Breadcrumb crumb={t('Kewirausahaan')} />
       </div>
       <Entrepreneurship />
     </>
@@ -113,10 +115,11 @@ export function KewirausahaanPage() {
 }
 
 export function PartnershipPage() {
+  const { t } = useBahasa()
   return (
     <>
       <div className={jejak}>
-        <Breadcrumb crumb="Kemitraan" />
+        <Breadcrumb crumb={t('Kemitraan')} />
       </div>
       <Partnership />
     </>

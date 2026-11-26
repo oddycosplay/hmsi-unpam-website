@@ -22,7 +22,7 @@ function MitraForm({ mitra, onClose, onSaved }: { mitra: Mitra | null; onClose: 
     const r = await api<Mitra>(mitra ? `/kelola/mitra/${mitra.id}` : '/kelola/mitra', { method: mitra ? 'PATCH' : 'POST', body: { ...f, website: f.website || null, status: target } })
     if (!r.ok) {
       setBusy(false)
-      return setError(r.data.error ?? 'Mitra gagal disimpan.')
+      return setError(r.data.error ?? t('Mitra gagal disimpan.'))
     }
     if (logo) {
       const up = await uploadGambar(`/kelola/mitra/${r.data.id}/logo`, logo)
@@ -37,21 +37,21 @@ function MitraForm({ mitra, onClose, onSaved }: { mitra: Mitra | null; onClose: 
 
   const terbit = mitra?.status === 'terbit'
   return (
-    <Modal title={mitra ? 'Ubah mitra' : 'Mitra baru'} onClose={onClose}>
+    <Modal title={mitra ? t('Ubah mitra') : t('Mitra baru')} onClose={onClose}>
       <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Field autoFocus id="m-nama" label={t("Nama mitra")} value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} required />
         <Select id="m-tipe" label={t("Jenis")} value={f.tipe} onChange={(e) => setF({ ...f, tipe: e.target.value as TipeMitra })}>
           {(Object.keys(tipeLabel) as TipeMitra[]).map((k) => (
             <option key={k} value={k}>
-              {tipeLabel[k]}
+              {t(tipeLabel[k])}
             </option>
           ))}
         </Select>
         <Select id="m-kelompok" label={t("Kelompok")} value={f.kelompok} onChange={(e) => setF({ ...f, kelompok: e.target.value as KelompokMitra })}>
           {(Object.keys(kelompokMitraLabel) as KelompokMitra[]).map((k) => (
             <option key={k} value={k}>
-              {kelompokMitraLabel[k]}
+              {t(kelompokMitraLabel[k])}
             </option>
           ))}
         </Select>
@@ -59,18 +59,18 @@ function MitraForm({ mitra, onClose, onSaved }: { mitra: Mitra | null; onClose: 
         <Field id="m-web" type="url" label={t("Situs web (opsional)")} placeholder={t("https://")} value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="m-logo" className="text-[13px] font-bold">
-            Logo {mitra?.logoUrl ? '(ganti)' : '(opsional)'}
+            {t('Logo')}{' '}{mitra?.logoUrl ? t('(ganti)') : t('(opsional)')}
           </label>
-          {mitra?.logoUrl && <img src={mitra.logoUrl} alt={`Logo ${mitra.nama}`} className="h-14 w-fit max-w-full rounded-lg border border-edge bg-surface object-contain p-1" />}
+          {mitra?.logoUrl && <img src={mitra.logoUrl} alt={`${t('Logo')} ${mitra.nama}`} className="h-14 w-fit max-w-full rounded-lg border border-edge bg-surface object-contain p-1" />}
           <input id="m-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => setLogo(e.target.files?.[0] ?? null)} className="text-sm" />
           <span className="text-xs text-fg-muted">{t("PNG, JPEG, WebP, atau SVG (otomatis diubah ke WebP), maksimal 1 MB. Tanpa logo, nama mitra yang tampil.")}</span>
         </div>
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
-            {terbit ? 'Simpan perubahan' : 'Tampilkan di situs'}
+            {terbit ? t('Simpan perubahan') : t('Tampilkan di situs')}
           </button>
           <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold text-fg disabled:opacity-60">
-            {terbit ? 'Sembunyikan' : 'Simpan draf'}
+            {terbit ? t('Sembunyikan') : t('Simpan draf')}
           </button>
         </div>
       </form>
@@ -88,7 +88,7 @@ export default function KelolaMitra() {
   async function hapusMitra(id: string) {
     const r = await api(`/kelola/mitra/${id}`, { method: 'DELETE' })
     setHapus(null)
-    setMsg(r.ok ? 'Mitra dihapus.' : (r.data.error ?? 'Mitra gagal dihapus.'))
+    setMsg(r.ok ? t('Mitra dihapus.') : (r.data.error ?? t('Mitra gagal dihapus.')))
     if (r.ok) reload()
   }
 
@@ -97,15 +97,15 @@ export default function KelolaMitra() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageTitle title={t("Kelola Sponsor dan Mitra")} text={t("Mitra yang tampil di bagian Sponsor dan Partnership. Sponsor ditampilkan paling depan.")} />
         <button type="button" onClick={() => setForm({ mitra: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
-          Mitra baru
+          {t('Mitra baru')}
         </button>
       </div>
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
       <Card>
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         ) : !data?.length ? (
           <p className="py-4 text-fg-muted">{t("Belum ada mitra. Klik “Mitra baru” untuk menambah.")}</p>
         ) : (
@@ -116,21 +116,21 @@ export default function KelolaMitra() {
                 <span className="flex flex-col">
                   <span className="font-bold">{m.nama}</span>
                   <span className="text-xs text-fg-muted">
-                    {tipeLabel[m.tipe]}
+                    {t(tipeLabel[m.tipe])}
                     {m.bentukKerjasama ? ` · ${m.bentukKerjasama}` : ''}
                   </span>
                 </span>
               </span>
               <span className="flex-1">
-                <Chip tone={m.status === 'terbit' ? 'green' : 'gray'}>{m.status === 'terbit' ? 'Tampil' : 'Draf'}</Chip>
+                <Chip tone={m.status === 'terbit' ? 'green' : 'gray'}>{m.status === 'terbit' ? t('Tampil') : t('Draf')}</Chip>
               </span>
               {hapus === m.id ? (
                 <span className="flex flex-1 items-center gap-2">
                   <button type="button" onClick={() => hapusMitra(m.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">
-                    Ya, hapus
+                    {t('Ya, hapus')}
                   </button>
                   <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold">
-                    Batal
+                    {t('Batal')}
                   </button>
                 </span>
               ) : (
@@ -146,7 +146,7 @@ export default function KelolaMitra() {
           onClose={() => setForm(null)}
           onSaved={() => {
             setForm(null)
-            setMsg('Mitra disimpan.')
+            setMsg(t('Mitra disimpan.'))
             reload()
           }}
         />

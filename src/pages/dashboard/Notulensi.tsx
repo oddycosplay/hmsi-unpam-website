@@ -36,14 +36,14 @@ function Form({ awal, onClose, onSaved }: { awal: N | null; onClose: () => void;
     const body = { ...f, status, tugas: tugas.map((t) => ({ nama: t.nama, pj: t.pj, tenggat: t.tenggat || null, status: t.status })) }
     const r = await api<N>(awal ? `/notulensi/${awal.id}` : '/notulensi', { method: awal ? 'PUT' : 'POST', body })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'Notulensi gagal disimpan.')
+    if (!r.ok) return setError(r.data.error ?? t('Notulensi gagal disimpan.'))
     onSaved(r.data.id)
   }
 
   return (
-    <Modal title={awal ? 'Ubah notulensi' : 'Notulensi baru'} onClose={onClose}>
+    <Modal title={awal ? t('Ubah notulensi') : t('Notulensi baru')} onClose={onClose}>
       <form onSubmit={(e) => simpan('final', e)} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Field autoFocus id="n-judul" label={t("Judul rapat")} value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="n-tgl" type="date" label={t("Tanggal")} value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} required />
@@ -64,25 +64,25 @@ function Form({ awal, onClose, onSaved }: { awal: N | null; onClose: () => void;
               <Field id={`t-d-${i}`} type="date" label={t("Tenggat")} value={tg.tenggat ?? ''} onChange={(e) => ubahTugas(i, { tenggat: e.target.value })} />
               <Select id={`t-s-${i}`} label={t("Status")} value={tg.status} onChange={(e) => ubahTugas(i, { status: e.target.value as StatusTugas })}>
                 {(Object.keys(statusTugasLabel) as StatusTugas[]).map((k) => (
-                  <option key={k} value={k}>{statusTugasLabel[k]}</option>
+                  <option key={k} value={k}>{t(statusTugasLabel[k])}</option>
                 ))}
               </Select>
               <button type="button" onClick={() => setTugas(tugas.filter((_, k) => k !== i))} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-[#a3162b] sm:col-span-2 sm:w-fit">
-                Hapus tugas
+                {t('Hapus tugas')}
               </button>
             </div>
           ))}
           <button type="button" onClick={() => setTugas([...tugas, { nama: '', pj: '', status: 'belum' }])} className="min-h-11 w-fit cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-brand-blue">
-            Tambah tugas
+            {t('Tambah tugas')}
           </button>
         </fieldset>
 
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
-            Simpan sebagai final
+            {t('Simpan sebagai final')}
           </button>
           <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold disabled:opacity-60">
-            Simpan draf
+            {t('Simpan draf')}
           </button>
         </div>
       </form>
@@ -117,7 +117,7 @@ export default function Notulensi() {
       if (r.ok) {
         setDetail(r.data as unknown as N)
         setDErr('')
-      } else setDErr(r.data.error ?? 'Notulensi gagal dimuat.')
+      } else setDErr(r.data.error ?? t('Notulensi gagal dimuat.'))
     })
     return () => {
       batal = true
@@ -130,7 +130,7 @@ export default function Notulensi() {
     if (!detail) return
     const r = await api(`/notulensi/${detail.id}`, { method: 'DELETE' })
     setHapus(false)
-    setMsg(r.ok ? 'Notulensi dihapus.' : (r.data.error ?? 'Notulensi gagal dihapus.'))
+    setMsg(r.ok ? t('Notulensi dihapus.') : (r.data.error ?? t('Notulensi gagal dihapus.')))
     if (r.ok) {
       setPilih(null)
       setDetail(null)
@@ -144,11 +144,11 @@ export default function Notulensi() {
         <PageTitle title={t("Notulensi Rapat")} text={t("Catatan rapat antar bidang dan organisasi, lengkap dengan keputusan dan tindak lanjut.")} />
         {user?.role === 'pengurus' && (
           <button type="button" onClick={() => setForm({ awal: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
-            Notulensi baru
+            {t('Notulensi baru')}
           </button>
         )}
       </div>
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a] print:hidden">{msg}</p>}
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a] print:hidden">{msg && t(msg)}</p>}
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <Card className="lg:w-80 lg:shrink-0 print:hidden">
           <h2 className="mb-2 text-lg font-bold">{t("Daftar rapat")}</h2>
@@ -161,7 +161,7 @@ export default function Notulensi() {
           ) : daftar.error ? (
             <ErrorBox>{daftar.error}</ErrorBox>
           ) : !rows.length ? (
-            <p className="py-2 text-sm text-fg-muted">{daftar.data?.length ? 'Tidak ada rapat yang cocok.' : 'Belum ada notulensi.'}</p>
+            <p className="py-2 text-sm text-fg-muted">{daftar.data?.length ? t('Tidak ada rapat yang cocok.') : t('Belum ada notulensi.')}</p>
           ) : (
             <nav aria-label={t("Daftar notulensi")} className="flex flex-col gap-1.5">
               {rows.map((n) => (
@@ -179,7 +179,7 @@ export default function Notulensi() {
                   <span className="text-xs text-fg-muted">
                     {fmtTanggal(n.tanggal)}
                     {n.bidang ? ` · ${n.bidang}` : ''}
-                    {n.status === 'draf' ? ' · Draf' : ''}
+                    {n.status === 'draf' ? t(' · Draf') : ''}
                   </span>
                 </button>
               ))}
@@ -189,9 +189,9 @@ export default function Notulensi() {
 
         <Card className="min-w-0 flex-1 print:border-0 print:p-0">
           {dErr ? (
-            <ErrorBox>{dErr}</ErrorBox>
+            <ErrorBox>{dErr && t(dErr)}</ErrorBox>
           ) : !detail ? (
-            <p className="py-4 text-fg-muted">{daftar.loading ? 'Memuat...' : 'Pilih rapat di daftar untuk membaca notulensinya.'}</p>
+            <p className="py-4 text-fg-muted">{daftar.loading ? t('Memuat...') : t('Pilih rapat di daftar untuk membaca notulensinya.')}</p>
           ) : (
             <article className="flex flex-col gap-5">
               <header className="flex flex-col gap-1">
@@ -203,8 +203,8 @@ export default function Notulensi() {
                 </span>
                 <span className="flex flex-wrap items-center gap-2 pt-1">
                   {detail.bidang && <Chip tone="blue">{detail.bidang}</Chip>}
-                  <Chip tone={detail.status === 'final' ? 'green' : 'gray'}>{detail.status === 'final' ? 'Final' : 'Draf'}</Chip>
-                  <span className="text-xs text-fg-muted">Ditulis {detail.penulis}</span>
+                  <Chip tone={detail.status === 'final' ? 'green' : 'gray'}>{detail.status === 'final' ? t('Final') : t('Draf')}</Chip>
+                  <span className="text-xs text-fg-muted">{t('Ditulis')}{' '}{detail.penulis}</span>
                 </span>
               </header>
               {detail.peserta && (
@@ -259,11 +259,11 @@ export default function Notulensi() {
               <div className="flex flex-wrap gap-3 print:hidden">
                 {milikSaya && (
                   <button type="button" onClick={() => setForm({ awal: detail })} className="min-h-11 cursor-pointer rounded-lg bg-brand-blue px-5 text-sm font-bold text-white">
-                    Ubah notulensi
+                    {t('Ubah notulensi')}
                   </button>
                 )}
                 <button type="button" onClick={() => window.print()} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-5 text-sm font-bold">
-                  Cetak
+                  {t('Cetak')}
                 </button>
                 {milikSaya &&
                   (hapus ? (
@@ -285,7 +285,7 @@ export default function Notulensi() {
           onClose={() => setForm(null)}
           onSaved={(id) => {
             setForm(null)
-            setMsg('Notulensi disimpan.')
+            setMsg(t('Notulensi disimpan.'))
             setPilih(id)
             setVersi((v) => v + 1)
             daftar.reload()

@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { useBahasa } from '../../lib/bahasa'
 
 const base =
   'rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
@@ -17,18 +18,20 @@ export function Select({ label, id, children, ...rest }: { label: string; id: st
 }
 
 export function Textarea({ label, id, hint, ...rest }: { label: string; id: string; hint?: string } & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const { t } = useBahasa()
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-[13px] font-bold">
         {label}
       </label>
       <textarea id={id} {...rest} className={`py-3 ${base}`} />
-      {hint && <span className="text-xs text-fg-muted">{hint}</span>}
+      {hint && <span className="text-xs text-fg-muted">{t(hint)}</span>}
     </div>
   )
 }
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const { t } = useBahasa()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -44,7 +47,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       >
         <div className="flex items-start justify-between gap-4">
           <h2 className="font-display text-2xl font-extrabold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Tutup formulir" className="h-11 w-11 shrink-0 cursor-pointer rounded-full border border-edge bg-surface text-xl">
+          <button type="button" onClick={onClose} aria-label={t('Tutup formulir')} className="h-11 w-11 shrink-0 cursor-pointer rounded-full border border-edge bg-surface text-xl">
             ×
           </button>
         </div>
@@ -55,13 +58,14 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
 }
 
 export function RowActions({ onEdit, onDelete, busy }: { onEdit: () => void; onDelete: () => void; busy?: boolean }) {
+  const { t } = useBahasa()
   return (
     <span className="flex flex-1 items-center gap-2">
       <button type="button" onClick={onEdit} disabled={busy} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-brand-blue">
-        Ubah
+        {t('Ubah')}
       </button>
       <button type="button" onClick={onDelete} disabled={busy} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-[#a3162b]">
-        Hapus
+        {t('Hapus')}
       </button>
     </span>
   )

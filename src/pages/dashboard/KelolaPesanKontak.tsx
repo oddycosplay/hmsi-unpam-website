@@ -28,7 +28,7 @@ export default function KelolaPesanKontak() {
 
   const muat = useCallback(async () => {
     const res = await api<PesanKontak[]>('/kelola/pesan-kontak')
-    if (!res.ok) setMsg(res.data.error ?? 'Pesan kontak tidak dapat dimuat.')
+    if (!res.ok) setMsg(res.data.error ?? t('Pesan kontak tidak dapat dimuat.'))
     else setRows(res.data as unknown as PesanKontak[])
     setMemuat(false)
   }, [])
@@ -39,7 +39,7 @@ export default function KelolaPesanKontak() {
 
   async function ubahStatus(p: PesanKontak, status: PesanKontak['status']) {
     const res = await api<PesanKontak>(`/kelola/pesan-kontak/${p.id}`, { method: 'PATCH', body: { status } })
-    setMsg(res.ok ? `Pesan dari ${p.nama} ditandai ${statusLabel[status].toLowerCase()}.` : (res.data.error ?? 'Status tidak dapat diubah.'))
+    setMsg(res.ok ? `Pesan dari ${p.nama} ditandai ${statusLabel[status].toLowerCase()}.` : (res.data.error ?? t('Status tidak dapat diubah.')))
     if (res.ok) await muat()
   }
 
@@ -48,7 +48,7 @@ export default function KelolaPesanKontak() {
       <PageTitle title={t("Pesan Kontak")} text={t("Pesan yang dikirim pengunjung lewat halaman Kontak kami. Balas lewat email, lalu tandai statusnya.")} />
       {msg && (
         <div role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">
-          {msg}
+          {msg && t(msg)}
         </div>
       )}
       <Card>
@@ -64,10 +64,10 @@ export default function KelolaPesanKontak() {
                   <div className="flex flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-bold">{p.nama}</span>
-                      <Chip tone={statusTone[p.status]}>{statusLabel[p.status]}</Chip>
+                      <Chip tone={statusTone[p.status]}>{t(statusLabel[p.status])}</Chip>
                     </div>
                     <a href={`mailto:${p.email}`} className="text-brand-blue">{p.email}</a>
-                    {p.telepon && <span className="text-fg-muted">Telepon: {p.telepon}</span>}
+                    {p.telepon && <span className="text-fg-muted">{t('Telepon:')}{' '}{p.telepon}</span>}
                   </div>
                   <span className="text-xs text-fg-muted">{waktu(p.createdAt)}</span>
                 </div>
@@ -76,12 +76,12 @@ export default function KelolaPesanKontak() {
                 <div className="flex flex-wrap gap-2 border-t border-edge pt-3">
                   {p.status === 'baru' && (
                     <button type="button" onClick={() => void ubahStatus(p, 'dibaca')} className="min-h-11 cursor-pointer rounded-xl border-2 border-ink bg-surface px-4 font-bold text-fg">
-                      Tandai dibaca
+                      {t('Tandai dibaca')}
                     </button>
                   )}
                   {p.status !== 'dibalas' && (
                     <button type="button" onClick={() => void ubahStatus(p, 'dibalas')} className="min-h-11 cursor-pointer rounded-xl bg-brand-blue px-4 font-bold text-white">
-                      Tandai sudah dibalas
+                      {t('Tandai sudah dibalas')}
                     </button>
                   )}
                 </div>

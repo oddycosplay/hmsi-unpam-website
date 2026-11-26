@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import { requireAuth, requireRole } from '../auth.js'
+import { bumpTokenVersion, requireAuth, requireRole } from '../auth.js'
 import { db, toProfile } from '../db.js'
 import bcrypt from 'bcryptjs'
 import { eSuperAdmin } from '../akses.js'
@@ -103,6 +103,7 @@ router.patch('/akun/:id/peran', (req, res) => {
     if (jumlah <= 1) return res.status(400).json({ error: 'Harus tersisa minimal satu super admin.' })
   }
   db.prepare('update users set role = ?, jabatan = ? where id = ?').run(role, role === 'pengurus' ? (jabatan ?? null) : null, target.id)
+  if (target.role !== role) bumpTokenVersion(target.id)
   res.json(toProfile(db.prepare('select * from users where id = ?').get(target.id)))
 })
 
@@ -141,6 +142,7 @@ router.patch('/akun/:id/bidang', (req, res) => {
 })
 
 router.patch('/akun/:id/status-anggota', (req, res) => {
+  if (!eSuperAdmin(req.user.role)) return res.status(403).json({ error: 'Hanya super admin yang bisa mengatur status keanggotaan akun.' })
   const parsed = z.strictObject({ statusAnggota: z.enum(['aktif', 'nonaktif', 'demisioner'], { error: 'Status anggota tidak valid.' }) }).safeParse(req.body ?? {})
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Data tidak valid.' })
   const r = db.prepare('update users set status_anggota = ? where id = ?').run(parsed.data.statusAnggota, req.params.id)
@@ -156,6 +158,7 @@ router.patch('/akun/:id/kata-sandi', async (req, res) => {
   if (!target) return res.status(404).json({ error: 'Akun tidak ditemukan.' })
   const hash = await bcrypt.hash(parsed.data.password, 12)
   db.prepare('update users set password_hash = ? where id = ?').run(hash, target.id)
+  bumpTokenVersion(target.id)
   res.json({ ok: true })
 })
 

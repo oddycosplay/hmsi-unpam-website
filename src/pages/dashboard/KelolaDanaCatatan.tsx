@@ -1,4 +1,5 @@
 import { useBahasa } from '../../lib/bahasa'
+import { useAuth } from '../../lib/auth'
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ErrorBox, Field } from '../../components/auth/ui'
@@ -59,6 +60,9 @@ export default function KelolaDanaCatatan() {
   const { t, pilih } = useBahasa()
   const { id = '' } = useParams()
   const { data: d, loading, error, reload } = useApi<DanaDetail>(`/kelola/dana/${id}`)
+  const { user } = useAuth()
+  // Server hanya mengizinkan Bendahara dan Super Admin mengubah; Ketua Umum melihat laporan.
+  const bisaUbah = user?.role === 'super_admin' || user?.jabatan === 'bendahara'
   const [form, setForm] = useState<{ item: Mutasi | null } | null>(null)
   const [hapus, setHapus] = useState<string | null>(null)
   const [msg, setMsg] = useState('')
@@ -80,7 +84,7 @@ export default function KelolaDanaCatatan() {
         <>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <PageTitle title={d.judul} text={t("Catatan pemasukan dan penggunaan dana. Pengeluaran tidak boleh melebihi dana yang terkumpul.")} />
-            <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">{t("Catatan baru")}</button>
+            {bisaUbah && <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">{t("Catatan baru")}</button>}
           </div>
           {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
           <div className="mb-6 flex flex-wrap gap-4">
@@ -90,7 +94,7 @@ export default function KelolaDanaCatatan() {
           </div>
           <Card>
             {!d.mutasi.length ? (
-              <p className="py-4 text-fg-muted">{t("Belum ada catatan. Klik “Catatan baru” untuk mencatat sumbangan atau pengeluaran.")}</p>
+              <p className="py-4 text-fg-muted">{bisaUbah ? t("Belum ada catatan. Klik “Catatan baru” untuk mencatat sumbangan atau pengeluaran.") : t("Belum ada catatan.")}</p>
             ) : (
               <div className="relative overflow-x-auto">
                 <table className="w-full min-w-180 border-collapse text-sm">
@@ -112,7 +116,7 @@ export default function KelolaDanaCatatan() {
                         <td className="p-3"><strong>{m.pihak || '-'}</strong>{m.jenis === 'masuk' && <> <span className="text-xs text-fg-muted">({m.tampilNama ? t('nama tampil') : t('tampil sebagai Anonim')})</span></>}{m.keterangan && <><br /><span className="text-xs text-fg-muted">{m.keterangan}</span></>}</td>
                         <td className="whitespace-nowrap p-3 text-right font-bold">{rp(m.jumlah)}</td>
                         <td className="whitespace-nowrap p-3 text-right">
-                          {hapus === m.id ? (
+                          {!bisaUbah ? null : hapus === m.id ? (
                             <span className="inline-flex gap-2">
                               <button type="button" onClick={() => hapusItem(m.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-3 font-bold text-white">{t("Ya, hapus")}</button>
                               <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold">{t("Batal")}</button>

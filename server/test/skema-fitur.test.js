@@ -146,6 +146,14 @@ describe('kandidat ketua umum', () => {
     const lolos = await minta('GET', '/publik/pemilihan/kandidat-lolos')
     expect(lolos.data).toEqual([expect.objectContaining({ nama: 'Calon', visi: 'Visi calon ketua' })])
   })
+
+  it('daftar kandidat hanya untuk pemeriksa berkas dan panel pewawancara', async () => {
+    const anggota = await buatUser('PAO')
+    db.prepare("update users set role = 'anggota' where id = ?").run(anggota.id)
+    for (const user of [anggota, kwh, huminkom]) expect((await minta('GET', '/fitur/pemilihan/kandidat', user)).status).toBe(403)
+    expect((await minta('GET', '/fitur/pemilihan/kandidat')).status).toBe(401)
+    for (const user of [pao, bph, bendahara]) expect((await minta('GET', '/fitur/pemilihan/kandidat', user)).status).toBe(200)
+  })
 })
 
 describe('hasil pemilihan', () => {

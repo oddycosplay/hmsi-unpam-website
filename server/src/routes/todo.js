@@ -22,7 +22,8 @@ create index if not exists idx_todo_bidang on todo(bidang);
 `)
 
 export const todoRouter = Router()
-todoRouter.use(requireAuth, (req, res, next) => (req.user.role === 'pengurus' || eSuperAdmin(req.user.role) ? next() : res.status(403).json({ error: 'Tidak punya akses.' })))
+// Hanya menjaga jalur /todo; tanpa jalur, router ini menolak Admin di semua rute /api/kelola sesudahnya.
+todoRouter.use('/todo', requireAuth, (req, res, next) => (req.user.role === 'pengurus' || eSuperAdmin(req.user.role) ? next() : res.status(403).json({ error: 'Tidak punya akses.' })))
 
 const now = () => new Date().toISOString()
 const kodeBaku = (teks) => {

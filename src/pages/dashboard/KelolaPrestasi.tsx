@@ -8,6 +8,7 @@ import type { StatusTerbit } from '../../lib/konten'
 import { bentukLabel, jenisPrestasiLabel, kategoriPrestasiLabel, tingkatLabel, type Bentuk, type JenisPrestasi, type KategoriPrestasi, type Prestasi, type Tingkat } from '../../lib/komunitas'
 import { useApi } from '../../lib/useApi'
 import { useAuth } from '../../lib/auth'
+import { normKodeBidang } from '../../lib/types'
 
 function PrestasiForm({ item, onClose, onSaved }: { item: Prestasi | null; onClose: () => void; onSaved: () => void }) {
   const { t } = useBahasa()
@@ -70,8 +71,8 @@ export default function KelolaPrestasi() {
   const { t } = useBahasa()
   const { data, loading, error, reload } = useApi<Prestasi[]>('/kelola/prestasi')
   const { user } = useAuth()
-  // Kepala bidang dan wakil sekretaris bidang hanya melihat daftar prestasi.
-  const hanyaLihat = user?.role === 'pengurus' && !['sekum', 'bendahara', 'ketum'].includes(user?.jabatan ?? '')
+  // Bidang Minat dan Bakat, Ketum, Sekum, dan Bendahara mengubah; pengurus lain hanya melihat.
+  const hanyaLihat = user?.role === 'pengurus' && !['sekum', 'bendahara', 'ketum'].includes(user?.jabatan ?? '') && normKodeBidang(user?.bidang) !== 'MB'
   const [form, setForm] = useState<{ item: Prestasi | null } | null>(null)
   const [hapus, setHapus] = useState<string | null>(null)
   const [msg, setMsg] = useState('')

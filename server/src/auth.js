@@ -1,13 +1,20 @@
 import jwt from 'jsonwebtoken'
 import { config } from './config.js'
 import { db } from './db.js'
+import { getEffectiveAksesFitur } from './roleAksesCatalog.js'
 
 export const COOKIE = 'hmsi_session'
 export const COOKIE_STATE = 'hmsi_google_state'
 export const COOKIE_DAFTAR = 'hmsi_google_daftar'
 
+export function bumpTokenVersion(userId) {
+  db.prepare('update users set token_version = coalesce(token_version, 1) + 1 where id = ?').run(userId)
+}
+
 export function setSession(res, userId) {
-  const token = jwt.sign({ sub: userId }, config.jwtSecret, { expiresIn: '7d' })
+  const row = db.prepare('select token_version from users where id = ?').get(userId)
+  const tv = row?.token_version ?? 1
+  const token = jwt.sign({ sub: userId, tv }, config.jwtSecret, { expiresIn: '7d', algorithm: 'HS256' })
   res.cookie(COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
@@ -21,14 +28,15 @@ export function clearSession(res) {
   res.clearCookie(COOKIE, { path: '/' })
 }
 
-// Memuat pengguna dari database di setiap permintaan, sehingga perubahan peran langsung berlaku.
+// Memuat pengguna dari database di setiap permintaan, sehingga perubahan peran dan pencabutan sesi langsung berlaku.
 export function loadUser(req, _res, next) {
   const token = req.cookies?.[COOKIE]
   if (token) {
     try {
-      const { sub } = jwt.verify(token, config.jwtSecret)
-      const u = db.prepare('select * from users where id = ?').get(sub)
-      if (u && u.status === 'approved' && u.login_aktif !== 0) {
+      const payload = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] })
+      const u = db.prepare('select * from users where id = ?').get(payload.sub)
+      const tvCocok = (u?.token_version ?? 1) === (payload.tv ?? 1)
+      if (u && u.status === 'approved' && u.login_aktif !== 0 && tvCocok) {
         req.user = u
         catatTrafik(u.id)
       }
@@ -74,6 +82,15 @@ export const requireRole = (role) => (req, res, next) => {
     : req.user?.role === role
   if (!cocok) return res.status(403).json({ error: 'Tidak punya akses.' })
   next()
+}
+
+// Menegakkan hak akses fitur per role/bidang di sisi server sesuai matriks role_akses_fitur.
+export const requireFitur = (...fiturKeys) => (req, res, next) => {
+  if (!req.user) return res.status(401).json({ error: 'Belum masuk.' })
+  if (req.user.role === 'super_admin') return next()
+  const akses = getEffectiveAksesFitur(req.user, db)
+  if (fiturKeys.some((k) => akses.includes(k))) return next()
+  return res.status(403).json({ error: 'Akses fitur ini tidak diaktifkan untuk peran akun Anda.' })
 }
 
 // Mencatat permintaan yang mengubah data (bukan GET) dari akun yang sedang masuk.

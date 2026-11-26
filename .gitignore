@@ -30,6 +30,7 @@ server/data/
 server/.env
 .claude/settings.local.json
 .claude/launch.json.local
+**/.claude/
 
 # Log dan artefak build
 .claude/learning/*.log

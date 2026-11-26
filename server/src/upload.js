@@ -46,7 +46,10 @@ function esSvg(buf) {
 export async function saveImage(buf, type, { nama } = {}) {
   let hasil
   try {
-    const sumber = type.ext === 'svg' ? sharp(buf, { density: 192 }) : sharp(buf, { limitInputPixels: 40_000_000 })
+    const sumber =
+      type.ext === 'svg'
+        ? sharp(buf, { density: 192, limitInputPixels: 40_000_000 })
+        : sharp(buf, { limitInputPixels: 40_000_000 })
     hasil = await sumber
       .rotate()
       .resize({ width: LEBAR_MAKS, withoutEnlargement: true })

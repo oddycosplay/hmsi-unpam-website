@@ -3,7 +3,7 @@ import { eAdmin } from '../akses.js'
 import rateLimit from 'express-rate-limit'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { requireAuth, requireRole } from '../auth.js'
+import { requireAuth, requireFitur, requireRole } from '../auth.js'
 import { config } from '../config.js'
 import { db } from '../db.js'
 import { mailEnabled, sendMail } from '../mailer.js'
@@ -376,6 +376,8 @@ publik.post('/agenda/:id/daftar', daftarLimiter, async (req, res) => {
 
 export const kelola = Router()
 kelola.use(requireAuth, requireRole('pengurus'))
+// Pemeriksaan fitur dibatasi ke jalur milik router ini: router-router /api/kelola berbagi jalur, jadi use() tanpa jalur ikut menutup rute lain.
+kelola.use(['/berita', '/agenda'], requireFitur('/dashboard/pengurus/berita', '/dashboard/pengurus/agenda'))
 
 kelola.get('/berita', (_req, res) => {
   res.json(db.prepare(`${BERITA} order by b.updated_at desc`).all().map((r) => beritaOut(r, { isi: false })))

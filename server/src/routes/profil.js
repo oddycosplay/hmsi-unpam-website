@@ -80,7 +80,12 @@ const profilSchema = z.object({
 }).partial()
 
 kelolaProfil.get('/profil', requireRole('pengurus'), (_req, res) => res.json(bacaProfil()))
-kelolaProfil.put('/profil', requireRole('pengurus'), (req, res) => {
+// Profil HMSI tampil publik: diubah hanya oleh Ketua Umum, Sekretaris Umum, Bendahara, dan Super Admin.
+const pengubahProfil = (req, res, next) =>
+  eSuperAdmin(req.user.role) || ['ketum', 'sekum', 'bendahara'].includes(req.user.jabatan)
+    ? next()
+    : res.status(403).json({ error: 'Profil HMSI hanya dapat diubah Ketua Umum, Sekretaris Umum, atau Bendahara.' })
+kelolaProfil.put('/profil', requireRole('pengurus'), pengubahProfil, (req, res) => {
   const parsed = profilSchema.safeParse(req.body ?? {})
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const up = db.prepare("insert into profil (kunci, isi, updated_at) values (?,?,?) on conflict(kunci) do update set isi = excluded.isi, updated_at = excluded.updated_at")

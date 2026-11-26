@@ -1,5 +1,18 @@
 // Terjemahan Inggris untuk pesan galat dari server (server/src). Dipakai oleh t() di bahasa.tsx.
 export const EN_SERVER: Record<string, string> = {
+  "BILAS hanya dapat dibuka BPH.": "BILAS can only be opened by BPH.",
+  "Open Recruitment hanya dapat diubah BPH dan PAO.": "Open Recruitment can only be changed by BPH and PAO.",
+  "Prestasi hanya dapat diubah bidang Minat dan Bakat, Ketua Umum, Sekretaris Umum, atau Bendahara.": "Achievements can only be changed by the Interests and Talents division, the Chairperson, General Secretary, or Treasurer.",
+  "Profil HMSI hanya dapat diubah Ketua Umum, Sekretaris Umum, atau Bendahara.": "The HMSI profile can only be changed by the Chairperson, General Secretary, or Treasurer.",
+  "Pesan kontak hanya dapat dibaca BPH serta Ketua Bidang dan Wakil Sekretaris Bidang PAO.": "Contact messages can only be read by BPH and the PAO Division Head and Deputy Secretary.",
+  "Arsip internal hanya untuk pengurus dan Admin.": "Internal archives are for board officers and Admins only.",
+  "Penggalangan dana hanya dapat diubah Bendahara.": "Only the Treasurer can change fundraising.",
+  "Data pendaftar hanya dapat dilihat PAO, Admin, dan panel pewawancara.": "Applicant data can only be viewed by PAO, Admins, and the interview panel.",
+  "Data pendaftar hanya dapat dihapus PAO atau Admin.": "Applicant data can only be deleted by PAO or an Admin.",
+  "Data bakat hanya dapat dilihat bidang Minat dan Bakat, HUMINKOM, dan Admin.": "Talent data can only be viewed by the Interests and Talents division, HUMINKOM, and Admins.",
+  "Akses fitur ini tidak diaktifkan untuk peran akun Anda.": "This feature is not enabled for your account role.",
+  "Origin tidak diizinkan.": "Origin not allowed.",
+  "Data calon Ketua Umum hanya dapat dilihat PAO, Admin, dan panel pewawancara.": "Chairperson candidate data can only be viewed by PAO, Admins, and the interview panel.",
   "Belum masuk.": "You are not signed in.",
   "Hanya pengurus berjabatan Bendahara yang dapat melakukan aksi ini.": "Only officers holding the Treasurer position can do this.",
   "Rute tidak ditemukan.": "Route not found.",

@@ -55,6 +55,23 @@ The HMSI UNPAM Portal combines a public information website with an internal ope
 - **Student services:** feedback, contact, event registration, student business, partnerships, and financial transparency.
 - **Role-aware workspace:** management features for officers, advisors, program heads, administrators, and members.
 - **Activity administration:** proposals, activity reports, document archives, meeting minutes, periodic reports, and work-program monitoring.
+- **Server-enforced access:** each role, position, and division can only open and change the data it is responsible for.
+- **SEO:** per-page titles and descriptions, structured data, `robots.txt`, `sitemap.xml`, and a 404 page.
+- **English interface (in development):** the EN switch is still locked. To try it, start the dev server with `VITE_INGGRIS=1`.
+
+## Access summary
+
+| Data | Who can change it |
+| --- | --- |
+| Fundraising | Treasurer (the Chairperson only views reports) |
+| Recruitment applicants | PAO, Admins, interview panel (BPH may view) |
+| Open Recruitment | BPH and PAO |
+| BILAS (student feedback) | BPH |
+| Contact messages | BPH and the PAO Division Head and Deputy Secretary |
+| HMSI profile | Chairperson, General Secretary, Treasurer |
+| Achievements | Interests and Talents division, Chairperson, General Secretary, Treasurer |
+
+Super Admins can manage everything.
 
 ## Technology stack
 
@@ -84,7 +101,7 @@ Start the frontend and backend together:
 npm run dev
 ```
 
-- Frontend: <http://localhost:5173>
+- Frontend: <http://localhost:5176>
 - API: <http://localhost:3001>
 
 On first startup, the server creates an initial administrator account from `ADMIN_EMAIL` and `ADMIN_PASSWORD` if no administrator exists yet.
@@ -98,7 +115,7 @@ On first startup, the server creates an initial administrator account from `ADMI
 | `npm run dev:client` | Start only the frontend; API features still require the backend. |
 | `npm run build` | Type-check, build the frontend, and prerender pages. |
 | `npm run typecheck` | Run the TypeScript type check. |
-| `npm run test` | Run frontend tests with Vitest. |
+| `npm run test` | Run frontend and server tests with Vitest. |
 | `npm --prefix server run dev` | Start only the backend in watch mode. |
 | `npm --prefix server start` | Start the backend without watch mode. |
 
@@ -123,7 +140,21 @@ docs/            Technical documentation, mockups, and screenshots
 - [Account roles and access](docs/peran-akun.md)
 - [Page map](docs/peta-tampilan.md)
 
-Email verification and password reset emails are optional. Configure the `SMTP_*` variables in `server/.env` to send email. Without SMTP, relevant links are printed to the server log in development mode.
+Verification and password reset emails are sent using the `SMTP_*` variables in `server/.env`. Without SMTP, the email content (including verification and reset links) is printed to the server log, so **SMTP is required in production**.
+
+## Running in production
+
+```bash
+npm run setup
+npm run build
+NODE_ENV=production npm --prefix server start
+```
+
+Before starting, check `server/.env`:
+
+- `APP_URL` must exactly match the site address (including `https` and `www`), with no trailing slash. Otherwise sign-in and every form submission are rejected.
+- `JWT_SECRET` must be your own random string.
+- Back up the database before upgrading; new columns are added automatically when the server starts.
 
 ## Project status
 

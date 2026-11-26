@@ -55,6 +55,23 @@ Portal HMSI UNPAM menggabungkan situs informasi publik dan dashboard internal da
 - **Layanan mahasiswa:** aspirasi, kontak, pendaftaran kegiatan, kewirausahaan, kemitraan, dan transparansi dana.
 - **Dashboard internal:** fitur pengelolaan untuk pengurus, pembina, kaprodi, admin, dan anggota dengan akses berbasis peran.
 - **Administrasi kegiatan:** proposal, berita acara, dokumen, notulensi, laporan, dan pemantauan program kerja.
+- **Hak akses ditegakkan di server:** tiap peran, jabatan, dan bidang hanya bisa membuka dan mengubah data yang menjadi tugasnya.
+- **SEO:** judul dan deskripsi per halaman, data terstruktur, `robots.txt`, `sitemap.xml`, dan halaman 404.
+- **Terjemahan Inggris (tahap pengembangan):** pilihan EN masih dikunci. Untuk mencobanya, jalankan dev server dengan variabel `VITE_INGGRIS=1`.
+
+## Hak akses singkat
+
+| Data | Siapa yang mengubah |
+| --- | --- |
+| Penggalangan dana | Bendahara (Ketua Umum hanya melihat laporan) |
+| Pendaftar rekrutmen | PAO, Admin, panel pewawancara (BPH boleh melihat) |
+| Open Recruitment | BPH dan PAO |
+| BILAS | BPH |
+| Pesan kontak | BPH serta Ketua Bidang dan Wakil Sekretaris Bidang PAO |
+| Profil HMSI | Ketua Umum, Sekretaris Umum, Bendahara |
+| Prestasi | Bidang Minat dan Bakat, Ketua Umum, Sekretaris Umum, Bendahara |
+
+Super Admin dapat mengelola semuanya.
 
 ## Teknologi
 
@@ -82,7 +99,7 @@ Jalankan frontend dan backend bersama-sama:
 npm run dev
 ```
 
-- Frontend: <http://localhost:5173>
+- Frontend: <http://localhost:5176>
 - API: <http://localhost:3001>
 
 Akun admin pertama dibuat otomatis dari `ADMIN_EMAIL` dan `ADMIN_PASSWORD` ketika belum ada akun admin.
@@ -96,7 +113,7 @@ Akun admin pertama dibuat otomatis dari `ADMIN_EMAIL` dan `ADMIN_PASSWORD` ketik
 | `npm run dev:client` | Menjalankan frontend saja; API tetap memerlukan backend. |
 | `npm run build` | Memeriksa TypeScript, membangun frontend, dan melakukan prerender. |
 | `npm run typecheck` | Memeriksa tipe TypeScript. |
-| `npm run test` | Menjalankan pengujian frontend dengan Vitest. |
+| `npm run test` | Menjalankan pengujian frontend dan server dengan Vitest. |
 | `npm --prefix server run dev` | Menjalankan backend saja dalam mode watch. |
 | `npm --prefix server start` | Menjalankan backend tanpa mode watch. |
 
@@ -121,7 +138,21 @@ docs/            Dokumentasi teknis, mockup, dan tangkapan layar
 - [Peran dan akses akun](docs/peran-akun.md)
 - [Peta tampilan](docs/peta-tampilan.md)
 
-Email verifikasi dan reset kata sandi bersifat opsional. Konfigurasikan variabel `SMTP_*` di `server/.env` untuk mengirim email. Tanpa SMTP, tautan terkait ditampilkan di log server dalam mode pengembangan.
+Email verifikasi dan reset kata sandi dikirim lewat variabel `SMTP_*` di `server/.env`. Tanpa SMTP, isi email (termasuk tautan verifikasi dan reset) dicetak ke log server, jadi **wajib isi SMTP di produksi**.
+
+## Menjalankan di produksi
+
+```bash
+npm run setup
+npm run build
+NODE_ENV=production npm --prefix server start
+```
+
+Sebelum menyalakan, periksa `server/.env`:
+
+- `APP_URL` harus sama persis dengan alamat situs (termasuk `https` dan `www`), tanpa garis miring di akhir. Kalau berbeda, login dan semua pengiriman formulir ditolak.
+- `JWT_SECRET` harus berisi string acak milik sendiri.
+- Cadangkan database sebelum memperbarui; kolom baru ditambahkan otomatis saat server mulai.
 
 ## Status proyek
 

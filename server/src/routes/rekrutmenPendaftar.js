@@ -1,18 +1,19 @@
 import { Router } from 'express'
-import { eAdmin } from '../akses.js'
 import rateLimit from 'express-rate-limit'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { adalahPanelPewawancara, bolehPeriksaBerkasRekrutmen } from '../akses.js'
+import { adalahPanelPewawancara, bolehPeriksaBerkasRekrutmen, kodeBidangUser } from '../akses.js'
 import { requireAuth } from '../auth.js'
 import { db } from '../db.js'
 
 // Pendaftaran, seleksi berkas, wawancara, dan pengumuman hasil Open Recruitment.
 export const publik = Router()
 export const kelola = Router()
-kelola.use(requireAuth, (req, res, next) => {
-  if (req.user?.role === 'pengurus' || eAdmin(req.user?.role) || adalahPanelPewawancara(req.user)) return next()
-  return res.status(403).json({ error: 'Tidak punya akses.' })
+// Data pribadi pelamar: pemeriksa berkas (PAO, Admin) dan panel pewawancara; pengurus BPH lainnya hanya melihat.
+kelola.use(['/rekrutmen/pendaftar', '/rekrutmen/pendaftar.csv'], requireAuth, (req, res, next) => {
+  if (bolehPeriksaBerkasRekrutmen(req.user) || adalahPanelPewawancara(req.user)) return next()
+  if (req.method === 'GET' && req.user.role === 'pengurus' && kodeBidangUser(req.user) === 'BPH') return next()
+  return res.status(403).json({ error: 'Data pendaftar hanya dapat dilihat PAO, Admin, dan panel pewawancara.' })
 })
 
 const now = () => new Date().toISOString()
@@ -328,6 +329,7 @@ kelola.post('/rekrutmen/pendaftar/:id/wawancara', (req, res) => {
 })
 
 kelola.delete('/rekrutmen/pendaftar/:id', (req, res) => {
+  if (!bolehPeriksaBerkasRekrutmen(req.user)) return res.status(403).json({ error: 'Data pendaftar hanya dapat dihapus PAO atau Admin.' })
   const r = db.prepare('delete from rekrutmen_pendaftar where id = ?').run(req.params.id)
   if (!r.changes) return res.status(404).json({ error: 'Pendaftar tidak ditemukan.' })
   res.status(204).end()

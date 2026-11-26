@@ -55,6 +55,10 @@ create table if not exists tokens (
 create index if not exists idx_users_status on users(status);
 `)
 
+if (!db.prepare("select 1 from pragma_table_info('users') where name = 'token_version'").get()) {
+  db.exec('alter table users add column token_version integer not null default 1')
+}
+
 export function toProfile(u) {
   return {
     id: u.id,

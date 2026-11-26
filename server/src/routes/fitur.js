@@ -38,6 +38,10 @@ const formatNamaFolder = (bidang, namaKegiatan, tanggal) => {
 export const publikFitur = Router()
 export const kelolaFitur = Router()
 kelolaFitur.use(requireAuth)
+// Arsip internal (dokumentasi, aset, konten sosmed): pengurus dan Admin saja.
+kelolaFitur.use(['/dokumentasi', '/aset', '/sosmed'], (req, res, next) =>
+  req.user.role === 'pengurus' || eAdmin(req.user.role) ? next() : res.status(403).json({ error: 'Arsip internal hanya untuk pengurus dan Admin.' }),
+)
 
 // ---------- 1. Arsip Kegiatan Publik (PRO-15) ----------
 
@@ -254,6 +258,9 @@ function kumpulkanDataBakat(filterBakat = '', q = '') {
 }
 
 kelolaFitur.get('/bakat', (req, res) => {
+  if (!bolehKelolaBidang(req.user, ['MB', 'HUMINKOM'])) {
+    return res.status(403).json({ error: 'Data bakat hanya dapat dilihat bidang Minat dan Bakat, HUMINKOM, dan Admin.' })
+  }
   const data = kumpulkanDataBakat(String(req.query.bakat ?? '').trim(), String(req.query.q ?? '').trim())
   res.json(data)
 })
@@ -828,7 +835,11 @@ publikFitur.post('/pemilihan/daftar', (req, res) => {
   res.status(201).json({ ok: true, id })
 })
 
-kelolaFitur.get('/pemilihan/kandidat', (_req, res) => {
+// Berisi data pribadi calon, tautan berkas, dan catatan wawancara: hanya pemeriksa berkas dan panel pewawancara.
+kelolaFitur.get('/pemilihan/kandidat', (req, res) => {
+  if (!bolehPeriksaBerkasRekrutmen(req.user) && !adalahPanelPewawancara(req.user)) {
+    return res.status(403).json({ error: 'Data calon Ketua Umum hanya dapat dilihat PAO, Admin, dan panel pewawancara.' })
+  }
   res.json(db.prepare('select * from pemilihan_kandidat order by created_at desc').all().map(kandidatOut))
 })
 

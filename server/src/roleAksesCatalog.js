@@ -1,7 +1,7 @@
 // Katalog target role/sub-role, daftar fitur dashboard, dan hak akses bawaan
 // berdasarkan docs/role-akses-diagram.drawio serta rute di DashboardLayout.tsx.
 
-import { kodeBidangUser } from './akses.js'
+import { bolehBacaPesanKontak, kodeBidangUser } from './akses.js'
 
 export const TARGET_ROLES = [
   {
@@ -603,5 +603,7 @@ export function getEffectiveAksesFitur(user, db) {
   const targetKey = resolveTargetKey(user)
   if (!targetKey || !VALID_TARGET_KEYS.has(targetKey)) return []
   const map = getTargetAksesMap(targetKey, db)
+  // Aturan tetap per jabatan yang tidak bisa dinyatakan matriks per bidang: menu mengikuti hak di server.
+  if (user.role === 'pengurus') map['/dashboard/pengurus/pesan-kontak'] = bolehBacaPesanKontak(user)
   return FITUR_CATALOG.map((f) => f.key).filter((k) => map[k])
 }

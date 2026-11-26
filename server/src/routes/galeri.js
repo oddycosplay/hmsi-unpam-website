@@ -1,7 +1,7 @@
 import express, { Router } from 'express'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { requireAuth, requireRole } from '../auth.js'
+import { requireAuth, requireFitur, requireRole } from '../auth.js'
 import { config } from '../config.js'
 import { db } from '../db.js'
 import { detectImage, imageUrl, removeImage, saveImage } from '../upload.js'
@@ -126,6 +126,8 @@ publikGaleri.get('/video-galeri', (_req, res) => {
 
 export const kelolaGaleri = Router()
 kelolaGaleri.use(requireAuth, requireRole('pengurus'))
+// Pemeriksaan fitur dibatasi ke jalur milik router ini: router-router /api/kelola berbagi jalur, jadi use() tanpa jalur ikut menutup rute lain.
+kelolaGaleri.use(['/galeri', '/video-galeri'], requireFitur('/dashboard/pengurus/galeri'))
 
 const tanggal = z
   .string({ error: 'Tanggal harus berupa teks.' })

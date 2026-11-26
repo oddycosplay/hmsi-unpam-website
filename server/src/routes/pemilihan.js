@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { requireAuth, requireRole } from '../auth.js'
+import { requireAuth, requireFitur, requireRole } from '../auth.js'
 import { db } from '../db.js'
 
 const firstIssue = (parsed) => parsed.error.issues[0]?.message ?? 'Data tidak valid.'
@@ -71,6 +71,8 @@ publikPemilihan.get('/pemilihan/hasil', (_req, res) => {
 
 export const kelolaPemilihan = Router()
 kelolaPemilihan.use(requireAuth, requireRole('pengurus'))
+// Pemeriksaan fitur dibatasi ke jalur milik router ini: router-router /api/kelola berbagi jalur, jadi use() tanpa jalur ikut menutup rute lain.
+kelolaPemilihan.use(['/pemilihan', '/hasil-pemilihan', '/ketum-pemilihan'], requireFitur('/dashboard/pengurus/pemilihan'))
 
 const tanggal = z
   .string({ error: 'Tanggal harus berupa teks.' })

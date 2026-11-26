@@ -105,6 +105,15 @@ export function adalahPanelPewawancara(user) {
   return false
 }
 
+// Pesan kontak memuat email dan telepon pengunjung: hanya BPH, Ketua Bidang dan Wakil Sekretaris Bidang PAO, serta Super Admin.
+export function bolehBacaPesanKontak(user) {
+  if (!user) return false
+  if (eSuperAdmin(user.role)) return true
+  if (user.role !== 'pengurus') return false
+  const kode = kodeBidangUser(user)
+  return kode === 'BPH' || (kode === 'PAO' && ['kepala_bidang', 'wakil_kabid'].includes(user.jabatan))
+}
+
 // Pemeriksa berkas open recruitment & pemilihan (PUB-16): PAO dan Admin.
 export function bolehPeriksaBerkasRekrutmen(user) {
   if (!user) return false

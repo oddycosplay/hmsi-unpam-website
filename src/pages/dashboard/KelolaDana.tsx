@@ -1,4 +1,5 @@
 import { useBahasa } from '../../lib/bahasa'
+import { useAuth } from '../../lib/auth'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ErrorBox, Field } from '../../components/auth/ui'
@@ -52,6 +53,9 @@ function DanaForm({ item, onClose, onSaved }: { item: Dana | null; onClose: () =
 export default function KelolaDana() {
   const { t } = useBahasa()
   const { data, loading, error, reload } = useApi<Dana[]>('/kelola/dana')
+  const { user } = useAuth()
+  // Server hanya mengizinkan Bendahara dan Super Admin mengubah; Ketua Umum melihat laporan.
+  const bisaUbah = user?.role === 'super_admin' || user?.jabatan === 'bendahara'
   const [form, setForm] = useState<{ item: Dana | null } | null>(null)
   const [hapus, setHapus] = useState<string | null>(null)
   const [msg, setMsg] = useState('')
@@ -66,7 +70,7 @@ export default function KelolaDana() {
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageTitle title={t("Kelola Penggalangan Dana")} text={t("Catat pemasukan dan penggunaan dana. Yang berstatus tampil bisa dilihat publik di halaman Transparansi Dana.")} />
-        <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">{t("Penggalangan baru")}</button>
+        {bisaUbah && <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">{t("Penggalangan baru")}</button>}
       </div>
       {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
       <Card>
@@ -95,7 +99,7 @@ export default function KelolaDana() {
               ) : (
                 <span className="flex flex-1 flex-wrap items-center gap-2">
                   <Link to={`/dashboard/pengurus/dana/${d.id}`} className="inline-flex min-h-11 items-center rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-brand-blue no-underline">{t("Catatan dana")}</Link>
-                  <RowActions onEdit={() => setForm({ item: d })} onDelete={() => setHapus(d.id)} />
+                  {bisaUbah && <RowActions onEdit={() => setForm({ item: d })} onDelete={() => setHapus(d.id)} />}
                 </span>
               )}
             </div>

@@ -6,7 +6,7 @@ import { Card, PageTitle, Stat } from '../../components/dashboard/bits'
 import { Modal } from '../../components/dashboard/forms'
 import { api } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
-import { rupiah } from '../../lib/bisnis'
+import { uang } from '../../lib/bisnis'
 import { fmtTanggal } from '../../lib/proposals'
 import { useApi } from '../../lib/useApi'
 
@@ -103,9 +103,9 @@ export default function KeuanganKegiatan() {
 
       {data && (
         <div className="mb-6 flex flex-wrap gap-4">
-          <Stat label={t("Total pemasukan kegiatan")} value={rupiah(data.ringkasan.totalPemasukan)} note="Dari peserta berstatus Lunas" color="#14532d" />
-          <Stat label={t("Total pengeluaran kegiatan")} value={rupiah(data.ringkasan.totalPengeluaran)} note="Tercatat oleh Bendahara" color="#a3162b" />
-          <Stat label={t("Saldo bersih kegiatan")} value={rupiah(data.ringkasan.totalSaldo)} note="Pemasukan dikurangi pengeluaran" color="#1e40af" />
+          <Stat label={t("Total pemasukan kegiatan")} value={uang(data.ringkasan.totalPemasukan)} note="Dari peserta berstatus Lunas" color="#14532d" />
+          <Stat label={t("Total pengeluaran kegiatan")} value={uang(data.ringkasan.totalPengeluaran)} note="Tercatat oleh Bendahara" color="#a3162b" />
+          <Stat label={t("Saldo bersih kegiatan")} value={uang(data.ringkasan.totalSaldo)} note="Pemasukan dikurangi pengeluaran" color="#1e40af" />
         </div>
       )}
 
@@ -122,7 +122,7 @@ export default function KeuanganKegiatan() {
                   <div>
                     <h3 className="text-base font-bold">{a.namaAgenda}</h3>
                     <div className="text-xs text-fg-muted">
-                      {fmtTanggal(a.tanggal)}{' '}{t('· Biaya tiket:')}{' '}{a.biayaSatuan > 0 ? rupiah(a.biayaSatuan) : t('Gratis')}{' '}{t('· Peserta lunas:')}{' '}{a.totalLunas}/{a.totalPendaftar}
+                      {fmtTanggal(a.tanggal)}{' '}{t('· Biaya tiket:')}{' '}{a.biayaSatuan > 0 ? uang(a.biayaSatuan) : t('Gratis')}{' '}{t('· Peserta lunas:')}{' '}{a.totalLunas}/{a.totalPendaftar}
                     </div>
                   </div>
                   {adalahBendahara && (
@@ -142,15 +142,15 @@ export default function KeuanganKegiatan() {
                 <div className="mt-3 grid gap-3 rounded-xl bg-subtle p-3 text-xs sm:grid-cols-3">
                   <div>
                     <span className="text-fg-muted">{t("Pemasukan otomatis:")}</span>
-                    <div className="text-sm font-bold text-[#14532d]">{rupiah(a.pemasukan)}</div>
+                    <div className="text-sm font-bold text-[#14532d]">{uang(a.pemasukan)}</div>
                   </div>
                   <div>
                     <span className="text-fg-muted">{t("Total pengeluaran:")}</span>
-                    <div className="text-sm font-bold text-[#a3162b]">{rupiah(a.pengeluaran)}</div>
+                    <div className="text-sm font-bold text-[#a3162b]">{uang(a.pengeluaran)}</div>
                   </div>
                   <div>
                     <span className="text-fg-muted">{t("Saldo kegiatan:")}</span>
-                    <div className="text-sm font-bold text-fg">{rupiah(a.saldo)}</div>
+                    <div className="text-sm font-bold text-fg">{uang(a.saldo)}</div>
                   </div>
                 </div>
 
@@ -169,7 +169,7 @@ export default function KeuanganKegiatan() {
                             )}
                           </div>
                           <div className="flex items-center gap-3">
-                            <span className="font-bold text-[#a3162b]">{rupiah(p.jumlah)}</span>
+                            <span className="font-bold text-[#a3162b]">{uang(p.jumlah)}</span>
                             {adalahBendahara &&
                               (hapusId === p.id ? (
                                 <>

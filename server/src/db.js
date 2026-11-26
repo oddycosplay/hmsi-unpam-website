@@ -176,6 +176,11 @@ if (!db.prepare("select 1 from pragma_table_info('agenda') where name = 'biaya'"
   db.exec('alter table agenda add column biaya integer')
   db.exec('alter table agenda add column info_bayar text')
 }
+// Data lama menyimpan biaya sebagai teks ("Rp 15.000", "Gratis") sehingga pemasukan tidak terhitung. Teks lain dibiarkan.
+db.exec(`update agenda set biaya = case when lower(trim(biaya)) = 'gratis' then null
+    else cast(replace(replace(replace(trim(biaya), 'Rp', ''), '.', ''), ' ', '') as integer) end
+  where typeof(biaya) = 'text' and (lower(trim(biaya)) = 'gratis'
+    or (trim(biaya) glob 'Rp*[0-9]' and replace(replace(replace(trim(biaya), 'Rp', ''), '.', ''), ' ', '') not glob '*[^0-9]*'))`)
 if (!db.prepare("select 1 from pragma_table_info('pendaftar_agenda') where name = 'lunas'").get()) {
   db.exec('alter table pendaftar_agenda add column lunas integer not null default 0')
   db.exec('alter table pendaftar_agenda add column lunas_at text')
@@ -476,13 +481,50 @@ create table if not exists dokumen (
   file text not null,
   tipe text not null,
   ukuran integer not null,
-  jenis text not null check (jenis in ('proposal','lpj','notulensi','pendukung')),
+  jenis text not null check (jenis in ('proposal','lpj','notulensi','pendukung','internal','eksternal','hmsi','pengurus')),
   akses text not null default 'internal' check (akses in ('internal','pengurus')),
   uploader_id text not null references users(id),
   uploader_nama text not null,
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 create index if not exists idx_dokumen_proposal on dokumen(proposal_id);
+`)
+
+// Migrasi: jenis dokumen bertambah (internal, eksternal, hmsi, pengurus). SQLite tidak bisa mengubah CHECK, jadi tabel dibangun ulang.
+if (!db.prepare("select 1 from sqlite_master where name = 'dokumen' and sql like '%eksternal%'").get()) {
+  db.pragma('foreign_keys = OFF')
+  try {
+    db.exec('begin')
+    db.exec(`
+create table dokumen_baru (
+  id text primary key,
+  proposal_id text references proposals(id) on delete set null,
+  nama text not null,
+  file text not null,
+  tipe text not null,
+  ukuran integer not null,
+  jenis text not null check (jenis in ('proposal','lpj','notulensi','pendukung','internal','eksternal','hmsi','pengurus')),
+  akses text not null default 'internal' check (akses in ('internal','pengurus')),
+  uploader_id text not null references users(id),
+  uploader_nama text not null,
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+insert into dokumen_baru (id, proposal_id, nama, file, tipe, ukuran, jenis, akses, uploader_id, uploader_nama, created_at)
+  select id, proposal_id, nama, file, tipe, ukuran, jenis, akses, uploader_id, uploader_nama, created_at from dokumen;
+drop table dokumen;
+alter table dokumen_baru rename to dokumen;
+create index if not exists idx_dokumen_proposal on dokumen(proposal_id);
+`)
+    db.exec('commit')
+  } catch (e) {
+    db.exec('rollback')
+    throw e
+  } finally {
+    db.pragma('foreign_keys = ON')
+  }
+}
+
+db.exec(`
 create table if not exists notulensi (
   id text primary key,
   judul text not null,

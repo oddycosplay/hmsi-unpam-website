@@ -8,6 +8,7 @@ import { auditMutasi, loadUser } from './auth.js'
 import { config } from './config.js'
 import { ensureAdmin } from './db.js'
 import adminRoutes from './routes/admin.js'
+import roleAksesRoutes from './routes/roleAkses.js'
 import authRoutes from './routes/auth.js'
 import googleRoutes from './routes/google.js'
 import { kelolaBisnis, publikBisnis } from './routes/bisnis.js'
@@ -75,6 +76,7 @@ app.use(auditMutasi)
 app.get('/api/health', (_req, res) => res.json({ ok: true }))
 app.use('/api/auth/google', googleRoutes)
 app.use('/api/auth', authRoutes)
+app.use('/api/admin/akses-fitur', roleAksesRoutes)
 app.use('/api/admin', adminRoutes)
 app.use('/api/super', logSesi)
 app.use('/api/kelola', kelolaTambahan)

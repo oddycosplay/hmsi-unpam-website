@@ -183,7 +183,7 @@ export default function DashboardBidang() {
                 selected ? 'border-brand-blue bg-[#e8eefb] text-[#1e3a8a]' : 'border-edge bg-surface text-fg'
               }`}
             >
-              {b.singkat} — {b.nama}
+              {b.singkat} - {t(b.nama)}
               {isSaya && <span className="ml-2 rounded-full bg-brand-blue px-2 py-0.5 text-[10px] text-white">{t("Bidang saya")}</span>}
             </button>
           )
@@ -195,14 +195,14 @@ export default function DashboardBidang() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <Chip tone="blue">{infoBidang.singkat}</Chip>
-              <h2 className="font-display text-xl font-extrabold">{infoBidang.nama}</h2>
+              <h2 className="font-display text-xl font-extrabold">{t(infoBidang.nama)}</h2>
             </div>
             <p className="mt-2 text-sm text-fg-muted">
-              Departemen di bawah bidang ini:{' '}
+              {t('Departemen di bawah bidang ini:')}{' '}
               {departemenList.map((d, i) => (
                 <span key={d} className="font-semibold text-fg">
                   {i > 0 ? ' · ' : ''}
-                  {d}
+                  {t(d)}
                 </span>
               ))}
             </p>
@@ -210,11 +210,11 @@ export default function DashboardBidang() {
           {user?.bidang && (
             <div className="rounded-xl bg-subtle px-4 py-2.5 text-xs">
               <div>
-                Bidang akun kamu: <b>{user.bidang}</b>
+                {t('Bidang akun kamu:')}{' '}<b>{user.bidang}</b>
               </div>
               {user.departemen && (
                 <div>
-                  Departemen: <b>{user.departemen}</b>
+                  {t('Departemen:')}{' '}<b>{user.departemen}</b>
                 </div>
               )}
             </div>
@@ -223,22 +223,22 @@ export default function DashboardBidang() {
       </Card>
 
       <div className="grid gap-5 md:grid-cols-2">
-        <TodoBidang kode={aktif} namaBidang={infoBidang.nama} />
+        <TodoBidang kode={aktif} namaBidang={t(infoBidang.nama)} />
         {modulList.map((m) => (
           <Card key={m.judul} className="flex flex-col justify-between gap-4">
             <div>
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display text-lg font-extrabold">{m.judul}</h3>
+                <h3 className="font-display text-lg font-extrabold">{t(m.judul)}</h3>
                 <Chip tone="gray">{m.wewenang}</Chip>
               </div>
-              <p className="mt-2 text-sm text-fg-muted">{m.deskripsi}</p>
+              <p className="mt-2 text-sm text-fg-muted">{t(m.deskripsi)}</p>
             </div>
             <div>
               <Link
                 to={m.to}
                 className="inline-flex min-h-11 items-center rounded-xl bg-brand-blue px-5 text-sm font-bold text-white no-underline"
               >
-                Buka modul →
+                {t('Buka modul')}
               </Link>
             </div>
           </Card>

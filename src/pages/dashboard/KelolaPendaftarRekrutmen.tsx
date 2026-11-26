@@ -184,7 +184,7 @@ function Periksa({ item, onClose, onSaved }: { item: Pendaftar; onClose: () => v
                 {item.panelWawancara.map((pw, i) => (
                   <div key={i}>
                     <b>{pw.nama}</b> ({pw.peran}): <span className={pw.keputusan === 'terima' ? 'font-bold text-[#14532d]' : 'font-bold text-[#a3162b]'}>{pw.keputusan.toUpperCase()}</span>
-                    {pw.catatan ? ` — ${pw.catatan}` : ''}
+                    {pw.catatan ? ` - ${pw.catatan}` : ''}
                   </div>
                 ))}
               </div>

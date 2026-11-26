@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { Lock } from 'lucide-react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import PageBanner, { Breadcrumb } from '../components/PageBanner'
 import Election from '../components/sections/Election'
@@ -148,6 +149,7 @@ export function ProfilSejarahPage() {
 
 // Halaman induk: daftar semua logo, filosofi baju, maskot, dan lambang. Tiap item punya halaman sendiri.
 export function ProfilFilosofiLogoPage() {
+  const [notifKunci, setNotifKunci] = useState('')
   return (
     <Kerangka induk={PROFIL} crumb="Filosofi logo" judul="Filosofi logo dan identitas HMSI">
       <section className="mb-12 flex flex-col gap-6" aria-labelledby="siapa-kami">
@@ -160,13 +162,49 @@ export function ProfilFilosofiLogoPage() {
         <DiagramWarna />
       </section>
       <h2 className="mb-4 font-display text-2xl font-extrabold tracking-tight">Logo dan identitas</h2>
+      {notifKunci && (
+        <div
+          role="status"
+          className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-brand-red/30 bg-brand-red/5 px-4 py-3 text-sm font-semibold text-brand-red"
+        >
+          <span className="flex items-center gap-2">
+            <Lock className="h-4 w-4 flex-none" aria-hidden="true" />
+            {notifKunci} masih dikunci oleh admin.
+          </span>
+          <button
+            type="button"
+            onClick={() => setNotifKunci('')}
+            className="cursor-pointer rounded-md px-2 py-1 text-xs font-bold hover:bg-brand-red/10"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
       <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
         {FILOSOFI_LOGO.map((f) => (
           <li key={f.slug}>
-            <Link to={`/profil/filosofi-logo/${f.slug}`} className="flex min-h-11 flex-col gap-4 rounded-2xl border border-edge p-5 text-fg no-underline hover:border-ink">
-              <GambarFilosofi src={f.src} nama={f.nama} className="h-28 w-full" />
-              <span className="font-bold">{f.nama}</span>
-            </Link>
+            {f.terkunci ? (
+              <button
+                type="button"
+                onClick={() => setNotifKunci(f.nama)}
+                aria-disabled="true"
+                className="flex min-h-11 w-full cursor-not-allowed flex-col gap-4 rounded-2xl border border-edge bg-subtle/70 p-5 text-left text-fg-muted transition-colors hover:border-brand-red/40"
+              >
+                <div className="flex h-28 w-full flex-col items-center justify-center gap-2 rounded-xl bg-subtle text-fg-muted">
+                  <Lock className="h-7 w-7 text-brand-red/80" aria-hidden="true" />
+                  <span className="text-xs font-bold uppercase tracking-wide text-brand-red">Masih dikunci admin</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-fg-muted">{f.nama}</span>
+                  <span className="rounded-full bg-brand-red/10 px-2.5 py-0.5 text-[11px] font-bold text-brand-red">Terkunci</span>
+                </div>
+              </button>
+            ) : (
+              <Link to={`/profil/filosofi-logo/${f.slug}`} className="flex min-h-11 flex-col gap-4 rounded-2xl border border-edge p-5 text-fg no-underline hover:border-ink">
+                <GambarFilosofi src={f.src} nama={f.nama} className="h-28 w-full" />
+                <span className="font-bold">{f.nama}</span>
+              </Link>
+            )}
           </li>
         ))}
       </ul>
@@ -465,6 +503,19 @@ export function FilosofiLogoDetailPage() {
     return (
       <Kerangka induk={induk} crumb="Tidak ditemukan" judul="Item tidak ditemukan">
         <p className="text-fg-muted">Halaman ini tidak tersedia.</p>
+      </Kerangka>
+    )
+  }
+  if (item.terkunci) {
+    return (
+      <Kerangka induk={induk} crumb={item.nama} judul={item.nama}>
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-brand-red/25 bg-subtle p-10 text-center">
+          <Lock className="h-9 w-9 text-brand-red" aria-hidden="true" />
+          <p className="font-display text-2xl font-extrabold text-fg">Masih dikunci oleh admin</p>
+          <p className="max-w-md text-[15px] text-fg-muted">
+            Halaman {item.nama} saat ini masih dikunci oleh admin dan belum dipublikasikan.
+          </p>
+        </div>
       </Kerangka>
     )
   }

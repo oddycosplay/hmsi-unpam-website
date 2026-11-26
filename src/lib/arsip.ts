@@ -1,4 +1,4 @@
-export type JenisDokumen = 'proposal' | 'lpj' | 'notulensi' | 'pendukung'
+export type JenisDokumen = 'proposal' | 'lpj' | 'notulensi' | 'pendukung' | 'internal' | 'eksternal' | 'hmsi' | 'pengurus'
 export type AksesDokumen = 'internal' | 'pengurus'
 
 export const jenisDokumenLabel: Record<JenisDokumen, string> = {
@@ -6,6 +6,10 @@ export const jenisDokumenLabel: Record<JenisDokumen, string> = {
   lpj: 'Laporan (LPJ)',
   notulensi: 'Notulensi',
   pendukung: 'Pendukung',
+  internal: 'Internal',
+  eksternal: 'Eksternal',
+  hmsi: 'HMSI',
+  pengurus: 'Pengurus',
 }
 export const aksesLabel: Record<AksesDokumen, string> = { internal: 'Internal', pengurus: 'Pengurus' }
 

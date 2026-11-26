@@ -162,4 +162,16 @@ create table if not exists faqs (
   if (!kolomBerita.includes('album_id')) {
     db.exec('alter table berita add column album_id text references album(id)')
   }
+
+  // Override matriks hak akses fitur per target role/sub-role oleh Super Admin.
+  db.exec(`
+create table if not exists role_akses_fitur (
+  target_key text not null,
+  fitur_key text not null,
+  aktif integer not null check (aktif in (0,1)),
+  updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_by text,
+  primary key (target_key, fitur_key)
+);
+`)
 }

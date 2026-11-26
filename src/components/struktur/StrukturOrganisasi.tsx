@@ -48,7 +48,7 @@ function KotakJabatan({ label, nama, fotoUrl }: { label: string; nama?: string; 
   return (
     <div className="flex w-full max-w-xs flex-col items-center gap-1 rounded-2xl border border-edge bg-surface px-5 py-4 text-center">
       {nama ? <Avatar nama={nama} fotoUrl={fotoUrl} ukuran="besar" /> : null}
-      <span className="mt-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#4A5160]">{label}</span>
+      <span className="mt-2 text-[11px] font-bold uppercase tracking-[0.1em] text-fg-muted">{label}</span>
       <span className="font-display text-lg font-extrabold leading-tight">{nama ?? 'Belum diisi'}</span>
     </div>
   )
@@ -74,32 +74,39 @@ function KartuBidang({ kode, nama, anggota }: { kode: string; nama: string; angg
           <div className="flex items-center gap-3">
             <Avatar nama={kabid?.nama} fotoUrl={kabid?.fotoUrl} ukuran="kecil" />
             <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#4A5160]">Kepala bidang</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-fg-muted">Kepala bidang</span>
               <span className="font-bold leading-snug">{kabid?.nama ?? 'Belum diisi'}</span>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <Avatar nama={wakil?.nama} fotoUrl={wakil?.fotoUrl} ukuran="kecil" />
             <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#4A5160]">Wakil sekretaris bidang</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-fg-muted">Wakil sekretaris bidang</span>
               <span className="font-semibold leading-snug">{wakil?.nama ?? 'Belum diisi'}</span>
             </div>
           </div>
         </div>
       </div>
       <div className="mt-auto flex flex-col gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#4A5160]">Anggota bidang</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-fg-muted">Anggota bidang</span>
         {lainnya.length ? (
           <ul className="flex flex-col gap-1.5 text-[15px]">
             {lainnya.map((a) => (
               <li key={a.id} className="flex items-center gap-3 rounded-xl border border-edge px-3 py-2">
                 <Avatar nama={a.nama} fotoUrl={a.fotoUrl} ukuran="kecil" />
-                <span>{a.nama}</span>
+                <div className="flex min-w-0 flex-col">
+                  <span className="font-semibold leading-snug">{a.nama}</span>
+                  {(a.jabatan || a.departemen) && (
+                    <span className="text-xs text-fg-muted">
+                      {[a.jabatan, a.departemen].filter(Boolean).join(' · ')}
+                    </span>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-[14px] text-[#4A5160]">Belum ada anggota.</p>
+          <p className="text-[14px] text-fg-muted">Belum ada anggota.</p>
         )}
       </div>
     </section>

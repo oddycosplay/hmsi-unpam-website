@@ -10,6 +10,8 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   server: {
+    port: 5176,
+    strictPort: true,
     // Permintaan /api diteruskan ke server Express (npm run dev menjalankan keduanya).
     proxy: { '/api': 'http://localhost:3001' },
     // Header keamanan dev agar CSP dan kebijakan browser bisa diuji langsung di localhost.

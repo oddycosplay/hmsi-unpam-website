@@ -11,12 +11,12 @@ import { db } from '../db.js'
 const router = Router()
 router.use(requireAuth)
 
-const JENIS = ['proposal', 'lpj', 'notulensi', 'pendukung']
+const JENIS = ['proposal', 'lpj', 'notulensi', 'pendukung', 'internal', 'eksternal', 'hmsi', 'pengurus']
 const AKSES = ['internal', 'pengurus']
 const MAX_PER_BATCH = 500
 const rawFile = express.raw({ type: () => true, limit: config.maxUploadBytes })
 const now = () => new Date().toISOString()
-const boleh = (u) => ['pengurus', 'pembina', 'kaprodi'].includes(u?.role)
+const boleh = (u) => ['pengurus', 'pembina', 'kaprodi', 'super_admin'].includes(u?.role)
 
 function detectType(buf) {
   if (buf.length >= 5 && buf.subarray(0, 5).toString('latin1') === '%PDF-') return { ext: 'pdf', label: 'PDF' }
@@ -34,7 +34,7 @@ function dokOut(d) {
 // Dokumen terlihat bila: Pembina atau Kaprodi; pengunggah; akses pengurus (untuk semua pengurus);
 // atau akses internal pada kegiatan yang boleh dilihat pengurus itu.
 function terlihat(u, d, proposal) {
-  if (u.role === 'pembina' || u.role === 'kaprodi') return true
+  if (u.role === 'pembina' || u.role === 'kaprodi' || u.role === 'super_admin') return true
   if (u.role !== 'pengurus') return false
   if (d.uploader_id === u.id || d.akses === 'pengurus') return true
   return Boolean(proposal && lihatProposal(u, proposal))

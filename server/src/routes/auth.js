@@ -8,6 +8,7 @@ import { catatSesi, clearSession, COOKIE_DAFTAR, requireAuth, setSession } from 
 import { config } from '../config.js'
 import { db, toProfile } from '../db.js'
 import { mailEnabled, sendMail } from '../mailer.js'
+import { getEffectiveAksesFitur } from '../roleAksesCatalog.js'
 
 const router = Router()
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false, message: { error: 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.' } })
@@ -128,7 +129,7 @@ router.post('/login', limiter, async (req, res) => {
   if (!u.email_verified) return res.status(403).json({ error: 'Verifikasi email dulu lewat tautan yang kami kirim.' })
   setSession(res, u.id)
   catatSesi({ userId: u.id, email: u.email, nama: u.nama, peristiwa: 'masuk', req })
-  res.json(toProfile(u))
+  res.json({ ...toProfile(u), aksesFitur: getEffectiveAksesFitur(u, db) })
 })
 
 router.post('/logout', (req, res) => {
@@ -137,7 +138,9 @@ router.post('/logout', (req, res) => {
   res.json({ ok: true })
 })
 
-router.get('/me', requireAuth, (req, res) => res.json(toProfile(req.user)))
+router.get('/me', requireAuth, (req, res) => {
+  res.json({ ...toProfile(req.user), aksesFitur: getEffectiveAksesFitur(req.user, db) })
+})
 
 router.post('/forgot', limiter, async (req, res) => {
   const parsed = z.object({ email: z.string().trim().toLowerCase().email() }).safeParse(req.body)

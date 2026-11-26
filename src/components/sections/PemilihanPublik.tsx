@@ -87,7 +87,7 @@ export function VotingOnlinePanel() {
   )
 }
 
-const angka = (n: number | null) => (n == null ? '—' : n.toLocaleString('id-ID'))
+const angka = (n: number | null) => (n == null ? '-' : n.toLocaleString('id-ID'))
 
 // Informasi pemilihan: ketika pendaftaran tutup/belum dibuka, halaman tetap terbuka disertai popup pemberitahuan;
 // ketika pendaftaran dibuka, seluruh informasi pendaftaran dan Ketua Umum saat ini langsung tampil.

@@ -59,7 +59,7 @@ export default function Profile({ ringkas = false }: { ringkas?: boolean }) {
             ))}
           </div>
           <Link to="/profil/ad-art" className="inline-flex min-h-11 w-fit items-center font-bold text-brand-blue">
-            Dasar organisasi (AD/ART) →
+            {t("Dasar organisasi (AD/ART)")}
           </Link>
           {buka && (
             <Teks

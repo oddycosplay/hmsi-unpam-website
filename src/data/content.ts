@@ -3,7 +3,16 @@
 
 // Menu navigasi berbentuk pohon. Node tanpa `href` hanya membuka submenu.
 // Submenu "Struktur pengurus" diisi otomatis per periode dari API (lihat Navbar).
-export type MenuNode = { label: string; href?: string; anak?: MenuNode[]; dinamis?: 'periode'; terkunci?: boolean }
+export type MenuNode = {
+  label: string
+  href?: string
+  anak?: MenuNode[]
+  dinamis?: 'periode'
+  terkunci?: boolean
+  judulPanel?: string
+  pengantar?: string
+  deskripsi?: string
+}
 
 // Nama tiap angkatan. `deskripsi` diisi pengurus bila sudah ada. Tambah angkatan lain di sini.
 // tahun, periode, dan foto diisi pengurus bila sudah ada; tampilan menyesuaikan.
@@ -149,12 +158,14 @@ export const navLinks: MenuNode[] = [
   },
   {
     label: 'Pemilihan',
+    judulPanel: 'INFORMASI',
+    pengantar: 'Tahapan, syarat, jadwal voting, dan hasil pemilihan Ketua Umum HMSI.',
     anak: [
-      { label: 'Informasi', href: '/pemilihan/informasi' },
-      { label: 'Timeline', href: '/pemilihan/timeline' },
-      { label: 'Persyaratan', href: '/pemilihan/persyaratan' },
-      { label: 'Voting online', href: '/pemilihan/voting-online' },
-      { label: 'Hasil', href: '/pemilihan/hasil' },
+      { label: 'Informasi', href: '/pemilihan/informasi', deskripsi: 'Ringkasan status pendaftaran dan profil Ketua Umum.' },
+      { label: 'Timeline', href: '/pemilihan/timeline', deskripsi: 'Jadwal lengkap setiap tahap pemilihan Ketua Umum.' },
+      { label: 'Persyaratan', href: '/pemilihan/persyaratan', deskripsi: 'Syarat utama dan ketentuan calon Ketua Umum HMSI.' },
+      { label: 'Voting online', href: '/pemilihan/voting-online', deskripsi: 'Jadwal dan tata cara pemungutan suara daring.' },
+      { label: 'Hasil', href: '/pemilihan/hasil', deskripsi: 'Rekapitulasi suara dan pengumuman Ketua Umum terpilih.' },
     ],
   },
   {

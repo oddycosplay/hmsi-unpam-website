@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import SectionHeading from '../components/SectionHeading'
 import { useApi } from '../lib/useApi'
 import { useBahasa } from '../lib/bahasa'
+import { usePageMeta } from '../lib/seo'
 
 interface FaqItem {
   id: number
@@ -63,6 +64,27 @@ export default function Faq() {
   const { t } = useBahasa()
   const { data, loading, error } = useApi<FaqItem[]>('/faq')
   const { pilih } = useBahasa()
+
+  usePageMeta(
+    data?.length
+      ? {
+          title: 'FAQ',
+          description: 'Pertanyaan yang sering diajukan seputar HMSI Universitas Pamulang, kegiatan, dan keanggotaan.',
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: data.map((f) => ({
+              '@type': 'Question',
+              name: pilih(f.pertanyaan, f.pertanyaanEn),
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: pilih(f.jawaban, f.jawabanEn),
+              },
+            })),
+          },
+        }
+      : null,
+  )
   return (
     <div className="mx-auto max-w-[1000px] px-5 py-16 md:px-10">
       <SectionHeading eyebrow="FAQ" title={t('Pertanyaan yang sering diajukan')} description={t('Jawaban singkat untuk pertanyaan seputar HMSI UNPAM.')} />

@@ -85,21 +85,28 @@ function MenuDesktop({ node, level }: { node: MenuNode; level: number }) {
         {t(node.label)}
       </NavLink>
     ) : (
-      <Link to={node.href} className={gaya}>
-        {t(node.label)}
+      <Link
+        to={node.href}
+        className={
+          node.deskripsi
+            ? 'flex flex-col gap-0.5 rounded-lg px-3 py-2.5 text-sm font-semibold text-fg no-underline hover:bg-subtle'
+            : gaya
+        }
+      >
+        <span>{t(node.label)}</span>
+        {node.deskripsi && <span className="text-xs font-normal leading-snug text-fg-muted">{t(node.deskripsi)}</span>}
       </Link>
     )
   }
 
   const posisiPanel = level === 0 ? 'left-0 top-full mt-1' : 'left-full top-0 ml-1'
+  const panelInfo = !!node.judulPanel
   return (
     <div ref={ref} className={level === 0 ? 'relative flex items-center' : 'relative'}>
       {level === 0 && node.href ? (
         <NavLink to={node.href} className={gaya}>
           {t(node.label)}
         </NavLink>
-      ) : level === 0 ? (
-        <span className="py-2.5 text-sm font-semibold text-fg">{t(node.label)}</span>
       ) : null}
       <button
         type="button"
@@ -108,12 +115,21 @@ function MenuDesktop({ node, level }: { node: MenuNode; level: number }) {
         aria-label={level === 0 && node.href ? `Submenu ${t(node.label)}` : undefined}
         onClick={() => setBuka((v) => !v)}
         className={
-          level === 0
+          level === 0 && node.href
             ? 'ml-1 flex h-11 w-8 cursor-pointer items-center justify-center border-0 bg-transparent text-fg'
-            : 'flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-3 text-left text-sm font-semibold text-fg hover:bg-subtle'
+            : level === 0
+              ? 'flex min-h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent py-2.5 text-sm font-semibold text-fg hover:text-brand-red'
+              : 'flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-3 text-left text-sm font-semibold text-fg hover:bg-subtle'
         }
       >
-        {level === 0 && node.href ? caret : level === 0 ? <span className="flex items-center gap-1 py-2.5 text-sm font-semibold text-fg">{caret}</span> : (
+        {level === 0 && node.href ? (
+          caret
+        ) : level === 0 ? (
+          <>
+            <span>{t(node.label)}</span>
+            {caret}
+          </>
+        ) : (
           <>
             <span>{t(node.label)}</span>
             <span aria-hidden="true">›</span>
@@ -121,7 +137,16 @@ function MenuDesktop({ node, level }: { node: MenuNode; level: number }) {
         )}
       </button>
       {buka && (
-        <div id={id} className={`absolute ${posisiPanel} z-50 flex min-w-56 flex-col rounded-xl border border-edge bg-surface p-2 shadow-lg`}>
+        <div
+          id={id}
+          className={`absolute ${posisiPanel} z-50 flex ${panelInfo ? 'w-80 p-3' : 'min-w-56 p-2'} flex-col rounded-xl border border-edge bg-surface shadow-lg`}
+        >
+          {panelInfo && (
+            <div className="mb-1.5 border-b border-edge px-3 pb-2.5 pt-1">
+              <p className="text-[11px] font-extrabold tracking-widest text-brand-red">{t(node.judulPanel!)}</p>
+              {node.pengantar && <p className="mt-1 text-xs leading-relaxed text-fg-muted">{t(node.pengantar)}</p>}
+            </div>
+          )}
           {node.anak!.map((a) => (
             <MenuDesktop key={`${a.label}-${a.href ?? ''}`} node={a} level={level + 1} />
           ))}
@@ -134,7 +159,6 @@ function MenuDesktop({ node, level }: { node: MenuNode; level: number }) {
 // Versi seluler: semua tingkat ditampilkan bertingkat (menjorok) di dalam panel.
 function MenuMobil({ nodes, level, onPilih }: { nodes: MenuNode[]; level: number; onPilih: () => void }) {
   const { t } = useBahasa()
-  const { pathname } = useLocation()
   return (
     <>
       {nodes.map((n) => {
@@ -150,13 +174,20 @@ function MenuMobil({ nodes, level, onPilih }: { nodes: MenuNode[]; level: number
                 to={n.href}
                 onClick={onPilih}
                 style={indent}
-                className={({ isActive }) => `flex min-h-11 items-center text-sm font-semibold no-underline ${isActive ? 'text-brand-blue' : level > 0 ? 'text-fg-muted' : 'text-fg'}`}
+                className={({ isActive }) =>
+                  `flex min-h-11 flex-col justify-center py-1.5 text-sm font-semibold no-underline ${isActive ? 'text-brand-blue' : level > 0 ? 'text-fg-muted' : 'text-fg'}`
+                }
               >
-                {t(n.label)}
+                <span>{t(n.label)}</span>
+                {n.deskripsi && <span className="text-xs font-normal text-fg-muted">{t(n.deskripsi)}</span>}
               </NavLink>
             ) : (
-              <div style={indent} className="flex min-h-11 items-center text-sm font-bold text-fg-muted">
-                {t(n.label)}
+              <div style={indent} className="py-2">
+                <div className="flex items-center gap-2 text-sm font-bold text-fg-muted">
+                  <span>{t(n.label)}</span>
+                  {n.judulPanel && <span className="text-[10px] font-extrabold tracking-widest text-brand-red">{t(n.judulPanel)}</span>}
+                </div>
+                {n.pengantar && <p className="mt-0.5 text-xs text-fg-muted">{t(n.pengantar)}</p>}
               </div>
             )}
             {n.anak?.length ? <MenuMobil nodes={n.anak} level={level + 1} onPilih={onPilih} /> : null}

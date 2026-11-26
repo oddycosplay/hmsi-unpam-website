@@ -3,12 +3,33 @@ import { kategoriLabel, type Berita } from '../lib/konten'
 import { fmtTanggal } from '../lib/proposals'
 import { useApi } from '../lib/useApi'
 import { useBahasa } from '../lib/bahasa'
+import { usePageMeta } from '../lib/seo'
 
 export default function BeritaBaca() {
   const { t } = useBahasa()
   const { pilih } = useBahasa()
   const { id } = useParams()
   const { data: b, loading, error } = useApi<Berita>(`/berita/${id}`)
+
+  usePageMeta(
+    b
+      ? {
+          title: pilih(b.judul, b.judulEn),
+          description: pilih(b.ringkasan || b.isi || '', b.ringkasanEn || b.isiEn || '').slice(0, 160),
+          image: b.fotoUrls?.[0],
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'NewsArticle',
+            headline: pilih(b.judul, b.judulEn),
+            description: pilih(b.ringkasan || '', b.ringkasanEn || ''),
+            datePublished: b.terbitAt ?? undefined,
+            image: b.fotoUrls?.[0] ? [b.fotoUrls[0]] : undefined,
+            author: b.penulis ? { '@type': 'Person', name: b.penulis } : { '@type': 'Organization', name: 'HMSI Universitas Pamulang' },
+            publisher: { '@type': 'Organization', name: 'HMSI Universitas Pamulang' },
+          },
+        }
+      : null,
+  )
 
   if (loading) {
     return (

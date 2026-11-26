@@ -92,6 +92,7 @@ import DataBakat from './pages/dashboard/DataBakat'
 import LaporanBerkala from './pages/dashboard/LaporanBerkala'
 import LaporanKendala from './pages/dashboard/LaporanKendala'
 import TodoBidangPage from './pages/dashboard/TodoBidangPage'
+import NotFound from './pages/NotFound'
 
 export default function App() {
   return (
@@ -139,6 +140,7 @@ export default function App() {
         <Route path="publikasi" element={<Publikasi />} />
         <Route path="transparansi-dana" element={<DanaList />} />
         <Route path="transparansi-dana/:id" element={<DanaRincian />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
 
       <Route path="masuk" element={<Masuk />} />
@@ -229,7 +231,7 @@ export default function App() {
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }

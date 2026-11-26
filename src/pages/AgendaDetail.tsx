@@ -5,6 +5,7 @@ import { agendaMeta, daftarDiPortal, kuotaPenuh, pendaftaranLabel, type Agenda }
 import { fmtTanggal } from '../lib/proposals'
 import { useApi } from '../lib/useApi'
 import { useBahasa } from '../lib/bahasa'
+import { usePageMeta } from '../lib/seo'
 
 // Hitung mundur ke waktu acara (zona WIB), dihitung ulang tiap detik.
 function hitungMundur(tanggal: string, jam?: string) {
@@ -52,6 +53,25 @@ export default function AgendaDetail() {
   const { pilih } = useBahasa()
   const { data, loading, error, reload } = useApi<Agenda>(`/agenda/${id}`)
   const [daftar, setDaftar] = useState(false)
+
+  usePageMeta(
+    data
+      ? {
+          title: pilih(data.nama, data.namaEn),
+          description: pilih(data.deskripsi || '', data.deskripsiEn || '').slice(0, 160),
+          image: data.posterUrl,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'Event',
+            name: pilih(data.nama, data.namaEn),
+            description: pilih(data.deskripsi || '', data.deskripsiEn || ''),
+            startDate: data.tanggal ? `${data.tanggal}T${data.jam ?? '08:00'}:00+07:00` : undefined,
+            location: data.lokasi ? { '@type': 'Place', name: data.lokasi } : undefined,
+            organizer: { '@type': 'Organization', name: 'HMSI Universitas Pamulang' },
+          },
+        }
+      : null,
+  )
 
   if (loading) return <p className="mx-auto max-w-[1100px] px-5 py-16 text-fg-muted">{t('Memuat agenda...')}</p>
   if (error || !data) {

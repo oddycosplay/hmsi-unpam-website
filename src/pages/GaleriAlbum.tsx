@@ -5,12 +5,23 @@ import { jenisAlbumLabel, type AlbumDetail } from '../lib/komunitas'
 import { fmtTanggal } from '../lib/proposals'
 import { useApi } from '../lib/useApi'
 import { useBahasa } from '../lib/bahasa'
+import { usePageMeta } from '../lib/seo'
 
 export default function GaleriAlbum() {
   const { t } = useBahasa()
   const { pilih } = useBahasa()
   const { id } = useParams()
   const { data, loading, error } = useApi<AlbumDetail>(`/galeri/${id}`)
+
+  usePageMeta(
+    data
+      ? {
+          title: pilih(data.nama, data.namaEn),
+          description: data.deskripsi || `Galeri foto kegiatan ${pilih(data.nama, data.namaEn)} HMSI Universitas Pamulang.`,
+          image: data.foto?.[0]?.url,
+        }
+      : null,
+  )
   // Indeks foto yang sedang diperbesar; null berarti tidak ada yang dibuka.
   const [besar, setBesar] = useState<number | null>(null)
   const fotoBesar = data && besar !== null ? data.foto[besar] : undefined

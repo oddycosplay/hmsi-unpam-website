@@ -4,12 +4,10 @@ import Footer from './Footer'
 import Navbar from './Navbar'
 import ruteData from '../data/rute-publik.json'
 import { useBahasa } from '../lib/bahasa'
-
-const NAMA_SITUS = 'HMSI Portal UNPAM'
-const DESKRIPSI = 'Portal resmi Himpunan Mahasiswa Sistem Informasi Universitas Pamulang: berita, agenda, profil pengurus, dan kegiatan HMSI.'
+import { applyPageMeta, DESKRIPSI_BAWAAN } from '../lib/seo'
 
 // Judul dan deskripsi per halaman publik. Sumbernya sama dengan yang dipakai saat prerender (scripts/prerender.mjs).
-type RutePublik = { path: string; judul: string; deskripsi: string; awalan?: boolean }
+type RutePublik = { path: string; judul: string; deskripsi: string; awalan?: boolean; noindex?: boolean }
 const RUTE = ruteData as RutePublik[]
 
 // Halaman dengan "awalan" juga berlaku untuk sub-halaman (misalnya /berita/:id).
@@ -21,11 +19,15 @@ export default function PublicLayout() {
   const { t } = useBahasa()
   const { pathname } = useLocation()
 
-  // Judul dan deskripsi mengikuti halaman yang sedang dibuka.
+  // Judul, deskripsi, canonical, dan robots meta mengikuti halaman yang sedang dibuka.
   useEffect(() => {
     const rute = cariRute(pathname)
-    document.title = rute ? `${rute.judul} | ${NAMA_SITUS}` : NAMA_SITUS
-    document.querySelector('meta[name="description"]')?.setAttribute('content', rute?.deskripsi ?? DESKRIPSI)
+    applyPageMeta({
+      title: rute?.judul,
+      description: rute?.deskripsi ?? DESKRIPSI_BAWAAN,
+      canonicalPath: pathname,
+      noindex: rute?.noindex === true,
+    })
   }, [pathname])
 
   return (

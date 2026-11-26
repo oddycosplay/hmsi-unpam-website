@@ -41,6 +41,7 @@ import Notulensi from './pages/dashboard/Notulensi'
 import ArsipBeritaAcara from './pages/dashboard/ArsipBeritaAcara'
 import Admin from './pages/dashboard/Admin'
 import PeranAkun from './pages/dashboard/PeranAkun'
+import AksesFitur from './pages/dashboard/AksesFitur'
 import LogLogin from './pages/dashboard/LogLogin'
 import DataAdmin from './pages/dashboard/DataAdmin'
 import KelolaFaq from './pages/dashboard/KelolaFaq'
@@ -161,6 +162,7 @@ export default function App() {
           </Route>
           <Route element={<RequireRole role="super_admin" />}>
             <Route path="admin/peran" element={<PeranAkun />} />
+            <Route path="admin/role" element={<AksesFitur />} />
             <Route path="admin/log" element={<LogLogin />} />
             <Route path="admin/data" element={<DataAdmin />} />
           </Route>

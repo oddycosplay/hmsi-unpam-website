@@ -14,10 +14,10 @@ const has = (o, k) => Object.prototype.hasOwnProperty.call(o ?? {}, k)
 const firstIssue = (p) => p.error.issues[0]?.message ?? 'Data tidak valid.'
 const luaranList = ['berita', 'opini', 'prestasi', 'karya', 'publikasi', 'tidak_ada']
 
-const bukanPengurusPembinaKaprodi = (u) => !['pengurus', 'pembina', 'kaprodi'].includes(u?.role)
+const bukanPengurusPembinaKaprodi = (u) => !['pengurus', 'pembina', 'kaprodi', 'super_admin'].includes(u?.role)
 
 function bolehLihat(u, p) {
-  if (u.role === 'pembina' || u.role === 'kaprodi') return true
+  if (u.role === 'pembina' || u.role === 'kaprodi' || u.role === 'super_admin') return true
   if (u.role === 'pengurus') return p.pengusul_id === u.id || (u.bidang && p.bidang === u.bidang)
   return false
 }

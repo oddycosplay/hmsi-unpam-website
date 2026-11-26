@@ -21,17 +21,17 @@ function PrestasiForm({ item, onClose, onSaved }: { item: Prestasi | null; onClo
     setError('')
     const r = await api(item ? `/kelola/prestasi/${item.id}` : '/kelola/prestasi', { method: item ? 'PATCH' : 'POST', body: { ...f, tahun: Number(f.tahun), link: f.link || null, status: target, tingkat: f.tingkat || null, bentuk: f.bentuk || null, kategori: f.kategori || null, tanggal: f.tanggal || null } })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'Prestasi gagal disimpan.')
+    if (!r.ok) return setError(r.data.error ?? t('Prestasi gagal disimpan.'))
     onSaved()
   }
   const terbit = item?.status === 'terbit'
   return (
-    <Modal title={item ? 'Ubah prestasi' : 'Prestasi baru'} onClose={onClose}>
+    <Modal title={item ? t('Ubah prestasi') : t('Prestasi baru')} onClose={onClose}>
       <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Select id="p-jenis" label={t("Jenis")} value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value as JenisPrestasi })}>
           {(Object.keys(jenisPrestasiLabel) as JenisPrestasi[]).map((k) => (
-            <option key={k} value={k}>{jenisPrestasiLabel[k]}</option>
+            <option key={k} value={k}>{t(jenisPrestasiLabel[k])}</option>
           ))}
         </Select>
         <Field autoFocus id="p-judul" label={t("Judul")} value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
@@ -42,24 +42,24 @@ function PrestasiForm({ item, onClose, onSaved }: { item: Prestasi | null; onClo
         <Field id="p-siapa" label={t("Penerima dan keterangan (opsional)")} placeholder={t("Nama mahasiswa atau tim · tingkat")} value={f.siapa} onChange={(e) => setF({ ...f, siapa: e.target.value })} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Select id="p-tingkat" label={t("Tingkat")} value={f.tingkat} onChange={(e) => setF({ ...f, tingkat: e.target.value as Tingkat | '' })}>
-            <option value="">{t("— pilih —")}</option>
-            {(Object.keys(tingkatLabel) as Tingkat[]).map((k) => <option key={k} value={k}>{tingkatLabel[k]}</option>)}
+            <option value="">{t("Pilih")}</option>
+            {(Object.keys(tingkatLabel) as Tingkat[]).map((k) => <option key={k} value={k}>{t(tingkatLabel[k])}</option>)}
           </Select>
           <Select id="p-bentuk" label={t("Bentuk")} value={f.bentuk} onChange={(e) => setF({ ...f, bentuk: e.target.value as Bentuk | '' })}>
-            <option value="">{t("— pilih —")}</option>
-            {(Object.keys(bentukLabel) as Bentuk[]).map((k) => <option key={k} value={k}>{bentukLabel[k]}</option>)}
+            <option value="">{t("Pilih")}</option>
+            {(Object.keys(bentukLabel) as Bentuk[]).map((k) => <option key={k} value={k}>{t(bentukLabel[k])}</option>)}
           </Select>
           <Select id="p-kategori" label={t("Kategori")} value={f.kategori} onChange={(e) => setF({ ...f, kategori: e.target.value as KategoriPrestasi | '' })}>
-            <option value="">{t("— pilih —")}</option>
-            {(Object.keys(kategoriPrestasiLabel) as KategoriPrestasi[]).map((k) => <option key={k} value={k}>{kategoriPrestasiLabel[k]}</option>)}
+            <option value="">{t("Pilih")}</option>
+            {(Object.keys(kategoriPrestasiLabel) as KategoriPrestasi[]).map((k) => <option key={k} value={k}>{t(kategoriPrestasiLabel[k])}</option>)}
           </Select>
           <Field id="p-tanggal" type="date" label={t("Tanggal pelaksanaan (opsional)")} value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} />
         </div>
         <Field id="p-penyelenggara" label={t("Penyelenggara (opsional)")} placeholder={t("Nama penyelenggara")} maxLength={150} value={f.penyelenggara} onChange={(e) => setF({ ...f, penyelenggara: e.target.value })} />
         <Field id="p-link" type="url" label={t("Tautan (opsional)")} placeholder={t("https://")} value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} />
         <div className="flex flex-wrap gap-3">
-          <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">{terbit ? 'Simpan perubahan' : 'Tampilkan di situs'}</button>
-          <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold disabled:opacity-60">{terbit ? 'Sembunyikan' : 'Simpan draf'}</button>
+          <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">{terbit ? t('Simpan perubahan') : t('Tampilkan di situs')}</button>
+          <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold disabled:opacity-60">{terbit ? t('Sembunyikan') : t('Simpan draf')}</button>
         </div>
       </form>
     </Modal>
@@ -79,7 +79,7 @@ export default function KelolaPrestasi() {
   async function hapusItem(id: string) {
     const r = await api(`/kelola/prestasi/${id}`, { method: 'DELETE' })
     setHapus(null)
-    setMsg(r.ok ? 'Prestasi dihapus.' : (r.data.error ?? 'Prestasi gagal dihapus.'))
+    setMsg(r.ok ? t('Prestasi dihapus.') : (r.data.error ?? t('Prestasi gagal dihapus.')))
     if (r.ok) reload()
   }
 
@@ -89,12 +89,12 @@ export default function KelolaPrestasi() {
         <PageTitle title={t("Kelola Prestasi")} text={t("Lomba, karya, dan publikasi yang tampil di halaman Prestasi.")} />
         {!hanyaLihat && <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">{t("Prestasi baru")}</button>}
       </div>
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
       <Card>
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         ) : !data?.length ? (
           <p className="py-4 text-fg-muted">{t("Belum ada prestasi.")}</p>
         ) : (
@@ -102,9 +102,9 @@ export default function KelolaPrestasi() {
             <div key={p.id} className="flex flex-wrap items-center gap-3 border-b border-[#f1f2f5] py-3.5 text-sm last:border-0">
               <span className="flex min-w-48 flex-[2] flex-col">
                 <span className="font-bold">{p.judul}</span>
-                <span className="text-xs text-fg-muted">{jenisPrestasiLabel[p.jenis]} · {p.tahun}{p.peringkat ? ` · ${p.peringkat}` : ''}</span>
+                <span className="text-xs text-fg-muted">{t(jenisPrestasiLabel[p.jenis])} · {p.tahun}{p.peringkat ? ` · ${p.peringkat}` : ''}</span>
               </span>
-              <span className="flex-1"><Chip tone={p.status === 'terbit' ? 'green' : 'gray'}>{p.status === 'terbit' ? 'Tampil' : 'Draf'}</Chip></span>
+              <span className="flex-1"><Chip tone={p.status === 'terbit' ? 'green' : 'gray'}>{p.status === 'terbit' ? t('Tampil') : t('Draf')}</Chip></span>
               {hapus === p.id ? (
                 <span className="flex flex-1 items-center gap-2">
                   <button type="button" onClick={() => hapusItem(p.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">{t("Ya, hapus")}</button>
@@ -123,7 +123,7 @@ export default function KelolaPrestasi() {
           onClose={() => setForm(null)}
           onSaved={() => {
             setForm(null)
-            setMsg('Prestasi disimpan.')
+            setMsg(t('Prestasi disimpan.'))
             reload()
           }}
         />

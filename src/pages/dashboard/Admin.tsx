@@ -252,7 +252,7 @@ export default function Admin() {
                             onChange={(e) => setDepartemen(e.target.value)}
                             className="h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3"
                           >
-                            <option value="">{t("— Tanpa departemen khusus —")}</option>
+                            <option value="">{t("Tanpa departemen khusus")}</option>
                             {daftarDepartemen.map((d) => (
                               <option key={d} value={d}>
                                 {d}

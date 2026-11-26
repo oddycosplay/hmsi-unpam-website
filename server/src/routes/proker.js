@@ -86,7 +86,7 @@ publik.get('/proker', (req, res) => {
 })
 
 pantau.get('/', (req, res) => {
-  if (!['pengurus', 'pembina', 'kaprodi'].includes(req.user.role)) return res.status(403).json({ error: 'Tidak punya akses.' })
+  if (!['pengurus', 'pembina', 'kaprodi', 'super_admin'].includes(req.user.role)) return res.status(403).json({ error: 'Tidak punya akses.' })
   const hari = todayWIB()
   const rows = db.prepare(`${SELECT} order by k.periode desc, k.bidang collate nocase, coalesce(k.tanggal, p.tanggal_pelaksanaan, '9999-99-99')`).all()
   res.json(rows.map((r) => out(r, hari, true)))
@@ -97,8 +97,8 @@ kelola.get('/proker', (_req, res) => {
   res.json(db.prepare(`${SELECT} order by k.periode desc, k.bidang collate nocase, coalesce(k.tanggal, p.tanggal_pelaksanaan, '9999-99-99')`).all().map((r) => out(r, hari, true)))
 })
 
-// Pengurus hanya mengelola proker bidangnya sendiri (bila bidangnya terisi).
-const bidangBoleh = (u, bidang) => !u.bidang || u.bidang === bidang
+// Pengurus hanya mengelola proker bidangnya sendiri (bila bidangnya terisi). Super admin dapat mengelola semua bidang.
+const bidangBoleh = (u, bidang) => u.role === 'super_admin' || !u.bidang || u.bidang === bidang
 
 function cekProposal(u, proposalId, kecuali) {
   if (!proposalId) return null

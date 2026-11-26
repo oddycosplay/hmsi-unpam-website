@@ -114,6 +114,25 @@ describe('keuangan kegiatan', () => {
     const daftar = await minta('GET', '/fitur/keuangan', bendahara)
     expect(daftar.data.ringkasan.totalPengeluaran).toBe(150000)
   })
+
+  it('biaya lama berupa teks dirapikan saat server mulai sehingga pemasukan terhitung', async () => {
+    const buat = (biaya) => {
+      const id = randomUUID()
+      db.prepare("insert into agenda (id, nama, tanggal, biaya, penulis_id) values (?,'Lama','2026-11-07',?,?)").run(id, biaya, bendahara.id)
+      return id
+    }
+    const berbayar = buat('Rp 15.000')
+    const gratis = buat('Gratis')
+    db.prepare("insert into pendaftar_agenda (id, agenda_id, nama, nim, email, lunas) values (?,?,'Peserta','231011400003','l@uji.local',1)").run(randomUUID(), berbayar)
+
+    vi.resetModules()
+    await import('../src/db.js')
+
+    expect(db.prepare('select biaya from agenda where id = ?').get(gratis).biaya).toBeNull()
+    const daftar = await minta('GET', '/fitur/keuangan', bendahara)
+    expect(daftar.data.items.find((x) => x.agendaId === berbayar)).toMatchObject({ biayaSatuan: 15000, pemasukan: 15000 })
+    expect(daftar.data.ringkasan.totalPemasukan).toBe(15000)
+  })
 })
 
 describe('kandidat ketua umum', () => {

@@ -33,9 +33,9 @@ export function KetumCard() {
     setErr('')
     const r = await api('/kelola/ketum-pemilihan', { method: 'PUT', body: edit })
     setBusy(false)
-    if (!r.ok) return setErr(r.data.error ?? 'Data gagal disimpan.')
+    if (!r.ok) return setErr(r.data.error ?? t('Data gagal disimpan.'))
     setEdit(null)
-    setMsg('Data Ketua Umum disimpan.')
+    setMsg(t('Data Ketua Umum disimpan.'))
     reload()
   }
 
@@ -57,14 +57,14 @@ export function KetumCard() {
           </button>
         )}
       </div>
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
       {loading ? (
         <p className="text-fg-muted">{t('Memuat...')}</p>
       ) : error ? (
-        <ErrorBox>{error}</ErrorBox>
+        <ErrorBox>{error && t(error)}</ErrorBox>
       ) : edit ? (
         <form onSubmit={simpan} className="flex flex-col gap-4">
-          {err && <ErrorBox>{err}</ErrorBox>}
+          {err && <ErrorBox>{err && t(err)}</ErrorBox>}
           <div className="flex flex-wrap gap-4">
             <div className="min-w-48 flex-1">
               <Field id="k-nama" label={t('Nama')} value={edit.nama} onChange={(e) => setEdit({ ...edit, nama: e.target.value })} required />
@@ -88,7 +88,7 @@ export function KetumCard() {
       ) : isi?.nama ? (
         <dl className="grid gap-2 text-sm md:grid-cols-2">
           <div><dt className="text-fg-muted">{t('Nama')}</dt><dd className="font-bold">{isi.nama}</dd></div>
-          <div><dt className="text-fg-muted">{t('Periode')}</dt><dd className="font-bold">{isi.periode || '—'}</dd></div>
+          <div><dt className="text-fg-muted">{t('Periode')}</dt><dd className="font-bold">{isi.periode || '-'}</dd></div>
         </dl>
       ) : (
         <p className="text-fg-muted">{t('Belum ada data Ketua Umum.')}</p>
@@ -124,7 +124,7 @@ function HasilFormModal({ item, onClose, onSaved }: { item: HasilAdmin | null; o
       },
     })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'Data gagal disimpan.')
+    if (!r.ok) return setError(r.data.error ?? t('Data gagal disimpan.'))
     onSaved()
   }
 
@@ -132,7 +132,7 @@ function HasilFormModal({ item, onClose, onSaved }: { item: HasilAdmin | null; o
   return (
     <Modal title={item ? t('Ubah perolehan suara') : t('Calon baru')} onClose={onClose}>
       <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Field autoFocus id="h-nama" label={t('Nama calon')} value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} required />
         <div className="flex flex-wrap gap-4">
           <div className="min-w-40 flex-1">
@@ -170,11 +170,11 @@ export function HasilCard() {
   async function hapusItem(id: string) {
     const r = await api(`/kelola/hasil-pemilihan/${id}`, { method: 'DELETE' })
     setHapus(null)
-    setMsg(r.ok ? 'Calon dihapus.' : (r.data.error ?? 'Gagal menghapus.'))
+    setMsg(r.ok ? t('Calon dihapus.') : (r.data.error ?? t('Gagal menghapus.')))
     if (r.ok) reload()
   }
 
-  const angka = (n: number | null) => (n == null ? '—' : n.toLocaleString('id-ID'))
+  const angka = (n: number | null) => (n == null ? '-' : n.toLocaleString('id-ID'))
 
   return (
     <Card>
@@ -187,11 +187,11 @@ export function HasilCard() {
           {t('Calon baru')}
         </button>
       </div>
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
       {loading ? (
         <p className="text-fg-muted">{t('Memuat...')}</p>
       ) : error ? (
-        <ErrorBox>{error}</ErrorBox>
+        <ErrorBox>{error && t(error)}</ErrorBox>
       ) : !data?.length ? (
         <p className="py-4 text-fg-muted">{t('Belum ada calon. Klik “Calon baru” untuk menambah.')}</p>
       ) : (
@@ -228,7 +228,7 @@ export function HasilCard() {
           onClose={() => setForm(null)}
           onSaved={() => {
             setForm(null)
-            setMsg('Data disimpan.')
+            setMsg(t('Data disimpan.'))
             reload()
           }}
         />

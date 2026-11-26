@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ErrorBox } from '../../components/auth/ui'
 import { Card, Chip, PageTitle, Stat } from '../../components/dashboard/bits'
-import { rupiah } from '../../lib/bisnis'
+import { uang } from '../../lib/bisnis'
 import { useAuth } from '../../lib/auth'
 import { fmtTanggal, statusInfo, type ProposalStatus } from '../../lib/proposals'
 import { useApi } from '../../lib/useApi'
@@ -113,7 +113,7 @@ export default function LaporanBerkala() {
               <Stat label={t("Total proposal diajukan")} value={data.ringkasan.total} note={`${data.ringkasan.disetujui} disetujui`} color="#1e40af" />
               <Stat label={t("Kegiatan terlaksana (BA lengkap)")} value={data.ringkasan.terlaksanaLengkap} note="Berita acara selesai" color="#14532d" />
               <Stat label={t("Total peserta hadir")} value={data.ringkasan.totalPeserta} note="Akumulasi berita acara" color="#0e1116" />
-              <Stat label={t("Realisasi biaya kegiatan")} value={rupiah(data.ringkasan.totalBiaya)} note="Berdasarkan berita acara" color="#b45309" />
+              <Stat label={t("Realisasi biaya kegiatan")} value={uang(data.ringkasan.totalBiaya)} note="Berdasarkan berita acara" color="#b45309" />
             </div>
             )}
 
@@ -144,7 +144,7 @@ export default function LaporanBerkala() {
                           <td className="p-3">{b.disetujui}</td>
                           <td className="p-3">{b.terlaksana}</td>
                           <td className="p-3">{b.totalPeserta}</td>
-                          <td className="p-3 text-right tabular-nums">{rupiah(b.totalBiaya)}</td>
+                          <td className="p-3 text-right tabular-nums">{uang(b.totalBiaya)}</td>
                         </tr>
                       ))}
                     </tbody>

@@ -59,7 +59,7 @@ export default function DataBakat() {
             href={`/api/kelola/bakat.csv${qs ? `?${qs}` : ''}`}
             className="inline-flex min-h-12 items-center rounded-xl bg-[#e8eefb] px-6 font-bold text-brand-blue no-underline"
           >
-            Unduh CSV Bakat
+            {t('Unduh CSV Bakat')}
           </a>
         )}
       </div>
@@ -75,7 +75,7 @@ export default function DataBakat() {
         <div className="mb-4 grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="bk-q" className="text-[13px] font-bold">
-              Cari nama, NIM, atau bakat
+              {t('Cari nama, NIM, atau bakat')}
             </label>
             <input
               id="bk-q"
@@ -88,7 +88,7 @@ export default function DataBakat() {
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="bk-kat" className="text-[13px] font-bold">
-              Kategori bakat
+              {t('Kategori bakat')}
             </label>
             <select id="bk-kat" value={bakat} onChange={(e) => setBakat(e.target.value)} className={input}>
               <option value="">{t("Semua kategori bakat")}</option>
@@ -104,10 +104,10 @@ export default function DataBakat() {
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         ) : !data?.mahasiswa.length ? (
           <p className="py-4 text-fg-muted">
-            Belum ada data bakat mahasiswa yang cocok. Tambahkan label bakat saat membuat kegiatan di menu <b>{t("Kelola Agenda")}</b> agar pendaftar terhimpun otomatis.
+            {t('Belum ada data bakat mahasiswa yang cocok. Tambahkan label bakat saat membuat kegiatan di menu')}{' '}<b>{t("Kelola Agenda")}</b>{' '}{t('agar pendaftar terhimpun otomatis.')}
           </p>
         ) : (
           <div className="relative overflow-x-auto">
@@ -142,8 +142,8 @@ export default function DataBakat() {
                       <ul className="flex flex-col gap-1">
                         {m.kegiatan.map((k, idx) => (
                           <li key={`${k.agendaId}-${idx}`}>
-                            <b>{k.namaKegiatan}</b> ({fmtTanggal(k.tanggal)}) —{' '}
-                            <span className={k.hadir ? 'font-bold text-[#14532d]' : 'text-fg-muted'}>{k.hadir ? 'Hadir' : 'Terdaftar'}</span>
+                            <b>{k.namaKegiatan}</b> ({fmtTanggal(k.tanggal)}) -{' '}
+                            <span className={k.hadir ? 'font-bold text-[#14532d]' : 'text-fg-muted'}>{k.hadir ? t('Hadir') : t('Terdaftar')}</span>
                           </li>
                         ))}
                       </ul>

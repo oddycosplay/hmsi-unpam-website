@@ -17,17 +17,17 @@ export default function ProgramBeranda() {
             <h2 id="program-beranda" className="mt-1 font-display text-3xl font-extrabold tracking-tight md:text-4xl">
               Program kerja HMSI
             </h2>
-            {periode && <p className="mt-2 text-[15px] text-[#4A5160]">Periode {periodeLabel(periode)}</p>}
+            {periode && <p className="mt-2 text-[15px] text-fg-muted">Periode {periodeLabel(periode)}</p>}
           </div>
           <Link to="/program-kerja" className="inline-flex min-h-11 items-center font-bold text-brand-blue">
-            Semua program kerja →
+            Semua program kerja
           </Link>
         </div>
 
         {loading ? (
-          <p className="text-[#4A5160]">Memuat program kerja...</p>
+          <p className="text-fg-muted">Memuat program kerja...</p>
         ) : !items.length ? (
-          <p className="rounded-2xl border border-dashed border-edge bg-surface p-6 text-[#4A5160]">Program kerja periode ini belum dipublikasikan.</p>
+          <p className="rounded-2xl border border-dashed border-edge bg-surface p-6 text-fg-muted">Program kerja periode ini belum dipublikasikan.</p>
         ) : (
           <div className="grid gap-6 lg:grid-cols-5">
             <KartuProker item={items[0]} utama className="lg:col-span-3" />
@@ -51,7 +51,7 @@ function KartuProker({ item, utama = false, className = '' }: { item: Proker; ut
         <span className="text-[13px] font-bold text-brand-blue">{statusProkerLabel[item.status]}</span>
       </div>
       <h3 className={`font-display font-extrabold leading-snug ${utama ? 'text-2xl md:text-3xl' : 'text-xl'}`}>{item.nama}</h3>
-      {item.deskripsi && <p className={`text-[15px] leading-relaxed text-[#4A5160] ${utama ? '' : 'line-clamp-3'}`}>{item.deskripsi}</p>}
+      {item.deskripsi && <p className={`text-[15px] leading-relaxed text-fg-muted ${utama ? '' : 'line-clamp-3'}`}>{item.deskripsi}</p>}
     </article>
   )
 }

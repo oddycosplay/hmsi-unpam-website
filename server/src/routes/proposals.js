@@ -223,7 +223,7 @@ function find(id) {
 function canView(user, p) {
   if (p.pengusul_id === user.id) return true
   if (p.status === 'draf') return false
-  if (user.role === 'pembina' || user.role === 'kaprodi') return true
+  if (user.role === 'pembina' || user.role === 'kaprodi' || user.role === 'super_admin') return true
   if (punyaJabatan(user) || kodeBidangUser(user) === 'BPH') return true
   return user.role === 'pengurus' && !!user.bidang && user.bidang === p.bidang
 }
@@ -323,7 +323,7 @@ router.get('/', (req, res) => {
     rows = db
       .prepare(`${SELECT} where (p.pengusul_id = ? or (p.bidang = ? and ? != '' and p.status != 'draf'))${filter} order by p.updated_at desc`)
       .all(u.id, u.bidang, u.bidang, ...args)
-  } else if (u.role === 'pembina' || u.role === 'kaprodi') {
+  } else if (u.role === 'pembina' || u.role === 'kaprodi' || u.role === 'super_admin') {
     rows = db.prepare(`${SELECT} where p.status != 'draf'${filter} order by p.updated_at desc`).all(...args)
   } else {
     return res.status(403).json({ error: 'Tidak punya akses.' })

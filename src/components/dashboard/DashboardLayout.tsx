@@ -100,23 +100,93 @@ function bangunGrupPengurus(jabatanAkun: string | undefined, kode: string): Menu
   ].filter((g) => g.items.length > 0)
 }
 
-const menusNonPengurus: Record<Exclude<Role, 'pengurus'>, MenuItem[]> = {
+const grupSuperAdmin: MenuGroup[] = [
+  {
+    id: 'role',
+    judul: 'Role',
+    items: [
+      { to: '/dashboard/admin/peran', label: 'Peran akun' },
+      { to: '/dashboard/admin/role', label: 'Akses fitur' },
+    ],
+  },
+  {
+    id: 'sys',
+    judul: 'Akun, Sistem & Laporan',
+    items: [
+      { to: '/dashboard/admin', label: 'Persetujuan akun' },
+      { to: '/dashboard/admin/data', label: 'Data admin' },
+      { to: '/dashboard/admin/faq', label: 'FAQ' },
+      { to: '/dashboard/admin/anggota', label: 'Daftarkan anggota' },
+      { to: '/dashboard/pengurus/struktur', label: 'Struktur pengurus' },
+      { to: '/dashboard/pengurus/pesan-kontak', label: 'Pesan kontak' },
+      { to: '/dashboard/pengurus/berita', label: 'Berita' },
+      { to: '/dashboard/pengurus/agenda', label: 'Agenda' },
+      { to: '/dashboard/pengurus/galeri', label: 'Galeri' },
+      { to: '/dashboard/admin/log', label: 'Log login & akses' },
+      { to: '/dashboard/laporan', label: 'Laporan berkala' },
+      { to: '/dashboard/kendala', label: 'Laporan kendala' },
+    ],
+  },
+]
+
+const semuaGrupPengurus: MenuGroup[] = [
+  {
+    id: 'adm',
+    judul: 'Administrasi & Kegiatan',
+    items: [
+      { to: '/dashboard/bidang', label: 'Dashboard bidang' },
+      { to: '/dashboard/pengurus', label: 'Proposal' },
+      { to: '/dashboard/pemeriksaan', label: 'Pemeriksaan proposal' },
+      { to: '/dashboard/pengurus/proker', label: 'Program kerja' },
+      { to: '/dashboard/pengurus/berita-acara', label: 'Berita acara' },
+      { to: '/dashboard/arsip-berita-acara', label: 'Arsip berita acara' },
+      { to: '/dashboard/arsip-dokumen', label: 'Arsip dokumen' },
+      { to: '/dashboard/notulensi', label: 'Notulensi' },
+      { to: '/dashboard/pengurus/dokumentasi', label: 'Folder dokumentasi' },
+      { to: '/dashboard/pengurus/todo', label: 'To-do bidang' },
+      { to: '/dashboard/kalender-proker', label: 'Kalender program kerja' },
+    ],
+  },
+  {
+    id: 'media',
+    judul: 'Konten, Media & Bakat',
+    items: [
+      { to: '/dashboard/pengurus/berita', label: 'Berita' },
+      { to: '/dashboard/pengurus/pengumuman', label: 'Pengumuman' },
+      { to: '/dashboard/pengurus/agenda', label: 'Agenda' },
+      { to: '/dashboard/pengurus/sosmed', label: 'Konten sosmed' },
+      { to: '/dashboard/pengurus/aset', label: 'Pustaka aset' },
+      { to: '/dashboard/pengurus/galeri', label: 'Galeri' },
+      { to: '/dashboard/pengurus/aspirasi', label: 'BILAS' },
+      { to: '/dashboard/pengurus/pesan-kontak', label: 'Pesan kontak' },
+      { to: '/dashboard/pengurus/prestasi', label: 'Prestasi' },
+      { to: '/dashboard/pengurus/publikasi', label: 'Publikasi' },
+      { to: '/dashboard/pengurus/bakat', label: 'Data bakat' },
+    ],
+  },
+  {
+    id: 'org',
+    judul: 'Organisasi & Keuangan',
+    items: [
+      { to: '/dashboard/pengurus/profil', label: 'Profil HMSI' },
+      { to: '/dashboard/pengurus/struktur', label: 'Struktur pengurus' },
+      { to: '/dashboard/pengurus/pemilihan', label: 'Pemilihan Ketum' },
+      { to: '/dashboard/pengurus/rekrutmen', label: 'Open Recruitment' },
+      { to: '/dashboard/pengurus/pendaftar-rekrutmen', label: 'Pendaftar rekrutmen' },
+      { to: '/dashboard/pengurus/mitra', label: 'Sponsor dan mitra' },
+      { to: '/dashboard/pengurus/ajuan', label: 'Ajuan kerja sama' },
+      { to: '/dashboard/pengurus/usaha', label: 'Kewirausahaan' },
+      { to: '/dashboard/pengurus/dana', label: 'Penggalangan dana' },
+      { to: '/dashboard/pengurus/keuangan', label: 'Keuangan kegiatan' },
+      { to: '/dashboard/kendala', label: 'Laporan kendala' },
+      { to: '/dashboard/laporan', label: 'Laporan berkala' },
+    ],
+  },
+]
+
+const menusNonPengurus: Record<Exclude<Role, 'pengurus' | 'super_admin'>, MenuItem[]> = {
   anggota: [
     { to: '/dashboard/anggota/publikasi', label: 'Publikasi saya' },
-    { to: '/dashboard/kendala', label: 'Laporan kendala' },
-  ],
-  super_admin: [
-    { to: '/dashboard/admin', label: 'Persetujuan akun' },
-    { to: '/dashboard/admin/peran', label: 'Peran akun' },
-    { to: '/dashboard/admin/data', label: 'Data admin' },
-    { to: '/dashboard/admin/faq', label: 'FAQ' },
-    { to: '/dashboard/admin/anggota', label: 'Daftarkan anggota' },
-    { to: '/dashboard/pengurus/struktur', label: 'Struktur pengurus' },
-    { to: '/dashboard/pengurus/pesan-kontak', label: 'Pesan kontak' },
-    { to: '/dashboard/pengurus/berita', label: 'Berita' },
-    { to: '/dashboard/pengurus/agenda', label: 'Agenda' },
-    { to: '/dashboard/admin/log', label: 'Log login & akses' },
-    { to: '/dashboard/laporan', label: 'Laporan berkala' },
     { to: '/dashboard/kendala', label: 'Laporan kendala' },
   ],
   admin: [
@@ -148,16 +218,54 @@ const menusNonPengurus: Record<Exclude<Role, 'pengurus'>, MenuItem[]> = {
   ],
 }
 
+const semuaLabelMenu: Record<string, string> = Object.fromEntries([
+  ...grupSuperAdmin.flatMap((g) => g.items.map((m) => [m.to, m.label] as const)),
+  ...semuaGrupPengurus.flatMap((g) => g.items.map((m) => [m.to, m.label] as const)),
+  ...Object.values(menusNonPengurus).flatMap((items) => items.map((m) => [m.to, m.label] as const)),
+])
+
+function saringGrupPengurus(aksesFitur: string[]): MenuGroup[] {
+  const allowed = new Set(aksesFitur)
+  return semuaGrupPengurus
+    .map((g) => ({ ...g, items: g.items.filter((m) => allowed.has(m.to)) }))
+    .filter((g) => g.items.length > 0)
+}
+
+function saringMenuBiasa(role: Exclude<Role, 'pengurus' | 'super_admin'>, aksesFitur?: string[]): MenuItem[] {
+  const bawaan = menusNonPengurus[role]
+  if (!Array.isArray(aksesFitur)) return bawaan
+  const allowed = new Set(aksesFitur)
+  const hasil = bawaan.filter((m) => allowed.has(m.to))
+  const sudahAda = new Set(hasil.map((m) => m.to))
+  for (const key of aksesFitur) {
+    if (!sudahAda.has(key) && semuaLabelMenu[key]) {
+      hasil.push({ to: key, label: semuaLabelMenu[key] })
+      sudahAda.add(key)
+    }
+  }
+  return hasil
+}
+
 export default function DashboardLayout() {
   const { t } = useBahasa()
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
-  const [terbuka, setTerbuka] = useState<Record<string, boolean>>({ adm: true, media: true, org: true })
+  const [terbuka, setTerbuka] = useState<Record<string, boolean>>({ role: true, sys: true, adm: true, media: true, org: true })
 
   if (!user?.role) return null
 
-  const grupPengurus = user.role === 'pengurus' ? bangunGrupPengurus(user.jabatan, normKodeBidang(user.bidang)) : null
-  const itemsBiasa = user.role !== 'pengurus' ? menusNonPengurus[user.role] : []
+  const grupMenu =
+    user.role === 'super_admin'
+      ? grupSuperAdmin
+      : user.role === 'pengurus'
+        ? Array.isArray(user.aksesFitur)
+          ? saringGrupPengurus(user.aksesFitur)
+          : bangunGrupPengurus(user.jabatan, normKodeBidang(user.bidang))
+        : null
+  const itemsBiasa =
+    user.role !== 'pengurus' && user.role !== 'super_admin'
+      ? saringMenuBiasa(user.role, user.aksesFitur)
+      : []
 
   const toggleGrup = (id: string) => setTerbuka((s) => ({ ...s, [id]: !s[id] }))
 
@@ -168,13 +276,13 @@ export default function DashboardLayout() {
           <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-brand-red font-display font-extrabold">HM</div>
           <div className="flex min-w-0 flex-col leading-tight">
             <span className="font-bold">HMSI</span>
-            <span className="text-xs text-[#c9ceda]">Panel {user.role === 'pengurus' && user.jabatan ? jabatanLabel[user.jabatan] : roleLabel[user.role].toLowerCase()}</span>
+            <span className="text-xs text-[#c9ceda]">{t('Panel')}{' '}{user.role === 'pengurus' && user.jabatan ? t(jabatanLabel[user.jabatan]) : t(roleLabel[user.role]).toLowerCase()}</span>
           </div>
         </div>
 
-        <nav className="flex gap-1 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0" aria-label="Menu dashboard">
-          {grupPengurus ? (
-            grupPengurus.map((g) => {
+        <nav className="flex gap-1 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0" aria-label={t('Menu dashboard')}>
+          {grupMenu ? (
+            grupMenu.map((g) => {
               const aktif = terbuka[g.id] ?? true
               return (
                 <div key={g.id} className="flex flex-col gap-1 md:mb-2">
@@ -246,7 +354,7 @@ export default function DashboardLayout() {
           <div className="flex items-center gap-3 rounded-xl border border-edge bg-surface px-3.5 py-2 text-[13px]">
             <div
               role="img"
-              aria-label="Ikon pengguna"
+              aria-label={t('Ikon pengguna')}
               style={{ backgroundColor: warnaIkonPeran[user.role] }}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white"
             >
@@ -255,7 +363,7 @@ export default function DashboardLayout() {
             <div className="flex min-w-0 flex-col">
               <span className="truncate font-bold text-fg">{user.nama}</span>
               <span className="text-xs leading-snug text-fg-muted">
-                {peranTeks(user)}
+                {peranTeks(user).split(' · ').map(t).join(' · ')}
                 {user.bidang && user.bidang !== '-' ? ` · ${user.bidang}` : ''}
                 {user.departemen ? ` (${user.departemen})` : ''}
               </span>

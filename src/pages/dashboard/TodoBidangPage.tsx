@@ -14,7 +14,7 @@ export default function TodoBidangPage() {
   return (
     <>
       <PageTitle title={t('To-do bidang')} text={t('Daftar tugas bidang Anda.')} />
-      <TodoBidang kode={kode} namaBidang={info.nama} />
+      <TodoBidang kode={kode} namaBidang={t(info.nama)} />
     </>
   )
 }

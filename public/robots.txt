@@ -1,5 +1,5 @@
 # Halaman publik boleh dibaca mesin pencari dan asisten AI.
-# Halaman masuk, daftar, dashboard, dan reset kata sandi tidak perlu muncul di pencarian.
+# Halaman masuk, daftar, dashboard, pencarian internal, dan reset kata sandi tidak diindeks.
 User-agent: *
 Allow: /
 Disallow: /dashboard
@@ -7,6 +7,7 @@ Disallow: /masuk
 Disallow: /daftar
 Disallow: /lupa-password
 Disallow: /reset
+Disallow: /cari
 
-# Ganti dengan alamat website yang sudah dipublikasikan.
-Sitemap: https://GANTI-DOMAIN-ANDA/sitemap.xml
+# Di produksi, Express menyajikan /robots.txt dan /sitemap.xml secara dinamis sesuai APP_URL.
+Sitemap: /sitemap.xml

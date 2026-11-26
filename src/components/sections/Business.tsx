@@ -23,7 +23,7 @@ export function Entrepreneurship() {
         {loading ? (
           <p className="text-fg-muted">{t("Memuat produk...")}</p>
         ) : error ? (
-          <p role="alert" className="text-[#a3162b]">{error}</p>
+          <p role="alert" className="text-[#a3162b]">{error && t(error)}</p>
         ) : !data?.length ? (
           <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">{t("Belum ada produk yang ditampilkan.")}</p>
         ) : (
@@ -38,11 +38,11 @@ export function Entrepreneurship() {
                 <div className="flex flex-1 flex-col gap-1.5 p-5">
                   <span className="text-lg font-bold">{p.nama}</span>
                   {p.harga != null && <span className="font-semibold text-brand-blue">{rupiah(p.harga)}</span>}
-                  {p.stok != null && <span className="text-xs font-bold text-fg-muted">Stok: {p.stok}</span>}
+                  {p.stok != null && <span className="text-xs font-bold text-fg-muted">{t('Stok:')}{' '}{p.stok}</span>}
                   {p.deskripsi && <span className="text-sm text-fg-muted">{p.deskripsi}</span>}
                   {p.linkPesan && (
                     <a href={p.linkPesan} target="_blank" rel="noopener noreferrer" className="mt-2 flex min-h-11 items-center font-bold text-brand-blue">
-                      Pesan lewat HMSI
+                      {t('Pesan lewat HMSI')}
                     </a>
                   )}
                   <button
@@ -50,7 +50,7 @@ export function Entrepreneurship() {
                     onClick={() => setDetail(p)}
                     className="mt-2 flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-brand-red px-4 font-bold text-white hover:bg-ink"
                   >
-                    Lihat detail
+                    {t('Lihat detail')}
                   </button>
                 </div>
               </div>
@@ -78,6 +78,7 @@ type MitraLogo = Logo & { mitra: Mitra }
 const EDGE = 'linear-gradient(to right, transparent, black 12%, black 88%, transparent)'
 
 function LogoMitra({ m }: { m: Mitra }) {
+  const { t } = useBahasa()
   const isi = (
     <>
       {m.logoUrl ? (
@@ -85,7 +86,7 @@ function LogoMitra({ m }: { m: Mitra }) {
       ) : (
         <span className="whitespace-nowrap text-lg font-bold">{m.nama}</span>
       )}
-      <span className="mt-1 whitespace-nowrap text-center text-xs font-semibold text-fg-muted">{m.tipe === 'media' ? m.nama : m.bentukKerjasama || tipeLabel[m.tipe]}</span>
+      <span className="mt-1 whitespace-nowrap text-center text-xs font-semibold text-fg-muted">{m.tipe === 'media' ? m.nama : m.bentukKerjasama || t(tipeLabel[m.tipe])}</span>
     </>
   )
   const kelas = 'flex flex-col items-center justify-center px-8 text-fg no-underline'
@@ -131,21 +132,21 @@ export function Partnership() {
           <div className="text-[13px] font-bold tracking-[0.1em] text-brand-red">{t("SPONSOR DAN KEMITRAAN")}</div>
           <h2 className="font-display text-3xl font-extrabold tracking-tight md:text-[40px]">{t("Bergandengan dengan mitra")}</h2>
           <p className="text-fg-muted">
-            Mitra yang pernah bekerja sama dengan HMSI beserta bentuk kerja samanya. Ingin mendukung kegiatan kami? Ajukan kerja sama lewat portal.
+            {t('Mitra yang pernah bekerja sama dengan HMSI beserta bentuk kerja samanya. Ingin mendukung kegiatan kami? Ajukan kerja sama lewat portal.')}
           </p>
           <button
             type="button"
             onClick={() => setAjuan(true)}
             className="inline-flex min-h-[52px] cursor-pointer items-center self-start rounded-xl bg-brand-red px-7 font-bold text-white hover:bg-ink"
           >
-            Ajukan kerja sama
+            {t('Ajukan kerja sama')}
           </button>
         </div>
         <div className="mt-14">
           {loading ? (
             <p className="text-fg-muted">{t("Memuat mitra...")}</p>
           ) : error ? (
-            <p role="alert" className="text-[#a3162b]">{error}</p>
+            <p role="alert" className="text-[#a3162b]">{error && t(error)}</p>
           ) : !daftar.length ? (
             <p className="rounded-2xl border border-dashed border-slate-400 bg-surface p-8 text-fg-muted">{t("Belum ada mitra yang ditampilkan.")}</p>
           ) : (
@@ -167,10 +168,10 @@ export function Partnership() {
                                 href={m.website}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                aria-label={`Buka Instagram ${m.nama}`}
+                                aria-label={`${t('Buka Instagram')} ${m.nama}`}
                                 className="inline-flex min-h-9 shrink-0 items-center rounded-lg bg-ink px-3 text-xs font-bold text-white no-underline hover:bg-brand-blue"
                               >
-                                Instagram
+                                {t('Instagram')}
                               </a>
                             )}
                           </li>
@@ -182,7 +183,7 @@ export function Partnership() {
                 if (!g.list.length) return null
                 return (
                   <div key={g.id} className="flex flex-col gap-3">
-                    <span className="text-[13px] font-bold tracking-[0.1em] text-brand-red">{g.label}</span>
+                    <span className="text-[13px] font-bold tracking-[0.1em] text-brand-red">{t(g.label)}</span>
                     <div className="overflow-hidden py-2" style={{ WebkitMaskImage: EDGE, maskImage: EDGE }}>
                       <BarisMitra daftar={g.list} arah={g.arah} kecepatan={30} />
                     </div>

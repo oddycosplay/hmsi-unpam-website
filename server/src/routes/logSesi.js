@@ -1,6 +1,6 @@
 import express, { Router } from 'express'
 import { z } from 'zod'
-import { requireAuth, requireRole } from '../auth.js'
+import { bumpTokenVersion, requireAuth, requireRole } from '../auth.js'
 import { db } from '../db.js'
 import { config } from '../config.js'
 import { detectImage, imageUrl, removeImage, saveImage } from '../upload.js'
@@ -123,5 +123,6 @@ logSesi.patch('/akun/:id/izin-masuk', (req, res) => {
     if (lain === 0) return res.status(409).json({ error: 'Super admin terakhir tidak boleh dinonaktifkan.' })
   }
   db.prepare('update users set login_aktif = ? where id = ?').run(parsed.data.bolehMasuk ? 1 : 0, target.id)
+  if (!parsed.data.bolehMasuk) bumpTokenVersion(target.id)
   res.json({ id: target.id, bolehMasuk: parsed.data.bolehMasuk })
 })

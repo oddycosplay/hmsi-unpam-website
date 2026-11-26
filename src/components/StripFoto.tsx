@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
+import { useBahasa } from '../lib/bahasa'
 
 type AlbumRingkas = { id: string; nama: string }
 type Foto = { id: string; url: string; keterangan?: string }
@@ -13,6 +14,7 @@ const tombolBulat =
 // Deretan foto kegiatan dari semua album galeri yang sudah terbit.
 // Bergeser sendiri tiap beberapa detik, bisa digeser dengan tombol kiri dan kanan, dan bisa dijeda.
 export default function StripFoto({ maks = 12 }: { maks?: number }) {
+  const { t } = useBahasa()
   const [foto, setFoto] = useState<Foto[]>([])
   const [dijeda, setDijeda] = useState(false)
   const [disorot, setDisorot] = useState(false)
@@ -59,7 +61,7 @@ export default function StripFoto({ maks = 12 }: { maks?: number }) {
   if (!foto.length) return null
   return (
     <section
-      aria-label="Foto kegiatan"
+      aria-label={t('Foto kegiatan')}
       aria-roledescription="carousel"
       className="relative bg-subtle py-4"
       onPointerEnter={() => setDisorot(true)}
@@ -73,16 +75,16 @@ export default function StripFoto({ maks = 12 }: { maks?: number }) {
       >
         {foto.map((f) => (
           <li key={f.id} className="h-40 w-64 flex-none snap-start overflow-hidden rounded-2xl border border-edge md:h-48 md:w-80">
-            <img src={f.url} alt={f.keterangan || 'Dokumentasi kegiatan HMSI'} className="h-full w-full object-cover" loading="lazy" />
+            <img src={f.url} alt={f.keterangan || t('Dokumentasi kegiatan HMSI')} className="h-full w-full object-cover" loading="lazy" />
           </li>
         ))}
       </ul>
-      <button type="button" aria-label="Geser foto ke kiri" onClick={() => geser(-1)} className={`${tombolBulat} left-2 md:left-4`}>
+      <button type="button" aria-label={t('Geser foto ke kiri')} onClick={() => geser(-1)} className={`${tombolBulat} left-2 md:left-4`}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M15 18l-6-6 6-6" />
         </svg>
       </button>
-      <button type="button" aria-label="Geser foto ke kanan" onClick={() => geser(1)} className={`${tombolBulat} right-2 md:right-4`}>
+      <button type="button" aria-label={t('Geser foto ke kanan')} onClick={() => geser(1)} className={`${tombolBulat} right-2 md:right-4`}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M9 18l6-6-6-6" />
         </svg>
@@ -94,7 +96,7 @@ export default function StripFoto({ maks = 12 }: { maks?: number }) {
           onClick={() => setDijeda((v) => !v)}
           className="absolute bottom-6 right-4 z-10 flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-edge bg-surface px-4 text-sm font-bold text-fg shadow-md hover:bg-ink hover:text-white md:right-10"
         >
-          {dijeda ? 'Putar galeri' : 'Jeda galeri'}
+          {dijeda ? t('Putar galeri') : t('Jeda galeri')}
         </button>
       )}
     </section>

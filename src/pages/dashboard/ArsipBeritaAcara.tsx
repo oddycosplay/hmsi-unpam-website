@@ -38,20 +38,20 @@ export default function ArsipBeritaAcara() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageTitle title={t("Arsip Berita Acara")} text={t("Berita acara yang sudah ditandai lengkap. Telusuri menurut periode, bidang, dan jenis luaran.")} />
         <a href={`/api/berita-acara/arsip.csv?${params}`} className="inline-flex min-h-12 items-center rounded-xl bg-[#e8eefb] px-6 font-bold text-brand-blue no-underline">
-          Unduh CSV
+          {t('Unduh CSV')}
         </a>
       </div>
       <Card>
         <div className="mb-4 grid gap-3 md:grid-cols-4">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ar-q" className="text-[13px] font-bold">
-              Cari kegiatan
+              {t('Cari kegiatan')}
             </label>
             <input id="ar-q" type="search" placeholder={t("Nama kegiatan atau penanggung jawab")} value={q} onChange={(e) => setQ(e.target.value)} className={input} />
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ar-p" className="text-[13px] font-bold">
-              Periode kepengurusan
+              {t('Periode kepengurusan')}
             </label>
             <select id="ar-p" value={periode} onChange={(e) => setPeriode(e.target.value)} className={input}>
               <option value="">{t("Semua periode")}</option>
@@ -64,7 +64,7 @@ export default function ArsipBeritaAcara() {
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ar-b" className="text-[13px] font-bold">
-              Bidang
+              {t('Bidang')}
             </label>
             <select id="ar-b" value={bidang} onChange={(e) => setBidang(e.target.value)} className={input}>
               <option value="">{t("Semua bidang")}</option>
@@ -77,13 +77,13 @@ export default function ArsipBeritaAcara() {
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ar-l" className="text-[13px] font-bold">
-              Jenis luaran
+              {t('Jenis luaran')}
             </label>
             <select id="ar-l" value={luaran} onChange={(e) => setLuaran(e.target.value as Luaran | '')} className={input}>
               <option value="">{t("Semua luaran")}</option>
               {(Object.keys(luaranLabel) as Luaran[]).map((k) => (
                 <option key={k} value={k}>
-                  {luaranLabel[k]}
+                  {t(luaranLabel[k])}
                 </option>
               ))}
             </select>
@@ -92,12 +92,12 @@ export default function ArsipBeritaAcara() {
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         ) : !rows.length ? (
-          <p className="py-4 text-fg-muted">{data?.length ? 'Tidak ada berita acara yang cocok.' : 'Belum ada berita acara yang lengkap.'}</p>
+          <p className="py-4 text-fg-muted">{data?.length ? t('Tidak ada berita acara yang cocok.') : t('Belum ada berita acara yang lengkap.')}</p>
         ) : (
           <>
-            <p className="mb-2 text-xs text-fg-muted">Menampilkan {rows.length} berita acara</p>
+            <p className="mb-2 text-xs text-fg-muted">{t('Menampilkan')}{' '}{rows.length}{' '}{t('berita acara')}</p>
             <div className="relative overflow-x-auto">
               <table className="w-full min-w-170 border-collapse text-sm">
                 <caption className="sr-only">{t("Berita acara tersimpan")}</caption>
@@ -118,17 +118,17 @@ export default function ArsipBeritaAcara() {
                         <strong>{r.namaKegiatan}</strong>
                         <br />
                         <span className="text-xs text-fg-muted">
-                          PJ: {r.penanggungJawab}
+                          {t('PJ:')}{' '}{r.penanggungJawab}
                           {r.periode ? ` · Periode ${r.periode}` : ''}
                         </span>
                       </td>
                       <td className="p-3">{r.bidang}</td>
                       <td className="whitespace-nowrap p-3">{fmtTanggal(r.tanggal)}</td>
-                      <td className="p-3">{r.ba ? luaranLabel[r.ba.luaran] : '-'}</td>
+                      <td className="p-3">{r.ba ? t(luaranLabel[r.ba.luaran]) : '-'}</td>
                       <td className="whitespace-nowrap p-3 text-right tabular-nums">{rupiah(r.ba?.totalBiaya)}</td>
                       <td className="p-3 text-right">
                         <button type="button" onClick={() => setBuka(r)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 font-bold text-brand-blue">
-                          Buka
+                          {t('Buka')}
                         </button>
                       </td>
                     </tr>
@@ -165,7 +165,7 @@ export default function ArsipBeritaAcara() {
             <div>
               <dt className="text-xs text-fg-muted">{t("Luaran")}</dt>
               <dd className="font-semibold">
-                {luaranLabel[buka.ba.luaran]}
+                {t(luaranLabel[buka.ba.luaran])}
                 {buka.ba.luaranJudul ? `: ${buka.ba.luaranJudul}` : ''}
               </dd>
             </div>
@@ -178,7 +178,7 @@ export default function ArsipBeritaAcara() {
           </dl>
           {buka.ba.luaranLink && (
             <a href={buka.ba.luaranLink} target="_blank" rel="noopener noreferrer" className="font-bold text-brand-blue">
-              Buka tautan luaran
+              {t('Buka tautan luaran')}
             </a>
           )}
           <div>

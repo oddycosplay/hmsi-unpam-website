@@ -90,8 +90,8 @@ function KartuTemplatePengesahan() {
           )}
         </div>
       </div>
-      {err && <div className="mt-3"><ErrorBox>{err}</ErrorBox></div>}
-      {pesan && <p className="mt-3 text-sm font-semibold text-[#14532d]">{pesan}</p>}
+      {err && <div className="mt-3"><ErrorBox>{err && t(err)}</ErrorBox></div>}
+      {pesan && <p className="mt-3 text-sm font-semibold text-[#14532d]">{pesan && t(pesan)}</p>}
     </Card>
   )
 }
@@ -206,7 +206,7 @@ export function Kaprodi() {
 
       <Card>
         <h2 className="mb-3 text-lg font-bold">{t("Program kerja menurut jadwal")}</h2>
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         {loading ? (
           <p className="py-4 text-fg-muted">{t("Memuat...")}</p>
         ) : !rows.length ? (
@@ -230,7 +230,7 @@ export function Kaprodi() {
                 {rows.map((r) => (
                   <tr key={r.proposalId} className="border-t border-[#f1f2f5]">
                     <td className="p-3 font-bold">{r.namaKegiatan}</td>
-                    <td className="p-3">{r.bidang}</td>
+                    <td className="p-3">{t(r.bidang)}</td>
                     <td className="whitespace-nowrap p-3">{fmtTanggal(r.tanggal)}</td>
                     <td className="p-3"><Chip tone={statusInfo[r.proposal].tone}>{t(statusInfo[r.proposal].label)}</Chip></td>
                     <td className="p-3"><Chip tone={kegTone[r.kegiatan]}>{t(kegLabel[r.kegiatan])}</Chip></td>

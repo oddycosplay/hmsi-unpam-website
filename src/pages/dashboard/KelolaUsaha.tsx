@@ -38,7 +38,7 @@ function UsahaForm({ usaha, onClose, onSaved }: { usaha: Usaha | null; onClose: 
     const r = await api<Usaha>(usaha ? `/kelola/usaha/${usaha.id}` : '/kelola/usaha', { method: usaha ? 'PATCH' : 'POST', body })
     if (!r.ok) {
       setBusy(false)
-      return setError(r.data.error ?? 'Produk gagal disimpan.')
+      return setError(r.data.error ?? t('Produk gagal disimpan.'))
     }
     if (foto) {
       const up = await uploadGambar(`/kelola/usaha/${r.data.id}/foto`, foto)
@@ -53,9 +53,9 @@ function UsahaForm({ usaha, onClose, onSaved }: { usaha: Usaha | null; onClose: 
 
   const terbit = usaha?.status === 'terbit'
   return (
-    <Modal title={usaha ? 'Ubah produk' : 'Produk baru'} onClose={onClose}>
+    <Modal title={usaha ? t('Ubah produk') : t('Produk baru')} onClose={onClose}>
       <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Field autoFocus id="u-nama" label={t("Nama produk atau usaha")} value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} required />
         <Textarea id="u-desk" label={t("Deskripsi singkat (opsional)")} rows={3} maxLength={1000} value={f.deskripsi} onChange={(e) => setF({ ...f, deskripsi: e.target.value })} />
         <Field
@@ -79,15 +79,15 @@ function UsahaForm({ usaha, onClose, onSaved }: { usaha: Usaha | null; onClose: 
         />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="u-foto" className="text-[13px] font-bold">
-            Foto {usaha?.fotoUrl ? '(ganti)' : '(opsional)'}
+            {t('Foto')}{' '}{usaha?.fotoUrl ? t('(ganti)') : t('(opsional)')}
           </label>
-          {usaha?.fotoUrl && <img src={usaha.fotoUrl} alt={`Foto ${usaha.nama}`} className="h-24 w-fit max-w-full rounded-lg border border-edge object-cover" />}
+          {usaha?.fotoUrl && <img src={usaha.fotoUrl} alt={`${t('Foto')} ${usaha.nama}`} className="h-24 w-fit max-w-full rounded-lg border border-edge object-cover" />}
           <input id="u-foto" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => setFoto(e.target.files?.[0] ?? null)} className="text-sm" />
           <span className="text-xs text-fg-muted">{t("PNG, JPEG, WebP, atau SVG (otomatis diubah ke WebP), maksimal 1 MB.")}</span>
         </div>
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
-            {terbit ? 'Simpan perubahan' : 'Tampilkan di situs'}
+            {terbit ? t('Simpan perubahan') : t('Tampilkan di situs')}
           </button>
           <button
             type="button"
@@ -95,7 +95,7 @@ function UsahaForm({ usaha, onClose, onSaved }: { usaha: Usaha | null; onClose: 
             onClick={() => simpan('draf')}
             className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold text-fg disabled:opacity-60"
           >
-            {terbit ? 'Sembunyikan' : 'Simpan draf'}
+            {terbit ? t('Sembunyikan') : t('Simpan draf')}
           </button>
         </div>
       </form>
@@ -142,16 +142,16 @@ function AjuanPerubahanModal({
       },
     })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'Ajuan perubahan gagal dikirim.')
+    if (!r.ok) return setError(r.data.error ?? t('Ajuan perubahan gagal dikirim.'))
     onSaved()
   }
 
   return (
-    <Modal title={`Ajukan perubahan produk: ${usaha.nama}`} onClose={onClose}>
+    <Modal title={`${t('Ajukan perubahan produk:')} ${usaha.nama}`} onClose={onClose}>
       <form onSubmit={kirim} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <p className="text-xs text-fg-muted">
-          Perubahan atau penghapusan produk oleh bidang Kewirausahaan akan diteruskan ke HUMINKOM untuk divalidasi sebelum tampil di situs.
+          {t('Perubahan atau penghapusan produk oleh bidang Kewirausahaan akan diteruskan ke HUMINKOM untuk divalidasi sebelum tampil di situs.')}
         </p>
         <div className="flex gap-2">
           {(['ubah', 'hapus'] as const).map((k) => (
@@ -161,7 +161,7 @@ function AjuanPerubahanModal({
               onClick={() => setAksi(k)}
               className={`min-h-10 cursor-pointer rounded-full border px-4 text-sm font-bold ${aksi === k ? 'border-brand-blue bg-[#e8eefb] text-[#1e3a8a]' : 'border-edge bg-surface'}`}
             >
-              {k === 'ubah' ? 'Ubah data produk' : 'Hapus produk'}
+              {k === 'ubah' ? t('Ubah data produk') : t('Hapus produk')}
             </button>
           ))}
         </div>
@@ -183,7 +183,7 @@ function AjuanPerubahanModal({
           required
         />
         <button type="submit" disabled={busy} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
-          {busy ? 'Mengirim ajuan...' : 'Kirim ajuan ke HUMINKOM'}
+          {busy ? t('Mengirim ajuan...') : t('Kirim ajuan ke HUMINKOM')}
         </button>
       </form>
     </Modal>
@@ -206,7 +206,7 @@ export default function KelolaUsaha() {
   async function hapusUsaha(id: string) {
     const r = await api(`/kelola/usaha/${id}`, { method: 'DELETE' })
     setHapus(null)
-    setMsg(r.ok ? 'Produk dihapus.' : (r.data.error ?? 'Produk gagal dihapus.'))
+    setMsg(r.ok ? t('Produk dihapus.') : (r.data.error ?? t('Produk gagal dihapus.')))
     if (r.ok) reload()
   }
 
@@ -215,7 +215,7 @@ export default function KelolaUsaha() {
       method: 'POST',
       body: { setuju, catatan: catatanTolak[id] || '' },
     })
-    setMsg(r.ok ? (setuju ? 'Ajuan perubahan produk disetujui dan diterapkan.' : 'Ajuan perubahan ditolak.') : (r.data.error ?? 'Gagal memproses ajuan.'))
+    setMsg(r.ok ? (setuju ? t('Ajuan perubahan produk disetujui dan diterapkan.') : t('Ajuan perubahan ditolak.')) : (r.data.error ?? t('Gagal memproses ajuan.')))
     if (r.ok) {
       reload()
       reloadAjuan()
@@ -230,19 +230,19 @@ export default function KelolaUsaha() {
           text={t("Produk dan usaha HMSI yang tampil di landing. Kewirausahaan dapat menambah produk langsung; perubahan/penghapusan divalidasi oleh HUMINKOM.")}
         />
         <button type="button" onClick={() => setForm({ usaha: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
-          Produk baru
+          {t('Produk baru')}
         </button>
       </div>
       {msg && (
         <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">
-          {msg}
+          {msg && t(msg)}
         </p>
       )}
       <Card>
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         ) : !data?.length ? (
           <p className="py-4 text-fg-muted">{t("Belum ada produk. Klik “Produk baru” untuk menambah.")}</p>
         ) : (
@@ -256,20 +256,20 @@ export default function KelolaUsaha() {
                 )}
                 <span className="flex flex-col">
                   <span className="font-bold">{u.nama}</span>
-                  <span className="text-xs text-fg-muted">{u.harga != null ? rupiah(u.harga) : 'Harga tidak ditampilkan'}</span>
+                  <span className="text-xs text-fg-muted">{u.harga != null ? rupiah(u.harga) : t('Harga tidak ditampilkan')}</span>
                 </span>
               </span>
               <span className="flex-1">
-                <Chip tone={u.status === 'terbit' ? 'green' : 'gray'}>{u.status === 'terbit' ? 'Tampil' : 'Draf'}</Chip>
+                <Chip tone={u.status === 'terbit' ? 'green' : 'gray'}>{u.status === 'terbit' ? t('Tampil') : t('Draf')}</Chip>
               </span>
               {adalahHuminkom ? (
                 hapus === u.id ? (
                   <span className="flex flex-1 items-center gap-2">
                     <button type="button" onClick={() => hapusUsaha(u.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">
-                      Ya, hapus
+                      {t('Ya, hapus')}
                     </button>
                     <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold">
-                      Batal
+                      {t('Batal')}
                     </button>
                   </span>
                 ) : (
@@ -282,14 +282,14 @@ export default function KelolaUsaha() {
                     onClick={() => setAjuanModal({ usaha: u, aksi: 'ubah' })}
                     className="min-h-10 cursor-pointer rounded-lg border border-edge bg-surface px-3.5 text-xs font-bold text-brand-blue"
                   >
-                    Ajukan ubah
+                    {t('Ajukan ubah')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setAjuanModal({ usaha: u, aksi: 'hapus' })}
                     className="min-h-10 cursor-pointer rounded-lg border border-edge bg-surface px-3.5 text-xs font-bold text-[#a3162b]"
                   >
-                    Ajukan hapus
+                    {t('Ajukan hapus')}
                   </button>
                 </div>
               )}
@@ -306,18 +306,18 @@ export default function KelolaUsaha() {
               <div key={a.id} className="flex flex-col gap-2 rounded-xl border border-edge p-4 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="font-bold">{a.namaUsahaLama ?? a.nama ?? 'Produk'}</span>
+                    <span className="font-bold">{a.namaUsahaLama ?? a.nama ?? t('Produk')}</span>
                     <span className="ml-2 text-xs text-fg-muted">
-                      Diajukan oleh {a.pengajuNama} · Aksi: <b>{a.aksi === 'hapus' ? 'Hapus produk' : 'Ubah data'}</b>
+                      {t('Diajukan oleh')}{' '}{a.pengajuNama}{' '}{t('· Aksi:')}{' '}<b>{a.aksi === 'hapus' ? t('Hapus produk') : t('Ubah data')}</b>
                     </span>
                   </div>
                   <Chip tone={a.status === 'disetujui' ? 'green' : a.status === 'ditolak' ? 'red' : 'blue'}>
-                    {a.status === 'disetujui' ? 'Disetujui' : a.status === 'ditolak' ? 'Ditolak' : 'Menunggu HUMINKOM'}
+                    {a.status === 'disetujui' ? t('Disetujui') : a.status === 'ditolak' ? t('Ditolak') : t('Menunggu HUMINKOM')}
                   </Chip>
                 </div>
                 {a.aksi === 'ubah' && (
                   <div className="text-xs text-fg-muted">
-                    Usulan baru: <b>{a.nama}</b> · {a.harga != null ? rupiah(a.harga) : 'Tanpa harga'} · {a.deskripsi || '-'}
+                    {t('Usulan baru:')}{' '}<b>{a.nama}</b> · {a.harga != null ? rupiah(a.harga) : t('Tanpa harga')} · {a.deskripsi || '-'}
                   </div>
                 )}
                 <div className="text-xs">
@@ -325,7 +325,7 @@ export default function KelolaUsaha() {
                 </div>
                 {a.catatanValidator && (
                   <div className="text-xs text-[#a3162b]">
-                    <b>Catatan HUMINKOM ({a.validatorNama}):</b> {a.catatanValidator}
+                    <b>{t('Catatan HUMINKOM (')}{a.validatorNama}):</b> {a.catatanValidator}
                   </div>
                 )}
                 {adalahHuminkom && a.status === 'menunggu' && (
@@ -342,14 +342,14 @@ export default function KelolaUsaha() {
                       onClick={() => void putuskanAjuan(a.id, true)}
                       className="min-h-10 cursor-pointer rounded-lg bg-[#14532d] px-4 text-xs font-bold text-white"
                     >
-                      Setujui
+                      {t('Setujui')}
                     </button>
                     <button
                       type="button"
                       onClick={() => void putuskanAjuan(a.id, false)}
                       className="min-h-10 cursor-pointer rounded-lg border border-[#a3162b] bg-surface px-4 text-xs font-bold text-[#a3162b]"
                     >
-                      Tolak
+                      {t('Tolak')}
                     </button>
                   </div>
                 )}
@@ -366,7 +366,7 @@ export default function KelolaUsaha() {
           onClose={() => setForm(null)}
           onSaved={() => {
             setForm(null)
-            setMsg('Produk disimpan.')
+            setMsg(t('Produk disimpan.'))
             reload()
           }}
         />
@@ -378,7 +378,7 @@ export default function KelolaUsaha() {
           onClose={() => setAjuanModal(null)}
           onSaved={() => {
             setAjuanModal(null)
-            setMsg('Ajuan perubahan produk berhasil dikirim ke HUMINKOM.')
+            setMsg(t('Ajuan perubahan produk berhasil dikirim ke HUMINKOM.'))
             reloadAjuan()
           }}
         />

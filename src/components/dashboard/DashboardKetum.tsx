@@ -53,7 +53,7 @@ function KartuBidang({ b }: { b: BidangKetum }) {
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-edge bg-surface p-5">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-display text-lg font-extrabold">{b.nama}</h3>
+        <h3 className="font-display text-lg font-extrabold">{t(b.nama)}</h3>
         {kosong && <Chip tone="gray">{t("Belum ada data")}</Chip>}
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
@@ -101,7 +101,7 @@ export default function DashboardKetum() {
   const { data, loading, error } = useApi<DashboardKetumData>(`/kelola/dashboard-ketum${periodePilih ? `?periode=${encodeURIComponent(periodePilih)}` : ''}`)
 
   if (loading) return <p className="mb-6 text-fg-muted">{t("Memuat ringkasan Ketua Umum...")}</p>
-  if (error) return <p role="alert" className="mb-6 rounded-xl bg-[#fdecef] px-4 py-3 text-sm font-semibold text-[#a3162b]">{error}</p>
+  if (error) return <p role="alert" className="mb-6 rounded-xl bg-[#fdecef] px-4 py-3 text-sm font-semibold text-[#a3162b]">{error && t(error)}</p>
   if (!data) return null
 
   const bidang = data.bidang
@@ -156,7 +156,7 @@ export default function DashboardKetum() {
             ) : (
               bidang.map((b) => (
                 <div key={b.kode} className="flex flex-col gap-1.5">
-                  <span className="text-sm font-bold">{b.nama}</span>
+                  <span className="text-sm font-bold">{t(b.nama)}</span>
                   <Batang label={t("Diajukan")} nilai={b.proposal.diajukan} maks={maksProposal} warna="#1E40AF" />
                   <Batang label={t("Disetujui")} nilai={b.proposal.disetujui} maks={maksProposal} warna="#14532D" />
                 </div>
@@ -170,7 +170,7 @@ export default function DashboardKetum() {
             ) : (
               bidang.map((b) => (
                 <div key={b.kode} className="flex flex-col gap-1.5">
-                  <span className="text-sm font-bold">{b.nama}</span>
+                  <span className="text-sm font-bold">{t(b.nama)}</span>
                   <Batang label={t("Rencana")} nilai={b.proker.rencana} maks={maksProker} warna="#1E40AF" />
                   <Batang label={t("Terlaksana")} nilai={b.proker.terlaksana} maks={maksProker} warna="#14532D" />
                 </div>
@@ -189,7 +189,7 @@ export default function DashboardKetum() {
           <div className="flex flex-col gap-6">
             {jadwalPerBidang.map(({ b, items }) => (
               <div key={b.kode}>
-                <h4 className="mb-2 font-display text-base font-extrabold">{b.nama}</h4>
+                <h4 className="mb-2 font-display text-base font-extrabold">{t(b.nama)}</h4>
                 <ul className="flex flex-col divide-y divide-[#f1f2f5] border-y border-edge">
                   {items.map((j) => (
                     <li key={j.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">

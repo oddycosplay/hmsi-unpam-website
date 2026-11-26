@@ -25,7 +25,7 @@ export default function ProposalList({
       <h2 className="mb-3 text-lg font-bold">{title}</h2>
       {error && (
         <p role="alert" className="mb-3 rounded-xl bg-[#fdecef] px-4 py-3 text-sm font-semibold text-[#7a0f20]">
-          {error}
+          {error && t(error)}
         </p>
       )}
       {loading ? (

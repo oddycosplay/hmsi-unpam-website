@@ -3,6 +3,7 @@ import rateLimit from 'express-rate-limit'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { requireAuth, requireRole } from '../auth.js'
+import { eSuperAdmin, kodeBidangUser } from '../akses.js'
 import { db } from '../db.js'
 import { imageUrl } from '../upload.js'
 
@@ -42,6 +43,14 @@ const linkOpsional = z
 export const publik = Router()
 export const kelola = Router()
 kelola.use(requireAuth, requireRole('pengurus'))
+
+// Pimpinan inti (Ketum, Sekum, Bendahara), bidang yang disebut, dan Super Admin.
+const pimpinanAtauBidang = (user, daftarKode) =>
+  eSuperAdmin(user.role) || ['ketum', 'sekum', 'bendahara'].includes(user.jabatan) || daftarKode.includes(kodeBidangUser(user))
+const hanya = (daftarKode, pesan) => (req, res, next) => (pimpinanAtauBidang(req.user, daftarKode) ? next() : res.status(403).json({ error: pesan }))
+// BILAS memuat email pengirim: dibaca dan diubah hanya BPH.
+const hanyaBph = hanya(['BPH'], 'BILAS hanya dapat dibuka BPH.')
+const hanyaBphPao = hanya(['BPH', 'PAO'], 'Open Recruitment hanya dapat diubah BPH dan PAO.')
 
 // ======================= BILAS =======================
 
@@ -87,10 +96,10 @@ publik.get('/aspirasi', (_req, res) => {
   res.json(rows.map((r) => aspirasiOut(r)))
 })
 
-kelola.get('/aspirasi', (_req, res) => {
+kelola.get('/aspirasi', hanyaBph, (_req, res) => {
   res.json(db.prepare('select * from aspirasi order by (status = \'baru\') desc, created_at desc').all().map((r) => aspirasiOut(r, { privat: true })))
 })
-kelola.patch('/aspirasi/:id', (req, res) => {
+kelola.patch('/aspirasi/:id', hanyaBph, (req, res) => {
   const cur = db.prepare('select * from aspirasi where id = ?').get(req.params.id)
   if (!cur) return res.status(404).json({ error: 'Aspirasi tidak ditemukan.' })
   const parsed = z
@@ -109,7 +118,7 @@ kelola.patch('/aspirasi/:id', (req, res) => {
   db.prepare('update aspirasi set status = ?, tanggapan = ?, updated_at = ? where id = ?').run(status, tanggapan, now(), cur.id)
   res.json(aspirasiOut(db.prepare('select * from aspirasi where id = ?').get(cur.id), { privat: true }))
 })
-kelola.delete('/aspirasi/:id', (req, res) => {
+kelola.delete('/aspirasi/:id', hanyaBph, (req, res) => {
   const r = db.prepare('delete from aspirasi where id = ?').run(req.params.id)
   if (!r.changes) return res.status(404).json({ error: 'Aspirasi tidak ditemukan.' })
   res.status(204).end()
@@ -154,14 +163,8 @@ publik.get('/prestasi', (_req, res) => {
 kelola.get('/prestasi', (_req, res) => {
   res.json(db.prepare('select * from prestasi order by tahun desc, updated_at desc').all().map(prestasiOut))
 })
-// Kepala bidang dan wakil sekretaris bidang hanya melihat prestasi; yang mengubah Sekum, Bendahara, Ketua Umum, dan admin.
-const hanyaLihatPrestasi = (req, res, next) => {
-  const u = req.user
-  if (u.role === 'pengurus' && !['sekum', 'bendahara', 'ketum'].includes(u.jabatan ?? '')) {
-    return res.status(403).json({ error: 'Kepala bidang dan wakil sekretaris bidang hanya dapat melihat prestasi.' })
-  }
-  next()
-}
+// Prestasi diubah bidang Minat dan Bakat, Ketum, Sekum, Bendahara, dan Super Admin; pengurus lain hanya melihat.
+const hanyaLihatPrestasi = hanya(['MB'], 'Prestasi hanya dapat diubah bidang Minat dan Bakat, Ketua Umum, Sekretaris Umum, atau Bendahara.')
 
 kelola.post('/prestasi', hanyaLihatPrestasi, (req, res) => {
   const parsed = z.object({ ...prestasiFields, peringkat: prestasiFields.peringkat.default(''), siapa: prestasiFields.siapa.default(''), status: prestasiFields.status.default('draf') }).safeParse(req.body)
@@ -229,7 +232,7 @@ kelola.get('/rekrutmen', (_req, res) => {
     bidang: db.prepare('select * from rekrutmen_bidang order by urutan, nama collate nocase').all().map(bidangOut),
   })
 })
-kelola.put('/rekrutmen', (req, res) => {
+kelola.put('/rekrutmen', hanyaBphPao, (req, res) => {
   const body = req.body ?? {}
   const parsed = z
     .object({
@@ -266,7 +269,7 @@ const tahapFields = {
   selesai: tanggal,
   status: statusTerbit,
 }
-kelola.post('/rekrutmen/tahap', (req, res) => {
+kelola.post('/rekrutmen/tahap', hanyaBphPao, (req, res) => {
   const parsed = z.object({ ...tahapFields, urutan: urut.default(100), status: statusTerbit.default('draf') }).safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
@@ -276,7 +279,7 @@ kelola.post('/rekrutmen/tahap', (req, res) => {
   db.prepare('insert into rekrutmen_tahap (id, nama, urutan, mulai, selesai, status) values (?,?,?,?,?,?)').run(id, d.nama, d.urutan, d.mulai, d.selesai, d.status)
   res.status(201).json(tahapOut(db.prepare('select * from rekrutmen_tahap where id = ?').get(id)))
 })
-kelola.patch('/rekrutmen/tahap/:id', (req, res) => {
+kelola.patch('/rekrutmen/tahap/:id', hanyaBphPao, (req, res) => {
   const cur = db.prepare('select * from rekrutmen_tahap where id = ?').get(req.params.id)
   if (!cur) return res.status(404).json({ error: 'Tahap tidak ditemukan.' })
   const body = req.body ?? {}
@@ -289,7 +292,7 @@ kelola.patch('/rekrutmen/tahap/:id', (req, res) => {
   db.prepare('update rekrutmen_tahap set nama=?, urutan=?, mulai=?, selesai=?, status=?, updated_at=? where id=?').run(d.nama, d.urutan, d.mulai, d.selesai, d.status, now(), cur.id)
   res.json(tahapOut(db.prepare('select * from rekrutmen_tahap where id = ?').get(cur.id)))
 })
-kelola.delete('/rekrutmen/tahap/:id', (req, res) => {
+kelola.delete('/rekrutmen/tahap/:id', hanyaBphPao, (req, res) => {
   const r = db.prepare('delete from rekrutmen_tahap where id = ?').run(req.params.id)
   if (!r.changes) return res.status(404).json({ error: 'Tahap tidak ditemukan.' })
   res.status(204).end()
@@ -309,7 +312,7 @@ const bidangFields = {
   urutan: urut,
   status: statusTerbit,
 }
-kelola.post('/rekrutmen/bidang', (req, res) => {
+kelola.post('/rekrutmen/bidang', hanyaBphPao, (req, res) => {
   const parsed = z.object({ ...bidangFields, tugas: bidangFields.tugas.default(''), urutan: urut.default(100), status: statusTerbit.default('draf') }).safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
@@ -317,7 +320,7 @@ kelola.post('/rekrutmen/bidang', (req, res) => {
   db.prepare('insert into rekrutmen_bidang (id, nama, tugas, kuota, urutan, status) values (?,?,?,?,?,?)').run(id, d.nama, d.tugas, d.kuota, d.urutan, d.status)
   res.status(201).json(bidangOut(db.prepare('select * from rekrutmen_bidang where id = ?').get(id)))
 })
-kelola.patch('/rekrutmen/bidang/:id', (req, res) => {
+kelola.patch('/rekrutmen/bidang/:id', hanyaBphPao, (req, res) => {
   const cur = db.prepare('select * from rekrutmen_bidang where id = ?').get(req.params.id)
   if (!cur) return res.status(404).json({ error: 'Bidang tidak ditemukan.' })
   const body = req.body ?? {}
@@ -329,7 +332,7 @@ kelola.patch('/rekrutmen/bidang/:id', (req, res) => {
   )
   res.json(bidangOut(db.prepare('select * from rekrutmen_bidang where id = ?').get(cur.id)))
 })
-kelola.delete('/rekrutmen/bidang/:id', (req, res) => {
+kelola.delete('/rekrutmen/bidang/:id', hanyaBphPao, (req, res) => {
   const r = db.prepare('delete from rekrutmen_bidang where id = ?').run(req.params.id)
   if (!r.changes) return res.status(404).json({ error: 'Bidang tidak ditemukan.' })
   res.status(204).end()

@@ -23,7 +23,7 @@ function UnggahForm({ folders, awal, onClose, onDone }: { folders: Folder[]; awa
 
   async function unggah(e: FormEvent) {
     e.preventDefault()
-    if (!file) return setError('Pilih berkas PDF atau DOCX.')
+    if (!file) return setError(t('Pilih berkas PDF atau DOCX.'))
     setBusy(true)
     setError('')
     try {
@@ -35,10 +35,10 @@ function UnggahForm({ folders, awal, onClose, onDone }: { folders: Folder[]; awa
       })
       if (!res.ok) {
         const d = (await res.json().catch(() => ({}))) as { error?: string }
-        setError(d.error ?? 'Dokumen gagal diunggah.')
+        setError(d.error ?? t('Dokumen gagal diunggah.'))
       } else onDone(folder)
     } catch {
-      setError('Server tidak bisa dihubungi. Pastikan server sudah berjalan.')
+      setError(t('Server tidak bisa dihubungi. Pastikan server sudah berjalan.'))
     }
     setBusy(false)
   }
@@ -46,7 +46,7 @@ function UnggahForm({ folders, awal, onClose, onDone }: { folders: Folder[]; awa
   return (
     <Modal title={t("Unggah dokumen")} onClose={onClose}>
       <form onSubmit={unggah} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Select id="u-folder" label={t("Kegiatan")} value={folder} onChange={(e) => setFolder(e.target.value)}>
           {folders.map((f) => (
             <option key={kunci(f.proposalId)} value={kunci(f.proposalId)}>
@@ -57,12 +57,12 @@ function UnggahForm({ folders, awal, onClose, onDone }: { folders: Folder[]; awa
         <Select id="u-jenis" label={t("Jenis dokumen")} value={jenis} onChange={(e) => setJenis(e.target.value as JenisDokumen)}>
           {(Object.keys(jenisDokumenLabel) as JenisDokumen[]).map((k) => (
             <option key={k} value={k}>
-              {jenisDokumenLabel[k]}
+              {t(jenisDokumenLabel[k])}
             </option>
           ))}
         </Select>
         <Select id="u-akses" label={t("Akses")} value={akses} onChange={(e) => setAkses(e.target.value as AksesDokumen)}>
-          <option value="internal">{t("Internal: pengusul dan sebidang, Pembina, Kaprodi")}</option>
+          <option value="internal">{t("Internal: pengunggah, sebidang (folder kegiatan), Pembina, Kaprodi")}</option>
           <option value="pengurus">{t("Pengurus: seluruh pengurus, Pembina, Kaprodi")}</option>
         </Select>
         <div className="flex flex-col gap-1.5">
@@ -71,7 +71,7 @@ function UnggahForm({ folders, awal, onClose, onDone }: { folders: Folder[]; awa
           <span className="text-xs text-fg-muted">{t("PDF atau DOCX, maksimal 10 MB.")}</span>
         </div>
         <button type="submit" disabled={busy} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white disabled:opacity-60">
-          {busy ? 'Mengunggah...' : 'Unggah'}
+          {busy ? t('Mengunggah...') : t('Unggah')}
         </button>
       </form>
     </Modal>
@@ -102,7 +102,7 @@ export default function ArsipDokumen() {
       if (r.ok) {
         setDokumen(r.data as unknown as Dokumen[])
         setError('')
-      } else setError(r.data.error ?? 'Dokumen gagal dimuat.')
+      } else setError(r.data.error ?? t('Dokumen gagal dimuat.'))
     })
     return () => {
       batal = true
@@ -117,7 +117,7 @@ export default function ArsipDokumen() {
   async function hapusDok(id: string) {
     const r = await api(`/dokumen/${id}`, { method: 'DELETE' })
     setHapus(null)
-    setMsg(r.ok ? 'Dokumen dihapus.' : (r.data.error ?? 'Dokumen gagal dihapus.'))
+    setMsg(r.ok ? t('Dokumen dihapus.') : (r.data.error ?? t('Dokumen gagal dihapus.')))
     if (r.ok) {
       setVersi((v) => v + 1)
       folderApi.reload()
@@ -130,11 +130,11 @@ export default function ArsipDokumen() {
         <PageTitle title={t("Arsip Dokumen")} text={t("Proposal, laporan, dan dokumen pendukung yang dikelompokkan per kegiatan.")} />
         {pengurus && (
           <button type="button" onClick={() => setBuka(true)} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
-            Unggah dokumen
+            {t('Unggah dokumen')}
           </button>
         )}
       </div>
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <Card className="lg:w-72 lg:shrink-0">
           <h2 className="mb-2 text-lg font-bold">{t("Kegiatan")}</h2>
@@ -173,19 +173,19 @@ export default function ArsipDokumen() {
                 <select id="ad-j" value={jenis} onChange={(e) => setJenis(e.target.value as JenisDokumen | '')} className={input}>
                   <option value="">{t("Semua jenis")}</option>
                   {(Object.keys(jenisDokumenLabel) as JenisDokumen[]).map((k) => (
-                    <option key={k} value={k}>{jenisDokumenLabel[k]}</option>
+                    <option key={k} value={k}>{t(jenisDokumenLabel[k])}</option>
                   ))}
                 </select>
               </div>
             </div>
           </Card>
           <Card>
-            <h2 className="mb-3 text-lg font-bold">{aktif?.nama ?? 'Dokumen umum'}</h2>
-            {error && <ErrorBox>{error}</ErrorBox>}
+            <h2 className="mb-3 text-lg font-bold">{aktif?.nama ?? t('Dokumen umum')}</h2>
+            {error && <ErrorBox>{error && t(error)}</ErrorBox>}
             {loading ? (
               <p className="text-fg-muted">{t("Memuat...")}</p>
             ) : !rows.length ? (
-              <p className="py-4 text-fg-muted">{dokumen.length ? 'Tidak ada dokumen yang cocok.' : 'Belum ada dokumen di folder ini.'}</p>
+              <p className="py-4 text-fg-muted">{dokumen.length ? t('Tidak ada dokumen yang cocok.') : t('Belum ada dokumen di folder ini.')}</p>
             ) : (
               <div className="relative overflow-x-auto">
                 <table className="w-full min-w-150 border-collapse text-sm">
@@ -203,9 +203,9 @@ export default function ArsipDokumen() {
                     {rows.map((d) => (
                       <tr key={d.id} className="border-t border-[#f1f2f5]">
                         <td className="p-3"><strong>{d.nama}</strong><br /><span className="text-xs text-fg-muted">{d.tipe} · {ukuranLabel(d.ukuran)}</span></td>
-                        <td className="p-3">{jenisDokumenLabel[d.jenis]}</td>
+                        <td className="p-3">{t(jenisDokumenLabel[d.jenis])}</td>
                         <td className="whitespace-nowrap p-3">{fmtTanggal(d.createdAt)}<br /><span className="text-xs text-fg-muted">{d.oleh}</span></td>
-                        <td className="p-3"><Chip tone={d.akses === 'internal' ? 'blue' : 'gray'}>{aksesLabel[d.akses]}</Chip></td>
+                        <td className="p-3"><Chip tone={d.akses === 'internal' ? 'blue' : 'gray'}>{t(aksesLabel[d.akses])}</Chip></td>
                         <td className="whitespace-nowrap p-3 text-right">
                           <a href={`/api/dokumen/${d.id}/unduh`} className="inline-flex min-h-11 items-center px-2 font-bold text-brand-blue no-underline">{t("Unduh")}</a>
                           {d.uploaderId === user?.id &&
@@ -225,7 +225,14 @@ export default function ArsipDokumen() {
               </div>
             )}
           </Card>
-          <p className="max-w-3xl text-[13px] text-fg-muted">{t("Akses menentukan siapa yang bisa membuka berkas: Internal untuk pengusul dan sebidang, Pembina, dan Kaprodi; Pengurus untuk seluruh pengurus.")}</p>
+          <div className="max-w-3xl text-[13px] text-fg-muted">
+            <p className="mb-1">{t("Akses menentukan siapa yang bisa membuka berkas:")}</p>
+            <ul className="list-disc pl-5">
+              <li>{t("Internal pada folder kegiatan: pengunggah, pengusul dan pengurus sebidang, Pembina, Kaprodi, dan Super Admin.")}</li>
+              <li>{t("Internal pada Dokumen umum: hanya pengunggah, Pembina, Kaprodi, dan Super Admin.")}</li>
+              <li>{t("Pengurus: seluruh pengurus, Pembina, Kaprodi, dan Super Admin.")}</li>
+            </ul>
+          </div>
         </div>
       </div>
       {buka && (
@@ -235,7 +242,7 @@ export default function ArsipDokumen() {
           onClose={() => setBuka(false)}
           onDone={(f) => {
             setBuka(false)
-            setMsg('Dokumen diunggah.')
+            setMsg(t('Dokumen diunggah.'))
             setPilih(f)
             setVersi((v) => v + 1)
             folderApi.reload()

@@ -36,7 +36,7 @@ export default function DataAdmin() {
   const [pesan, setPesan] = useState('')
 
   if (loading) return <p className="text-fg-muted">{t("Memuat data admin...")}</p>
-  if (error || !data) return <ErrorBox>{error || 'Data admin tidak tersedia.'}</ErrorBox>
+  if (error || !data) return <ErrorBox>{error || t('Data admin tidak tersedia.')}</ErrorBox>
 
   const akun = terpilih ? data.find((a) => a.id === terpilih) : null
   if (akun) {
@@ -62,10 +62,10 @@ export default function DataAdmin() {
   return (
     <>
       <PageTitle title={t("Data admin")} text={t("Daftar pengurus dengan NBA, posisi, dan status keanggotaan. Pilih Detail untuk mengubah profil.")} />
-      {pesan && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{pesan}</p>}
+      {pesan && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{pesan && t(pesan)}</p>}
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <Chip tone="gray">{data.length} akun</Chip>
+          <Chip tone="gray">{data.length}{' '}{t('akun')}</Chip>
           <input
             type="search"
             value={cari}
@@ -103,12 +103,12 @@ export default function DataAdmin() {
                     <span className="block font-semibold">{a.nama}</span>
                     <span className="text-xs text-fg-muted">{a.email}</span>
                   </td>
-                  <td>{a.posisi || (a.jabatan ? jabatanLabel[a.jabatan] : roleLabel[a.role])}</td>
+                  <td>{a.posisi || (a.jabatan ? t(jabatanLabel[a.jabatan]) : t(roleLabel[a.role]))}</td>
                   <td>{a.bidang && a.bidang !== '-' ? a.bidang : '-'}</td>
-                  <td><Chip tone={statusTone[a.statusAnggota]}>{statusLabel[a.statusAnggota]}</Chip></td>
+                  <td><Chip tone={statusTone[a.statusAnggota]}>{t(statusLabel[a.statusAnggota])}</Chip></td>
                   <td className="text-right">
                     <button type="button" onClick={() => setTerpilih(a.id)} className="min-h-11 cursor-pointer rounded-lg bg-brand-blue px-4 text-sm font-bold text-white">
-                      Detail
+                      {t('Detail')}
                     </button>
                   </td>
                 </tr>
@@ -145,7 +145,7 @@ function DetailAkun({ akun, onKembali, onSimpan }: { akun: AkunData; onKembali: 
     setError('')
     const r = await api(`/super/akun/${akun.id}/profil`, { method: 'PATCH', body: f })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'Profil gagal disimpan.')
+    if (!r.ok) return setError(r.data.error ?? t('Profil gagal disimpan.'))
     onSimpan(`Profil ${f.nama} disimpan.`)
     onKembali()
   }
@@ -155,7 +155,7 @@ function DetailAkun({ akun, onKembali, onSimpan }: { akun: AkunData; onKembali: 
     setError('')
     const r = await uploadGambar(`/super/akun/${akun.id}/foto`, file, 'POST')
     setBusy(false)
-    if (!r.ok) return setError(r.error ?? 'Foto gagal diunggah.')
+    if (!r.ok) return setError(r.error ?? t('Foto gagal diunggah.'))
     setFotoUrl(URL.createObjectURL(file))
   }
 
@@ -165,11 +165,11 @@ function DetailAkun({ akun, onKembali, onSimpan }: { akun: AkunData; onKembali: 
         <PageTitle title={t("Detail profil")} text={akun.email} />
         <button type="button" onClick={onKembali} className="min-h-11 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold text-fg">{t("Kembali")}</button>
       </div>
-      {error && <ErrorBox>{error}</ErrorBox>}
+      {error && <ErrorBox>{error && t(error)}</ErrorBox>}
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <Card className="flex flex-col items-center gap-4">
           {fotoUrl ? (
-            <img src={fotoUrl} alt={`Foto ${akun.nama}`} width="200" height="200" className="h-48 w-48 rounded-2xl object-cover" />
+            <img src={fotoUrl} alt={`${t('Foto')} ${akun.nama}`} width="200" height="200" className="h-48 w-48 rounded-2xl object-cover" />
           ) : (
             <span className="block h-48 w-48 rounded-2xl bg-subtle" aria-hidden="true" />
           )}

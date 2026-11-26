@@ -1,10 +1,12 @@
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
 import type { Role } from '../../lib/types'
+import { useBahasa } from '../../lib/bahasa'
 
 export function RequireAuth() {
+  const { t } = useBahasa()
   const { user, loading } = useAuth()
-  if (loading) return <p className="p-10 text-fg-muted">Memuat...</p>
+  if (loading) return <p className="p-10 text-fg-muted">{t('Memuat...')}</p>
   if (!user || user.status !== 'approved' || !user.role) return <Navigate to="/masuk" replace />
   return <Outlet />
 }

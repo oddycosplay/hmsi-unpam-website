@@ -23,7 +23,11 @@ import {
   PartnershipJadiMitraPage,
   PartnershipMitraPage,
   PemilihanHasilPage,
-  PemilihanTahapanPage,
+  PemilihanInformasiPage,
+  PemilihanPersyaratanPage,
+  PemilihanTahapanRedirect,
+  PemilihanTimelinePage,
+  PemilihanVotingPage,
   ProfilAdArtPage,
   ProfilFilosofiLogoPage,
   ProfilSejarahPage,
@@ -37,6 +41,7 @@ import Notulensi from './pages/dashboard/Notulensi'
 import ArsipBeritaAcara from './pages/dashboard/ArsipBeritaAcara'
 import Admin from './pages/dashboard/Admin'
 import PeranAkun from './pages/dashboard/PeranAkun'
+import AksesFitur from './pages/dashboard/AksesFitur'
 import LogLogin from './pages/dashboard/LogLogin'
 import DataAdmin from './pages/dashboard/DataAdmin'
 import KelolaFaq from './pages/dashboard/KelolaFaq'
@@ -87,6 +92,7 @@ import DataBakat from './pages/dashboard/DataBakat'
 import LaporanBerkala from './pages/dashboard/LaporanBerkala'
 import LaporanKendala from './pages/dashboard/LaporanKendala'
 import TodoBidangPage from './pages/dashboard/TodoBidangPage'
+import NotFound from './pages/NotFound'
 
 export default function App() {
   return (
@@ -112,7 +118,11 @@ export default function App() {
         <Route path="profil/struktur" element={<ProfilStrukturPage />} />
         <Route path="profil/struktur/:periode" element={<StrukturPeriodePage />} />
         <Route path="pemilihan" element={<PemilihanPage />} />
-        <Route path="pemilihan/tahapan" element={<PemilihanTahapanPage />} />
+        <Route path="pemilihan/tahapan" element={<PemilihanTahapanRedirect />} />
+        <Route path="pemilihan/informasi" element={<PemilihanInformasiPage />} />
+        <Route path="pemilihan/timeline" element={<PemilihanTimelinePage />} />
+        <Route path="pemilihan/persyaratan" element={<PemilihanPersyaratanPage />} />
+        <Route path="pemilihan/voting-online" element={<PemilihanVotingPage />} />
         <Route path="pemilihan/hasil" element={<PemilihanHasilPage />} />
         <Route path="kewirausahaan" element={<KewirausahaanPage />} />
         <Route path="kewirausahaan/katalog" element={<KewirausahaanKatalogPage />} />
@@ -130,6 +140,7 @@ export default function App() {
         <Route path="publikasi" element={<Publikasi />} />
         <Route path="transparansi-dana" element={<DanaList />} />
         <Route path="transparansi-dana/:id" element={<DanaRincian />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
 
       <Route path="masuk" element={<Masuk />} />
@@ -146,19 +157,22 @@ export default function App() {
           </Route>
           <Route element={<RequireRole role={['admin', 'super_admin']} />}>
             <Route path="admin/anggota" element={<DaftarAnggota />} />
+            <Route path="admin/faq" element={<KelolaFaq />} />
           </Route>
           <Route element={<RequireRole role="anggota" />}>
             <Route path="anggota/publikasi" element={<AnggotaPublikasi />} />
           </Route>
           <Route element={<RequireRole role="super_admin" />}>
             <Route path="admin/peran" element={<PeranAkun />} />
+            <Route path="admin/role" element={<AksesFitur />} />
             <Route path="admin/log" element={<LogLogin />} />
             <Route path="admin/data" element={<DataAdmin />} />
-            <Route path="admin/faq" element={<KelolaFaq />} />
+          </Route>
+          <Route element={<RequireRole role={['pengurus', 'pembina', 'kaprodi', 'admin', 'super_admin', 'anggota']} />}>
+            <Route path="kendala" element={<LaporanKendala />} />
           </Route>
           <Route element={<RequireRole role={['pengurus', 'pembina', 'kaprodi', 'admin']} />}>
             <Route path="laporan" element={<LaporanBerkala />} />
-            <Route path="kendala" element={<LaporanKendala />} />
             <Route path="pengurus/todo" element={<TodoBidangPage />} />
           </Route>
           <Route element={<RequireRole role={['pengurus', 'pembina', 'admin']} />}>
@@ -217,7 +231,7 @@ export default function App() {
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }

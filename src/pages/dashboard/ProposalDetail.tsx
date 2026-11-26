@@ -46,7 +46,7 @@ function Stepper({ p }: { p: ProposalDetail }) {
               {done ? '✓' : i + 1}
             </span>
             <span>
-              {n}
+              {t(n)}
               {revisi && <span className="ml-1.5 text-xs text-[#a3162b]">{t("revisi")}</span>}
               {ditolak && <span className="ml-1.5 text-xs text-[#a3162b]">{t("ditolak")}</span>}
               {skipped && <span className="ml-1.5 text-xs font-semibold text-fg-muted">{t("dilewati")}</span>}
@@ -95,7 +95,7 @@ export default function ProposalDetailPage() {
         deskripsi: r.data.deskripsi,
       })
       setError('')
-    } else setError(r.data.error ?? 'Proposal tidak bisa dimuat.')
+    } else setError(r.data.error ?? t('Proposal tidak bisa dimuat.'))
     setLoading(false)
   }, [id])
 
@@ -107,9 +107,9 @@ export default function ProposalDetailPage() {
   if (!p)
     return (
       <>
-        <ErrorBox>{error}</ErrorBox>
+        <ErrorBox>{error && t(error)}</ErrorBox>
         <Link to="/dashboard" className="mt-4 inline-block font-bold text-brand-blue">
-          Kembali
+          {t('Kembali')}
         </Link>
       </>
     )
@@ -159,21 +159,21 @@ export default function ProposalDetailPage() {
   return (
     <>
       <Link to={kembali} className="mb-4 inline-flex min-h-11 items-center font-bold text-brand-blue no-underline">
-        ← Kembali ke daftar
+        {t('← Kembali ke daftar')}
       </Link>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="font-display text-[34px] font-extrabold tracking-tight">{p.namaKegiatan}</h1>
         <Chip tone={info.tone}>{info.label}</Chip>
         {p.status === 'menunggu' && (p.menungguHari ?? 0) > 0 && (
           <Chip tone={p.terlambat ? 'red' : 'gray'}>
-            Menunggu {p.menungguHari} hari di {p.tahapLabel}
+            {t('Menunggu')}{' '}{p.menungguHari}{' '}{t('hari di')}{' '}{p.tahapLabel}
           </Chip>
         )}
       </div>
       <Stepper p={p} />
       {error && (
         <div className="mb-4">
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         </div>
       )}
       {notice && (
@@ -185,7 +185,7 @@ export default function ProposalDetailPage() {
       {(p.status === 'revisi' || p.status === 'ditolak') && p.catatan && (
         <div className="mb-6 rounded-xl border-l-[6px] border-brand-red bg-[#fdecef] p-4">
           <div className="text-[13px] font-bold text-[#a3162b]">
-            {p.status === 'ditolak' ? `Ditolak permanen oleh ${labelTahap}` : `Catatan ${labelTahap}`}
+            {p.status === 'ditolak' ? `${t('Ditolak permanen oleh')} ${labelTahap}` : `${t('Catatan')} ${labelTahap}`}
           </div>
           <p className="mt-1 whitespace-pre-wrap">{p.catatan}</p>
         </div>
@@ -200,7 +200,7 @@ export default function ProposalDetailPage() {
                 <Field id="e-nama" label={t("Nama kegiatan")} value={edit.namaKegiatan} onChange={(e) => setEdit({ ...edit, namaKegiatan: e.target.value })} />
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="e-jenis" className="text-[13px] font-bold">
-                    Jenis kegiatan
+                    {t('Jenis kegiatan')}
                   </label>
                   <select
                     id="e-jenis"
@@ -224,7 +224,7 @@ export default function ProposalDetailPage() {
                 <Field id="e-pj" label={t("Penanggung jawab")} value={edit.penanggungJawab} onChange={(e) => setEdit({ ...edit, penanggungJawab: e.target.value })} />
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="e-desk" className="text-[13px] font-bold">
-                    Deskripsi singkat
+                    {t('Deskripsi singkat')}
                   </label>
                   <textarea
                     id="e-desk"
@@ -263,7 +263,7 @@ export default function ProposalDetailPage() {
             <h2 className="mb-3 text-lg font-bold">{t("Berkas proposal")}</h2>
             {p.berkasNama ? (
               <a href={`/api/proposals/${p.id}/berkas`} className="inline-flex min-h-11 items-center font-bold text-brand-blue">
-                Unduh {p.berkasNama}
+                {t('Unduh')}{' '}{p.berkasNama}
               </a>
             ) : (
               <p className="text-fg-muted">{t("Belum ada berkas.")}</p>
@@ -271,7 +271,7 @@ export default function ProposalDetailPage() {
             {editable && (
               <div className="mt-3 flex flex-col gap-1.5">
                 <label htmlFor="e-file" className="text-[13px] font-bold">
-                  {p.berkasNama ? 'Ganti berkas' : 'Unggah berkas'}
+                  {p.berkasNama ? t('Ganti berkas') : t('Unggah berkas')}
                 </label>
                 <input id="e-file" type="file" accept=".pdf,.docx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-sm" />
                 <span className="text-xs text-fg-muted">{t("PDF atau DOCX, maksimal 10 MB.")}</span>
@@ -281,9 +281,9 @@ export default function ProposalDetailPage() {
 
           {periksa && (
             <Card>
-              <h2 className="mb-3 text-lg font-bold">Pemeriksaan {labelTahap}</h2>
+              <h2 className="mb-3 text-lg font-bold">{t('Pemeriksaan')}{' '}{labelTahap}</h2>
               <label htmlFor="catatan" className="text-[13px] font-bold">
-                Catatan (wajib bila dikembalikan atau ditolak)
+                {t('Catatan (wajib bila dikembalikan atau ditolak)')}
               </label>
               <textarea
                 id="catatan"
@@ -306,7 +306,7 @@ export default function ProposalDetailPage() {
                   }
                   className="min-h-12 cursor-pointer rounded-xl bg-[#14532d] px-6 font-bold text-white disabled:opacity-60"
                 >
-                  Setujui
+                  {t('Setujui')}
                 </button>
                 <button
                   type="button"
@@ -314,7 +314,7 @@ export default function ProposalDetailPage() {
                   onClick={() => run(putuskan(false, false), 'Proposal dikembalikan untuk revisi.')}
                   className="min-h-12 cursor-pointer rounded-xl border-2 border-[#a3162b] bg-surface px-6 font-bold text-[#a3162b] disabled:opacity-60"
                 >
-                  Kembalikan
+                  {t('Kembalikan')}
                 </button>
                 {adalahKaprodi && (
                   <button
@@ -323,7 +323,7 @@ export default function ProposalDetailPage() {
                     onClick={() => run(putuskan(false, true), 'Proposal ditolak permanen.')}
                     className="min-h-12 cursor-pointer rounded-xl bg-[#a3162b] px-6 font-bold text-white disabled:opacity-60"
                   >
-                    Tolak permanen
+                    {t('Tolak permanen')}
                   </button>
                 )}
               </div>
@@ -338,7 +338,7 @@ export default function ProposalDetailPage() {
                 onClick={() => run(kirim, p.status === 'revisi' ? 'Proposal diajukan kembali.' : 'Proposal dikirim untuk diperiksa.')}
                 className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white disabled:opacity-60"
               >
-                {p.status === 'revisi' ? 'Ajukan kembali' : 'Kirim untuk diperiksa'}
+                {p.status === 'revisi' ? t('Ajukan kembali') : t('Kirim untuk diperiksa')}
               </button>
               <button
                 type="button"
@@ -346,14 +346,14 @@ export default function ProposalDetailPage() {
                 onClick={() => run(simpan, 'Perubahan disimpan.')}
                 className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-6 font-bold text-fg disabled:opacity-60"
               >
-                Simpan perubahan
+                {t('Simpan perubahan')}
               </button>
             </div>
           )}
 
           {p.status === 'disetujui' && (
             <Link to={`/dashboard/proposal/${p.id}/pengesahan`} className="flex min-h-12 w-fit items-center rounded-xl bg-brand-blue px-6 font-bold text-white no-underline">
-              Buka lembar pengesahan
+              {t('Buka lembar pengesahan')}
             </Link>
           )}
         </div>
@@ -364,9 +364,9 @@ export default function ProposalDetailPage() {
             {[...p.riwayat].reverse().map((e) => (
               <li key={e.id} className="border-l-2 border-edge pl-3 text-sm">
                 <div className="font-bold">
-                  {aksiLabel[e.aksi]}
+                  {t(aksiLabel[e.aksi])}
                   {e.tahap && ['dikembalikan', 'diteruskan', 'dilewati', 'disetujui', 'divalidasi', 'ditolak_permanen'].includes(e.aksi) && (
-                    <span className="font-semibold text-fg-muted"> · {tahapNama[e.tahap]}</span>
+                    <span className="font-semibold text-fg-muted"> · {t(tahapNama[e.tahap])}</span>
                   )}
                 </div>
                 <div className="text-xs text-fg-muted">

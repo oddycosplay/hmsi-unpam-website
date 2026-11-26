@@ -6,7 +6,7 @@ import { Card, PageTitle, Stat } from '../../components/dashboard/bits'
 import { Modal } from '../../components/dashboard/forms'
 import { api } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
-import { rupiah } from '../../lib/bisnis'
+import { uang } from '../../lib/bisnis'
 import { fmtTanggal } from '../../lib/proposals'
 import { useApi } from '../../lib/useApi'
 
@@ -67,10 +67,10 @@ export default function KeuanganKegiatan() {
         buktiLink: f.buktiLink,
       },
     })
-    if (!r.ok) return setErr(r.data.error ?? 'Gagal mencatat pengeluaran.')
+    if (!r.ok) return setErr(r.data.error ?? t('Gagal mencatat pengeluaran.'))
     setBukaAgenda(null)
     setF({ keterangan: '', jumlah: '', tanggal: '', buktiLink: '' })
-    setMsg('Pengeluaran kegiatan berhasil dicatat.')
+    setMsg(t('Pengeluaran kegiatan berhasil dicatat.'))
     reload()
   }
 
@@ -78,7 +78,7 @@ export default function KeuanganKegiatan() {
     setHapusId(null)
     const r = await api(`/kelola/keuangan/pengeluaran/${id}`, { method: 'DELETE' })
     if (r.ok) {
-      setMsg('Catatan pengeluaran dihapus.')
+      setMsg(t('Catatan pengeluaran dihapus.'))
       reload()
     }
   }
@@ -92,7 +92,7 @@ export default function KeuanganKegiatan() {
 
       {msg && (
         <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">
-          {msg}
+          {msg && t(msg)}
         </p>
       )}
       {(error || err) && (
@@ -103,9 +103,9 @@ export default function KeuanganKegiatan() {
 
       {data && (
         <div className="mb-6 flex flex-wrap gap-4">
-          <Stat label={t("Total pemasukan kegiatan")} value={rupiah(data.ringkasan.totalPemasukan)} note="Dari peserta berstatus Lunas" color="#14532d" />
-          <Stat label={t("Total pengeluaran kegiatan")} value={rupiah(data.ringkasan.totalPengeluaran)} note="Tercatat oleh Bendahara" color="#a3162b" />
-          <Stat label={t("Saldo bersih kegiatan")} value={rupiah(data.ringkasan.totalSaldo)} note="Pemasukan dikurangi pengeluaran" color="#1e40af" />
+          <Stat label={t("Total pemasukan kegiatan")} value={uang(data.ringkasan.totalPemasukan)} note="Dari peserta berstatus Lunas" color="#14532d" />
+          <Stat label={t("Total pengeluaran kegiatan")} value={uang(data.ringkasan.totalPengeluaran)} note="Tercatat oleh Bendahara" color="#a3162b" />
+          <Stat label={t("Saldo bersih kegiatan")} value={uang(data.ringkasan.totalSaldo)} note="Pemasukan dikurangi pengeluaran" color="#1e40af" />
         </div>
       )}
 
@@ -122,7 +122,7 @@ export default function KeuanganKegiatan() {
                   <div>
                     <h3 className="text-base font-bold">{a.namaAgenda}</h3>
                     <div className="text-xs text-fg-muted">
-                      {fmtTanggal(a.tanggal)} · Biaya tiket: {a.biayaSatuan > 0 ? rupiah(a.biayaSatuan) : 'Gratis'} · Peserta lunas: {a.totalLunas}/{a.totalPendaftar}
+                      {fmtTanggal(a.tanggal)}{' '}{t('· Biaya tiket:')}{' '}{a.biayaSatuan > 0 ? uang(a.biayaSatuan) : t('Gratis')}{' '}{t('· Peserta lunas:')}{' '}{a.totalLunas}/{a.totalPendaftar}
                     </div>
                   </div>
                   {adalahBendahara && (
@@ -134,7 +134,7 @@ export default function KeuanganKegiatan() {
                       }}
                       className="min-h-10 cursor-pointer rounded-xl bg-brand-blue px-4 text-xs font-bold text-white"
                     >
-                      + Catat pengeluaran
+                      {t('+ Catat pengeluaran')}
                     </button>
                   )}
                 </div>
@@ -142,15 +142,15 @@ export default function KeuanganKegiatan() {
                 <div className="mt-3 grid gap-3 rounded-xl bg-subtle p-3 text-xs sm:grid-cols-3">
                   <div>
                     <span className="text-fg-muted">{t("Pemasukan otomatis:")}</span>
-                    <div className="text-sm font-bold text-[#14532d]">{rupiah(a.pemasukan)}</div>
+                    <div className="text-sm font-bold text-[#14532d]">{uang(a.pemasukan)}</div>
                   </div>
                   <div>
                     <span className="text-fg-muted">{t("Total pengeluaran:")}</span>
-                    <div className="text-sm font-bold text-[#a3162b]">{rupiah(a.pengeluaran)}</div>
+                    <div className="text-sm font-bold text-[#a3162b]">{uang(a.pengeluaran)}</div>
                   </div>
                   <div>
                     <span className="text-fg-muted">{t("Saldo kegiatan:")}</span>
-                    <div className="text-sm font-bold text-fg">{rupiah(a.saldo)}</div>
+                    <div className="text-sm font-bold text-fg">{uang(a.saldo)}</div>
                   </div>
                 </div>
 
@@ -161,28 +161,28 @@ export default function KeuanganKegiatan() {
                       {a.rincianPengeluaran.map((p) => (
                         <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#f1f2f5] py-1.5 text-xs last:border-0">
                           <div>
-                            <b>{p.keterangan}</b> <span className="text-fg-muted">({fmtTanggal(p.tanggal)} · dicatat {p.pencatatNama})</span>
+                            <b>{p.keterangan}</b> <span className="text-fg-muted">({fmtTanggal(p.tanggal)}{' '}{t('· dicatat')}{' '}{p.pencatatNama})</span>
                             {p.buktiLink && (
                               <a href={p.buktiLink} target="_blank" rel="noopener noreferrer" className="ml-2 font-bold text-brand-blue">
-                                Bukti ↗
+                                {t('Bukti ↗')}
                               </a>
                             )}
                           </div>
                           <div className="flex items-center gap-3">
-                            <span className="font-bold text-[#a3162b]">{rupiah(p.jumlah)}</span>
+                            <span className="font-bold text-[#a3162b]">{uang(p.jumlah)}</span>
                             {adalahBendahara &&
                               (hapusId === p.id ? (
                                 <>
                                   <button type="button" onClick={() => void hapusPengeluaran(p.id)} className="cursor-pointer rounded bg-[#a3162b] px-2 py-0.5 text-[11px] font-bold text-white">
-                                    Ya, hapus
+                                    {t('Ya, hapus')}
                                   </button>
                                   <button type="button" onClick={() => setHapusId(null)} className="cursor-pointer rounded border border-edge px-2 py-0.5 text-[11px] font-bold">
-                                    Batal
+                                    {t('Batal')}
                                   </button>
                                 </>
                               ) : (
                                 <button type="button" onClick={() => setHapusId(p.id)} className="cursor-pointer rounded border border-edge px-2 py-0.5 text-[11px] font-bold text-[#a3162b]">
-                                  Hapus
+                                  {t('Hapus')}
                                 </button>
                               ))}
                           </div>
@@ -198,7 +198,7 @@ export default function KeuanganKegiatan() {
       </Card>
 
       {bukaAgenda && (
-        <Modal title={`Catat Pengeluaran: ${bukaAgenda.namaAgenda}`} onClose={() => setBukaAgenda(null)}>
+        <Modal title={`${t('Catat Pengeluaran:')} ${bukaAgenda.namaAgenda}`} onClose={() => setBukaAgenda(null)}>
           <form onSubmit={tambahPengeluaran} className="flex flex-col gap-4">
             <Field
               id="kp-ket"
@@ -229,7 +229,7 @@ export default function KeuanganKegiatan() {
               onChange={(e) => setF({ ...f, buktiLink: e.target.value })}
             />
             <button type="submit" className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white">
-              Simpan pengeluaran
+              {t('Simpan pengeluaran')}
             </button>
           </form>
         </Modal>

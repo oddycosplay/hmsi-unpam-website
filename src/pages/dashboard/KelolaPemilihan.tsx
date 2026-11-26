@@ -6,6 +6,7 @@ import { Modal, RowActions, Textarea } from '../../components/dashboard/forms'
 import { api } from '../../lib/api'
 import { faseLabel, rentang, type Tahap } from '../../lib/pemilihan'
 import { useApi } from '../../lib/useApi'
+import { HasilCard, KetumCard } from './KelolaHasilPemilihan'
 
 function TahapForm({ item, onClose, onSaved }: { item: Tahap | null; onClose: () => void; onSaved: () => void }) {
   const { t } = useBahasa()
@@ -22,15 +23,15 @@ function TahapForm({ item, onClose, onSaved }: { item: Tahap | null; onClose: ()
       body: { nama: f.nama, urutan: f.urutan === '' ? 100 : Number(f.urutan), mulai: f.mulai || null, selesai: f.selesai || null, keterangan: f.keterangan, status },
     })
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? 'Tahap gagal disimpan.')
+    if (!r.ok) return setError(r.data.error ?? t('Tahap gagal disimpan.'))
     onSaved()
   }
 
   const terbit = item?.status === 'terbit'
   return (
-    <Modal title={item ? 'Ubah tahap' : 'Tahap baru'} onClose={onClose}>
+    <Modal title={item ? t('Ubah tahap') : t('Tahap baru')} onClose={onClose}>
       <form onSubmit={(e) => simpan('terbit', e)} className="flex flex-col gap-4">
-        {error && <ErrorBox>{error}</ErrorBox>}
+        {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Field autoFocus id="t-nama" label={t("Nama tahap")} placeholder={t("Pendaftaran calon")} value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} required />
         <div className="flex flex-wrap gap-4">
           <div className="min-w-40 flex-1">
@@ -44,10 +45,10 @@ function TahapForm({ item, onClose, onSaved }: { item: Tahap | null; onClose: ()
         <Textarea id="t-ket" label={t("Keterangan (opsional)")} rows={3} maxLength={1000} value={f.keterangan} onChange={(e) => setF({ ...f, keterangan: e.target.value })} hint={t("Contoh: tempat, syarat, atau cara menyerahkan berkas.")} />
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
-            {terbit ? 'Simpan perubahan' : 'Tampilkan di situs'}
+            {terbit ? t('Simpan perubahan') : t('Tampilkan di situs')}
           </button>
           <button type="button" disabled={busy} onClick={() => simpan('draf')} className="min-h-12 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold text-fg disabled:opacity-60">
-            {terbit ? 'Sembunyikan' : 'Simpan draf'}
+            {terbit ? t('Sembunyikan') : t('Simpan draf')}
           </button>
         </div>
       </form>
@@ -67,7 +68,7 @@ export default function KelolaPemilihan() {
   async function hapusItem(id: string) {
     const r = await api(`/kelola/pemilihan/${id}`, { method: 'DELETE' })
     setHapus(null)
-    setMsg(r.ok ? 'Tahap dihapus.' : (r.data.error ?? 'Gagal menghapus.'))
+    setMsg(r.ok ? t('Tahap dihapus.') : (r.data.error ?? t('Gagal menghapus.')))
     if (r.ok) reload()
   }
 
@@ -76,52 +77,56 @@ export default function KelolaPemilihan() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageTitle title={t("Kelola Pemilihan Ketua Umum")} text={t("Tahapan dan jadwal yang tampil di landing. Status “akan datang”, “berlangsung”, dan “selesai” dihitung otomatis dari tanggal. Portal ini hanya menyampaikan informasi, bukan pemungutan suara.")} />
         <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
-          Tahap baru
+          {t('Tahap baru')}
         </button>
       </div>
-      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg}</p>}
+      {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
       <Card>
         {loading ? (
           <p className="text-fg-muted">{t("Memuat...")}</p>
         ) : error ? (
-          <ErrorBox>{error}</ErrorBox>
+          <ErrorBox>{error && t(error)}</ErrorBox>
         ) : !data?.length ? (
           <p className="py-4 text-fg-muted">{t("Belum ada tahap. Klik “Tahap baru” untuk menambah.")}</p>
         ) : (
-          data.map((t) => (
-            <div key={t.id} className="flex flex-wrap items-center gap-3 border-b border-[#f1f2f5] py-3.5 text-sm last:border-0">
-              <span className="w-10 text-center text-xs font-bold text-fg-muted">{t.urutan}</span>
+          data.map((tahap) => (
+            <div key={tahap.id} className="flex flex-wrap items-center gap-3 border-b border-[#f1f2f5] py-3.5 text-sm last:border-0">
+              <span className="w-10 text-center text-xs font-bold text-fg-muted">{tahap.urutan}</span>
               <span className="flex min-w-44 flex-[2] flex-col">
-                <span className="font-bold">{t.nama}</span>
-                <span className="text-xs text-fg-muted">{rentang(t)}</span>
+                <span className="font-bold">{tahap.nama}</span>
+                <span className="text-xs text-fg-muted">{rentang(tahap)}</span>
               </span>
               <span className="flex flex-1 flex-wrap gap-1.5">
-                <Chip tone={t.status === 'terbit' ? 'green' : 'gray'}>{t.status === 'terbit' ? 'Tampil' : 'Draf'}</Chip>
-                <Chip tone={tone[t.fase]}>{faseLabel[t.fase]}</Chip>
+                <Chip tone={tahap.status === 'terbit' ? 'green' : 'gray'}>{tahap.status === 'terbit' ? t('Tampil') : t('Draf')}</Chip>
+                <Chip tone={tone[tahap.fase]}>{faseLabel[tahap.fase]}</Chip>
               </span>
-              {hapus === t.id ? (
+              {hapus === tahap.id ? (
                 <span className="flex flex-1 items-center gap-2">
-                  <button type="button" onClick={() => hapusItem(t.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">
-                    Ya, hapus
+                  <button type="button" onClick={() => hapusItem(tahap.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">
+                    {t('Ya, hapus')}
                   </button>
                   <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold">
-                    Batal
+                    {t('Batal')}
                   </button>
                 </span>
               ) : (
-                <RowActions onEdit={() => setForm({ item: t })} onDelete={() => setHapus(t.id)} />
+                <RowActions onEdit={() => setForm({ item: tahap })} onDelete={() => setHapus(tahap.id)} />
               )}
             </div>
           ))
         )}
       </Card>
+      <div className="mt-8 flex flex-col gap-6">
+        <KetumCard />
+        <HasilCard />
+      </div>
       {form && (
         <TahapForm
           item={form.item}
           onClose={() => setForm(null)}
           onSaved={() => {
             setForm(null)
-            setMsg('Tahap disimpan.')
+            setMsg(t('Tahap disimpan.'))
             reload()
           }}
         />

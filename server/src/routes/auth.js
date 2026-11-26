@@ -4,10 +4,11 @@ import { Router } from 'express'
 import rateLimit from 'express-rate-limit'
 import { z } from 'zod'
 import jwt from 'jsonwebtoken'
-import { catatSesi, clearSession, COOKIE_DAFTAR, requireAuth, setSession } from '../auth.js'
+import { bumpTokenVersion, catatSesi, clearSession, COOKIE_DAFTAR, requireAuth, setSession } from '../auth.js'
 import { config } from '../config.js'
 import { db, toProfile } from '../db.js'
 import { mailEnabled, sendMail } from '../mailer.js'
+import { getEffectiveAksesFitur } from '../roleAksesCatalog.js'
 
 const router = Router()
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false, message: { error: 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.' } })
@@ -63,7 +64,7 @@ router.post('/register', limiter, async (req, res) => {
   let dariGoogle = null
   if (tandaGoogle) {
     try {
-      const g = jwt.verify(tandaGoogle, config.jwtSecret)
+      const g = jwt.verify(tandaGoogle, config.jwtSecret, { algorithms: ['HS256'] })
       if (g.tujuan === 'google-daftar') dariGoogle = g
     } catch {
       dariGoogle = null
@@ -128,7 +129,7 @@ router.post('/login', limiter, async (req, res) => {
   if (!u.email_verified) return res.status(403).json({ error: 'Verifikasi email dulu lewat tautan yang kami kirim.' })
   setSession(res, u.id)
   catatSesi({ userId: u.id, email: u.email, nama: u.nama, peristiwa: 'masuk', req })
-  res.json(toProfile(u))
+  res.json({ ...toProfile(u), aksesFitur: getEffectiveAksesFitur(u, db) })
 })
 
 router.post('/logout', (req, res) => {
@@ -137,22 +138,25 @@ router.post('/logout', (req, res) => {
   res.json({ ok: true })
 })
 
-router.get('/me', requireAuth, (req, res) => res.json(toProfile(req.user)))
+router.get('/me', requireAuth, (req, res) => {
+  res.json({ ...toProfile(req.user), aksesFitur: getEffectiveAksesFitur(req.user, db) })
+})
 
 router.post('/forgot', limiter, async (req, res) => {
   const parsed = z.object({ email: z.string().trim().toLowerCase().email() }).safeParse(req.body)
-  let devLink
   if (parsed.success) {
     const u = db.prepare('select * from users where email = ?').get(parsed.data.email)
     if (u) {
       const token = makeToken(u.id, 'reset', 30 * 60 * 1000)
       const link = `${config.appUrl}/reset?token=${token}`
       await sendMail({ to: u.email, subject: 'Atur ulang kata sandi portal HMSI', text: `Buka tautan ini untuk membuat kata sandi baru:\n${link}\n\nTautan berlaku 30 menit. Abaikan email ini bila bukan kamu yang meminta.` })
-      if (!config.isProd && !mailEnabled) devLink = link
+      if (!config.isProd && !mailEnabled && process.env.DEV_LOG_RESET_LINK === '1') {
+        console.log(`[dev-reset] ${u.email}: ${link}`)
+      }
     }
   }
-  // Respons sama untuk email terdaftar maupun tidak, agar akun tidak bisa ditebak.
-  res.json({ ok: true, devLink })
+  // Respons sama untuk email terdaftar maupun tidak, agar akun tidak bisa ditebak dan token tidak pernah bocor ke klien.
+  res.json({ ok: true })
 })
 
 router.post('/reset', limiter, async (req, res) => {
@@ -161,6 +165,7 @@ router.post('/reset', limiter, async (req, res) => {
   const row = useToken(parsed.data.token, 'reset')
   if (!row) return res.status(400).json({ error: 'Tautan tidak valid atau kedaluwarsa. Minta tautan baru.' })
   db.prepare('update users set password_hash = ? where id = ?').run(await bcrypt.hash(parsed.data.password, 12), row.user_id)
+  bumpTokenVersion(row.user_id)
   res.json({ ok: true })
 })
 

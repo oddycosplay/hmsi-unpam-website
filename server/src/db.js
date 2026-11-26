@@ -12,6 +12,23 @@ export const db = new Database(config.dbFile)
 db.pragma('journal_mode = WAL')
 db.pragma('foreign_keys = ON')
 
+// Tabel yang susunan kolom lamanya tidak cocok dengan kode server. Dibuang hanya bila kosong, lalu dibuat ulang di bawah.
+// Urutan penting: aset_media menunjuk folder_dokumentasi.
+for (const [tabel, kolomWajib] of [
+  ['hasil_calon_pemilihan', 'suara_online'],
+  ['usaha_perubahan', 'aksi'],
+  ['agenda_pengeluaran', 'keterangan'],
+  ['aset_media', 'judul'],
+  ['folder_dokumentasi', 'cek_sampul'],
+  ['permintaan_aset', 'judul_permintaan'],
+  ['konten_sosmed', 'tautan_konten'],
+  ['pemilihan_kandidat', 'keputusan_wawancara'],
+  ['rekrutmen_wawancara_panel', 'peran_pewawancara'],
+]) {
+  const ada = db.prepare('select name from pragma_table_info(?)').all(tabel).map((c) => c.name)
+  if (ada.length && !ada.includes(kolomWajib) && !db.prepare(`select 1 from ${tabel}`).get()) db.exec(`drop table ${tabel}`)
+}
+
 db.exec(`
 create table if not exists users (
   id text primary key,
@@ -37,6 +54,10 @@ create table if not exists tokens (
 );
 create index if not exists idx_users_status on users(status);
 `)
+
+if (!db.prepare("select 1 from pragma_table_info('users') where name = 'token_version'").get()) {
+  db.exec('alter table users add column token_version integer not null default 1')
+}
 
 export function toProfile(u) {
   return {
@@ -159,6 +180,11 @@ if (!db.prepare("select 1 from pragma_table_info('agenda') where name = 'biaya'"
   db.exec('alter table agenda add column biaya integer')
   db.exec('alter table agenda add column info_bayar text')
 }
+// Data lama menyimpan biaya sebagai teks ("Rp 15.000", "Gratis") sehingga pemasukan tidak terhitung. Teks lain dibiarkan.
+db.exec(`update agenda set biaya = case when lower(trim(biaya)) = 'gratis' then null
+    else cast(replace(replace(replace(trim(biaya), 'Rp', ''), '.', ''), ' ', '') as integer) end
+  where typeof(biaya) = 'text' and (lower(trim(biaya)) = 'gratis'
+    or (trim(biaya) glob 'Rp*[0-9]' and replace(replace(replace(trim(biaya), 'Rp', ''), '.', ''), ' ', '') not glob '*[^0-9]*'))`)
 if (!db.prepare("select 1 from pragma_table_info('pendaftar_agenda') where name = 'lunas'").get()) {
   db.exec('alter table pendaftar_agenda add column lunas integer not null default 0')
   db.exec('alter table pendaftar_agenda add column lunas_at text')
@@ -254,6 +280,33 @@ create table if not exists tahapan_pemilihan (
   mulai text,
   selesai text,
   keterangan text not null default '',
+  status text not null default 'draf' check (status in ('draf','terbit')),
+  updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+`)
+
+// Ketua Umum yang sedang menjabat (satu baris, id 'saat-ini'); ditampilkan saat pendaftaran dibuka.
+db.exec(`
+create table if not exists ketum_pemilihan (
+  id text primary key,
+  nama text not null default '',
+  periode text not null default '',
+  foto text not null default '',
+  visi text not null default '',
+  misi text not null default '',
+  updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+`)
+
+// Perolehan suara per calon Ketua Umum: suara online dan offline.
+db.exec(`
+create table if not exists hasil_calon_pemilihan (
+  id text primary key,
+  nama text not null,
+  suara_online integer,
+  suara_offline integer,
+  terpilih integer not null default 0,
+  urutan integer not null default 100,
   status text not null default 'draf' check (status in ('draf','terbit')),
   updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
@@ -432,13 +485,50 @@ create table if not exists dokumen (
   file text not null,
   tipe text not null,
   ukuran integer not null,
-  jenis text not null check (jenis in ('proposal','lpj','notulensi','pendukung')),
+  jenis text not null check (jenis in ('proposal','lpj','notulensi','pendukung','internal','eksternal','hmsi','pengurus')),
   akses text not null default 'internal' check (akses in ('internal','pengurus')),
   uploader_id text not null references users(id),
   uploader_nama text not null,
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 create index if not exists idx_dokumen_proposal on dokumen(proposal_id);
+`)
+
+// Migrasi: jenis dokumen bertambah (internal, eksternal, hmsi, pengurus). SQLite tidak bisa mengubah CHECK, jadi tabel dibangun ulang.
+if (!db.prepare("select 1 from sqlite_master where name = 'dokumen' and sql like '%eksternal%'").get()) {
+  db.pragma('foreign_keys = OFF')
+  try {
+    db.exec('begin')
+    db.exec(`
+create table dokumen_baru (
+  id text primary key,
+  proposal_id text references proposals(id) on delete set null,
+  nama text not null,
+  file text not null,
+  tipe text not null,
+  ukuran integer not null,
+  jenis text not null check (jenis in ('proposal','lpj','notulensi','pendukung','internal','eksternal','hmsi','pengurus')),
+  akses text not null default 'internal' check (akses in ('internal','pengurus')),
+  uploader_id text not null references users(id),
+  uploader_nama text not null,
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+insert into dokumen_baru (id, proposal_id, nama, file, tipe, ukuran, jenis, akses, uploader_id, uploader_nama, created_at)
+  select id, proposal_id, nama, file, tipe, ukuran, jenis, akses, uploader_id, uploader_nama, created_at from dokumen;
+drop table dokumen;
+alter table dokumen_baru rename to dokumen;
+create index if not exists idx_dokumen_proposal on dokumen(proposal_id);
+`)
+    db.exec('commit')
+  } catch (e) {
+    db.exec('rollback')
+    throw e
+  } finally {
+    db.pragma('foreign_keys = ON')
+  }
+}
+
+db.exec(`
 create table if not exists notulensi (
   id text primary key,
   judul text not null,
@@ -743,10 +833,10 @@ create table if not exists template_pengesahan (
 create table if not exists agenda_pengeluaran (
   id text primary key,
   agenda_id text not null references agenda(id) on delete cascade,
-  uraian text not null,
+  keterangan text not null,
   jumlah integer not null check (jumlah > 0),
   tanggal text not null,
-  catatan text not null default '',
+  bukti_link text not null default '',
   pencatat_id text references users(id) on delete set null,
   pencatat_nama text not null default '',
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
@@ -759,16 +849,15 @@ create index if not exists idx_agenda_pengeluaran on agenda_pengeluaran(agenda_i
   db.exec(`
 create table if not exists usaha_perubahan (
   id text primary key,
-  usaha_id text not null references usaha(id) on delete cascade,
-  jenis text not null check (jenis in ('ubah','hapus')),
-  nama_baru text,
-  deskripsi_baru text,
-  harga_baru integer,
-  link_pesan_baru text,
-  status_produk_baru text,
+  usaha_id text references usaha(id) on delete set null,
+  aksi text not null check (aksi in ('ubah','hapus')),
+  nama text,
+  deskripsi text,
+  harga integer,
+  link_pesan text,
   alasan text not null default '',
   status text not null default 'menunggu' check (status in ('menunggu','disetujui','ditolak')),
-  catatan_validasi text not null default '',
+  catatan_validator text,
   pengaju_id text references users(id) on delete set null,
   pengaju_nama text not null default '',
   validator_id text references users(id) on delete set null,
@@ -788,22 +877,16 @@ create table if not exists folder_dokumentasi (
   bidang text not null,
   tanggal_kegiatan text not null,
   nama_folder text not null,
-  tautan_folder text,
-  jumlah_foto integer not null default 0,
-  ada_video integer not null default 0,
-  ada_daftar_hadir integer not null default 0,
-  ada_berita_acara integer not null default 0,
-  izin_wajah integer not null default 0,
-  keterangan text not null default '',
-  cek_nama integer not null default 0,
-  cek_foto integer not null default 0,
-  cek_video integer not null default 0,
-  cek_dokumen integer not null default 0,
-  cek_izin_wajah integer not null default 0,
-  status text not null default 'menunggu' check (status in ('belum_dikirim','menunggu','revisi','disetujui','ditolak')),
-  catatan_validasi text not null default '',
-  pengirim_id text references users(id) on delete set null,
-  pengirim_nama text not null default '',
+  tautan_folder text not null default '',
+  cek_sampul integer not null default 0,
+  cek_kegiatan integer not null default 0,
+  cek_materi integer not null default 0,
+  cek_peserta integer not null default 0,
+  cek_panitia integer not null default 0,
+  status text not null default 'menunggu' check (status in ('menunggu','valid','revisi')),
+  catatan_validator text not null default '',
+  pengunggah_id text references users(id) on delete set null,
+  pengunggah_nama text not null default '',
   validator_id text references users(id) on delete set null,
   validator_nama text,
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
@@ -816,35 +899,30 @@ create index if not exists idx_folder_dok on folder_dokumentasi(status, bidang);
   db.exec(`
 create table if not exists aset_media (
   id text primary key,
-  nama text not null,
-  jenis text not null default 'foto' check (jenis in ('foto','video','logo','template','dokumen')),
-  kegiatan text not null default '',
+  judul text not null,
+  kategori text not null check (kategori in ('logo','template','dokumentasi','publikasi','lainnya')),
   bidang text not null default '',
-  tag text not null default '',
-  akses text not null default 'publik' check (akses in ('publik','internal','bidang')),
-  status text not null default 'menunggu_kurasi' check (status in ('disetujui','menunggu_kurasi','aset_resmi','privat','arsip_tahunan')),
-  izin_wajah integer not null default 1,
-  ukuran integer not null default 0,
-  tautan text,
-  file text,
-  catatan_kurasi text not null default '',
-  folder_id text references folder_dokumentasi(id) on delete set null,
-  pengunggah_id text references users(id) on delete set null,
-  pengunggah_nama text not null default '',
+  tautan text not null default '',
+  deskripsi text not null default '',
+  folder_dokumentasi_id text references folder_dokumentasi(id) on delete set null,
+  pembuat_id text references users(id) on delete set null,
+  pembuat_nama text not null default '',
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
-create index if not exists idx_aset_media on aset_media(jenis, status);
 create table if not exists permintaan_aset (
   id text primary key,
+  judul_permintaan text not null,
+  bidang_pemohon text not null,
   kebutuhan text not null,
-  jenis text not null default 'foto' check (jenis in ('foto','video','logo','template','dokumen')),
-  bidang_peminta text not null,
-  peminta_id text references users(id) on delete set null,
-  peminta_nama text not null default '',
-  status text not null default 'baru' check (status in ('baru','diproses','selesai','ditolak')),
+  tenggat text not null default '',
   tautan_hasil text,
-  catatan text not null default '',
+  status text not null default 'menunggu' check (status in ('menunggu','diproses','selesai','ditolak')),
+  catatan_validator text not null default '',
+  pemohon_id text references users(id) on delete set null,
+  pemohon_nama text not null default '',
+  validator_id text references users(id) on delete set null,
+  validator_nama text,
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
@@ -854,17 +932,20 @@ create table if not exists permintaan_aset (
   db.exec(`
 create table if not exists konten_sosmed (
   id text primary key,
-  platform text not null check (platform in ('instagram','tiktok','youtube')),
   judul text not null,
-  caption text not null default '',
+  platform text not null check (platform in ('instagram','tiktok','youtube','linkedin','x')),
+  jenis text not null check (jenis in ('feed','reels','story','video','artikel')),
+  bidang text not null default '',
   jadwal_tayang text not null,
-  jam_tayang text,
-  status text not null default 'draf' check (status in ('draf','terjadwal','terbit')),
-  tautan_lampiran text,
-  berita_id text references berita(id) on delete set null,
-  agenda_id text references agenda(id) on delete set null,
-  penulis_id text references users(id) on delete set null,
-  penulis_nama text not null default '',
+  tautan_konten text not null default '',
+  tautan_desain text not null default '',
+  takrir text not null default '',
+  status text not null default 'draf' check (status in ('draf','terjadwal','tayang','revisi')),
+  catatan_validator text not null default '',
+  pengaju_id text references users(id) on delete set null,
+  pengaju_nama text not null default '',
+  validator_id text references users(id) on delete set null,
+  validator_nama text,
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
@@ -901,6 +982,9 @@ create table if not exists permintaan_sosmed (
   if (!rp.includes('pewawancara_nama')) db.exec('alter table rekrutmen_pendaftar add column pewawancara_nama text')
   if (!rp.includes('pewawancara_jabatan')) db.exec('alter table rekrutmen_pendaftar add column pewawancara_jabatan text')
   if (!rp.includes('wawancara_at')) db.exec('alter table rekrutmen_pendaftar add column wawancara_at text')
+  if (!rp.includes('keputusan_wawancara')) db.exec("alter table rekrutmen_pendaftar add column keputusan_wawancara text not null default 'menunggu'")
+  if (!rp.includes('pemeriksa_berkas_id')) db.exec('alter table rekrutmen_pendaftar add column pemeriksa_berkas_id text')
+  if (!rp.includes('pewawancara_id')) db.exec('alter table rekrutmen_pendaftar add column pewawancara_id text')
 
   db.exec(`
 create table if not exists rekrutmen_wawancara_panel (
@@ -908,9 +992,10 @@ create table if not exists rekrutmen_wawancara_panel (
   pendaftar_id text not null references rekrutmen_pendaftar(id) on delete cascade,
   pewawancara_id text not null references users(id) on delete cascade,
   pewawancara_nama text not null,
-  jabatan_panel text not null,
+  peran_pewawancara text not null,
   keputusan text not null check (keputusan in ('terima','tolak')),
   catatan text not null default '',
+  updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   unique (pendaftar_id, pewawancara_id)
 );
@@ -919,7 +1004,9 @@ create table if not exists pemilihan_kandidat (
   nama text not null,
   nim text not null unique,
   email text not null,
-  visi_misi text not null default '',
+  angkatan text not null default '',
+  visi text not null default '',
+  misi text not null default '',
   link_gdrive text,
   berkas_cv text,
   berkas_portofolio text,
@@ -929,9 +1016,12 @@ create table if not exists pemilihan_kandidat (
   cek_sks integer not null default 0,
   status_berkas text not null default 'menunggu' check (status_berkas in ('menunggu','revisi','terima','tolak')),
   catatan_berkas text not null default '',
+  pemeriksa_berkas_id text,
   pemeriksa_berkas_nama text,
   status text not null default 'baru' check (status in ('baru','screening','wawancara','lulus','tidak_lulus')),
+  keputusan_wawancara text not null default 'menunggu' check (keputusan_wawancara in ('menunggu','terima','tolak')),
   catatan_wawancara text not null default '',
+  pewawancara_id text,
   pewawancara_nama text,
   pewawancara_jabatan text,
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
@@ -1047,18 +1137,45 @@ create table if not exists profil_en (
 );
 `)
 
-// Laporan kendala per bidang: Kepala Bidang dan Wakil Sekretaris Bidang melaporkan kendala bidangnya ke Ketua Umum dan Pembimbing.
+// Laporan kendala: jenis 'hima' ke Pembimbing (kendala HIMA), atau 'website' ke Super Admin (kendala sistem, dengan tiket testcase).
 db.exec(`
 create table if not exists laporan_kendala (
   id text primary key,
+  jenis text not null default 'hima',
+  kategori text not null default '',
   bidang text not null,
   judul text not null,
   isi text not null,
   pelapor_id text not null references users(id),
   pelapor_nama text not null default '',
+  tiket_kode text not null default '',
   status text not null default 'baru' check (status in ('baru','ditindaklanjuti','selesai')),
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 create index if not exists idx_laporan_kendala_bidang on laporan_kendala(bidang, created_at);
+create table if not exists laporan_kendala_balasan (
+  id text primary key,
+  laporan_id text not null references laporan_kendala(id) on delete cascade,
+  pengirim_id text not null references users(id),
+  pengirim_nama text not null default '',
+  isi text not null,
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+create index if not exists idx_laporan_kendala_balasan on laporan_kendala_balasan(laporan_id, created_at);
+create table if not exists laporan_kendala_dilihat (
+  user_id text not null references users(id) on delete cascade,
+  laporan_id text not null references laporan_kendala(id) on delete cascade,
+  dilihat_at text not null,
+  primary key (user_id, laporan_id)
+);
 `)
+for (const [kolom, ddl] of [
+  ['jenis', "alter table laporan_kendala add column jenis text not null default 'hima'"],
+  ['tiket_kode', "alter table laporan_kendala add column tiket_kode text not null default ''"],
+  ['kategori', "alter table laporan_kendala add column kategori text not null default ''"],
+]) {
+  if (!db.prepare("select 1 from pragma_table_info('laporan_kendala') where name = ?").get(kolom)) db.exec(ddl)
+}
+// Laporan lama belum punya kategori: isi dari jenisnya.
+db.exec("update laporan_kendala set kategori = case when jenis = 'hima' then 'bidang_hima' else 'sistem_website' end where kategori = ''")

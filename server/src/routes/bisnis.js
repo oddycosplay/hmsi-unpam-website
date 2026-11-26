@@ -4,7 +4,7 @@ import rateLimit from 'express-rate-limit'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { bolehKelolaBidang, normalisasiBidang } from '../akses.js'
-import { requireAuth, requireRole } from '../auth.js'
+import { requireAuth, requireFitur, requireRole } from '../auth.js'
 import { config } from '../config.js'
 import { db } from '../db.js'
 import { detectImage, imageDir, imageUrl, removeImage, saveImage } from '../upload.js'
@@ -172,7 +172,15 @@ publikBisnis.post('/ajuan-kerjasama', ajuanLimiter, (req, res) => {
 // ---------- Kelola (pengurus) ----------
 
 export const kelolaBisnis = Router()
-kelolaBisnis.use(requireAuth, requireRole('pengurus'))
+kelolaBisnis.use(
+  requireAuth,
+  requireRole('pengurus'),
+)
+// Pemeriksaan fitur dibatasi ke jalur milik router ini: router-router /api/kelola berbagi jalur, jadi use() tanpa jalur ikut menutup rute lain.
+kelolaBisnis.use(
+  ['/mitra', '/usaha', '/usaha-perubahan', '/pesanan-usaha', '/ajuan'],
+  requireFitur('/dashboard/pengurus/mitra', '/dashboard/pengurus/ajuan', '/dashboard/pengurus/usaha'),
+)
 
 const mitraFields = {
   nama: z.string().trim().min(2, 'Nama mitra minimal 2 huruf.').max(120),

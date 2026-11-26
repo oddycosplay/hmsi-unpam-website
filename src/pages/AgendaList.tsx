@@ -38,17 +38,18 @@ const tombolKelas = 'flex min-h-11 cursor-pointer items-center rounded-[10px] bg
 
 // Tautan pendaftaran luar (mis. UINPAM) dibuka langsung. Pendaftaran di portal membuka formulir.
 function TombolDaftar({ a, onPortal }: { a: Agenda; onPortal: () => void }) {
+  const { t } = useBahasa()
   if (a.pendaftaran === 'dibuka' && a.linkDaftar) {
     return (
       <a href={a.linkDaftar} target="_blank" rel="noopener noreferrer" className={tombolKelas}>
-        Daftar
+        {t('Daftar')}
       </a>
     )
   }
   if (daftarDiPortal(a) && !kuotaPenuh(a)) {
     return (
       <button type="button" onClick={onPortal} className={tombolKelas}>
-        Daftar
+        {t('Daftar')}
       </button>
     )
   }
@@ -61,25 +62,25 @@ function DetailAgenda({ a, bisaDaftar, onClose, onPortal }: { a: Agenda; bisaDaf
   const kat = kategoriDari(a.jenis)
   return (
     <Modal title={pilih(a.nama, a.namaEn)} onClose={onClose}>
-      <Link to={`/agenda/${a.id}`} className="mb-4 inline-flex min-h-11 items-center font-bold text-brand-blue">{t("Buka halaman lengkap →")}</Link>
+      <Link to={`/agenda/${a.id}`} className="mb-4 inline-flex min-h-11 items-center font-bold text-brand-blue">{t("Buka halaman lengkap")}</Link>
       {a.posterUrl && <img src={a.posterUrl} alt={`Poster ${pilih(a.nama, a.namaEn)}`} className="max-h-[60vh] w-full rounded-xl bg-subtle object-contain" />}
       <div className="flex flex-col gap-2 text-sm">
         <span className="text-xs font-bold tracking-wider text-brand-blue">
-          {kategoriAgendaLabel[kat].toUpperCase()} · {fmtTanggal(a.tanggal)}
+          {t(kategoriAgendaLabel[kat]).toUpperCase()} · {fmtTanggal(a.tanggal)}
           {a.jam ? ` · ${a.jam}` : ''}
         </span>
         <span className="text-fg-muted">{agendaMeta({ ...a, lokasi: pilih(a.lokasi, a.lokasiEn) })}</span>
         {a.deskripsi && <p className="whitespace-pre-line">{pilih(a.deskripsi, a.deskripsiEn)}</p>}
         {a.biaya != null && a.biaya > 0 && (
           <div className="rounded-xl bg-subtle p-3">
-            <div className="font-semibold">Biaya Rp {a.biaya.toLocaleString('id-ID')}</div>
+            <div className="font-semibold">{t('Biaya Rp')}{' '}{a.biaya.toLocaleString('id-ID')}</div>
             {a.infoBayar && <div className="mt-1 whitespace-pre-line text-fg-muted">{pilih(a.infoBayar, a.infoBayarEn)}</div>}
           </div>
         )}
         {a.kuota != null && a.pendaftaran === 'dibuka' && (
-          <span className="font-semibold text-brand-blue">{kuotaPenuh(a) ? 'Kuota penuh' : `Sisa ${a.kuota - a.terdaftar} dari ${a.kuota} kursi`}</span>
+          <span className="font-semibold text-brand-blue">{kuotaPenuh(a) ? t('Kuota penuh') : t('Sisa {sisa} dari {kuota} kursi').replace('{sisa}', String(a.kuota - a.terdaftar)).replace('{kuota}', String(a.kuota))}</span>
         )}
-        <span className={`w-fit rounded-full px-3 py-1 text-xs font-bold ${chip[a.pendaftaran]}`}>{pendaftaranLabel[a.pendaftaran]}</span>
+        <span className={`w-fit rounded-full px-3 py-1 text-xs font-bold ${chip[a.pendaftaran]}`}>{t(pendaftaranLabel[a.pendaftaran])}</span>
       </div>
       {bisaDaftar && (
         <div className="flex flex-wrap gap-3">
@@ -95,7 +96,7 @@ export default function AgendaList() {
   const [tab, setTab] = useState<(typeof tabs)[number]['id']>('mendatang')
   const [params] = useSearchParams()
   const [kategori, setKategori] = useState<KategoriAgenda>(params.get('kategori') === 'workshop' ? 'workshop' : 'semua')
-  const aktif = tabs.find((t) => t.id === tab) ?? tabs[0]
+  const aktif = tabs.find((x) => x.id === tab) ?? tabs[0]
   const { data, loading, error, reload } = useApi<Agenda[]>(aktif.path)
   const [daftar, setDaftar] = useState<Agenda | null>(null)
   const [detail, setDetail] = useState<Agenda | null>(null)
@@ -133,18 +134,18 @@ export default function AgendaList() {
         <div ref={daftarRef} className="mb-8 flex scroll-mt-24 flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
             <div role="group" aria-label={t("Waktu agenda")} className="flex flex-wrap gap-2">
-              {tabs.map((t) => (
+              {tabs.map((x) => (
                 <button
-                  key={t.id}
+                  key={x.id}
                   type="button"
-                  aria-pressed={tab === t.id}
+                  aria-pressed={tab === x.id}
                   onClick={() => {
-                    setTab(t.id)
+                    setTab(x.id)
                     setHalaman(1)
                   }}
-                  className={`min-h-11 cursor-pointer rounded-full px-4 text-[13px] font-semibold ${tab === t.id ? 'bg-brand-blue text-white' : 'bg-subtle text-slate-700'}`}
+                  className={`min-h-11 cursor-pointer rounded-full px-4 text-[13px] font-semibold ${tab === x.id ? 'bg-brand-blue text-white' : 'bg-subtle text-slate-700'}`}
                 >
-                  {t.label}
+                  {t(x.label)}
                 </button>
               ))}
             </div>
@@ -160,7 +161,7 @@ export default function AgendaList() {
                   }}
                   className={`min-h-11 cursor-pointer rounded-full px-4 text-[13px] font-semibold ${kategori === f.id ? 'bg-ink text-white' : 'bg-subtle text-slate-700'}`}
                 >
-                  {f.label}
+                  {t(f.label)}
                 </button>
               ))}
             </div>
@@ -173,7 +174,7 @@ export default function AgendaList() {
               }}
               className={`min-h-11 cursor-pointer rounded-full px-4 text-[13px] font-semibold ${hanyaDibuka ? 'bg-brand-blue text-white' : 'bg-subtle text-slate-700'}`}
             >
-              Pendaftaran dibuka
+              {t('Pendaftaran dibuka')}
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -204,14 +205,14 @@ export default function AgendaList() {
         {loading ? (
           <p className="text-fg-muted">{t("Memuat agenda...")}</p>
         ) : error ? (
-          <p role="alert" className="text-[#a3162b]">{error}</p>
+          <p role="alert" className="text-[#a3162b]">{error && t(error)}</p>
         ) : !tampil.length ? (
           <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">
             {cari || tahunAktif !== 'semua' || hanyaDibuka || kategori !== 'semua'
-              ? 'Tidak ada agenda yang cocok dengan pencarian atau filter ini.'
+              ? t('Tidak ada agenda yang cocok dengan pencarian atau filter ini.')
               : tab === 'mendatang'
-                ? 'Belum ada kegiatan yang dijadwalkan.'
-                : 'Belum ada kegiatan yang selesai.'}
+                ? t('Belum ada kegiatan yang dijadwalkan.')
+                : t('Belum ada kegiatan yang selesai.')}
           </p>
         ) : (
           <>
@@ -224,30 +225,30 @@ export default function AgendaList() {
                   <button
                     type="button"
                     onClick={() => setDetail(a)}
-                    aria-label={`Lihat detail ${a.nama}`}
+                    aria-label={`${t('Lihat detail')} ${a.nama}`}
                     className="flex flex-1 cursor-pointer flex-col text-left"
                   >
                     {a.posterUrl ? (
                       <img src={a.posterUrl} alt="" className="h-44 w-full bg-subtle object-cover" />
                     ) : (
                       <div className={`flex h-44 items-end p-4 text-sm font-bold tracking-wider text-white ${kategoriAgendaWarna[kat]}`}>
-                        {kategoriAgendaLabel[kat].toUpperCase()}
+                        {t(kategoriAgendaLabel[kat]).toUpperCase()}
                       </div>
                     )}
                     <div className="flex flex-1 flex-col gap-2 p-5">
                       <span className="text-xs font-bold tracking-wider text-brand-blue">
-                        {kategoriAgendaLabel[kat].toUpperCase()} · {fmtTanggal(a.tanggal)}
+                        {t(kategoriAgendaLabel[kat]).toUpperCase()} · {fmtTanggal(a.tanggal)}
                         {a.jam ? ` · ${a.jam}` : ''}
                       </span>
                       <span className="text-[19px] font-bold leading-snug">{pilih(a.nama, a.namaEn)}</span>
                       <span className="text-sm text-fg-muted">{agendaMeta({ ...a, lokasi: pilih(a.lokasi, a.lokasiEn) })}</span>
-                      {a.biaya != null && a.biaya > 0 && <span className="text-sm font-semibold">Biaya Rp {a.biaya.toLocaleString('id-ID')}</span>}
+                      {a.biaya != null && a.biaya > 0 && <span className="text-sm font-semibold">{t('Biaya Rp')}{' '}{a.biaya.toLocaleString('id-ID')}</span>}
                       {a.kuota != null && a.pendaftaran === 'dibuka' && (
                         <span className="text-sm font-semibold text-brand-blue">
-                          {kuotaPenuh(a) ? 'Kuota penuh' : `Sisa ${a.kuota - a.terdaftar} dari ${a.kuota} kursi`}
+                          {kuotaPenuh(a) ? t('Kuota penuh') : t('Sisa {sisa} dari {kuota} kursi').replace('{sisa}', String(a.kuota - a.terdaftar)).replace('{kuota}', String(a.kuota))}
                         </span>
                       )}
-                      <span className={`mt-1 w-fit rounded-full px-3 py-1 text-xs font-bold ${chip[a.pendaftaran]}`}>{pendaftaranLabel[a.pendaftaran]}</span>
+                      <span className={`mt-1 w-fit rounded-full px-3 py-1 text-xs font-bold ${chip[a.pendaftaran]}`}>{t(pendaftaranLabel[a.pendaftaran])}</span>
                     </div>
                   </button>
                   {(tab === 'mendatang' || artikel) && (
@@ -255,7 +256,7 @@ export default function AgendaList() {
                       {tab === 'mendatang' && <TombolDaftar a={a} onPortal={() => setDaftar(a)} />}
                       {artikel && (
                         <Link to={`/berita/${artikel.id}`} className="flex min-h-11 items-center font-bold text-brand-blue no-underline">
-                          Baca artikel →
+                          {t('Baca artikel →')}
                         </Link>
                       )}
                     </div>
@@ -265,7 +266,7 @@ export default function AgendaList() {
             })}
           </div>
           <p className="mt-6 text-center text-sm text-fg-muted">
-            Menampilkan {awal + 1}–{awal + halamanIni.length} dari {tampil.length} agenda
+            {t('Menampilkan')}{' '}{awal + 1}–{awal + halamanIni.length}{' '}{t('dari')}{' '}{tampil.length}{' '}{t('agenda')}
           </p>
           <NavigasiHalaman halaman={halamanAktif} jumlahHalaman={jumlahHalaman} onGanti={gantiHalaman} label={t("Halaman agenda")} />
           </>

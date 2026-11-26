@@ -8,9 +8,10 @@ if (isProd && (!process.env.JWT_SECRET || process.env.JWT_SECRET.startsWith('gan
 
 export const config = {
   isProd,
-  port: Number(process.env.PORT ?? 3001),
+  // API_PORT menang atas PORT: peladen dev kadang memberi PORT milik Vite, sedangkan Vite mengarahkan /api ke 3001.
+  port: Number(process.env.API_PORT ?? process.env.PORT ?? 3001),
   jwtSecret: process.env.JWT_SECRET ?? 'dev-only-secret-jangan-dipakai-di-produksi',
-  appUrl: (process.env.APP_URL ?? 'http://localhost:5173').replace(/\/$/, ''),
+  appUrl: (process.env.APP_URL ?? 'http://localhost:5176').replace(/\/$/, ''),
   uploadDir: process.env.UPLOAD_DIR ?? fileURLToPath(new URL('../data/berkas', import.meta.url)),
   // Pengingat proposal yang menunggu pemeriksaan: batas hari sebelum pengingat. Bawaan 0 (mati) karena belum ada batas waktu pemeriksaan yang ditetapkan.
   reminderDays: Math.max(0, Math.floor(Number(process.env.PROPOSAL_REMINDER_DAYS ?? 0)) || 0),

@@ -10,7 +10,7 @@ router.use(requireAuth)
 
 const now = () => new Date().toISOString()
 const esc = (s) => s.replace(/[\\%_]/g, (c) => `\\${c}`)
-const boleh = (u) => ['pengurus', 'pembina', 'kaprodi'].includes(u?.role)
+const boleh = (u) => ['pengurus', 'pembina', 'kaprodi', 'super_admin'].includes(u?.role)
 
 const tanggal = z
   .string({ error: 'Tanggal harus berupa teks.' })
@@ -50,6 +50,7 @@ const tugasOut = (t) => ({ id: t.id, nama: t.nama, pj: t.pj, tenggat: t.tenggat 
 const tugasDari = (id) => db.prepare('select * from notulensi_tugas where notulensi_id = ? order by urutan').all(id).map(tugasOut)
 
 function terlihat(u, n) {
+  if (u.role === 'super_admin') return true
   if (u.role === 'pengurus') return n.status === 'final' || n.penulis_id === u.id
   if (u.role === 'pembina' || u.role === 'kaprodi') return n.status === 'final'
   return false

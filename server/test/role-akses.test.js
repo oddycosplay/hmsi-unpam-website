@@ -156,6 +156,12 @@ describe('manajemen akses fitur (super_admin)', () => {
     expect(db.prepare("select count(*) n from role_akses_fitur where target_key = 'pengurus:HUMINKOM'").get().n).toBe(0)
   })
 
+  it('/api/auth/me tanpa sesi menjawab 200 null, bukan 401 (pemantau situs menghitung 401 sebagai resource rusak)', async () => {
+    const r = await minta('GET', '/api/auth/me', null)
+    expect(r.status).toBe(200)
+    expect(r.data).toBeNull()
+  })
+
   it('/api/auth/me dan /api/auth/login mengembalikan aksesFitur dinamis sesuai perubahan Super Admin', async () => {
     const superAdmin = await buatUser({ nama: 'Super Admin', role: 'super_admin' })
     const admin = await buatUser({ nama: 'Admin', role: 'admin', password: 'password123' })

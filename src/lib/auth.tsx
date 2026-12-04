@@ -26,7 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true
     void api<Profile>('/auth/me').then((r) => {
       if (!active) return
-      setUser(r.ok ? r.data : null)
+      setUser(r.ok && r.data ? r.data : null)
       setLoading(false)
     })
     return () => {

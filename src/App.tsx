@@ -1,101 +1,111 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import PublicLayout from './components/PublicLayout'
-import DashboardLayout from './components/dashboard/DashboardLayout'
 import { DashboardHome, RequireAuth, RequireRole } from './components/dashboard/guards'
 import Landing from './pages/Landing'
-import Daftar from './pages/auth/Daftar'
-import LupaPassword from './pages/auth/LupaPassword'
-import Masuk from './pages/auth/Masuk'
-import ResetPassword from './pages/auth/ResetPassword'
-import Verifikasi from './pages/auth/Verifikasi'
-import BeritaBaca from './pages/BeritaBaca'
-import Cari from './pages/Cari'
-import Kontak from './pages/Kontak'
-import BeritaList from './pages/BeritaList'
-import AgendaList from './pages/AgendaList'
-import ArsipPublik from './pages/ArsipPublik'
-import { KewirausahaanPage, PartnershipPage, PemilihanPage, ProfilPage } from './pages/Halaman'
-import {
-  FilosofiLogoDetailPage,
-  StrukturPeriodePage,
-  KewirausahaanAjuanPage,
-  KewirausahaanKatalogPage,
-  PartnershipJadiMitraPage,
-  PartnershipMitraPage,
-  PemilihanHasilPage,
-  PemilihanInformasiPage,
-  PemilihanPersyaratanPage,
-  PemilihanTahapanRedirect,
-  PemilihanTimelinePage,
-  PemilihanVotingPage,
-  ProfilAdArtPage,
-  ProfilFilosofiLogoPage,
-  ProfilSejarahPage,
-  SejarahAngkatanDetailPage,
-  SejarahAngkatanPage,
-  ProfilStrukturPage,
-  ProfilVisiMisiPage,
-} from './pages/Subhalaman'
-import ArsipDokumen from './pages/dashboard/ArsipDokumen'
-import Notulensi from './pages/dashboard/Notulensi'
-import ArsipBeritaAcara from './pages/dashboard/ArsipBeritaAcara'
-import Admin from './pages/dashboard/Admin'
-import PeranAkun from './pages/dashboard/PeranAkun'
-import AksesFitur from './pages/dashboard/AksesFitur'
-import LogLogin from './pages/dashboard/LogLogin'
-import DataAdmin from './pages/dashboard/DataAdmin'
-import KelolaFaq from './pages/dashboard/KelolaFaq'
-import Faq from './pages/Faq'
-import AgendaDetail from './pages/AgendaDetail'
-import AjuanKerjasama from './pages/dashboard/AjuanKerjasama'
-import Bilas from './pages/Bilas'
-import Galeri from './pages/Galeri'
-import GaleriAlbum from './pages/GaleriAlbum'
-import Prestasi from './pages/Prestasi'
-import ProgramKerja from './pages/ProgramKerja'
-import Pengumuman from './pages/Pengumuman'
-import Publikasi from './pages/Publikasi'
-import { DanaList, DanaRincian } from './pages/Dana'
-import KelolaDana from './pages/dashboard/KelolaDana'
-import KelolaDanaCatatan from './pages/dashboard/KelolaDanaCatatan'
-import KelolaPengumuman from './pages/dashboard/KelolaPengumuman'
-import KelolaPublikasi from './pages/dashboard/KelolaPublikasi'
-import KelolaPendaftarRekrutmen from './pages/dashboard/KelolaPendaftarRekrutmen'
-import Rekrutmen from './pages/Rekrutmen'
-import KelolaAgenda from './pages/dashboard/KelolaAgenda'
-import KelolaBerita from './pages/dashboard/KelolaBerita'
-import KelolaAspirasi from './pages/dashboard/KelolaAspirasi'
-import KelolaPesanKontak from './pages/dashboard/KelolaPesanKontak'
-import KelolaGaleri from './pages/dashboard/KelolaGaleri'
-import KelolaPrestasi from './pages/dashboard/KelolaPrestasi'
-import KelolaProker from './pages/dashboard/KelolaProker'
-import RencanaProker from './components/dashboard/RencanaProker'
-import KalenderProker from './pages/dashboard/KalenderProker'
-import KelolaRekrutmen from './pages/dashboard/KelolaRekrutmen'
-import KelolaPemilihan from './pages/dashboard/KelolaPemilihan'
-import KelolaProfil from './pages/dashboard/KelolaProfil'
-import KelolaStruktur from './pages/dashboard/KelolaStruktur'
-import KelolaMitra from './pages/dashboard/KelolaMitra'
-import KelolaUsaha from './pages/dashboard/KelolaUsaha'
-import { BeritaAcara } from './pages/dashboard/BeritaAcara'
-import Pengesahan from './pages/dashboard/Pengesahan'
-import AnggotaPublikasi from './pages/dashboard/AnggotaPublikasi'
-import DaftarAnggota from './pages/dashboard/DaftarAnggota'
-import ProposalDetail from './pages/dashboard/ProposalDetail'
-import { Kaprodi, Pembina, Pengurus } from './pages/dashboard/Proposals'
-import DashboardBidang from './pages/dashboard/DashboardBidang'
-import DokumentasiKegiatan from './pages/dashboard/DokumentasiKegiatan'
-import AsetMedia from './pages/dashboard/AsetMedia'
-import KontenSosmed from './pages/dashboard/KontenSosmed'
-import KeuanganKegiatan from './pages/dashboard/KeuanganKegiatan'
-import DataBakat from './pages/dashboard/DataBakat'
-import LaporanBerkala from './pages/dashboard/LaporanBerkala'
-import LaporanKendala from './pages/dashboard/LaporanKendala'
-import TodoBidangPage from './pages/dashboard/TodoBidangPage'
 import NotFound from './pages/NotFound'
+
+// Halaman publik selain beranda juga dimuat saat dibuka.
+const Daftar = lazy(() => import('./pages/auth/Daftar'))
+const LupaPassword = lazy(() => import('./pages/auth/LupaPassword'))
+const Masuk = lazy(() => import('./pages/auth/Masuk'))
+const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'))
+const Verifikasi = lazy(() => import('./pages/auth/Verifikasi'))
+const BeritaBaca = lazy(() => import('./pages/BeritaBaca'))
+const Cari = lazy(() => import('./pages/Cari'))
+const Kontak = lazy(() => import('./pages/Kontak'))
+const BeritaList = lazy(() => import('./pages/BeritaList'))
+const AgendaList = lazy(() => import('./pages/AgendaList'))
+const ArsipPublik = lazy(() => import('./pages/ArsipPublik'))
+const Faq = lazy(() => import('./pages/Faq'))
+const AgendaDetail = lazy(() => import('./pages/AgendaDetail'))
+const Bilas = lazy(() => import('./pages/Bilas'))
+const Galeri = lazy(() => import('./pages/Galeri'))
+const GaleriAlbum = lazy(() => import('./pages/GaleriAlbum'))
+const Prestasi = lazy(() => import('./pages/Prestasi'))
+const ProgramKerja = lazy(() => import('./pages/ProgramKerja'))
+const Pengumuman = lazy(() => import('./pages/Pengumuman'))
+const Publikasi = lazy(() => import('./pages/Publikasi'))
+const Rekrutmen = lazy(() => import('./pages/Rekrutmen'))
+const KewirausahaanPage = lazy(() => import('./pages/Halaman').then((m) => ({ default: m.KewirausahaanPage })))
+const PartnershipPage = lazy(() => import('./pages/Halaman').then((m) => ({ default: m.PartnershipPage })))
+const PemilihanPage = lazy(() => import('./pages/Halaman').then((m) => ({ default: m.PemilihanPage })))
+const ProfilPage = lazy(() => import('./pages/Halaman').then((m) => ({ default: m.ProfilPage })))
+const FilosofiLogoDetailPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.FilosofiLogoDetailPage })))
+const StrukturPeriodePage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.StrukturPeriodePage })))
+const KewirausahaanAjuanPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.KewirausahaanAjuanPage })))
+const KewirausahaanKatalogPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.KewirausahaanKatalogPage })))
+const PartnershipJadiMitraPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.PartnershipJadiMitraPage })))
+const PartnershipMitraPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.PartnershipMitraPage })))
+const PemilihanHasilPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.PemilihanHasilPage })))
+const PemilihanInformasiPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.PemilihanInformasiPage })))
+const PemilihanPersyaratanPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.PemilihanPersyaratanPage })))
+const PemilihanTahapanRedirect = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.PemilihanTahapanRedirect })))
+const PemilihanTimelinePage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.PemilihanTimelinePage })))
+const PemilihanVotingPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.PemilihanVotingPage })))
+const ProfilAdArtPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.ProfilAdArtPage })))
+const ProfilFilosofiLogoPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.ProfilFilosofiLogoPage })))
+const ProfilSejarahPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.ProfilSejarahPage })))
+const SejarahAngkatanDetailPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.SejarahAngkatanDetailPage })))
+const SejarahAngkatanPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.SejarahAngkatanPage })))
+const ProfilStrukturPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.ProfilStrukturPage })))
+const ProfilVisiMisiPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.ProfilVisiMisiPage })))
+const DanaList = lazy(() => import('./pages/Dana').then((m) => ({ default: m.DanaList })))
+const DanaRincian = lazy(() => import('./pages/Dana').then((m) => ({ default: m.DanaRincian })))
+
+// Halaman dashboard dimuat saat dibuka saja, agar pengunjung publik tidak mengunduh seluruh dashboard.
+const DashboardLayout = lazy(() => import('./components/dashboard/DashboardLayout'))
+const ArsipDokumen = lazy(() => import('./pages/dashboard/ArsipDokumen'))
+const Notulensi = lazy(() => import('./pages/dashboard/Notulensi'))
+const ArsipBeritaAcara = lazy(() => import('./pages/dashboard/ArsipBeritaAcara'))
+const Admin = lazy(() => import('./pages/dashboard/Admin'))
+const PeranAkun = lazy(() => import('./pages/dashboard/PeranAkun'))
+const AksesFitur = lazy(() => import('./pages/dashboard/AksesFitur'))
+const LogLogin = lazy(() => import('./pages/dashboard/LogLogin'))
+const DataAdmin = lazy(() => import('./pages/dashboard/DataAdmin'))
+const KelolaFaq = lazy(() => import('./pages/dashboard/KelolaFaq'))
+const AjuanKerjasama = lazy(() => import('./pages/dashboard/AjuanKerjasama'))
+const KelolaDana = lazy(() => import('./pages/dashboard/KelolaDana'))
+const KelolaDanaCatatan = lazy(() => import('./pages/dashboard/KelolaDanaCatatan'))
+const KelolaPengumuman = lazy(() => import('./pages/dashboard/KelolaPengumuman'))
+const KelolaPublikasi = lazy(() => import('./pages/dashboard/KelolaPublikasi'))
+const KelolaPendaftarRekrutmen = lazy(() => import('./pages/dashboard/KelolaPendaftarRekrutmen'))
+const KelolaAgenda = lazy(() => import('./pages/dashboard/KelolaAgenda'))
+const KelolaBerita = lazy(() => import('./pages/dashboard/KelolaBerita'))
+const KelolaAspirasi = lazy(() => import('./pages/dashboard/KelolaAspirasi'))
+const KelolaPesanKontak = lazy(() => import('./pages/dashboard/KelolaPesanKontak'))
+const KelolaGaleri = lazy(() => import('./pages/dashboard/KelolaGaleri'))
+const KelolaPrestasi = lazy(() => import('./pages/dashboard/KelolaPrestasi'))
+const KelolaProker = lazy(() => import('./pages/dashboard/KelolaProker'))
+const RencanaProker = lazy(() => import('./components/dashboard/RencanaProker'))
+const KalenderProker = lazy(() => import('./pages/dashboard/KalenderProker'))
+const KelolaRekrutmen = lazy(() => import('./pages/dashboard/KelolaRekrutmen'))
+const KelolaPemilihan = lazy(() => import('./pages/dashboard/KelolaPemilihan'))
+const KelolaProfil = lazy(() => import('./pages/dashboard/KelolaProfil'))
+const KelolaStruktur = lazy(() => import('./pages/dashboard/KelolaStruktur'))
+const KelolaMitra = lazy(() => import('./pages/dashboard/KelolaMitra'))
+const KelolaUsaha = lazy(() => import('./pages/dashboard/KelolaUsaha'))
+const Pengesahan = lazy(() => import('./pages/dashboard/Pengesahan'))
+const AnggotaPublikasi = lazy(() => import('./pages/dashboard/AnggotaPublikasi'))
+const DaftarAnggota = lazy(() => import('./pages/dashboard/DaftarAnggota'))
+const ProposalDetail = lazy(() => import('./pages/dashboard/ProposalDetail'))
+const DashboardBidang = lazy(() => import('./pages/dashboard/DashboardBidang'))
+const DokumentasiKegiatan = lazy(() => import('./pages/dashboard/DokumentasiKegiatan'))
+const AsetMedia = lazy(() => import('./pages/dashboard/AsetMedia'))
+const KontenSosmed = lazy(() => import('./pages/dashboard/KontenSosmed'))
+const KeuanganKegiatan = lazy(() => import('./pages/dashboard/KeuanganKegiatan'))
+const DataBakat = lazy(() => import('./pages/dashboard/DataBakat'))
+const LaporanBerkala = lazy(() => import('./pages/dashboard/LaporanBerkala'))
+const LaporanKendala = lazy(() => import('./pages/dashboard/LaporanKendala'))
+const TodoBidangPage = lazy(() => import('./pages/dashboard/TodoBidangPage'))
+const BeritaAcara = lazy(() => import('./pages/dashboard/BeritaAcara').then((m) => ({ default: m.BeritaAcara })))
+const Kaprodi = lazy(() => import('./pages/dashboard/Proposals').then((m) => ({ default: m.Kaprodi })))
+const Pembina = lazy(() => import('./pages/dashboard/Proposals').then((m) => ({ default: m.Pembina })))
+const Pengurus = lazy(() => import('./pages/dashboard/Proposals').then((m) => ({ default: m.Pengurus })))
 
 export default function App() {
   return (
+    <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<Landing />} />
@@ -235,5 +245,6 @@ export default function App() {
 
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </Suspense>
   )
 }

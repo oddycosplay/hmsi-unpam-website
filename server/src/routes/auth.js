@@ -4,7 +4,7 @@ import { Router } from 'express'
 import rateLimit from 'express-rate-limit'
 import { z } from 'zod'
 import jwt from 'jsonwebtoken'
-import { bumpTokenVersion, catatSesi, clearSession, COOKIE_DAFTAR, requireAuth, setSession } from '../auth.js'
+import { bumpTokenVersion, catatSesi, clearSession, COOKIE_DAFTAR, setSession } from '../auth.js'
 import { config } from '../config.js'
 import { db, toProfile } from '../db.js'
 import { mailEnabled, sendMail } from '../mailer.js'
@@ -138,7 +138,9 @@ router.post('/logout', (req, res) => {
   res.json({ ok: true })
 })
 
-router.get('/me', requireAuth, (req, res) => {
+// Dipanggil setiap halaman dibuka. Pengunjung tanpa sesi bukan galat: jawab 200 dengan null (401 dihitung "resource rusak" oleh pemantau situs).
+router.get('/me', (req, res) => {
+  if (!req.user) return res.json(null)
   res.json({ ...toProfile(req.user), aksesFitur: getEffectiveAksesFitur(req.user, db) })
 })
 

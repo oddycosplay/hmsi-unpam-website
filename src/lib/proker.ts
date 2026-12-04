@@ -29,6 +29,8 @@ export interface Proker {
   deskripsi: string
   tanggal?: string
   status: StatusProker
+  beritaId?: string
+  albumId?: string
   // hanya tampil untuk pengurus, Pembina, Kaprodi
   proposalId?: string
   batal?: boolean
@@ -39,6 +41,7 @@ export interface ProkerPublik {
   sekarang: string
   periode: string[]
   items: Proker[]
+  jumlahDiarsipkan?: Record<string, number>
 }
 
 // Periode kepengurusan berjalan dari Juli sampai Juni.

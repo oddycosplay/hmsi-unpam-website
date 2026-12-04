@@ -61,10 +61,10 @@ export function RowActions({ onEdit, onDelete, busy }: { onEdit: () => void; onD
   const { t } = useBahasa()
   return (
     <span className="flex flex-1 items-center gap-2">
-      <button type="button" onClick={onEdit} disabled={busy} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-brand-blue">
+      <button type="button" onClick={onEdit} disabled={busy} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-brand-blue dark:text-blue-400">
         {t('Ubah')}
       </button>
-      <button type="button" onClick={onDelete} disabled={busy} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-[#a3162b]">
+      <button type="button" onClick={onDelete} disabled={busy} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-[#a3162b] dark:text-rose-400">
         {t('Hapus')}
       </button>
     </span>

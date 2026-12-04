@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { luaranLabel, type Luaran } from '../lib/beritaAcara'
 import { fmtTanggal } from '../lib/proposals'
 import { useApi } from '../lib/useApi'
@@ -18,16 +18,21 @@ interface ArsipPublikItem {
   luaranLink?: string
   publikasiId?: string
   publikasiJudul?: string
+  agendaId?: string
+  beritaId?: string
+  albumId?: string
+  sumber?: 'berita_acara' | 'agenda' | 'berita' | 'proker'
 }
 
 const input = 'h-12 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
 
 export default function ArsipPublik() {
   const { t } = useBahasa()
+  const [searchParams] = useSearchParams()
   const { data, loading, error } = useApi<ArsipPublikItem[]>('/arsip')
   const [q, setQ] = useState('')
   const [bidang, setBidang] = useState('')
-  const [periode, setPeriode] = useState('')
+  const [periode, setPeriode] = useState(() => searchParams.get('periode') ?? '')
 
   const daftarBidang = useMemo(() => Array.from(new Set((data ?? []).map((x) => x.bidang))).sort(), [data])
   const daftarPeriode = useMemo(() => Array.from(new Set((data ?? []).map((x) => x.periode).filter(Boolean))).sort().reverse(), [data])
@@ -142,25 +147,44 @@ export default function ArsipPublik() {
                     <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-fg/90">{k.ringkasan}</p>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-edge pt-4 text-xs">
-                    <span className="font-semibold text-fg-muted">{t('Peserta hadir:')}{' '}{k.jumlahPeserta}{' '}{t('orang')}</span>
-                    {k.luaran !== 'tidak_ada' && (
-                      <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-fg-muted">
+                      {k.jumlahPeserta > 0
+                        ? `${t('Peserta hadir:')} ${k.jumlahPeserta} ${t('orang')}`
+                        : t('Kegiatan terlaksana')}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-3">
+                      {k.luaran !== 'tidak_ada' && k.sumber === 'berita_acara' && (
                         <span className="rounded-lg bg-subtle px-2.5 py-1 font-bold text-fg">
                           {t(luaranLabel[k.luaran])}
                           {k.luaranJudul ? `: ${k.luaranJudul}` : ''}
                         </span>
-                        {k.luaranLink && (
-                          <a href={k.luaranLink} target="_blank" rel="noopener noreferrer" className="font-bold text-brand-blue">
-                            {t('Lihat luaran ↗')}
-                          </a>
-                        )}
-                        {k.publikasiId && (
-                          <Link to="/publikasi" className="font-bold text-brand-blue">
-                            {t('Lihat di Publikasi →')}
-                          </Link>
-                        )}
-                      </div>
-                    )}
+                      )}
+                      {k.luaranLink && (
+                        <a href={k.luaranLink} target="_blank" rel="noopener noreferrer" className="font-bold text-brand-blue">
+                          {t('Lihat luaran ↗')}
+                        </a>
+                      )}
+                      {k.beritaId && (
+                        <Link to={`/berita/${k.beritaId}`} className="font-bold text-brand-blue">
+                          {t('Baca berita →')}
+                        </Link>
+                      )}
+                      {k.albumId && (
+                        <Link to={`/galeri/${k.albumId}`} className="font-bold text-brand-blue">
+                          {t('Lihat galeri →')}
+                        </Link>
+                      )}
+                      {k.agendaId && !k.beritaId && (
+                        <Link to={`/agenda/${k.agendaId}`} className="font-bold text-brand-blue">
+                          {t('Detail agenda →')}
+                        </Link>
+                      )}
+                      {k.publikasiId && (
+                        <Link to="/publikasi" className="font-bold text-brand-blue">
+                          {t('Lihat di Publikasi →')}
+                        </Link>
+                      )}
+                    </div>
                   </div>
                 </article>
               ))}

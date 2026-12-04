@@ -74,9 +74,9 @@ function tandaiDilihat(userId, laporanId) {
   db.prepare('insert into laporan_kendala_dilihat (user_id, laporan_id, dilihat_at) values (?,?,?) on conflict(user_id, laporan_id) do update set dilihat_at = excluded.dilihat_at').run(userId, laporanId, now())
 }
 
-// Nomor tiket testcase berurutan untuk setiap laporan kendala website.
+// Nomor tiket berurutan untuk kendala website yang sudah selesai diperbaiki.
 function tiketBaru() {
-  const { n } = db.prepare("select count(*) as n from laporan_kendala where jenis = 'website'").get()
+  const { n } = db.prepare("select count(*) as n from laporan_kendala where jenis = 'website' and tiket_kode != ''").get()
   return `TC-${String(n + 1).padStart(4, '0')}`
 }
 
@@ -120,7 +120,7 @@ kendalaRouter.post('/', (req, res) => {
     if (!bidang) return res.status(403).json({ error: 'Akun ini belum punya bidang, sehingga tidak bisa melaporkan kendala HIMA.' })
   }
   const id = randomUUID()
-  const tiket = jenis === 'website' ? tiketBaru() : ''
+  const tiket = ''
   db.prepare('insert into laporan_kendala (id, jenis, kategori, bidang, judul, isi, pelapor_id, pelapor_nama, tiket_kode) values (?,?,?,?,?,?,?,?,?)').run(id, jenis, d.kategori, bidang, d.judul, d.isi, u.id, u.nama, tiket)
   tandaiDilihat(u.id, id)
   res.status(201).json(keluaran(ambilLaporan(id), u))
@@ -140,7 +140,8 @@ kendalaRouter.patch('/:id/status', (req, res) => {
   }
   const parsed = statusSchema.safeParse(req.body ?? {})
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
-  db.prepare('update laporan_kendala set status = ?, updated_at = ? where id = ?').run(parsed.data.status, now(), cur.id)
+  const tiketKode = cur.jenis === 'website' && parsed.data.status === 'selesai' && !cur.tiket_kode ? tiketBaru() : cur.tiket_kode
+  db.prepare('update laporan_kendala set status = ?, tiket_kode = ?, updated_at = ? where id = ?').run(parsed.data.status, tiketKode, now(), cur.id)
   if (parsed.data.pesan) tambahBalasan(cur.id, req.user, parsed.data.pesan)
   res.json(keluaran(ambilLaporan(cur.id), req.user))
 })

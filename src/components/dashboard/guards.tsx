@@ -11,11 +11,11 @@ export function RequireAuth() {
   return <Outlet />
 }
 
-export function RequireRole({ role }: { role: Role | Role[] }) {
+export function RequireRole({ role, strict = false }: { role: Role | Role[]; strict?: boolean }) {
   const { user } = useAuth()
   const boleh = Array.isArray(role) ? role : [role]
-  // Super admin ikut semua halaman yang diizinkan untuk admin.
-  const cocok = !!user?.role && (boleh.includes(user.role) || (user.role === 'super_admin' && (boleh.includes('admin') || boleh.includes('pengurus'))))
+  // Super admin ikut semua halaman yang diizinkan untuk admin dan pengurus kecuali bila strict=true.
+  const cocok = !!user?.role && (boleh.includes(user.role) || (!strict && user.role === 'super_admin' && (boleh.includes('admin') || boleh.includes('pengurus'))))
   if (!cocok) return <Navigate to="/dashboard" replace />
   return <Outlet />
 }

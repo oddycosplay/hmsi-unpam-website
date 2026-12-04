@@ -1,5 +1,15 @@
 import { fileURLToPath } from 'node:url'
 
+// Passenger (cPanel) menjalankan src/index.js langsung, tanpa --env-file, jadi di produksi baca server/.env sendiri.
+// loadEnvFile tidak menimpa variabel yang sudah ada, jadi isian dari cPanel tetap menang.
+if (process.env.NODE_ENV === 'production') {
+  try {
+    process.loadEnvFile(fileURLToPath(new URL('../.env', import.meta.url)))
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw e
+  }
+}
+
 const isProd = process.env.NODE_ENV === 'production'
 
 if (isProd && (!process.env.JWT_SECRET || process.env.JWT_SECRET.startsWith('ganti-'))) {

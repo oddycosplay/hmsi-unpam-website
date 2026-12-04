@@ -143,16 +143,16 @@ describe('pengurus BPH dan pendaftar', () => {
 })
 
 describe('pesan kontak', () => {
-  it('hanya BPH, Kabid dan Wasekbid PAO, serta Super Admin', async () => {
-    const boleh = ['stafBph', 'ketum', 'bendahara', 'kabidPao', 'wakilPao', 'superadmin']
-    const tidak = ['stafPao', 'kabidHum', 'stafPa', 'anggota', 'pembina', 'admin']
+  it('hanya BPH serta Kabid dan Wasekbid PAO', async () => {
+    const boleh = ['stafBph', 'ketum', 'bendahara', 'kabidPao', 'wakilPao']
+    const tidak = ['stafPao', 'kabidHum', 'stafPa', 'anggota', 'pembina', 'admin', 'superadmin']
     await harapkan(200, boleh, 'GET', '/kelola/pesan-kontak')
     await harapkan(403, tidak, 'GET', '/kelola/pesan-kontak')
-    await harapkan(403, ['stafPa', 'kabidHum'], 'PATCH', '/kelola/pesan-kontak/x', { status: 'dibaca' })
+    await harapkan(403, ['stafPa', 'kabidHum', 'superadmin'], 'PATCH', '/kelola/pesan-kontak/x', { status: 'dibaca' })
   })
 
   it('menu mengikuti hak yang sama', async () => {
-    for (const [peran, punya] of [['kabidPao', true], ['wakilPao', true], ['stafBph', true], ['stafPao', false], ['kabidHum', false]]) {
+    for (const [peran, punya] of [['kabidPao', true], ['wakilPao', true], ['stafBph', true], ['stafPao', false], ['kabidHum', false], ['superadmin', false]]) {
       const me = await fetch(`${basis}/api/auth/me`, { headers: { cookie: `hmsi_session=${jwt.sign({ sub: peran }, RAHASIA)}` } }).then((r) => r.json())
       const fitur = me.aksesFitur ?? me.user?.aksesFitur ?? []
       expect([peran, fitur.includes('/dashboard/pengurus/pesan-kontak')]).toEqual([peran, punya])

@@ -22,6 +22,7 @@ yarn-error.log
 node_modules/
 server/node_modules/
 dist/
+dist.zip
 server/data/
 *.db
 *.db-shm
@@ -35,3 +36,5 @@ server/.env
 # Log dan artefak build
 .claude/learning/*.log
 *.tsbuildinfo
+graphify-out/
+*.bkp

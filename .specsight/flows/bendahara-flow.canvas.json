@@ -1,0 +1,199 @@
+{
+  "specsight": 1,
+  "name": "Bendahara Umum Flow — Portal HMSI UNPAM",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "shape",
+      "position": {
+        "x": 265,
+        "y": 0
+      },
+      "width": 210,
+      "data": {
+        "shape": "terminal",
+        "label": "Login Bendahara Umum\n(/masuk)"
+      }
+    },
+    {
+      "id": "home",
+      "type": "shape",
+      "position": {
+        "x": 270,
+        "y": 126
+      },
+      "width": 200,
+      "data": {
+        "shape": "process",
+        "label": "Redirect /dashboard\n-> /dashboard/pengurus"
+      }
+    },
+    {
+      "id": "menu",
+      "type": "shape",
+      "position": {
+        "x": 265,
+        "y": 268
+      },
+      "width": 210,
+      "data": {
+        "shape": "decision",
+        "label": "Pilih Aktivitas\nBendahara Umum"
+      }
+    },
+    {
+      "id": "keuangan",
+      "type": "shape",
+      "position": {
+        "x": 550,
+        "y": 472
+      },
+      "data": {
+        "shape": "process",
+        "label": "Penggalangan Dana &\nKeuangan Kegiatan"
+      }
+    },
+    {
+      "id": "cek_nominal",
+      "type": "shape",
+      "position": {
+        "x": 550,
+        "y": 614
+      },
+      "width": 190,
+      "data": {
+        "shape": "decision",
+        "label": "Nominal > 0 &\nData Valid?"
+      }
+    },
+    {
+      "id": "err_400",
+      "type": "shape",
+      "position": {
+        "x": 670,
+        "y": 818
+      },
+      "width": 180,
+      "data": {
+        "shape": "terminal",
+        "label": "Ditolak 400\n(Nominal Negatif)",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "save_fin",
+      "type": "shape",
+      "position": {
+        "x": 450,
+        "y": 818
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Mutasi Dana\nTercatat",
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "adm",
+      "type": "shape",
+      "position": {
+        "x": 250,
+        "y": 472
+      },
+      "width": 240,
+      "data": {
+        "shape": "process",
+        "label": "Pemeriksaan Proposal,\nProfil, Struktur & Laporan"
+      }
+    },
+    {
+      "id": "bph_ops",
+      "type": "shape",
+      "position": {
+        "x": 0,
+        "y": 472
+      },
+      "data": {
+        "shape": "process",
+        "label": "BILAS, Pesan Kontak,\nPemilihan & Rekrutmen"
+      }
+    },
+    {
+      "id": "done",
+      "type": "shape",
+      "position": {
+        "x": 153,
+        "y": 641
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Selesai",
+        "color": "#10b981"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_start_home",
+      "source": "start",
+      "target": "home"
+    },
+    {
+      "id": "e_home_menu",
+      "source": "home",
+      "target": "menu"
+    },
+    {
+      "id": "e_menu_keuangan",
+      "source": "menu",
+      "target": "keuangan",
+      "label": "Dana & Keuangan"
+    },
+    {
+      "id": "e_keuangan_cek_nominal",
+      "source": "keuangan",
+      "target": "cek_nominal"
+    },
+    {
+      "id": "e_cek_nominal_err_400",
+      "source": "cek_nominal",
+      "target": "err_400",
+      "label": "Tidak",
+      "data": {
+        "color": "#ef4444",
+        "dashed": true
+      }
+    },
+    {
+      "id": "e_cek_nominal_save_fin",
+      "source": "cek_nominal",
+      "target": "save_fin",
+      "label": "Ya",
+      "data": {
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "e_menu_adm",
+      "source": "menu",
+      "target": "adm",
+      "label": "Proposal & Laporan"
+    },
+    {
+      "id": "e_adm_done",
+      "source": "adm",
+      "target": "done"
+    },
+    {
+      "id": "e_menu_bph_ops",
+      "source": "menu",
+      "target": "bph_ops",
+      "label": "BPH & Pemilihan"
+    },
+    {
+      "id": "e_bph_ops_done",
+      "source": "bph_ops",
+      "target": "done"
+    }
+  ]
+}

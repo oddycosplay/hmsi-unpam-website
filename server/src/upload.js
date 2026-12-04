@@ -43,16 +43,19 @@ function esSvg(buf) {
 // Mengembalikan nama berkas, atau null bila gambar tidak bisa diproses.
 // Bila `nama` diisi (misalnya nama album), berkas diberi nama dari nama itu, mis. "impact-si-1.webp".
 // Nomornya dicari dari berkas yang sudah ada, sehingga tidak ada nama yang bentrok.
-export async function saveImage(buf, type, { nama } = {}) {
+export async function saveImage(buf, type, { nama, width = LEBAR_MAKS, height, fit } = {}) {
   let hasil
   try {
     const sumber =
       type.ext === 'svg'
         ? sharp(buf, { density: 192, limitInputPixels: 40_000_000 })
         : sharp(buf, { limitInputPixels: 40_000_000 })
+    const resizeOpts = height
+      ? { width, height, fit: fit ?? 'cover', withoutEnlargement: true }
+      : { width, withoutEnlargement: true }
     hasil = await sumber
       .rotate()
-      .resize({ width: LEBAR_MAKS, withoutEnlargement: true })
+      .resize(resizeOpts)
       .webp({ quality: KUALITAS_WEBP })
       .toBuffer()
   } catch {

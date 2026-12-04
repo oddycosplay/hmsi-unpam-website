@@ -167,10 +167,11 @@ describe('manajemen akses fitur (super_admin)', () => {
     const admin = await buatUser({ nama: 'Admin', role: 'admin', password: 'password123' })
     const huminkom = await buatUser({ nama: 'Staff Huminkom', role: 'pengurus', jabatan: 'anggota', bidang: 'HUMINKOM' })
 
-    // Super admin mendapat seluruh fitur katalog
+    // Super admin mendapat seluruh fitur katalog kecuali pesan kontak
     const meSuper = await minta('GET', '/api/auth/me', superAdmin)
     expect(meSuper.status).toBe(200)
-    expect(meSuper.data.aksesFitur).toHaveLength(FITUR_CATALOG.length)
+    expect(meSuper.data.aksesFitur).toHaveLength(FITUR_CATALOG.length - 1)
+    expect(meSuper.data.aksesFitur).not.toContain('/dashboard/pengurus/pesan-kontak')
 
     // Admin awal memiliki /dashboard/admin/faq dan belum memiliki /dashboard/pengurus/galeri
     const meAdminAwal = await minta('GET', '/api/auth/me', admin)

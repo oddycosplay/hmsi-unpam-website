@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "kind": "pr-pack",
+  "title": "HMSI Portal — RBAC Akses Fitur, Modul Pemilihan Ketum & Terjemahan EN/ID",
+  "summary": "Menambahkan manajemen akses fitur dinamis per role/bidang (role_akses_fitur, roleAksesCatalog, AksesFitur.tsx), melengkapi modul Pemilihan Ketua Umum (ketum_pemilihan, hasil_calon_pemilihan, PemilihanPublik.tsx), memperluas jenis arsip dokumen, serta melengkapi terjemahan bilingual halaman publik dan dashboard.",
+  "baseRef": "origin/main",
+  "headRef": "HEAD",
+  "baseSha": "7f0e76d02e871013431d37b7d0aac12314ba3ae7",
+  "headSha": "110677dd15a08ab676f446f3f54f6a0321e41bcd",
+  "stats": {
+    "filesChanged": 423,
+    "additions": 12159,
+    "deletions": 1845
+  },
+  "views": [
+    {
+      "id": "schema",
+      "title": "Skema Database SQLite (ERD)",
+      "caption": "Penambahan tabel role_akses_fitur, ketum_pemilihan, dan hasil_calon_pemilihan serta migrasi dokumen dan laporan_kendala.",
+      "type": "erd",
+      "input": "hmsi-pr.erd.json"
+    },
+    {
+      "id": "topology",
+      "title": "Topologi Sistem (Architecture)",
+      "caption": "Alur antara frontend React (Halaman Publik, DashboardLayout, AksesFitur) dan backend Express (roleAkses API, roleAksesCatalog, Auth API, Pemilihan).",
+      "type": "architecture",
+      "input": "hmsi-pr.architecture.json"
+    },
+    {
+      "id": "flow",
+      "title": "Alur Pengaturan & Pemakaian Akses Fitur (Sequence)",
+      "caption": "Super Admin menyimpan override checkbox ke role_akses_fitur; DashboardLayout menyaring menu sidebar dari aksesFitur[] pada /api/auth/me.",
+      "type": "sequence",
+      "input": "hmsi-pr.sequence.json",
+      "collapsed": true
+    }
+  ],
+  "changes": [
+    { "subject": "role_akses_fitur", "kind": "table", "change": "added", "detail": "Override centang akses fitur per target_key dan fitur_key", "view": "schema", "path": "server/src/tabel-tambahan.js", "line": 1 },
+    { "subject": "ketum_pemilihan & hasil_calon_pemilihan", "kind": "table", "change": "added", "detail": "Data profil Ketum saat ini dan rekap suara online/offline", "view": "schema", "path": "server/src/db.js", "line": 1 },
+    { "subject": "roleAksesCatalog.js", "kind": "service", "change": "added", "detail": "Katalog 13 target role/bidang dan 41 fitur", "view": "topology", "path": "server/src/roleAksesCatalog.js", "line": 1 },
+    { "subject": "/api/admin/akses-fitur", "kind": "endpoint", "change": "added", "detail": "GET matriks, PUT override, POST reset bawaan diagram", "view": "flow", "path": "server/src/routes/roleAkses.js", "line": 1 },
+    { "subject": "GET /api/auth/me & POST /api/auth/login", "kind": "endpoint", "change": "modified", "detail": "Respons menyertakan array aksesFitur efektif", "view": "flow", "path": "server/src/routes/auth.js", "line": 1 },
+    { "subject": "DashboardLayout.tsx", "kind": "component", "change": "modified", "detail": "Menu sidebar Super Admin dibersihkan dan sidebar role lain disaring dengan aksesFitur", "view": "topology", "path": "src/components/dashboard/DashboardLayout.tsx", "line": 1 },
+    { "subject": "PemilihanPublik.tsx", "kind": "component", "change": "added", "detail": "Panel informasi pemilihan, hitung mundur WIB, profil Ketum, voting online, dan hasil", "view": "topology", "path": "src/components/sections/PemilihanPublik.tsx", "line": 1 }
+  ]
+}

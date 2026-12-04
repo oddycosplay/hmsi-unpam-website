@@ -1,0 +1,314 @@
+{
+  "specsight": 1,
+  "name": "Super Admin Flow — Portal HMSI UNPAM",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "shape",
+      "position": {
+        "x": 518,
+        "y": 20
+      },
+      "width": 170,
+      "data": {
+        "shape": "terminal",
+        "label": "Login via /masuk"
+      }
+    },
+    {
+      "id": "auth_check",
+      "type": "shape",
+      "position": {
+        "x": 483,
+        "y": 146
+      },
+      "width": 240,
+      "data": {
+        "shape": "decision",
+        "label": "Status approved &\nlogin_aktif = 1?"
+      }
+    },
+    {
+      "id": "auth_reject",
+      "type": "shape",
+      "position": {
+        "x": 640,
+        "y": 358
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Ditolak (401)",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "home",
+      "type": "shape",
+      "position": {
+        "x": 390,
+        "y": 350
+      },
+      "data": {
+        "shape": "process",
+        "label": "Redirect /dashboard\n-> /dashboard/admin"
+      }
+    },
+    {
+      "id": "menu_choice",
+      "type": "shape",
+      "position": {
+        "x": 380,
+        "y": 492
+      },
+      "width": 210,
+      "data": {
+        "shape": "decision",
+        "label": "Pilih Grup Menu\nSidebar"
+      }
+    },
+    {
+      "id": "role_peran",
+      "type": "shape",
+      "position": {
+        "x": 655,
+        "y": 696
+      },
+      "width": 220,
+      "data": {
+        "shape": "process",
+        "label": "Peran Akun\n(/dashboard/admin/peran)"
+      }
+    },
+    {
+      "id": "lockout_guard",
+      "type": "shape",
+      "position": {
+        "x": 620,
+        "y": 838
+      },
+      "width": 290,
+      "data": {
+        "shape": "decision",
+        "label": "Self-demote atau\nsuper_admin terakhir?"
+      }
+    },
+    {
+      "id": "err_lockout",
+      "type": "shape",
+      "position": {
+        "x": 920,
+        "y": 1069
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Tolak 400\n(Anti-Lockout)",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "save_role",
+      "type": "shape",
+      "position": {
+        "x": 670,
+        "y": 1061
+      },
+      "data": {
+        "shape": "process",
+        "label": "Simpan ke users &\nbump token_version",
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "role_akses",
+      "type": "shape",
+      "position": {
+        "x": 350,
+        "y": 857
+      },
+      "width": 210,
+      "data": {
+        "shape": "process",
+        "label": "Akses Fitur\n(/dashboard/admin/role)"
+      }
+    },
+    {
+      "id": "save_akses",
+      "type": "shape",
+      "position": {
+        "x": 360,
+        "y": 1061
+      },
+      "data": {
+        "shape": "process",
+        "label": "Simpan override ke\nrole_akses_fitur",
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "sys_ops",
+      "type": "shape",
+      "position": {
+        "x": 35,
+        "y": 857
+      },
+      "width": 250,
+      "data": {
+        "shape": "process",
+        "label": "Akun, Sistem & Laporan\n(Log, Kendala Website, CMS)"
+      }
+    },
+    {
+      "id": "restricted_check",
+      "type": "shape",
+      "position": {
+        "x": 20,
+        "y": 1042
+      },
+      "width": 280,
+      "data": {
+        "shape": "decision",
+        "label": "Akses Pesan Kontak /\nBerkas Ketum?"
+      }
+    },
+    {
+      "id": "err_403",
+      "type": "shape",
+      "position": {
+        "x": 55,
+        "y": 1246
+      },
+      "width": 210,
+      "data": {
+        "shape": "terminal",
+        "label": "Ditolak 403\n(BPH/PAO/Admin only)",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "done",
+      "type": "shape",
+      "position": {
+        "x": 348,
+        "y": 1246
+      },
+      "width": 170,
+      "data": {
+        "shape": "terminal",
+        "label": "Selesai / Logout",
+        "color": "#10b981"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_start_auth_check",
+      "source": "start",
+      "target": "auth_check"
+    },
+    {
+      "id": "e_auth_check_auth_reject",
+      "source": "auth_check",
+      "target": "auth_reject",
+      "label": "Tidak",
+      "data": {
+        "color": "#ef4444",
+        "dashed": true
+      }
+    },
+    {
+      "id": "e_auth_check_home",
+      "source": "auth_check",
+      "target": "home",
+      "label": "Ya",
+      "data": {
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "e_home_menu_choice",
+      "source": "home",
+      "target": "menu_choice"
+    },
+    {
+      "id": "e_menu_choice_role_peran",
+      "source": "menu_choice",
+      "target": "role_peran",
+      "label": "Grup Role: Peran Akun"
+    },
+    {
+      "id": "e_menu_choice_role_akses",
+      "source": "menu_choice",
+      "target": "role_akses",
+      "label": "Grup Role: Akses Fitur"
+    },
+    {
+      "id": "e_menu_choice_sys_ops",
+      "source": "menu_choice",
+      "target": "sys_ops",
+      "label": "Grup Akun, Sistem & Laporan"
+    },
+    {
+      "id": "e_role_peran_lockout_guard",
+      "source": "role_peran",
+      "target": "lockout_guard"
+    },
+    {
+      "id": "e_lockout_guard_err_lockout",
+      "source": "lockout_guard",
+      "target": "err_lockout",
+      "label": "Ya",
+      "data": {
+        "color": "#ef4444",
+        "dashed": true
+      }
+    },
+    {
+      "id": "e_lockout_guard_save_role",
+      "source": "lockout_guard",
+      "target": "save_role",
+      "label": "Tidak",
+      "data": {
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "e_save_role_done",
+      "source": "save_role",
+      "target": "done"
+    },
+    {
+      "id": "e_role_akses_save_akses",
+      "source": "role_akses",
+      "target": "save_akses"
+    },
+    {
+      "id": "e_save_akses_done",
+      "source": "save_akses",
+      "target": "done"
+    },
+    {
+      "id": "e_sys_ops_restricted_check",
+      "source": "sys_ops",
+      "target": "restricted_check"
+    },
+    {
+      "id": "e_restricted_check_err_403",
+      "source": "restricted_check",
+      "target": "err_403",
+      "label": "Ya",
+      "data": {
+        "color": "#ef4444",
+        "dashed": true
+      }
+    },
+    {
+      "id": "e_restricted_check_done",
+      "source": "restricted_check",
+      "target": "done",
+      "label": "Tidak",
+      "data": {
+        "color": "#10b981"
+      }
+    }
+  ]
+}

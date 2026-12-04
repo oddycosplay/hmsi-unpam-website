@@ -1,0 +1,275 @@
+{
+  "specsight": 1,
+  "name": "Pengurus Bidang Flow — Portal HMSI UNPAM",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "shape",
+      "position": {
+        "x": 520,
+        "y": 0
+      },
+      "width": 220,
+      "data": {
+        "shape": "terminal",
+        "label": "Login Pengurus Bidang\n(/masuk)"
+      }
+    },
+    {
+      "id": "home",
+      "type": "shape",
+      "position": {
+        "x": 535,
+        "y": 126
+      },
+      "data": {
+        "shape": "process",
+        "label": "Dashboard Bidang\n& Administrasi Proker"
+      }
+    },
+    {
+      "id": "bidang",
+      "type": "shape",
+      "position": {
+        "x": 545,
+        "y": 268
+      },
+      "data": {
+        "shape": "decision",
+        "label": "Bidang?"
+      }
+    },
+    {
+      "id": "pa",
+      "type": "shape",
+      "position": {
+        "x": 1130,
+        "y": 472
+      },
+      "width": 230,
+      "data": {
+        "shape": "process",
+        "label": "PA:\nProposal Workshop/Seminar\n& Kurasi Publikasi"
+      }
+    },
+    {
+      "id": "pao",
+      "type": "shape",
+      "position": {
+        "x": 800,
+        "y": 472
+      },
+      "width": 270,
+      "data": {
+        "shape": "process",
+        "label": "PAO:\nRekrutmen, Berkas Ketum,\nPesan Kontak (Kabid/Wasekbid)"
+      }
+    },
+    {
+      "id": "huminkom",
+      "type": "shape",
+      "position": {
+        "x": 520,
+        "y": 472
+      },
+      "width": 220,
+      "data": {
+        "shape": "process",
+        "label": "HUMINKOM:\nBerita, Galeri, Sosmed,\nMitra & Ajuan Kerja Sama"
+      }
+    },
+    {
+      "id": "kwh",
+      "type": "shape",
+      "position": {
+        "x": 250,
+        "y": 472
+      },
+      "width": 210,
+      "data": {
+        "shape": "process",
+        "label": "KWH:\nKewirausahaan & Katalog"
+      }
+    },
+    {
+      "id": "mb",
+      "type": "shape",
+      "position": {
+        "x": -8,
+        "y": 480
+      },
+      "data": {
+        "shape": "process",
+        "label": "MB:\nPrestasi & Data Bakat"
+      }
+    },
+    {
+      "id": "cross_try",
+      "type": "shape",
+      "position": {
+        "x": 545,
+        "y": 614
+      },
+      "data": {
+        "shape": "decision",
+        "label": "Akses Modul\nBidang Lain?"
+      }
+    },
+    {
+      "id": "err_403",
+      "type": "shape",
+      "position": {
+        "x": 660,
+        "y": 818
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Ditolak 403",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "done",
+      "type": "shape",
+      "position": {
+        "x": 384,
+        "y": 816
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Selesai",
+        "color": "#10b981"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_start_home",
+      "source": "start",
+      "target": "home"
+    },
+    {
+      "id": "e_home_bidang",
+      "source": "home",
+      "target": "bidang"
+    },
+    {
+      "id": "e_bidang_pa",
+      "source": "bidang",
+      "target": "pa",
+      "label": "PA"
+    },
+    {
+      "id": "e_pa_cross_try",
+      "source": "pa",
+      "target": "cross_try"
+    },
+    {
+      "id": "e_bidang_pao",
+      "source": "bidang",
+      "target": "pao",
+      "label": "PAO"
+    },
+    {
+      "id": "e_pao_cross_try",
+      "source": "pao",
+      "target": "cross_try"
+    },
+    {
+      "id": "e_bidang_huminkom",
+      "source": "bidang",
+      "target": "huminkom",
+      "label": "HUMINKOM"
+    },
+    {
+      "id": "e_huminkom_cross_try",
+      "source": "huminkom",
+      "target": "cross_try"
+    },
+    {
+      "id": "e_bidang_kwh",
+      "source": "bidang",
+      "target": "kwh",
+      "label": "KWH"
+    },
+    {
+      "id": "e_kwh_cross_try",
+      "source": "kwh",
+      "target": "cross_try",
+      "data": {
+        "waypoints": [
+          {
+            "x": 490,
+            "y": 508
+          },
+          {
+            "x": 490,
+            "y": 592
+          },
+          {
+            "x": 630,
+            "y": 592
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_bidang_mb",
+      "source": "bidang",
+      "target": "mb",
+      "label": "MB",
+      "data": {
+        "waypoints": [
+          {
+            "x": 91,
+            "y": 323
+          },
+          {
+            "x": 91,
+            "y": 450
+          },
+          {
+            "x": 95,
+            "y": 450
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_mb_cross_try",
+      "source": "mb",
+      "target": "cross_try",
+      "data": {
+        "waypoints": [
+          {
+            "x": 220,
+            "y": 516
+          },
+          {
+            "x": 220,
+            "y": 669
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_cross_try_err_403",
+      "source": "cross_try",
+      "target": "err_403",
+      "label": "Ya",
+      "data": {
+        "color": "#ef4444",
+        "dashed": true
+      }
+    },
+    {
+      "id": "e_cross_try_done",
+      "source": "cross_try",
+      "target": "done",
+      "label": "Tidak",
+      "data": {
+        "color": "#10b981"
+      }
+    }
+  ]
+}

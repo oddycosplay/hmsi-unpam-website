@@ -27,6 +27,8 @@ export interface Profile {
   jabatan?: Jabatan
   status: AccountStatus
   alasan?: string
+  fotoUrl?: string
+  avatar?: string
   aksesFitur?: string[]
   createdAt: string
 }

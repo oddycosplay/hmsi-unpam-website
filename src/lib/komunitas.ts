@@ -53,9 +53,30 @@ export interface VideoGaleri {
   updatedAt?: string
 }
 
-export type KategoriAspirasi = 'kegiatan' | 'akademik' | 'fasilitas' | 'lainnya'
+export type KategoriAspirasi =
+  | 'kegiatan'
+  | 'akademik'
+  | 'fasilitas'
+  | 'dosen'
+  | 'mahasiswa'
+  | 'pengurus_hmsi'
+  | 'pelecehan_seksual'
+  | 'bullying'
+  | 'lainnya'
 export type StatusAspirasi = 'baru' | 'diteruskan' | 'ditanggapi' | 'ditolak'
-export const kategoriAspirasiLabel: Record<KategoriAspirasi, string> = { kegiatan: 'Kegiatan HMSI', akademik: 'Akademik dan perkuliahan', fasilitas: 'Fasilitas', lainnya: 'Lainnya' }
+export const kategoriAspirasiPrivat: readonly KategoriAspirasi[] = ['pelecehan_seksual', 'bullying']
+export const isKategoriAspirasiPrivat = (k: KategoriAspirasi) => kategoriAspirasiPrivat.includes(k)
+export const kategoriAspirasiLabel: Record<KategoriAspirasi, string> = {
+  kegiatan: 'Kegiatan HMSI',
+  akademik: 'Akademik dan perkuliahan',
+  fasilitas: 'Fasilitas',
+  dosen: 'Dosen',
+  mahasiswa: 'Mahasiswa',
+  pengurus_hmsi: 'Pengurus HMSI',
+  pelecehan_seksual: 'Pelecehan Seksual',
+  bullying: 'Bullying',
+  lainnya: 'Lainnya',
+}
 export const statusAspirasiLabel: Record<StatusAspirasi, string> = { baru: 'Baru', diteruskan: 'Diteruskan ke bidang', ditanggapi: 'Ditanggapi', ditolak: 'Tidak ditampilkan' }
 export interface Aspirasi {
   id: string
@@ -64,6 +85,8 @@ export interface Aspirasi {
   isi: string
   status: StatusAspirasi
   tanggapan: string
+  privat?: boolean
+  nama?: string
   email?: string
   createdAt: string
   updatedAt: string

@@ -340,7 +340,7 @@ export default function KelolaGaleri() {
                 <span className="flex-1">
                   <Chip tone={a.status === 'terbit' ? 'green' : 'gray'}>{a.status === 'terbit' ? t('Tampil') : t('Draf')}</Chip>
                 </span>
-                <button type="button" onClick={() => setFoto(a)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-brand-blue">
+                <button type="button" onClick={() => setFoto(a)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-brand-blue dark:text-blue-400">
                   {t('Kelola foto')}
                 </button>
                 {hapus === a.id ? (
@@ -387,7 +387,7 @@ export default function KelolaGaleri() {
                   href={v.driveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-brand-blue no-underline"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-brand-blue no-underline dark:text-blue-400"
                 >
                   {t('Buka Drive')}
                 </a>

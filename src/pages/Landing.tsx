@@ -12,7 +12,7 @@ const VISI_SINGKAT = VISI_HMSI.split(', serta')[0]
 function PitaVisi() {
   const { t } = useBahasa()
   return (
-    <div className="bg-brand-blue text-white">
+    <div id="visi-hmsi" className="scroll-mt-[69px] bg-brand-blue text-white">
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-center gap-x-4 gap-y-2 px-5 py-4 text-center md:px-10">
         <span className="rounded-full bg-surface px-3 py-1 text-xs font-extrabold tracking-[0.12em] text-brand-blue">{t('VISI HMSI')}</span>
         <p className="text-base font-bold md:text-lg">&ldquo;{VISI_SINGKAT}&rdquo;</p>

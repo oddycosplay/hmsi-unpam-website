@@ -51,7 +51,7 @@ export function Hero() {
     const foto = albums?.find((a) => a.nama === ALBUM_LATAR)?.sampulUrl;
 
     return (
-        <section className="relative isolate flex min-h-[88vh] w-full items-center overflow-hidden bg-ink text-white">
+        <section className="relative isolate flex min-h-[calc(100dvh-69px)] w-full items-center overflow-hidden bg-ink text-white">
             {foto && (
                 <img
                     src={foto}
@@ -89,6 +89,27 @@ export function Hero() {
                     </a>
                 </div>
             </div>
+            <a
+                href="#visi-hmsi"
+                aria-label={t("Gulir ke bawah")}
+                title={t("Gulir ke bawah")}
+                className="absolute bottom-6 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full border border-white/45 bg-ink/35 text-white/90 backdrop-blur-sm transition hover:border-white hover:bg-white/20 hover:text-white"
+            >
+                <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="animate-bounce motion-reduce:animate-none"
+                    aria-hidden="true"
+                >
+                    <path d="M6 9l6 6 6-6" />
+                </svg>
+            </a>
         </section>
     );
 }
@@ -133,16 +154,16 @@ function KartuCepat({ q }: { q: (typeof quickAccess)[number] }) {
             onPointerLeave={() => setSorot(false)}
             onFocus={() => setSorot(true)}
             onBlur={() => setSorot(false)}
-            className="flex min-w-[210px] flex-1 cursor-pointer items-center gap-4 rounded-2xl border border-edge bg-surface p-5 text-fg no-underline transition-colors hover:border-ink"
+            className="flex cursor-pointer items-center gap-3.5 rounded-2xl border border-edge bg-surface p-4 text-fg no-underline transition-colors hover:border-ink xl:p-5"
         >
             <span
-                className={`flex h-14 w-14 flex-none items-center justify-center rounded-2xl ${ikonCepat[q.href]?.warna ?? q.color}`}
+                className={`flex h-12 w-12 flex-none items-center justify-center rounded-2xl ${ikonCepat[q.href]?.warna ?? q.color}`}
             >
                 {ikonCepat[q.href]?.ikon(sorot)}
             </span>
-            <span className="flex flex-col">
-                <span className="font-bold">{t(q.title)}</span>
-                <span className="text-[13px] text-fg-muted">{t(q.sub)}</span>
+            <span className="flex min-w-0 flex-col">
+                <span className="whitespace-nowrap text-[15px] font-bold leading-snug">{t(q.title)}</span>
+                <span className="text-[13px] leading-snug text-fg-muted">{t(q.sub)}</span>
             </span>
         </a>
     );
@@ -151,7 +172,7 @@ function KartuCepat({ q }: { q: (typeof quickAccess)[number] }) {
 export function QuickAccess() {
     return (
         <section className="bg-subtle">
-            <div className="mx-auto flex max-w-[1280px] flex-wrap gap-4 px-5 py-8 md:px-10">
+            <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-4 px-5 py-8 sm:grid-cols-2 md:px-10 lg:grid-cols-5">
                 {quickAccess.map((q) => (
                     <KartuCepat key={q.title} q={q} />
                 ))}

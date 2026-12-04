@@ -153,7 +153,6 @@ describe('DashboardLayout super_admin menu bersih dengan Role', () => {
       'FAQ',
       'Daftarkan anggota',
       'Struktur pengurus',
-      'Pesan kontak',
       'Berita',
       'Agenda',
       'Galeri',
@@ -163,6 +162,7 @@ describe('DashboardLayout super_admin menu bersih dengan Role', () => {
     ]) {
       expect(screen.getByRole('link', { name: label })).toBeInTheDocument()
     }
+    expect(screen.queryByRole('link', { name: 'Pesan kontak' })).not.toBeInTheDocument()
   })
 })
 

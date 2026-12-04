@@ -20,6 +20,7 @@ export const ANGKATAN_NAMA: { slug: string; nama: string; deskripsi?: string; ta
   { slug: 'lebah', nama: 'Lebah', tahun: '2026' },
   { slug: 'golden', nama: 'Golden' },
   { slug: 'sirius', nama: 'Sirius' },
+  { slug: 'jati', nama: 'Jati' },
   { slug: 'pokel', nama: 'Pokel' },
 ]
 

@@ -141,7 +141,7 @@ export function ProfilSejarahPage() {
             <li key="Mohammad Reza">Mohammad Reza</li>
             <li key="Tubagus Muhammad Alviansyah">Tubagus Muhammad Alviansyah</li>
             <li key="Ahmad Mubarok">Ahmad Mubarok</li>
-            <li key="Muhammad Rizki">Muhammad Rizki</li>
+            <li key="Muhammad Rizky">Muhammad Rizky</li>
           </ol>
         </section>
         <p className="mt-2 text-[13px] text-fg-muted">{SUMBER_ADART}</p>

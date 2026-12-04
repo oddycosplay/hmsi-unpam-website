@@ -77,7 +77,17 @@ export const FILOSOFI_LOGO: { slug: string; nama: string; src?: string; deskrips
       'Di atas saku dada sebelah kanan terdapat Nama Anggota, sebelah kiri terdapat Nomor Baku Anggota, lengan sebelah kanan terdapat Lambang Bendera Merah Putih, dan lengan sebelah kiri terdapat Lambang HMSI.',
     ].join('\n'),
   },
-  { slug: 'maskot', nama: 'Maskot HMSI', terkunci: true },
+  {
+    slug: 'maskot',
+    nama: 'Maskot HMSI',
+    src: '/atribut/maskot-hmsi.jpg',
+    deskripsi: [
+      'Maskot HMSI berwujud serigala yang mengenakan kemeja merah bertuliskan HMSI dan celana biru dongker.',
+      'Tangan terkepal ke atas menggambarkan semangat dan kebersamaan anggota.',
+      '',
+      '[Filosofi dan nama maskot belum diisi pengurus.]',
+    ].join('\n'),
+  },
   {
     slug: 'bendera',
     nama: 'Bendera HMSI',

@@ -1,5 +1,3 @@
-<div align="center">
-
 # HMSI UNPAM Portal
 
 A digital portal for the Information Systems Student Association (HMSI) at Universitas Pamulang. It brings public-facing organization information and internal activity management together in one application.
@@ -15,8 +13,6 @@ A digital portal for the Information Systems Student Association (HMSI) at Unive
 
 [Bahasa Indonesia](README.md) · [API documentation](docs/api.md) · [Report an issue](https://github.com/oddycosplay/hmsi-unpam-website/issues)
 
-</div>
-
 ---
 
 ## Project overview
@@ -27,24 +23,17 @@ The HMSI UNPAM Portal combines a public information website with an internal ope
 
 ### Homepage
 
-<p align="center">
-  <img src="docs/revisi-review/beranda-sesudah-penuh.png" alt="Screenshot of the HMSI UNPAM Portal homepage" width="100%">
-</p>
+![Screenshot of the HMSI UNPAM Portal homepage](docs/revisi-review/beranda-sesudah-penuh.png)
 
 ### News and sign-in
 
-<table>
-  <tr>
-    <td align="center" width="50%"><strong>News</strong><br><br><img src="docs/revisi-review/berita-atas.png" alt="Screenshot of the HMSI news page" width="100%"></td>
-    <td align="center" width="50%"><strong>Sign in</strong><br><br><img src="docs/revisi-review/login-sesudah.png" alt="Screenshot of the HMSI sign-in page" width="100%"></td>
-  </tr>
-</table>
+| News | Sign in |
+| --- | --- |
+| ![Screenshot of the HMSI news page](docs/revisi-review/berita-atas.png) | ![Screenshot of the HMSI sign-in page](docs/revisi-review/login-sesudah.png) |
 
 ### Internal dashboard
 
-<p align="center">
-  <img src="docs/mockups/Pemantauan%20program%20kerja,%20Kaprodi%20(PRO-7,%20PRO-8)@2x.png" alt="Design mockup of the study program head's work-program monitoring dashboard" width="82%">
-</p>
+![Design mockup of the study program head's work-program monitoring dashboard](docs/mockups/Pemantauan%20program%20kerja,%20Kaprodi%20(PRO-7,%20PRO-8)@2x.png)
 
 > **Note:** The dashboard image is a design mockup, not a screenshot of the running application. The news and sign-in images are screenshots from the project's review documentation.
 

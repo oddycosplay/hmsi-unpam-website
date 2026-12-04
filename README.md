@@ -1,5 +1,3 @@
-<div align="center">
-
 # Portal HMSI Universitas Pamulang
 
 Portal digital Himpunan Mahasiswa Sistem Informasi (HMSI) Universitas Pamulang untuk informasi organisasi dan pengelolaan kegiatan.
@@ -11,11 +9,9 @@ Portal digital Himpunan Mahasiswa Sistem Informasi (HMSI) Universitas Pamulang u
 [![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Status](https://img.shields.io/badge/status-in%20development-blue)](#project-status)
+[![Status](https://img.shields.io/badge/status-in%20development-blue)](#status-proyek)
 
 [English](README.en.md) · [Dokumentasi API](docs/api.md) · [Laporkan masalah](https://github.com/oddycosplay/hmsi-unpam-website/issues)
-
-</div>
 
 ---
 
@@ -27,24 +23,17 @@ Portal HMSI UNPAM menggabungkan situs informasi publik dan dashboard internal da
 
 ### Beranda
 
-<p align="center">
-  <img src="docs/revisi-review/beranda-sesudah-penuh.png" alt="Tangkapan layar halaman beranda Portal HMSI UNPAM" width="100%">
-</p>
+![Tangkapan layar halaman beranda Portal HMSI UNPAM](docs/revisi-review/beranda-sesudah-penuh.png)
 
 ### Halaman berita dan masuk
 
-<table>
-  <tr>
-    <td align="center" width="50%"><strong>Berita</strong><br><br><img src="docs/revisi-review/berita-atas.png" alt="Tangkapan layar halaman berita Portal HMSI" width="100%"></td>
-    <td align="center" width="50%"><strong>Masuk</strong><br><br><img src="docs/revisi-review/login-sesudah.png" alt="Tangkapan layar halaman masuk Portal HMSI" width="100%"></td>
-  </tr>
-</table>
+| Berita | Masuk |
+| --- | --- |
+| ![Tangkapan layar halaman berita Portal HMSI](docs/revisi-review/berita-atas.png) | ![Tangkapan layar halaman masuk Portal HMSI](docs/revisi-review/login-sesudah.png) |
 
 ### Dashboard internal
 
-<p align="center">
-  <img src="docs/mockups/Pemantauan%20program%20kerja,%20Kaprodi%20(PRO-7,%20PRO-8)@2x.png" alt="Mockup dashboard pemantauan program kerja untuk Kaprodi" width="82%">
-</p>
+![Mockup dashboard pemantauan program kerja untuk Kaprodi](docs/mockups/Pemantauan%20program%20kerja,%20Kaprodi%20(PRO-7,%20PRO-8)@2x.png)
 
 > **Catatan:** Gambar dashboard adalah mockup desain, bukan screenshot aplikasi yang sedang berjalan. Screenshot berita dan masuk berasal dari dokumentasi revisi proyek.
 

@@ -184,7 +184,6 @@ export const navLinks: MenuNode[] = [
     href: '/kewirausahaan',
     anak: [
       { label: 'Katalog produk', href: '/kewirausahaan/katalog' },
-      { label: 'Ajukan kerja sama', href: '/kewirausahaan/ajuan' },
     ],
   },
   {

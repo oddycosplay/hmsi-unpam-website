@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "pr build",
+  "kind": "pr-pack-receipt",
+  "manifest": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\pr-pack.json",
+  "outDir": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out",
+  "platform": "github",
+  "title": "HMSI Portal — RBAC Akses Fitur, Modul Pemilihan Ketum & Terjemahan EN/ID",
+  "repository": null,
+  "baseRef": "origin/main",
+  "headRef": "HEAD",
+  "revisions": {
+    "repoRoot": "d:\\project website\\hmsi-portal",
+    "baseSha": "7f0e76d02e871013431d37b7d0aac12314ba3ae7",
+    "headSha": "110677dd15a08ab676f446f3f54f6a0321e41bcd",
+    "mergeBase": "7f0e76d02e871013431d37b7d0aac12314ba3ae7",
+    "verified": true
+  },
+  "animateFlow": false,
+  "story": null,
+  "markdown": {
+    "path": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\pr-pack.md",
+    "sha256": "fe82d246a3752cbe1c634aab400af77126ce32dd65e64d4d62863eb92b196816",
+    "anchors": {
+      "start": "<!-- archify-pr-pack:start -->",
+      "end": "<!-- archify-pr-pack:end -->"
+    }
+  },
+  "assets": [
+    {
+      "id": "schema-light",
+      "view": "schema",
+      "theme": "light",
+      "path": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\schema-light.svg",
+      "bytes": 205893,
+      "sha256": "535c20ee214c87dfca644ff8e88eee30f1f1fb8dbc8f9d0646c2ddf51ef329bc",
+      "animated": false,
+      "placeholder": "{{archify:asset:schema-light}}"
+    },
+    {
+      "id": "schema-dark",
+      "view": "schema",
+      "theme": "dark",
+      "path": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\schema-dark.svg",
+      "bytes": 204922,
+      "sha256": "186fafcdfe6e4a88a99ca745d1508e01be08dc4c80c8c8ce8901479f8195b3ce",
+      "animated": false,
+      "placeholder": "{{archify:asset:schema-dark}}"
+    },
+    {
+      "id": "topology-light",
+      "view": "topology",
+      "theme": "light",
+      "path": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\topology-light.svg",
+      "bytes": 175516,
+      "sha256": "6cca67831f02a8c14c6dc363b14152794566a4e12ab9f28e0799eb0681b0f766",
+      "animated": false,
+      "placeholder": "{{archify:asset:topology-light}}"
+    },
+    {
+      "id": "topology-dark",
+      "view": "topology",
+      "theme": "dark",
+      "path": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\topology-dark.svg",
+      "bytes": 174555,
+      "sha256": "c8d81d1e7970c8757043c515c55b556f279ea4536361acec02a05fea3133f9b3",
+      "animated": false,
+      "placeholder": "{{archify:asset:topology-dark}}"
+    },
+    {
+      "id": "flow-light",
+      "view": "flow",
+      "theme": "light",
+      "path": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\flow-light.svg",
+      "bytes": 156828,
+      "sha256": "52a13711e53273995f75371259d9e19adab5565081aa4832e3af8e002f01758f",
+      "animated": false,
+      "placeholder": "{{archify:asset:flow-light}}"
+    },
+    {
+      "id": "flow-dark",
+      "view": "flow",
+      "theme": "dark",
+      "path": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\flow-dark.svg",
+      "bytes": 155866,
+      "sha256": "5f0ac09e8f98bceb9f9f018cc735a4e9a3a27d796a2af483af95525477eac254",
+      "animated": false,
+      "placeholder": "{{archify:asset:flow-dark}}"
+    }
+  ],
+  "views": [
+    {
+      "id": "schema",
+      "title": "Skema Database SQLite (ERD)",
+      "caption": "Penambahan tabel role_akses_fitur, ketum_pemilihan, dan hasil_calon_pemilihan serta migrasi dokumen dan laporan_kendala.",
+      "type": "erd",
+      "collapsed": false,
+      "storyOnly": false,
+      "input": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\hmsi-pr.erd.json",
+      "snapshot": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\schema.json",
+      "html": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\schema.html",
+      "payloads": false,
+      "evidence": {
+        "declared": false,
+        "verified": false
+      },
+      "theme": "both",
+      "preset": "classic",
+      "svgs": {
+        "light": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\schema-light.svg",
+        "dark": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\schema-dark.svg"
+      }
+    },
+    {
+      "id": "topology",
+      "title": "Topologi Sistem (Architecture)",
+      "caption": "Alur antara frontend React (Halaman Publik, DashboardLayout, AksesFitur) dan backend Express (roleAkses API, roleAksesCatalog, Auth API, Pemilihan).",
+      "type": "architecture",
+      "collapsed": false,
+      "storyOnly": false,
+      "input": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\hmsi-pr.architecture.json",
+      "snapshot": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\topology.json",
+      "html": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\topology.html",
+      "payloads": false,
+      "evidence": {
+        "declared": false,
+        "verified": false
+      },
+      "theme": "both",
+      "preset": "classic",
+      "svgs": {
+        "light": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\topology-light.svg",
+        "dark": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\topology-dark.svg"
+      }
+    },
+    {
+      "id": "flow",
+      "title": "Alur Pengaturan & Pemakaian Akses Fitur (Sequence)",
+      "caption": "Super Admin menyimpan override checkbox ke role_akses_fitur; DashboardLayout menyaring menu sidebar dari aksesFitur[] pada /api/auth/me.",
+      "type": "sequence",
+      "collapsed": true,
+      "storyOnly": false,
+      "input": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\hmsi-pr.sequence.json",
+      "snapshot": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\flow.json",
+      "html": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\flow.html",
+      "payloads": true,
+      "evidence": {
+        "declared": false,
+        "verified": false
+      },
+      "theme": "both",
+      "preset": "classic",
+      "svgs": {
+        "light": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\flow-light.svg",
+        "dark": "C:\\Users\\oddycosplay\\.gemini\\antigravity\\scratch\\hmsi-pr-pack\\out\\views\\flow-dark.svg"
+      }
+    }
+  ]
+}

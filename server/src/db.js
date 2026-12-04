@@ -6,6 +6,7 @@ import { dirname } from 'node:path'
 import { kodeBidangUser } from './akses.js'
 import { config } from './config.js'
 import { buatTabelTambahan } from './tabel-tambahan.js'
+import { imageUrl } from './upload.js'
 
 mkdirSync(dirname(config.dbFile), { recursive: true })
 export const db = new Database(config.dbFile)
@@ -76,6 +77,8 @@ export function toProfile(u) {
     jabatan: u.jabatan ?? undefined,
     status: u.status,
     alasan: u.alasan ?? undefined,
+    fotoUrl: u.foto ? imageUrl(u.foto) : undefined,
+    avatar: u.avatar || undefined,
     createdAt: u.created_at,
   }
 }
@@ -1145,8 +1148,8 @@ create table if not exists audit_log (
 create index if not exists idx_audit_waktu on audit_log(created_at);
 `)
 
-// Profil lengkap akun: telepon, alamat, dan foto (nama berkas di folder gambar).
-for (const [kolom, tipe] of [['telepon', "text not null default ''"], ['alamat', "text not null default ''"], ['foto', 'text']]) {
+// Profil lengkap akun: telepon, alamat, foto (nama berkas di folder gambar), dan avatar warna.
+for (const [kolom, tipe] of [['telepon', "text not null default ''"], ['alamat', "text not null default ''"], ['foto', 'text'], ['avatar', "text not null default ''"]]) {
   if (!db.prepare("select 1 from pragma_table_info('users') where name = ?").get(kolom)) db.exec(`alter table users add column ${kolom} ${tipe}`)
 }
 

@@ -1,14 +1,15 @@
 import bcrypt from 'bcryptjs'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
-import { Router } from 'express'
+import express, { Router } from 'express'
 import rateLimit from 'express-rate-limit'
 import { z } from 'zod'
 import jwt from 'jsonwebtoken'
-import { bumpTokenVersion, catatSesi, clearSession, COOKIE_DAFTAR, setSession } from '../auth.js'
+import { bumpTokenVersion, catatSesi, clearSession, COOKIE_DAFTAR, requireAuth, setSession } from '../auth.js'
 import { config } from '../config.js'
 import { db, toProfile } from '../db.js'
 import { mailEnabled, sendMail } from '../mailer.js'
 import { getEffectiveAksesFitur } from '../roleAksesCatalog.js'
+import { detectImage, imageUrl, removeImage, saveImage } from '../upload.js'
 
 const router = Router()
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false, message: { error: 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.' } })
@@ -142,6 +143,85 @@ router.post('/logout', (req, res) => {
 router.get('/me', (req, res) => {
   if (!req.user) return res.json(null)
   res.json({ ...toProfile(req.user), aksesFitur: getEffectiveAksesFitur(req.user, db) })
+})
+
+const pengaturanSchema = z.strictObject({
+  nama: z.string().trim().min(1, 'Nama wajib diisi.').max(120, 'Nama maksimal 120 huruf.').optional(),
+  username: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9_]{3,20}$/, 'Username 3 sampai 20 karakter: huruf kecil, angka, atau garis bawah.')
+    .optional(),
+  nim: z.string().trim().min(1, 'NIM wajib diisi.').max(40, 'NIM maksimal 40 karakter.').optional(),
+  avatar: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, 'Warna avatar tidak valid.').optional(),
+  passwordLama: z.string().min(1).max(200).optional(),
+  passwordBaru: z.string().min(8, 'Kata sandi baru minimal 8 karakter.').max(200).optional(),
+})
+
+router.patch('/pengaturan', requireAuth, limiter, async (req, res) => {
+  const parsed = pengaturanSchema.safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Data pengaturan tidak valid.' })
+  const d = parsed.data
+  const u = req.user
+
+  if (d.username && d.username !== (u.username ?? '').toLowerCase()) {
+    const dipakai = db.prepare('select 1 from users where username = ? collate nocase and id != ?').get(d.username, u.id)
+    if (dipakai) return res.status(409).json({ error: 'Username ini sudah dipakai akun lain.' })
+  }
+
+  let passwordHash = u.password_hash
+  let passwordBerubah = false
+  if (d.passwordBaru) {
+    if (!d.passwordLama) return res.status(400).json({ error: 'Masukkan kata sandi saat ini untuk mengganti kata sandi.' })
+    const cocok = await bcrypt.compare(d.passwordLama, u.password_hash ?? DUMMY_HASH)
+    if (!cocok) return res.status(401).json({ error: 'Kata sandi saat ini tidak sesuai.' })
+    passwordHash = await bcrypt.hash(d.passwordBaru, 12)
+    passwordBerubah = true
+  }
+
+  db.prepare('update users set nama = ?, username = ?, nim = ?, avatar = ?, password_hash = ? where id = ?').run(
+    d.nama ?? u.nama,
+    d.username ?? u.username ?? null,
+    d.nim ?? u.nim,
+    d.avatar ?? u.avatar ?? '',
+    passwordHash,
+    u.id,
+  )
+
+  if (passwordBerubah) {
+    bumpTokenVersion(u.id)
+    setSession(res, u.id)
+  }
+
+  const updated = db.prepare('select * from users where id = ?').get(u.id)
+  res.json({ ...toProfile(updated), aksesFitur: getEffectiveAksesFitur(updated, db) })
+})
+
+const MAKS_FOTO_PROFIL_BYTES = 10 * 1024 * 1024
+const rawFoto = express.raw({ type: () => true, limit: MAKS_FOTO_PROFIL_BYTES })
+router.post('/pengaturan/foto', requireAuth, (req, res, next) => {
+  rawFoto(req, res, async (err) => {
+    if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'Foto terlalu besar. Maksimal 10 MB.' })
+    if (err) return next(err)
+    const buf = req.body
+    if (!Buffer.isBuffer(buf) || buf.length === 0) return res.status(400).json({ error: 'Foto kosong.' })
+    const type = detectImage(buf)
+    if (!type) return res.status(415).json({ error: 'Foto harus berupa gambar valid (PNG, JPEG, WebP, GIF, atau SVG).' })
+    const file = await saveImage(buf, type, { nama: req.user.nama, width: 512, height: 512, fit: 'cover' })
+    if (!file) return res.status(415).json({ error: 'Gambar tidak dapat diproses.' })
+    db.prepare('update users set foto = ? where id = ?').run(file, req.user.id)
+    removeImage(req.user.foto)
+    const updated = db.prepare('select * from users where id = ?').get(req.user.id)
+    res.json({ ...toProfile(updated), aksesFitur: getEffectiveAksesFitur(updated, db), fotoUrl: imageUrl(file) })
+  })
+})
+
+router.delete('/pengaturan/foto', requireAuth, (req, res) => {
+  removeImage(req.user.foto)
+  db.prepare('update users set foto = null where id = ?').run(req.user.id)
+  const updated = db.prepare('select * from users where id = ?').get(req.user.id)
+  res.json({ ...toProfile(updated), aksesFitur: getEffectiveAksesFitur(updated, db) })
 })
 
 router.post('/forgot', limiter, async (req, res) => {

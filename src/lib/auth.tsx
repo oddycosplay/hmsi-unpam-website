@@ -10,6 +10,9 @@ interface AuthValue {
   signIn: (email: string, password: string) => Promise<Result>
   signUp: (input: SignUpInput) => Promise<Result & { verifyEmail?: boolean }>
   signOut: () => Promise<void>
+  updatePengaturan: (input: { nama?: string; username?: string; nim?: string; avatar?: string; passwordLama?: string; passwordBaru?: string }) => Promise<Result>
+  uploadFotoProfil: (file: File) => Promise<Result>
+  hapusFotoProfil: () => Promise<Result>
   requestReset: (email: string) => Promise<Result & { devLink?: string }>
   resetPassword: (token: string, password: string) => Promise<Result>
   listProfiles: (status: AccountStatus) => Promise<Profile[]>
@@ -55,6 +58,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async signOut() {
         await api('/auth/logout', { method: 'POST', body: {} })
         setUser(null)
+      },
+
+      async updatePengaturan(input) {
+        const r = await api<Profile>('/auth/pengaturan', { method: 'PATCH', body: input })
+        if (!r.ok) return { error: r.data.error ?? 'Pengaturan akun gagal disimpan.' }
+        setUser(r.data)
+        return {}
+      },
+
+      async uploadFotoProfil(file) {
+        const resp = await fetch('/api/auth/pengaturan/foto', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': file.type || 'application/octet-stream' },
+          body: file,
+        })
+        const data = (await resp.json().catch(() => ({}))) as Profile & { error?: string }
+        if (!resp.ok) return { error: data.error ?? 'Foto profil gagal diunggah.' }
+        setUser(data)
+        return {}
+      },
+
+      async hapusFotoProfil() {
+        const r = await api<Profile>('/auth/pengaturan/foto', { method: 'DELETE' })
+        if (!r.ok) return { error: r.data.error ?? 'Foto profil gagal dihapus.' }
+        setUser(r.data)
+        return {}
       },
 
       async requestReset(email) {

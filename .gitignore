@@ -38,3 +38,4 @@ server/.env
 *.tsbuildinfo
 graphify-out/
 *.bkp
+server-update.zip

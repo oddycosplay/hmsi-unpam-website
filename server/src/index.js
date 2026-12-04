@@ -5,6 +5,7 @@ import helmet from 'helmet'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { auditMutasi, loadUser } from './auth.js'
+import { blockBlockedIp, ddosLimiter } from './keamanan.js'
 import { config } from './config.js'
 import { db, ensureAdmin } from './db.js'
 import adminRoutes from './routes/admin.js'
@@ -70,6 +71,7 @@ app.use((_req, res, next) => {
 })
 app.use(express.json({ limit: '100kb' }))
 app.use(cookieParser())
+app.use('/api', blockBlockedIp, ddosLimiter)
 // Proteksi CSRF tambahan di produksi: tolak request mutasi bila Origin tidak cocok dengan APP_URL.
 const allowedOrigin = (() => {
   try {

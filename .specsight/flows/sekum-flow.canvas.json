@@ -1,0 +1,180 @@
+{
+  "specsight": 1,
+  "name": "Sekretaris Umum Flow — Portal HMSI UNPAM",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "shape",
+      "position": {
+        "x": 450,
+        "y": 0
+      },
+      "width": 220,
+      "data": {
+        "shape": "terminal",
+        "label": "Login Sekretaris Umum\n(/masuk)"
+      }
+    },
+    {
+      "id": "home",
+      "type": "shape",
+      "position": {
+        "x": 460,
+        "y": 126
+      },
+      "width": 200,
+      "data": {
+        "shape": "process",
+        "label": "Redirect /dashboard\n-> /dashboard/pengurus"
+      }
+    },
+    {
+      "id": "menu",
+      "type": "shape",
+      "position": {
+        "x": 455,
+        "y": 268
+      },
+      "width": 210,
+      "data": {
+        "shape": "decision",
+        "label": "Pilih Aktivitas\nSekretaris Umum"
+      }
+    },
+    {
+      "id": "arsip",
+      "type": "shape",
+      "position": {
+        "x": 900,
+        "y": 472
+      },
+      "width": 250,
+      "data": {
+        "shape": "process",
+        "label": "Arsip Dokumen, Berita Acara\n& Notulensi (Semua Bidang)"
+      }
+    },
+    {
+      "id": "agenda",
+      "type": "shape",
+      "position": {
+        "x": 600,
+        "y": 472
+      },
+      "width": 240,
+      "data": {
+        "shape": "process",
+        "label": "Agenda, Pustaka Aset,\nProfil & Struktur Pengurus"
+      }
+    },
+    {
+      "id": "bph_ops",
+      "type": "shape",
+      "position": {
+        "x": 260,
+        "y": 472
+      },
+      "width": 280,
+      "data": {
+        "shape": "process",
+        "label": "Pemeriksaan Proposal,\nBILAS, Pesan Kontak & Pemilihan"
+      }
+    },
+    {
+      "id": "fin_try",
+      "type": "shape",
+      "position": {
+        "x": 0,
+        "y": 472
+      },
+      "width": 200,
+      "data": {
+        "shape": "process",
+        "label": "Coba Catat Pengeluaran\nKeuangan / Dana"
+      }
+    },
+    {
+      "id": "err_403",
+      "type": "shape",
+      "position": {
+        "x": 5,
+        "y": 614
+      },
+      "width": 190,
+      "data": {
+        "shape": "terminal",
+        "label": "Ditolak 403\n(Khusus Bendahara)",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "done",
+      "type": "shape",
+      "position": {
+        "x": 640,
+        "y": 614
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Selesai",
+        "color": "#10b981"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_start_home",
+      "source": "start",
+      "target": "home"
+    },
+    {
+      "id": "e_home_menu",
+      "source": "home",
+      "target": "menu"
+    },
+    {
+      "id": "e_menu_arsip",
+      "source": "menu",
+      "target": "arsip",
+      "label": "Arsip & Notulensi"
+    },
+    {
+      "id": "e_arsip_done",
+      "source": "arsip",
+      "target": "done"
+    },
+    {
+      "id": "e_menu_agenda",
+      "source": "menu",
+      "target": "agenda",
+      "label": "Agenda & Aset"
+    },
+    {
+      "id": "e_agenda_done",
+      "source": "agenda",
+      "target": "done"
+    },
+    {
+      "id": "e_menu_bph_ops",
+      "source": "menu",
+      "target": "bph_ops",
+      "label": "Proposal & BPH"
+    },
+    {
+      "id": "e_bph_ops_done",
+      "source": "bph_ops",
+      "target": "done"
+    },
+    {
+      "id": "e_menu_fin_try",
+      "source": "menu",
+      "target": "fin_try",
+      "label": "Tulis Keuangan"
+    },
+    {
+      "id": "e_fin_try_err_403",
+      "source": "fin_try",
+      "target": "err_403"
+    }
+  ]
+}

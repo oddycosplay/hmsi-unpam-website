@@ -1,0 +1,210 @@
+{
+  "specsight": 1,
+  "name": "Kaprodi Flow — Portal HMSI UNPAM",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "shape",
+      "position": {
+        "x": 305,
+        "y": 0
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Login Kaprodi\n(/masuk)"
+      }
+    },
+    {
+      "id": "home",
+      "type": "shape",
+      "position": {
+        "x": 290,
+        "y": 126
+      },
+      "data": {
+        "shape": "process",
+        "label": "Redirect /dashboard\n-> /dashboard/kaprodi"
+      }
+    },
+    {
+      "id": "menu",
+      "type": "shape",
+      "position": {
+        "x": 300,
+        "y": 268
+      },
+      "data": {
+        "shape": "decision",
+        "label": "Pilih Menu\nKaprodi"
+      }
+    },
+    {
+      "id": "validasi",
+      "type": "shape",
+      "position": {
+        "x": 580,
+        "y": 472
+      },
+      "width": 200,
+      "data": {
+        "shape": "process",
+        "label": "Pemantauan & Validasi\nProposal Tahap Kaprodi"
+      }
+    },
+    {
+      "id": "val_dec",
+      "type": "shape",
+      "position": {
+        "x": 595,
+        "y": 614
+      },
+      "data": {
+        "shape": "decision",
+        "label": "Sahkan\nProposal?"
+      }
+    },
+    {
+      "id": "val_ok",
+      "type": "shape",
+      "position": {
+        "x": 708,
+        "y": 818
+      },
+      "width": 180,
+      "data": {
+        "shape": "terminal",
+        "label": "Disetujui Final &\nLembar Pengesahan",
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "val_rej",
+      "type": "shape",
+      "position": {
+        "x": 478,
+        "y": 818
+      },
+      "width": 170,
+      "data": {
+        "shape": "terminal",
+        "label": "Ditolak Permanen",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "monitor",
+      "type": "shape",
+      "position": {
+        "x": 250,
+        "y": 472
+      },
+      "width": 270,
+      "data": {
+        "shape": "process",
+        "label": "Laporan Ringkas (Tanpa Biaya),\nKalender Proker & Arsip"
+      }
+    },
+    {
+      "id": "fin_try",
+      "type": "shape",
+      "position": {
+        "x": 0,
+        "y": 472
+      },
+      "data": {
+        "shape": "process",
+        "label": "Coba Akses\n/api/kelola/keuangan"
+      }
+    },
+    {
+      "id": "err_403",
+      "type": "shape",
+      "position": {
+        "x": 15,
+        "y": 641
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Ditolak 403",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "done",
+      "type": "shape",
+      "position": {
+        "x": 305,
+        "y": 641
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Selesai",
+        "color": "#10b981"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_start_home",
+      "source": "start",
+      "target": "home"
+    },
+    {
+      "id": "e_home_menu",
+      "source": "home",
+      "target": "menu"
+    },
+    {
+      "id": "e_menu_validasi",
+      "source": "menu",
+      "target": "validasi",
+      "label": "Validasi Akhir"
+    },
+    {
+      "id": "e_validasi_val_dec",
+      "source": "validasi",
+      "target": "val_dec"
+    },
+    {
+      "id": "e_val_dec_val_ok",
+      "source": "val_dec",
+      "target": "val_ok",
+      "label": "Sahkan",
+      "data": {
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "e_val_dec_val_rej",
+      "source": "val_dec",
+      "target": "val_rej",
+      "label": "Tolak",
+      "data": {
+        "color": "#ef4444",
+        "dashed": true
+      }
+    },
+    {
+      "id": "e_menu_monitor",
+      "source": "menu",
+      "target": "monitor",
+      "label": "Laporan & Kalender"
+    },
+    {
+      "id": "e_monitor_done",
+      "source": "monitor",
+      "target": "done"
+    },
+    {
+      "id": "e_menu_fin_try",
+      "source": "menu",
+      "target": "fin_try",
+      "label": "Akses Keuangan"
+    },
+    {
+      "id": "e_fin_try_err_403",
+      "source": "fin_try",
+      "target": "err_403"
+    }
+  ]
+}

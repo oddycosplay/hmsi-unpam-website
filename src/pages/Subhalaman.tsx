@@ -728,15 +728,6 @@ export function KewirausahaanKatalogPage() {
   )
 }
 
-export function KewirausahaanAjuanPage() {
-  const { t } = useBahasa()
-  return (
-    <Kerangka induk={KEWIRAUSAHAAN} crumb={t('Ajukan kerja sama')} judul={t('Ajukan kerja sama')}>
-      <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">{t('Formulir ajuan kerja sama belum dibuka. Hubungi pengurus HMSI untuk informasi lebih lanjut.')}</p>
-    </Kerangka>
-  )
-}
-
 const PARTNERSHIP = { label: 'Kemitraan', href: '/partnership' }
 
 export function PartnershipMitraPage() {

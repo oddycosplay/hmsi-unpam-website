@@ -55,6 +55,9 @@ describe('video di dalam folder album', () => {
 
     const detail = await minta('GET', `/galeri/${album.data.id}`)
     expect(detail.data.video.map((v) => v.judul)).toEqual(['Video dalam folder'])
+    const kartu = (await minta('GET', '/galeri')).data.find((a) => a.id === album.data.id)
+    expect(kartu.jumlahVideo).toBe(1)
+    expect(kartu.sampulUrl).toContain('drive.google.com/thumbnail?id=1AbCdEfGhIjKlMnOp')
     const daftar = await minta('GET', '/video-galeri')
     expect(daftar.data.map((v) => v.judul)).toEqual(['Video lepas'])
 

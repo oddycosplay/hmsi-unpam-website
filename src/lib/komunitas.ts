@@ -28,6 +28,7 @@ export interface Album {
   tanggal?: string
   deskripsi: string
   jumlah: number
+  jumlahVideo?: number
   sampulUrl?: string
   status: StatusTerbit
 }

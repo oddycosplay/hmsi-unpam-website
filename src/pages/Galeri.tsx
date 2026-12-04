@@ -132,7 +132,7 @@ export default function Galeri() {
 
   const itemSesuaiSumber = useMemo(() => {
     if (sumber === 'foto') return semuaItem.filter((item) => item.tipe === 'foto')
-    if (sumber === 'video') return semuaItem.filter((item) => item.tipe === 'video-drive' || item.tipe === 'video-youtube')
+    if (sumber === 'video') return semuaItem.filter((item) => item.tipe === 'video-drive' || item.tipe === 'video-youtube' || (item.tipe === 'foto' && (item.album.jumlahVideo ?? 0) > 0))
     if (sumber === 'semua') return semuaItem
     return []
   }, [semuaItem, sumber])
@@ -370,7 +370,7 @@ export default function Galeri() {
                           </div>
                         )}
                         <span className="absolute left-3 top-3 rounded-md bg-brand-blue px-2 py-0.5 text-[11px] font-bold tracking-wider text-white">
-                          {t('FOTO')}
+                          {item.album.jumlah === 0 && (item.album.jumlahVideo ?? 0) > 0 ? t('VIDEO') : t('FOTO')}
                         </span>
                         {item.bidang && (
                           <span className="absolute right-3 top-3 rounded-md bg-ink/80 px-2 py-0.5 text-[11px] font-bold tracking-wider text-white">
@@ -383,6 +383,7 @@ export default function Galeri() {
                         <span className="text-[13px] text-fg-muted">
                           {t(jenisAlbumLabel[item.album.jenis])}
                           {item.album.tanggal ? ` · ${fmtTanggal(item.album.tanggal)}` : ''} · {item.album.jumlah}{' '}{t('foto')}
+                          {(item.album.jumlahVideo ?? 0) > 0 ? ` · ${item.album.jumlahVideo} ${t('video')}` : ''}
                         </span>
                       </div>
                     </Link>

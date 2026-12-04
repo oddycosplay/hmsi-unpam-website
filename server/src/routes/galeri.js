@@ -81,7 +81,9 @@ const BIDANG_DARI_JENIS = {
 
 const ALBUM = `select a.*,
   (select count(*) from foto_album f where f.album_id = a.id) as jumlah,
-  (select f.file from foto_album f where f.album_id = a.id order by f.created_at, f.rowid limit 1) as sampul
+  (select count(*) from video_galeri v where v.album_id = a.id and v.status = 'terbit') as jumlah_video,
+  (select f.file from foto_album f where f.album_id = a.id order by f.created_at, f.rowid limit 1) as sampul,
+  (select v.drive_id from video_galeri v where v.album_id = a.id and v.status = 'terbit' order by coalesce(v.tanggal, substr(v.created_at,1,10)), v.created_at limit 1) as sampul_video
   from album a`
 const albumOut = (r) => ({
   id: r.id,
@@ -93,7 +95,9 @@ const albumOut = (r) => ({
   tanggal: r.tanggal ?? undefined,
   deskripsi: r.deskripsi,
   jumlah: r.jumlah,
-  sampulUrl: imageUrl(r.sampul),
+  jumlahVideo: r.jumlah_video,
+  // Tanpa foto, sampul folder diambil dari video pertamanya.
+  sampulUrl: r.sampul ? imageUrl(r.sampul) : r.sampul_video ? `https://drive.google.com/thumbnail?id=${r.sampul_video}&sz=w800` : imageUrl(r.sampul),
   status: r.status,
   updatedAt: r.updated_at,
 })

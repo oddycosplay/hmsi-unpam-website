@@ -10,7 +10,15 @@ import { useApi } from '../../lib/useApi'
 
 function MitraForm({ mitra, onClose, onSaved }: { mitra: Mitra | null; onClose: () => void; onSaved: () => void }) {
   const { t } = useBahasa()
-  const [f, setF] = useState({ nama: mitra?.nama ?? '', tipe: (mitra?.tipe ?? 'mitra') as TipeMitra, kelompok: (mitra?.kelompok ?? 'eksternal') as KelompokMitra, bentukKerjasama: mitra?.bentukKerjasama ?? '', website: mitra?.website ?? '' })
+  const [f, setF] = useState({
+    nama: mitra?.nama ?? '',
+    tipe: (mitra?.tipe ?? 'mitra') as TipeMitra,
+    kelompok: (mitra?.kelompok ?? 'eksternal') as KelompokMitra,
+    bentukKerjasama: mitra?.bentukKerjasama ?? '',
+    contactPerson: mitra?.contactPerson ?? '',
+    email: mitra?.email ?? '',
+    website: mitra?.website ?? '',
+  })
   const [logo, setLogo] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -19,7 +27,16 @@ function MitraForm({ mitra, onClose, onSaved }: { mitra: Mitra | null; onClose: 
     e?.preventDefault()
     setBusy(true)
     setError('')
-    const r = await api<Mitra>(mitra ? `/kelola/mitra/${mitra.id}` : '/kelola/mitra', { method: mitra ? 'PATCH' : 'POST', body: { ...f, website: f.website || null, status: target } })
+    const r = await api<Mitra>(mitra ? `/kelola/mitra/${mitra.id}` : '/kelola/mitra', {
+      method: mitra ? 'PATCH' : 'POST',
+      body: {
+        ...f,
+        contactPerson: f.contactPerson || null,
+        email: f.email || null,
+        website: f.website || null,
+        status: target,
+      },
+    })
     if (!r.ok) {
       setBusy(false)
       return setError(r.data.error ?? t('Mitra gagal disimpan.'))
@@ -56,6 +73,8 @@ function MitraForm({ mitra, onClose, onSaved }: { mitra: Mitra | null; onClose: 
           ))}
         </Select>
         <Field id="m-bentuk" label={t("Bentuk kerja sama (opsional)")} value={f.bentukKerjasama} onChange={(e) => setF({ ...f, bentukKerjasama: e.target.value })} hint={t("Contoh: Sponsor SASTECH 2026. Tampil di bawah logo.")} />
+        <Field id="m-cp" label={t("Contact Person (opsional)")} placeholder={t("Contoh: Nama / 08xxxxxxxxxx")} value={f.contactPerson} onChange={(e) => setF({ ...f, contactPerson: e.target.value })} />
+        <Field id="m-email" type="email" label={t("Email (opsional)")} placeholder="hima@unpam.ac.id" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
         <Field id="m-web" type="url" label={t("Situs web (opsional)")} placeholder={t("https://")} value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="m-logo" className="text-[13px] font-bold">

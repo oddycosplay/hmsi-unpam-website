@@ -54,6 +54,9 @@ const hanyaBphPao = hanya(['BPH', 'PAO'], 'Open Recruitment hanya dapat diubah B
 
 // ======================= BILAS =======================
 
+const KATEGORI_ASPIRASI = ['kegiatan', 'akademik', 'fasilitas', 'dosen', 'mahasiswa', 'pengurus_hmsi', 'pelecehan_seksual', 'bullying', 'lainnya']
+const KATEGORI_ASPIRASI_PRIVAT = new Set(['pelecehan_seksual', 'bullying'])
+
 const aspirasiOut = (r, { privat = false } = {}) => ({
   id: r.id,
   kategori: r.kategori,
@@ -61,9 +64,10 @@ const aspirasiOut = (r, { privat = false } = {}) => ({
   isi: r.isi,
   status: r.status,
   tanggapan: r.tanggapan,
+  privat: KATEGORI_ASPIRASI_PRIVAT.has(r.kategori),
   createdAt: r.created_at,
   updatedAt: r.updated_at,
-  ...(privat ? { email: r.email ?? undefined } : {}),
+  ...(privat ? { nama: r.nama ?? undefined, email: r.email ?? undefined } : {}),
 })
 
 const aspirasiLimiter = rateLimit({
@@ -74,10 +78,11 @@ const aspirasiLimiter = rateLimit({
   message: { error: 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.' },
 })
 const aspirasiSchema = z.object({
-  kategori: z.enum(['kegiatan', 'akademik', 'fasilitas', 'lainnya'], { error: 'Pilih kategori aspirasi.' }),
+  kategori: z.enum(KATEGORI_ASPIRASI, { error: 'Pilih kategori aspirasi.' }),
   judul: z.string().trim().min(5, 'Judul minimal 5 huruf.').max(100, 'Judul maksimal 100 huruf.'),
   isi: z.string().trim().min(20, 'Isi aspirasi minimal 20 huruf.').max(1000, 'Isi aspirasi maksimal 1.000 huruf.'),
   anonim: z.boolean({ error: 'Pilihan tanpa nama tidak valid.' }).default(true),
+  nama: z.string().trim().max(120, 'Nama maksimal 120 huruf.').or(z.literal('')).nullish().transform((v) => v || null),
   email: z.string().trim().toLowerCase().email('Email tidak valid.').max(150).or(z.literal('')).nullish().transform((v) => v || null),
 })
 
@@ -85,13 +90,24 @@ publik.post('/aspirasi', aspirasiLimiter, (req, res) => {
   const parsed = aspirasiSchema.safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
-  // Bila dikirim tanpa nama, email sengaja tidak disimpan.
-  db.prepare('insert into aspirasi (id, kategori, judul, isi, email) values (?,?,?,?,?)').run(randomUUID(), d.kategori, d.judul, d.isi, d.anonim ? null : d.email)
-  res.status(201).json({ ok: true })
+  if (!d.anonim && !d.nama && !d.email) {
+    return res.status(400).json({ error: 'Isi nama atau email, atau centang kirim tanpa nama dan email.' })
+  }
+  // Bila dikirim tanpa nama dan email, keduanya sengaja tidak disimpan.
+  db.prepare('insert into aspirasi (id, kategori, judul, isi, nama, email) values (?,?,?,?,?,?)').run(
+    randomUUID(),
+    d.kategori,
+    d.judul,
+    d.isi,
+    d.anonim ? null : d.nama,
+    d.anonim ? null : d.email,
+  )
+  res.status(201).json({ ok: true, privat: KATEGORI_ASPIRASI_PRIVAT.has(d.kategori) })
 })
 publik.get('/aspirasi', (_req, res) => {
+  // Kategori pelecehan seksual dan bullying bersifat privat: tidak pernah ditampilkan di halaman publik.
   const rows = db
-    .prepare("select * from aspirasi where status in ('diteruskan','ditanggapi') and tanggapan <> '' order by updated_at desc limit 50")
+    .prepare("select * from aspirasi where status in ('diteruskan','ditanggapi') and tanggapan <> '' and kategori not in ('pelecehan_seksual','bullying') order by updated_at desc limit 50")
     .all()
   res.json(rows.map((r) => aspirasiOut(r)))
 })

@@ -52,3 +52,7 @@ export interface HasilPublik {
   items: HasilCalon[]
   terpilih: HasilCalon | null
 }
+export interface PendaftaranKetumPublik {
+  linkDaftar: string
+  barcodeUrl: string
+}

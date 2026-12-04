@@ -407,7 +407,6 @@ export const DEFAULT_AKSES = {
     '/dashboard/pengurus/struktur',
     '/dashboard/pengurus/berita',
     '/dashboard/pengurus/agenda',
-    '/dashboard/pengurus/pesan-kontak',
     '/dashboard/pengurus/todo',
     '/dashboard/laporan',
     '/dashboard/kendala',
@@ -598,7 +597,7 @@ export function getFullAksesMatrix(db) {
 export function getEffectiveAksesFitur(user, db) {
   if (!user || !user.role) return []
   if (user.role === 'super_admin') {
-    return FITUR_CATALOG.map((f) => f.key)
+    return FITUR_CATALOG.map((f) => f.key).filter((k) => k !== '/dashboard/pengurus/pesan-kontak')
   }
   const targetKey = resolveTargetKey(user)
   if (!targetKey || !VALID_TARGET_KEYS.has(targetKey)) return []

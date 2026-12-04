@@ -369,9 +369,10 @@ alter table album_baru rename to album;
 db.exec(`
 create table if not exists aspirasi (
   id text primary key,
-  kategori text not null check (kategori in ('kegiatan','akademik','fasilitas','lainnya')),
+  kategori text not null check (kategori in ('kegiatan','akademik','fasilitas','dosen','mahasiswa','pengurus_hmsi','pelecehan_seksual','bullying','lainnya')),
   judul text not null,
   isi text not null,
+  nama text,
   email text,
   status text not null default 'baru' check (status in ('baru','diteruskan','ditanggapi','ditolak')),
   tanggapan text not null default '',
@@ -439,12 +440,52 @@ alter table prestasi_baru rename to prestasi;
 `)
 }
 
+// Migrasi: kategori BILAS diperluas (dosen, mahasiswa, pengurus_hmsi, pelecehan_seksual, bullying).
+if (!db.prepare("select 1 from sqlite_master where name = 'aspirasi' and sql like '%pengurus_hmsi%' and sql like '%bullying%'").get()) {
+  db.pragma('foreign_keys = OFF')
+  db.exec('begin')
+  try {
+    db.exec(`
+create table aspirasi_baru (
+  id text primary key,
+  kategori text not null check (kategori in ('kegiatan','akademik','fasilitas','dosen','mahasiswa','pengurus_hmsi','pelecehan_seksual','bullying','lainnya')),
+  judul text not null,
+  isi text not null,
+  email text,
+  status text not null default 'baru' check (status in ('baru','diteruskan','ditanggapi','ditolak')),
+  tanggapan text not null default '',
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+insert into aspirasi_baru (id, kategori, judul, isi, email, status, tanggapan, created_at, updated_at)
+  select id, kategori, judul, isi, email, status, tanggapan, created_at, updated_at from aspirasi;
+drop table aspirasi;
+alter table aspirasi_baru rename to aspirasi;
+`)
+    db.exec('commit')
+  } catch (e) {
+    db.exec('rollback')
+    throw e
+  } finally {
+    db.pragma('foreign_keys = ON')
+  }
+}
+
+// Kolom nama pengirim opsional pada BILAS (pengirim dapat mengisi nama saja, email saja, atau keduanya).
+if (!db.prepare("select 1 from pragma_table_info('aspirasi') where name = 'nama'").get()) {
+  db.exec('alter table aspirasi add column nama text')
+}
+
 // Video YouTube pada artikel berita (ID video saja, mis. -K8Sg05Klto).
 if (!db.prepare("select 1 from pragma_table_info('berita') where name = 'video_id'").get()) db.exec('alter table berita add column video_id text')
 
 // Kelompok mitra: internal (organisasi kampus dan HIMA/UKM) atau eksternal (instansi luar).
 if (!db.prepare("select 1 from pragma_table_info('mitra') where name = 'kelompok'").get()) {
   db.exec("alter table mitra add column kelompok text not null default 'eksternal' check (kelompok in ('internal','eksternal'))")
+}
+// Contact person dan email mitra (termasuk HIMA Universitas Pamulang).
+for (const kolom of ['contact_person', 'email']) {
+  if (!db.prepare("select 1 from pragma_table_info('mitra') where name = ?").get(kolom)) db.exec(`alter table mitra add column ${kolom} text`)
 }
 
 // Tanggal dan lokasi kegiatan pada berita. Dipakai untuk mencegah berita ganda: makna sama hanya diterima bila keduanya berbeda.

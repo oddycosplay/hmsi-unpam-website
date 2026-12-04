@@ -58,7 +58,11 @@ export default function BeritaList() {
                   setKategori(f.id)
                   setHalaman(1)
                 }}
-                className={`min-h-11 cursor-pointer rounded-full px-4 text-[13px] font-semibold ${kategori === f.id ? 'bg-ink text-white' : 'bg-subtle text-slate-700'}`}
+                className={`min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-semibold ${
+                  kategori === f.id
+                    ? 'border-ink bg-ink text-white dark:border-brand-blue dark:bg-brand-blue'
+                    : 'border-edge bg-subtle text-fg hover:border-brand-blue'
+                }`}
               >
                 {t(f.label)}
               </button>

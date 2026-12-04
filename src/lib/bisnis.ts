@@ -13,6 +13,8 @@ export interface Mitra {
   tipe: TipeMitra
   kelompok: KelompokMitra
   bentukKerjasama: string
+  contactPerson?: string
+  email?: string
   website?: string
   logoUrl?: string
   status: StatusTerbit

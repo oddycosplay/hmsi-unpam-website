@@ -192,6 +192,9 @@ export default function App() {
           <Route element={<RequireRole role={['pengurus', 'super_admin']} />}>
             <Route path="pengurus/struktur" element={<KelolaStruktur />} />
           </Route>
+          <Route element={<RequireRole role="pengurus" strict />}>
+            <Route path="pengurus/pesan-kontak" element={<KelolaPesanKontak />} />
+          </Route>
           <Route element={<RequireRole role="pengurus" />}>
             <Route path="bidang" element={<DashboardBidang />} />
             <Route path="pengurus" element={<Pengurus />} />
@@ -209,7 +212,6 @@ export default function App() {
             <Route path="pengurus/usaha" element={<KelolaUsaha />} />
             <Route path="pengurus/galeri" element={<KelolaGaleri />} />
             <Route path="pengurus/aspirasi" element={<KelolaAspirasi />} />
-            <Route path="pengurus/pesan-kontak" element={<KelolaPesanKontak />} />
             <Route path="pengurus/prestasi" element={<KelolaPrestasi />} />
             <Route path="pengurus/proker" element={<KelolaProker />} />
             <Route path="pengurus/dana" element={<KelolaDana />} />

@@ -5,7 +5,6 @@ import { ShoppingCartIcon } from '../icons/ShoppingCartIcon'
 import PreOrderModal from '../PreOrderModal'
 import ProdukModal from '../ProdukModal'
 import AjuanModal from '../AjuanModal'
-import { Track, type Logo } from '../logo-clouds/logos'
 import SectionHeading from '../SectionHeading'
 import { useBahasa } from '../../lib/bahasa'
 
@@ -73,23 +72,23 @@ export function Entrepreneurship() {
   )
 }
 
-// Mitra dibawa sebagai Logo agar bisa dipakai di Track dari blok Nexus UI (Brand Logo Animation).
-type MitraLogo = Logo & { mitra: Mitra }
-const EDGE = 'linear-gradient(to right, transparent, black 12%, black 88%, transparent)'
-
-function LogoMitra({ m }: { m: Mitra }) {
+function KartuMitraEksternal({ m }: { m: Mitra }) {
   const { t } = useBahasa()
   const isi = (
     <>
       {m.logoUrl ? (
-        <img src={m.logoUrl} alt={m.nama} loading="lazy" className="h-14 w-40 object-contain" />
+        <img src={m.logoUrl} alt={m.nama} loading="lazy" className="h-14 w-auto max-w-[160px] object-contain" />
       ) : (
-        <span className="whitespace-nowrap text-lg font-bold">{m.nama}</span>
+        <span className="inline-flex h-12 items-center rounded-xl bg-[#e8eefb] px-4 font-display text-base font-extrabold tracking-wide text-brand-blue">
+          {m.nama.match(/\(([^)]+)\)/)?.[1] ?? m.nama}
+        </span>
       )}
-      <span className="mt-1 whitespace-nowrap text-center text-xs font-semibold text-fg-muted">{m.tipe === 'media' ? m.nama : m.bentukKerjasama || t(tipeLabel[m.tipe])}</span>
+      <span className="mt-3 text-center text-sm font-bold leading-snug text-fg">{m.nama}</span>
+      <span className="mt-1 text-center text-xs font-semibold text-fg-muted">{t(tipeLabel[m.tipe])}</span>
     </>
   )
-  const kelas = 'flex flex-col items-center justify-center px-8 text-fg no-underline'
+  const kelas =
+    'flex h-full min-h-36 flex-col items-center justify-center rounded-2xl border border-edge bg-surface p-5 text-fg no-underline transition hover:border-brand-blue/40 hover:shadow-sm'
   return m.website ? (
     <a href={m.website} target="_blank" rel="noopener noreferrer" className={`${kelas} hover:text-brand-blue`}>
       {isi}
@@ -99,32 +98,14 @@ function LogoMitra({ m }: { m: Mitra }) {
   )
 }
 
-function BarisMitra({ daftar, arah, kecepatan }: { daftar: Mitra[]; arah?: boolean; kecepatan: number }) {
-  const items = daftar.map((m) => ({ name: m.nama, Icon: () => null, color: '', mitra: m }) as MitraLogo)
-  return (
-    <Track
-      items={items}
-      speed={kecepatan}
-      reverse={arah}
-      gap={8}
-      pauseOnHover
-      render={(b, i) => (b ? <LogoMitra key={`${b.name}-${i}`} m={(b as MitraLogo).mitra} /> : null)}
-    />
-  )
-}
-
 export function Partnership() {
   const { t } = useBahasa()
   const { data, loading, error } = useApi<Mitra[]>('/mitra')
   const [ajuan, setAjuan] = useState(false)
   const daftar = data ?? []
-  // Media partner dipisah menurut jenisnya; sisanya dibagi menurut kelompok internal atau eksternal.
   const hima = daftar.filter((m) => m.tipe === 'media')
-  const grup: { id: string; label: string; list: Mitra[]; arah: boolean }[] = [
-    { id: 'internal', label: 'INTERNAL', list: daftar.filter((m) => m.tipe !== 'media' && m.kelompok === 'internal'), arah: false },
-    { id: 'eksternal', label: 'EKSTERNAL', list: daftar.filter((m) => m.tipe !== 'media' && m.kelompok === 'eksternal'), arah: true },
-    { id: 'media', label: 'MEDIA PARTNER', list: daftar.filter((m) => m.tipe === 'media'), arah: false },
-  ]
+  const eksternal = daftar.filter((m) => m.tipe !== 'media' && m.kelompok === 'eksternal')
+  const adaMitra = hima.length > 0 || eksternal.length > 0
   return (
     <section id="partnership" className="bg-subtle">
       <div className="mx-auto max-w-[1280px] px-5 py-20 md:px-10">
@@ -147,7 +128,7 @@ export function Partnership() {
             <p className="text-fg-muted">{t("Memuat mitra...")}</p>
           ) : error ? (
             <p role="alert" className="text-[#a3162b]">{error && t(error)}</p>
-          ) : !daftar.length ? (
+          ) : !adaMitra ? (
             <p className="rounded-2xl border border-dashed border-slate-400 bg-surface p-8 text-fg-muted">{t("Belum ada mitra yang ditampilkan.")}</p>
           ) : (
             <div className="flex flex-col gap-8">
@@ -158,38 +139,70 @@ export function Partnership() {
                       {[...hima]
                         .sort((a, b) => a.nama.localeCompare(b.nama, 'id'))
                         .map((m) => (
-                          <li key={m.id} className="flex h-full min-h-16 items-center justify-between gap-3 rounded-xl border border-edge bg-surface px-4 py-3">
-                            <span className="flex min-w-0 flex-col gap-2">
-                              <span className="text-sm font-semibold leading-snug text-fg">{m.nama}</span>
-                              {m.logoUrl && <img src={m.logoUrl} alt="" loading="lazy" className="h-12 w-auto max-w-[120px] self-start object-contain" />}
-                            </span>
-                            {m.website && (
-                              <a
-                                href={m.website}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`${t('Buka Instagram')} ${m.nama}`}
-                                className="inline-flex min-h-9 shrink-0 items-center rounded-lg bg-ink px-3 text-xs font-bold text-white no-underline hover:bg-brand-blue"
-                              >
-                                {t('Instagram')}
-                              </a>
-                            )}
+                          <li key={m.id} className="flex h-full min-h-16 flex-col justify-between gap-3 rounded-xl border border-edge bg-surface px-4 py-3.5">
+                            <div className="flex items-start justify-between gap-3">
+                              <span className="flex min-w-0 flex-col gap-2">
+                                <span className="text-sm font-semibold leading-snug text-fg">{m.nama}</span>
+                                {m.logoUrl && <img src={m.logoUrl} alt="" loading="lazy" className="h-12 w-auto max-w-[120px] self-start object-contain" />}
+                              </span>
+                              {m.website && (
+                                <a
+                                  href={m.website}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={`${t('Buka Instagram')} ${m.nama}`}
+                                  className="inline-flex min-h-9 shrink-0 items-center rounded-lg bg-ink px-3 text-xs font-bold text-white no-underline hover:bg-brand-blue"
+                                >
+                                  {t('Instagram')}
+                                </a>
+                              )}
+                            </div>
+                            <div className="flex flex-col gap-1 border-t border-edge/70 pt-2.5 text-xs text-fg-muted">
+                              <div className="flex flex-wrap gap-1">
+                                <span className="font-semibold text-fg/80">{t('Contact Person')}:</span>
+                                <span>{m.contactPerson || '-'}</span>
+                              </div>
+                              <div className="flex flex-wrap gap-1 break-all">
+                                <span className="font-semibold text-fg/80">{t('Email')}:</span>
+                                {m.email ? (
+                                  <a href={`mailto:${m.email}`} className="font-medium text-brand-blue hover:underline">
+                                    {m.email}
+                                  </a>
+                                ) : (
+                                  <span>-</span>
+                                )}
+                              </div>
+                            </div>
                           </li>
                         ))}
                     </ul>
                 </div>
               )}
-              {grup.map((g) => {
-                if (!g.list.length) return null
-                return (
-                  <div key={g.id} className="flex flex-col gap-3">
-                    <span className="text-[13px] font-bold tracking-[0.1em] text-brand-red">{t(g.label)}</span>
-                    <div className="overflow-hidden py-2" style={{ WebkitMaskImage: EDGE, maskImage: EDGE }}>
-                      <BarisMitra daftar={g.list} arah={g.arah} kecepatan={30} />
+              {eksternal.length > 0 && (
+                <div className="flex flex-col gap-4">
+                  <span className="text-[13px] font-bold tracking-[0.1em] text-brand-red">{t('EKSTERNAL')}</span>
+                  <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+                    {eksternal.map((m) => (
+                      <li key={m.id}>
+                        <KartuMitraEksternal m={m} />
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="rounded-2xl border border-edge bg-surface p-6">
+                    <div className="text-[12px] font-bold uppercase tracking-[0.1em] text-brand-red">
+                      {t('Bentuk & Hasil Kerja Sama Eksternal')}
                     </div>
+                    <h3 className="mt-1.5 font-display text-xl font-extrabold text-fg">
+                      {t('Kolaborasi Riset & Program Magang bersama BRIN, OREI, dan PRSDI')}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-fg-muted">
+                      {t(
+                        'Melalui kemitraan eksternal bersama Badan Riset dan Inovasi Nasional (BRIN), Organisasi Riset Elektronika dan Informatika (OREI), serta Pusat Riset Sains Data dan Informasi (PRSDI), mahasiswa Program Studi Sistem Informasi Universitas Pamulang berkesempatan mengikuti program magang / MBKM dan pengembangan riset di bidang sains data, informatika, serta inovasi teknologi informasi. Hasil nyata kerja sama ini ditunjukkan dengan lolosnya mahasiswa Sistem Informasi UNPAM dalam program magang riset di lingkungan BRIN (PRSDI — OREI) tahun 2026 untuk mengaplikasikan kompetensi akademik secara langsung pada proyek penelitian nasional.',
+                      )}
+                    </p>
                   </div>
-                )
-              })}
+                </div>
+              )}
             </div>
           )}
         </div>

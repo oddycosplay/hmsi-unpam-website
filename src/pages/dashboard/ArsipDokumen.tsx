@@ -136,7 +136,7 @@ export default function ArsipDokumen() {
       </div>
       {msg && <p role="status" className="mb-4 rounded-xl bg-[#e8eefb] px-4 py-3 text-sm font-semibold text-[#1e3a8a]">{msg && t(msg)}</p>}
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
-        <Card className="lg:w-72 lg:shrink-0">
+        <Card className="lg:w-56 lg:shrink-0 xl:w-64">
           <h2 className="mb-2 text-lg font-bold">{t("Kegiatan")}</h2>
           {folderApi.loading ? (
             <p className="text-fg-muted">{t("Memuat...")}</p>
@@ -188,26 +188,26 @@ export default function ArsipDokumen() {
               <p className="py-4 text-fg-muted">{dokumen.length ? t('Tidak ada dokumen yang cocok.') : t('Belum ada dokumen di folder ini.')}</p>
             ) : (
               <div className="relative overflow-x-auto">
-                <table className="w-full min-w-150 border-collapse text-sm">
+                <table className="w-full border-collapse text-sm">
                   <caption className="sr-only">{t("Dokumen pada folder terpilih")}</caption>
                   <thead>
                     <tr className="bg-subtle text-left text-[13px] text-fg-muted">
-                      <th scope="col" className="p-3 font-semibold">{t("Berkas")}</th>
-                      <th scope="col" className="p-3 font-semibold">{t("Jenis")}</th>
-                      <th scope="col" className="p-3 font-semibold">{t("Diunggah")}</th>
-                      <th scope="col" className="p-3 font-semibold">{t("Akses")}</th>
-                      <th scope="col" className="p-3"><span className="sr-only">{t("Aksi")}</span></th>
+                      <th scope="col" className="px-2.5 py-3 font-semibold">{t("Berkas")}</th>
+                      <th scope="col" className="px-2.5 py-3 font-semibold">{t("Jenis")}</th>
+                      <th scope="col" className="px-2.5 py-3 font-semibold">{t("Diunggah")}</th>
+                      <th scope="col" className="px-2.5 py-3 font-semibold">{t("Akses")}</th>
+                      <th scope="col" className="px-2.5 py-3"><span className="sr-only">{t("Aksi")}</span></th>
                     </tr>
                   </thead>
                   <tbody>
                     {rows.map((d) => (
-                      <tr key={d.id} className="border-t border-[#f1f2f5]">
-                        <td className="p-3"><strong>{d.nama}</strong><br /><span className="text-xs text-fg-muted">{d.tipe} · {ukuranLabel(d.ukuran)}</span></td>
-                        <td className="p-3">{t(jenisDokumenLabel[d.jenis])}</td>
-                        <td className="whitespace-nowrap p-3">{fmtTanggal(d.createdAt)}<br /><span className="text-xs text-fg-muted">{d.oleh}</span></td>
-                        <td className="p-3"><Chip tone={d.akses === 'internal' ? 'blue' : 'gray'}>{t(aksesLabel[d.akses])}</Chip></td>
-                        <td className="whitespace-nowrap p-3 text-right">
-                          <a href={`/api/dokumen/${d.id}/unduh`} className="inline-flex min-h-11 items-center px-2 font-bold text-brand-blue no-underline">{t("Unduh")}</a>
+                      <tr key={d.id} className="border-t border-edge">
+                        <td className="max-w-[240px] break-words px-2.5 py-3"><strong className="break-all sm:break-words">{d.nama}</strong><br /><span className="text-xs text-fg-muted">{d.tipe} · {ukuranLabel(d.ukuran)}</span></td>
+                        <td className="whitespace-nowrap px-2.5 py-3">{t(jenisDokumenLabel[d.jenis])}</td>
+                        <td className="whitespace-nowrap px-2.5 py-3">{fmtTanggal(d.createdAt)}<br /><span className="text-xs text-fg-muted">{d.oleh}</span></td>
+                        <td className="whitespace-nowrap px-2.5 py-3"><Chip tone={d.akses === 'internal' ? 'blue' : 'gray'}>{t(aksesLabel[d.akses])}</Chip></td>
+                        <td className="whitespace-nowrap px-2.5 py-3 text-right">
+                          <a href={`/api/dokumen/${d.id}/unduh`} className="inline-flex min-h-11 items-center px-2 font-bold text-brand-blue no-underline dark:text-blue-400">{t("Unduh")}</a>
                           {d.uploaderId === user?.id &&
                             (hapus === d.id ? (
                               <span className="inline-flex gap-2">
@@ -215,7 +215,7 @@ export default function ArsipDokumen() {
                                 <button type="button" onClick={() => setHapus(null)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold">{t("Batal")}</button>
                               </span>
                             ) : (
-                              <button type="button" onClick={() => setHapus(d.id)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold text-[#a3162b]">{t("Hapus")}</button>
+                              <button type="button" onClick={() => setHapus(d.id)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold text-[#a3162b] dark:text-rose-400">{t("Hapus")}</button>
                             ))}
                         </td>
                       </tr>

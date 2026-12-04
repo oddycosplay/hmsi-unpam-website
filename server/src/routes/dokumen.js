@@ -31,18 +31,26 @@ function dokOut(d) {
   return { id: d.id, proposalId: d.proposal_id ?? undefined, nama: d.nama, tipe: d.tipe, ukuran: d.ukuran, jenis: d.jenis, akses: d.akses, oleh: d.uploader_nama, uploaderId: d.uploader_id, createdAt: d.created_at }
 }
 
-// Dokumen terlihat bila: Pembina atau Kaprodi; pengunggah; akses pengurus (untuk semua pengurus);
-// atau akses internal pada kegiatan yang boleh dilihat pengurus itu.
-function terlihat(u, d, proposal) {
+// Dokumen terlihat bila: Pembina, Kaprodi, Super Admin, atau Sekretaris Umum (arsiparis);
+// pengunggah; akses pengurus (untuk semua pengurus); atau akses internal pada kegiatan/divisi sebidang.
+function terlihat(u, d, proposal, uploaderBidang = '') {
   if (u.role === 'pembina' || u.role === 'kaprodi' || u.role === 'super_admin') return true
   if (u.role !== 'pengurus') return false
-  if (d.uploader_id === u.id || d.akses === 'pengurus') return true
-  return Boolean(proposal && lihatProposal(u, proposal))
+  if (u.jabatan === 'sekum' || d.uploader_id === u.id || d.akses === 'pengurus') return true
+  if (proposal) return lihatProposal(u, proposal)
+  return Boolean(u.bidang && uploaderBidang && u.bidang === uploaderBidang)
 }
 
 function semuaTerlihat(u) {
   const proposals = new Map(db.prepare('select * from proposals').all().map((p) => [p.id, p]))
-  return { proposals, docs: db.prepare('select * from dokumen order by created_at desc').all().filter((d) => terlihat(u, d, d.proposal_id ? proposals.get(d.proposal_id) : null)) }
+  const bidangUser = new Map(db.prepare('select id, bidang from users').all().map((x) => [x.id, x.bidang ?? '']))
+  return {
+    proposals,
+    docs: db
+      .prepare('select * from dokumen order by created_at desc')
+      .all()
+      .filter((d) => terlihat(u, d, d.proposal_id ? proposals.get(d.proposal_id) : null, bidangUser.get(d.uploader_id) ?? '')),
+  }
 }
 
 router.get('/folder', (req, res) => {
@@ -117,7 +125,8 @@ router.post('/', (req, res, next) => {
 function ambil(req, res) {
   const d = db.prepare('select * from dokumen where id = ?').get(req.params.id)
   const p = d?.proposal_id ? db.prepare('select * from proposals where id = ?').get(d.proposal_id) : null
-  if (!d || !boleh(req.user) || !terlihat(req.user, d, p)) {
+  const uploader = d?.uploader_id ? db.prepare('select bidang from users where id = ?').get(d.uploader_id) : null
+  if (!d || !boleh(req.user) || !terlihat(req.user, d, p, uploader?.bidang ?? '')) {
     res.status(404).json({ error: 'Dokumen tidak ditemukan.' })
     return null
   }

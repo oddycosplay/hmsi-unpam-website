@@ -30,7 +30,7 @@ export default function Election({ sertakanSyarat = true }: { sertakanSyarat?: b
   const [isDesktop, setIsDesktop] = useState(true)
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)')
+    const mq = window.matchMedia('(min-width: 1024px)')
     const sync = () => setIsDesktop(mq.matches)
     sync()
     mq.addEventListener('change', sync)
@@ -49,10 +49,35 @@ export default function Election({ sertakanSyarat = true }: { sertakanSyarat?: b
       <div className="mx-auto max-w-[1280px] px-5 py-20 md:px-10">
         <SectionHeading
           dark
-          eyebrow={t("PEMILIHAN")}
-          title={t("Timeline Pemilihan Calon Ketua Umum")}
-          description={t("Tahapan pemilihan disampaikan terbuka dan terdokumentasi. Setiap tahap punya tanggal dan status yang jelas.")}
+          eyebrow={t("MUBES V · PEMILIHAN")}
+          title={t("Timeline Mubes V & Pemilihan Calon Ketua Umum")}
+          description={t("Tahapan Musyawarah Besar V dan pemilihan Calon Ketua Umum HMSI Periode 2027-2028 disampaikan terbuka dan terdokumentasi.")}
         />
+        <figure className="mb-8 overflow-hidden rounded-2xl border border-slate-700 bg-slate-900/60">
+          <img
+            src="/pemilihan/mubes-v-banner.jpg"
+            alt={t("Poster dan Timeline Mubes V Himpunan Mahasiswa Sistem Informasi Periode 2027-2028")}
+            className="hidden w-full object-cover md:block"
+            loading="lazy"
+          />
+          <div className="grid gap-3 p-3 md:hidden">
+            <img
+              src="/pemilihan/mubes-v-poster.jpg"
+              alt={t("Poster Mubes V Himpunan Mahasiswa Sistem Informasi Periode 2027-2028")}
+              className="w-full rounded-xl object-cover"
+              loading="lazy"
+            />
+            <img
+              src="/pemilihan/mubes-v-timeline.jpg"
+              alt={t("Timeline Mubes V dan Pemilihan Calon Ketua Umum HMSI Periode 2027-2028")}
+              className="w-full rounded-xl object-cover"
+              loading="lazy"
+            />
+          </div>
+          <figcaption className="border-t border-slate-700/80 px-4 py-3 text-xs text-slate-300">
+            {t("Musyawarah Besar V Himpunan Mahasiswa Sistem Informasi — Periode 2027-2028")}
+          </figcaption>
+        </figure>
         {!loading && !error && daftar.length > 0 && <PendaftaranBanner daftar={daftar} />}
         {loading ? (
           <p className="text-slate-300">{t("Memuat...")}</p>

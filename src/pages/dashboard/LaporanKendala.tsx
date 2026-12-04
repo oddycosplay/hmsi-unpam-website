@@ -49,7 +49,9 @@ export default function LaporanKendala() {
   const { t } = useBahasa()
   const { user } = useAuth()
   const { data, loading, error, reload } = useApi<Kendala[]>('/kendala')
+  const isSuperAdmin = user?.role === 'super_admin'
   const bisaLaporHima = user?.role === 'pengurus'
+  const [filterStatus, setFilterStatus] = useState<'semua' | Status>('semua')
   const [kategori, setKategori] = useState<Kategori>('sistem_website')
   // Pengurus melihat semua tujuan; role lain hanya kendala sistem dan CMS ke Super Admin.
   const pilihan: Kategori[] = bisaLaporHima ? (Object.keys(kategoriLabel) as Kategori[]) : ['sistem_website', 'cms_portal']
@@ -80,16 +82,26 @@ export default function LaporanKendala() {
     setMsg(
       kategoriHima.includes(kategoriKirim)
         ? t('Kendala sudah dilaporkan ke Pembimbing.')
-        : `${t('Kendala sudah dilaporkan ke Super Admin dengan tiket')} ${r.data.tiketKode}.`,
+        : t('Kendala sudah dilaporkan ke Super Admin. Tiket akan diterbitkan setelah kendala selesai diperbaiki.'),
     )
     setJudul('')
     setIsi('')
     reload()
   }
 
+  const daftarTampil = (data ?? []).filter((k) => filterStatus === 'semua' || k.status === filterStatus)
+
   return (
     <>
-      <PageTitle title={t('Laporan kendala')} text={t('Laporkan kendala HIMA kepada Pembimbing, atau kendala website dan sistem kepada Super Admin.')} />
+      <PageTitle
+        title={t('Laporan kendala')}
+        text={
+          isSuperAdmin
+            ? t('Tinjau dan respon laporan kendala sistem dari pengurus. Ubah status ke Selesai untuk menerbitkan tiket perbaikan.')
+            : t('Laporkan kendala HIMA kepada Pembimbing, atau kendala website dan sistem kepada Super Admin.')
+        }
+      />
+      {!isSuperAdmin && (
       <Card className="mb-6">
         <h2 className="mb-3 text-lg font-bold">{t('Lapor kendala baru')}</h2>
         <form onSubmit={kirim} className="flex flex-col gap-4">
@@ -125,16 +137,33 @@ export default function LaporanKendala() {
           </button>
         </form>
       </Card>
+      )}
       <Card>
-        <h2 className="mb-3 text-lg font-bold">{t('Daftar kendala')}</h2>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold">{t('Daftar kendala')}</h2>
+          <div className="flex flex-wrap gap-1.5">
+            {(['semua', 'baru', 'ditindaklanjuti', 'selesai'] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setFilterStatus(s)}
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition ${
+                  filterStatus === s ? 'bg-brand-blue text-white' : 'bg-[#f1f2f5] text-fg-muted hover:bg-[#e2e5ec]'
+                }`}
+              >
+                {s === 'semua' ? t('Semua') : t(statusLabel[s])}
+              </button>
+            ))}
+          </div>
+        </div>
         {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         {loading ? (
           <p className="py-4 text-fg-muted">{t('Memuat...')}</p>
-        ) : !data?.length ? (
+        ) : !daftarTampil.length ? (
           <p className="py-4 text-fg-muted">{t('Belum ada kendala yang dilaporkan.')}</p>
         ) : (
           <ul className="flex flex-col divide-y divide-[#f1f2f5]">
-            {data.map((k) => (
+            {daftarTampil.map((k) => (
               <KartuKendala key={k.id} kendala={k} onChange={reload} />
             ))}
           </ul>
@@ -217,7 +246,7 @@ function KartuKendala({ kendala: k, onChange }: { kendala: Kendala; onChange: ()
             className="rounded-[10px] border border-[#9aa1b0] bg-surface px-3 py-2 text-[15px]"
           />
           <button type="button" onClick={simpanStatus} className="min-h-10 w-fit cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white">
-            {t('Simpan tindak lanjut')}
+            {k.jenis === 'website' && status === 'selesai' && !k.tiketKode ? t('Selesaikan & Buat Tiket') : t('Simpan tindak lanjut')}
           </button>
         </div>
       )}

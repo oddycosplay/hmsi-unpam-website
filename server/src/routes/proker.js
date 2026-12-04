@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { requireAuth, requireRole } from '../auth.js'
 import { db } from '../db.js'
+import { cariDokumentasiProker, muatDokumentasiTerbit } from '../prokerArsip.js'
 
 // Perencanaan program kerja per periode dan bidang. Dapat dikaitkan ke proposal; status mengikuti proposal.
 export const publik = Router()
@@ -50,8 +51,9 @@ const fields = {
 }
 
 // Status rinci (pengurus, Pembina, Kaprodi) dan status ringkas untuk publik.
-function hitung(r, hari) {
+function hitung(r, hari, dokMatch) {
   if (r.batal) return { rinci: 'batal', umum: 'batal' }
+  if (dokMatch?.terlaksana) return { rinci: 'terlaksana', umum: 'terlaksana' }
   const tgl = r.proposal_id ? (r.tanggal ?? r.p_tanggal) : r.tanggal
   if (!r.proposal_id) return { rinci: 'rencana', umum: 'rencana' }
   if (r.p_status === 'disetujui') {
@@ -64,37 +66,50 @@ function hitung(r, hari) {
 
 const SELECT = `select k.*, p.status as p_status, p.tanggal_pelaksanaan as p_tanggal from proker k left join proposals p on p.id = k.proposal_id`
 
-function out(r, hari, rinci) {
-  const s = hitung(r, hari)
+function out(r, hari, rinci, dok) {
+  const dokMatch = dok ? cariDokumentasiProker(r, dok) : null
+  const s = hitung(r, hari, dokMatch)
   return {
     id: r.id,
     periode: r.periode,
     bidang: r.bidang,
     nama: r.nama,
     deskripsi: r.deskripsi,
-    tanggal: r.tanggal ?? (r.proposal_id ? r.p_tanggal : undefined) ?? undefined,
+    tanggal: r.tanggal ?? (r.proposal_id ? r.p_tanggal : undefined) ?? dokMatch?.tanggalDok ?? undefined,
     status: rinci ? s.rinci : s.umum,
+    beritaId: dokMatch?.beritaId,
+    albumId: dokMatch?.albumId,
     ...(rinci ? { proposalId: r.proposal_id ?? undefined, batal: Boolean(r.batal), terbit: r.status, penulisId: r.penulis_id } : {}),
   }
 }
 
 publik.get('/proker', (req, res) => {
   const hari = todayWIB()
+  const dok = muatDokumentasiTerbit()
   const rows = db.prepare(`${SELECT} where k.status = 'terbit' order by k.periode desc, k.bidang collate nocase, coalesce(k.tanggal, p.tanggal_pelaksanaan, '9999-99-99'), k.nama collate nocase`).all()
-  const daftarPeriode = [...new Set(rows.map((r) => r.periode))]
-  res.json({ sekarang: periodeSekarang(hari), periode: daftarPeriode, items: rows.map((r) => out(r, hari, false)) })
+  const semua = rows.map((r) => out(r, hari, false, dok))
+  // Proker yang sudah terlaksana/selesai (termasuk yang sudah ada di galeri/berita) masuk ke Arsip Kegiatan (/arsip).
+  const aktif = semua.filter((i) => i.status !== 'terlaksana')
+  const jumlahDiarsipkan = {}
+  for (const i of semua) {
+    if (i.status === 'terlaksana') jumlahDiarsipkan[i.periode] = (jumlahDiarsipkan[i.periode] ?? 0) + 1
+  }
+  const daftarPeriode = [...new Set(semua.map((r) => r.periode))]
+  res.json({ sekarang: periodeSekarang(hari), periode: daftarPeriode, items: aktif, jumlahDiarsipkan })
 })
 
 pantau.get('/', (req, res) => {
   if (!['pengurus', 'pembina', 'kaprodi', 'super_admin'].includes(req.user.role)) return res.status(403).json({ error: 'Tidak punya akses.' })
   const hari = todayWIB()
+  const dok = muatDokumentasiTerbit()
   const rows = db.prepare(`${SELECT} order by k.periode desc, k.bidang collate nocase, coalesce(k.tanggal, p.tanggal_pelaksanaan, '9999-99-99')`).all()
-  res.json(rows.map((r) => out(r, hari, true)))
+  res.json(rows.map((r) => out(r, hari, true, dok)))
 })
 
 kelola.get('/proker', (_req, res) => {
   const hari = todayWIB()
-  res.json(db.prepare(`${SELECT} order by k.periode desc, k.bidang collate nocase, coalesce(k.tanggal, p.tanggal_pelaksanaan, '9999-99-99')`).all().map((r) => out(r, hari, true)))
+  const dok = muatDokumentasiTerbit()
+  res.json(db.prepare(`${SELECT} order by k.periode desc, k.bidang collate nocase, coalesce(k.tanggal, p.tanggal_pelaksanaan, '9999-99-99')`).all().map((r) => out(r, hari, true, dok)))
 })
 
 // Pengurus hanya mengelola proker bidangnya sendiri (bila bidangnya terisi). Super admin dapat mengelola semua bidang.

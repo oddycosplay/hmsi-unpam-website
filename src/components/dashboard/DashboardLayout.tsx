@@ -118,7 +118,6 @@ const grupSuperAdmin: MenuGroup[] = [
       { to: '/dashboard/admin/faq', label: 'FAQ' },
       { to: '/dashboard/admin/anggota', label: 'Daftarkan anggota' },
       { to: '/dashboard/pengurus/struktur', label: 'Struktur pengurus' },
-      { to: '/dashboard/pengurus/pesan-kontak', label: 'Pesan kontak' },
       { to: '/dashboard/pengurus/berita', label: 'Berita' },
       { to: '/dashboard/pengurus/agenda', label: 'Agenda' },
       { to: '/dashboard/pengurus/galeri', label: 'Galeri' },

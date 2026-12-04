@@ -37,6 +37,8 @@ const mitraOut = (r) => ({
   tipe: r.tipe,
   kelompok: r.kelompok,
   bentukKerjasama: r.bentuk_kerjasama,
+  contactPerson: r.contact_person ?? undefined,
+  email: r.email ?? undefined,
   website: r.website ?? undefined,
   logoUrl: imageUrl(r.logo_file),
   status: r.status,
@@ -187,6 +189,8 @@ const mitraFields = {
   tipe: z.enum(['sponsor', 'mitra', 'media'], { error: 'Jenis mitra tidak valid.' }),
   kelompok: z.enum(['internal', 'eksternal'], { error: 'Kelompok mitra harus internal atau eksternal.' }).default('eksternal'),
   bentukKerjasama: z.string().trim().max(300).default(''),
+  contactPerson: z.string().trim().max(150).or(z.literal('')).nullish().transform((v) => v || null),
+  email: z.string().trim().toLowerCase().email('Email tidak valid.').max(150).or(z.literal('')).nullish().transform((v) => v || null),
   website: urlOpsional('Alamat situs harus berawalan http:// atau https://.'),
   status: statusTerbit,
 }
@@ -210,7 +214,9 @@ kelolaBisnis.post('/mitra', (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
   const id = randomUUID()
-  db.prepare('insert into mitra (id, nama, tipe, kelompok, bentuk_kerjasama, website, status, penulis_id) values (?,?,?,?,?,?,?,?)').run(id, d.nama, d.tipe, d.kelompok, d.bentukKerjasama, d.website, d.status, req.user.id)
+  db.prepare('insert into mitra (id, nama, tipe, kelompok, bentuk_kerjasama, contact_person, email, website, status, penulis_id) values (?,?,?,?,?,?,?,?,?,?)').run(
+    id, d.nama, d.tipe, d.kelompok, d.bentukKerjasama, d.contactPerson, d.email, d.website, d.status, req.user.id,
+  )
   res.status(201).json(mitraOut(db.prepare('select * from mitra where id = ?').get(id)))
 })
 kelolaBisnis.patch('/mitra/:id', (req, res) => {
@@ -219,11 +225,13 @@ kelolaBisnis.patch('/mitra/:id', (req, res) => {
   const parsed = z.object(mitraFields).partial().safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const p = parsed.data
-  db.prepare('update mitra set nama = ?, tipe = ?, kelompok = ?, bentuk_kerjasama = ?, website = ?, status = ?, updated_at = ? where id = ?').run(
+  db.prepare('update mitra set nama = ?, tipe = ?, kelompok = ?, bentuk_kerjasama = ?, contact_person = ?, email = ?, website = ?, status = ?, updated_at = ? where id = ?').run(
     p.nama ?? cur.nama,
     p.tipe ?? cur.tipe,
     p.kelompok ?? cur.kelompok,
     p.bentukKerjasama ?? cur.bentuk_kerjasama,
+    has(p, 'contactPerson') ? p.contactPerson : cur.contact_person,
+    has(p, 'email') ? p.email : cur.email,
     has(p, 'website') ? p.website : cur.website,
     p.status ?? cur.status,
     now(),

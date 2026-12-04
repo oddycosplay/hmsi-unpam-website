@@ -4,7 +4,7 @@ import { ErrorBox } from '../../components/auth/ui'
 import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
 import { Select, Textarea } from '../../components/dashboard/forms'
 import { api } from '../../lib/api'
-import { kategoriAspirasiLabel, statusAspirasiLabel, type Aspirasi, type StatusAspirasi } from '../../lib/komunitas'
+import { isKategoriAspirasiPrivat, kategoriAspirasiLabel, statusAspirasiLabel, type Aspirasi, type StatusAspirasi } from '../../lib/komunitas'
 import { useApi } from '../../lib/useApi'
 
 const tone: Record<StatusAspirasi, 'red' | 'blue' | 'green' | 'gray'> = { baru: 'red', diteruskan: 'blue', ditanggapi: 'green', ditolak: 'gray' }
@@ -31,13 +31,19 @@ function Baris({ a, onDone }: { a: Aspirasi; onDone: (m: string) => void }) {
     onDone('Aspirasi dihapus.')
   }
   const perluTanggapan = status === 'diteruskan' || status === 'ditanggapi'
+  const privat = a.privat || isKategoriAspirasiPrivat(a.kategori)
 
   return (
     <article className="flex flex-col gap-3 border-b border-[#f1f2f5] py-5 last:border-0">
       <div className="flex flex-wrap items-center gap-2">
         <Chip tone={tone[a.status]}>{t(statusAspirasiLabel[a.status])}</Chip>
+        {privat && <Chip tone="red">{t('Privat · Tidak tampil di publik')}</Chip>}
         <span className="text-xs text-fg-muted">{t(kategoriAspirasiLabel[a.kategori])} · {new Date(a.createdAt).toLocaleDateString('id-ID')}</span>
-        <span className="text-xs text-fg-muted">{a.email ? `Email: ${a.email}` : t('Tanpa nama')}</span>
+        <span className="text-xs text-fg-muted">
+          {a.nama || a.email
+            ? [a.nama ? `Nama: ${a.nama}` : null, a.email ? `Email: ${a.email}` : null].filter(Boolean).join(' · ')
+            : t('Tanpa nama')}
+        </span>
       </div>
       <h3 className="font-bold">{a.judul}</h3>
       <p className="text-sm">{a.isi}</p>
@@ -48,7 +54,20 @@ function Baris({ a, onDone }: { a: Aspirasi; onDone: (m: string) => void }) {
             <option key={k} value={k}>{t(statusAspirasiLabel[k])}</option>
           ))}
         </Select>
-        <Textarea id={`t-${a.id}`} label={t("Tanggapan")} rows={2} value={tanggapan} onChange={(e) => setTanggapan(e.target.value)} hint={perluTanggapan ? 'Wajib diisi. Tanggapan tampil di halaman BILAS.' : 'Tidak ditampilkan di situs.'} />
+        <Textarea
+          id={`t-${a.id}`}
+          label={t("Tanggapan")}
+          rows={2}
+          value={tanggapan}
+          onChange={(e) => setTanggapan(e.target.value)}
+          hint={
+            privat
+              ? 'Bersifat privat. Tanggapan hanya tersimpan di dashboard BPH dan tidak ditampilkan di halaman publik BILAS.'
+              : perluTanggapan
+                ? 'Wajib diisi. Tanggapan tampil di halaman BILAS.'
+                : 'Tidak ditampilkan di situs.'
+          }
+        />
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={simpan} className="min-h-11 cursor-pointer rounded-lg bg-brand-blue px-5 text-sm font-bold text-white disabled:opacity-60">{t("Simpan")}</button>

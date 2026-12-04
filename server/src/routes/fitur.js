@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { adalahPanelPewawancara, bolehKelolaBidang, bolehPeriksaBerkasRekrutmen, normalisasiBidang } from '../akses.js'
 import { requireAuth } from '../auth.js'
 import { db } from '../db.js'
+import { cariDokumentasiProker, muatDokumentasiTerbit } from '../prokerArsip.js'
 
 const now = () => new Date().toISOString()
 const firstIssue = (parsed) => parsed.error.issues[0]?.message ?? 'Data tidak valid.'
@@ -45,58 +46,219 @@ kelolaFitur.use(['/dokumentasi', '/aset', '/sosmed'], (req, res, next) =>
 
 // ---------- 1. Arsip Kegiatan Publik (PRO-15) ----------
 
+const todayWIB = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+
+const normKeg = (s) =>
+  String(s ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+
+const cocokKegiatan = (aNama, aTgl, bNama, bTgl) => {
+  const na = normKeg(aNama)
+  const nb = normKeg(bNama)
+  if (!na || !nb) return false
+  if (na === nb) return true
+  // Hanya gabungkan judul beririsan bila tanggal pelaksanaannya sama (mencegah PKKMB 2024/2025 & 2025/2026 atau SHASTECH V & VI tergabung).
+  if (aTgl && bTgl && aTgl === bTgl && (na.includes(nb) || nb.includes(na))) return true
+  // Khusus format "JUDUL: Subjudul" pada berita yang merujuk ke judul agenda persis (dipisah tanda titik dua / garis tegak).
+  const kataA = na.split(' ')
+  const kataB = nb.split(' ')
+  if (aTgl && bTgl && aTgl.slice(0, 4) === bTgl.slice(0, 4)) {
+    const pendek = kataA.length <= kataB.length ? kataA : kataB
+    const panjang = kataA.length <= kataB.length ? kataB : kataA
+    if (pendek.length >= 2 && pendek.every((w, i) => panjang[i] === w)) return true
+  }
+  return false
+}
+
+const jenisAgendaBidang = {
+  seminar: 'Seminar',
+  workshop: 'Workshop',
+  lainnya: 'HMSI UNPAM',
+}
+
 publikFitur.get('/arsip', (req, res) => {
-  const q = String(req.query.q ?? '').trim().slice(0, 80)
-  const bidang = String(req.query.bidang ?? '').trim().slice(0, 80)
-  const periode = String(req.query.periode ?? '').trim().slice(0, 20)
-  const where = ["b.status = 'lengkap'", "p.status = 'disetujui'"]
-  const args = []
-  if (q) {
-    where.push("(p.nama_kegiatan like ? escape '\\' or b.ringkasan like ? escape '\\' or b.luaran_judul like ? escape '\\')")
-    const p = `%${esc(q)}%`
-    args.push(p, p, p)
-  }
-  if (bidang) {
-    where.push('p.bidang = ?')
-    args.push(bidang)
-  }
-  if (periode) {
-    const m = /^(\d{4})[-/](\d{4})$/.exec(periode)
-    if (m) {
-      where.push('(p.tanggal_pelaksanaan >= ? and p.tanggal_pelaksanaan <= ?)')
-      args.push(`${m[1]}-07-01`, `${m[2]}-06-30`)
-    } else if (/^\d{4}$/.test(periode)) {
-      where.push('p.tanggal_pelaksanaan like ?')
-      args.push(`${periode}-%`)
-    }
-  }
-  const rows = db
+  const q = String(req.query.q ?? '').trim().slice(0, 80).toLowerCase()
+  const bidangFilter = String(req.query.bidang ?? '').trim().slice(0, 80)
+  const periodeFilter = String(req.query.periode ?? '').trim().slice(0, 20)
+  const hari = todayWIB()
+
+  // 1) Berita acara lengkap dari proposal yang disetujui
+  const baRows = db
     .prepare(
       `select b.id, p.nama_kegiatan, p.bidang, p.tanggal_pelaksanaan,
               b.jumlah_peserta, b.ringkasan, b.luaran, b.luaran_judul, b.luaran_link,
               b.publikasi_id, (select judul from publikasi where id = b.publikasi_id and status = 'terbit') as publikasi_judul
        from berita_acara b
        join proposals p on p.id = b.proposal_id
-       where ${where.join(' and ')}
+       where b.status = 'lengkap' and p.status = 'disetujui'
        order by p.tanggal_pelaksanaan desc, p.nama_kegiatan collate nocase`,
     )
-    .all(...args)
-  res.json(
-    rows.map((r) => ({
-      id: r.id,
-      namaKegiatan: r.nama_kegiatan,
-      bidang: r.bidang,
-      tanggal: r.tanggal_pelaksanaan,
-      periode: hitungPeriode(r.tanggal_pelaksanaan),
-      jumlahPeserta: r.jumlah_peserta ?? 0,
-      ringkasan: r.ringkasan,
-      luaran: r.luaran,
-      luaranJudul: r.luaran_judul || undefined,
-      luaranLink: r.luaran_link || undefined,
-      publikasiId: r.publikasi_id || undefined,
-      publikasiJudul: r.publikasi_judul || undefined,
-    })),
-  )
+    .all()
+
+  const items = baRows.map((r) => ({
+    id: r.id,
+    namaKegiatan: r.nama_kegiatan,
+    bidang: r.bidang,
+    tanggal: r.tanggal_pelaksanaan,
+    periode: hitungPeriode(r.tanggal_pelaksanaan),
+    jumlahPeserta: r.jumlah_peserta ?? 0,
+    ringkasan: r.ringkasan,
+    luaran: r.luaran,
+    luaranJudul: r.luaran_judul || undefined,
+    luaranLink: r.luaran_link || undefined,
+    publikasiId: r.publikasi_id || undefined,
+    publikasiJudul: r.publikasi_judul || undefined,
+    sumber: 'berita_acara',
+  }))
+
+  // 2) Agenda kegiatan HMSI yang sudah terlaksana (status terbit & tanggal <= hari ini).
+  // Seminar/workshop eksternal (bukan dari HMSI, mis. event.unpam.ac.id yang tidak tercatat di berita/galeri/proker HMSI) tidak dimasukkan ke arsip kegiatan HMSI.
+  const dok = muatDokumentasiTerbit()
+  const agendaRows = db
+    .prepare(
+      `select a.id, a.nama, a.jenis, a.tanggal, a.lokasi, a.deskripsi, a.link_daftar,
+              (select count(*) from pendaftar_agenda pa where pa.agenda_id = a.id) as jumlah_pendaftar,
+              (select count(*) from pendaftar_agenda pa where pa.agenda_id = a.id and pa.hadir = 1) as jumlah_hadir
+       from agenda a
+       where a.status = 'terbit' and a.tanggal is not null and a.tanggal <= ?
+       order by a.tanggal desc, a.nama collate nocase`,
+    )
+    .all(hari)
+
+  for (const a of agendaRows) {
+    const linkEksternalKampus = /event\.unpam\.ac\.id/i.test(String(a.link_daftar ?? ''))
+    const adaDiBeritaAtauAlbum =
+      dok.berita.some((b) => cocokKegiatan(a.nama, a.tanggal, b.judul, b.tgl)) ||
+      dok.album.some((al) => cocokKegiatan(a.nama, a.tanggal, al.nama, al.tanggal))
+    const sebutHmsi = /\bhmsi\b/i.test(`${a.nama ?? ''} ${a.deskripsi ?? ''}`)
+    if (linkEksternalKampus && !adaDiBeritaAtauAlbum) continue
+    if (['seminar', 'workshop'].includes(a.jenis) && !adaDiBeritaAtauAlbum && !sebutHmsi) continue
+
+    if (items.some((x) => cocokKegiatan(x.namaKegiatan, x.tanggal, a.nama, a.tanggal))) continue
+    items.push({
+      id: `agenda-${a.id}`,
+      namaKegiatan: a.nama,
+      bidang: jenisAgendaBidang[a.jenis] || 'HMSI UNPAM',
+      tanggal: a.tanggal,
+      periode: hitungPeriode(a.tanggal),
+      jumlahPeserta: a.jumlah_hadir || a.jumlah_pendaftar || 0,
+      ringkasan: a.deskripsi || (a.lokasi ? `Dilaksanakan di ${a.lokasi}.` : 'Kegiatan HMSI yang telah terlaksana.'),
+      luaran: 'tidak_ada',
+      agendaId: a.id,
+      sumber: 'agenda',
+    })
+  }
+
+  // 3) Berita kegiatan terlaksana (kategori 'kegiatan', status terbit) — menggabungkan atau menambah entri arsip
+  const beritaRows = db
+    .prepare(
+      `select b.id, b.judul, b.ringkasan, b.isi, b.album_id,
+              coalesce(nullif(b.tanggal, ''), substr(b.terbit_at, 1, 10)) as tgl,
+              (select al.bidang from album al where al.id = b.album_id) as album_bidang
+       from berita b
+       where b.status = 'terbit' and b.kategori = 'kegiatan'
+         and coalesce(nullif(b.tanggal, ''), substr(b.terbit_at, 1, 10)) <= ?
+       order by tgl desc, b.judul collate nocase`,
+    )
+    .all(hari)
+
+  for (const b of beritaRows) {
+    if (!b.tgl) continue
+    const ringkasanBerita = (b.ringkasan || b.isi || '').trim().slice(0, 320)
+    const cocok = items.find((x) => cocokKegiatan(x.namaKegiatan, x.tanggal, b.judul, b.tgl))
+    if (cocok) {
+      if (!cocok.beritaId) cocok.beritaId = b.id
+      if (!cocok.albumId && b.album_id) cocok.albumId = b.album_id
+      if (b.album_bidang && ['HMSI UNPAM', 'Seminar', 'Workshop'].includes(cocok.bidang)) {
+        cocok.bidang = b.album_bidang
+      }
+      if (ringkasanBerita && cocok.ringkasan.startsWith('Kegiatan telah berlangsung')) {
+        cocok.ringkasan = ringkasanBerita
+      }
+      continue
+    }
+    items.push({
+      id: `berita-${b.id}`,
+      namaKegiatan: b.judul,
+      bidang: b.album_bidang || 'HMSI UNPAM',
+      tanggal: b.tgl,
+      periode: hitungPeriode(b.tgl),
+      jumlahPeserta: 0,
+      ringkasan: ringkasanBerita || 'Dokumentasi kegiatan HMSI yang telah terlaksana.',
+      luaran: 'berita',
+      luaranJudul: b.judul,
+      beritaId: b.id,
+      albumId: b.album_id || undefined,
+      sumber: 'berita',
+    })
+  }
+
+  // 4) Program kerja yang sudah terlaksana (baik karena proposal selesai maupun karena sudah ada di Galeri/Berita)
+  const prokerRows = db
+    .prepare(
+      `select k.*, p.status as p_status, p.tanggal_pelaksanaan as p_tanggal
+       from proker k
+       left join proposals p on p.id = k.proposal_id
+       where k.status = 'terbit' and k.batal = 0`,
+    )
+    .all()
+
+  for (const k of prokerRows) {
+    const dokMatch = cariDokumentasiProker(k, dok)
+    const tgl = k.tanggal ?? (k.proposal_id ? k.p_tanggal : null) ?? dokMatch?.tanggalDok ?? null
+    const proposalSelesai = Boolean(k.proposal_id && k.p_status === 'disetujui' && tgl && tgl <= hari)
+    if (!dokMatch?.terlaksana && !proposalSelesai) continue
+
+    const cocok = items.find(
+      (x) =>
+        (dokMatch?.beritaId && x.beritaId === dokMatch.beritaId) ||
+        (dokMatch?.albumId && x.albumId === dokMatch.albumId) ||
+        cocokKegiatan(x.namaKegiatan, x.tanggal, k.nama, tgl),
+    )
+    if (cocok) {
+      if (k.bidang && ['HMSI UNPAM', 'Seminar', 'Workshop'].includes(cocok.bidang)) cocok.bidang = k.bidang
+      if (!cocok.beritaId && dokMatch?.beritaId) cocok.beritaId = dokMatch.beritaId
+      if (!cocok.albumId && dokMatch?.albumId) cocok.albumId = dokMatch.albumId
+      continue
+    }
+    items.push({
+      id: `proker-${k.id}`,
+      namaKegiatan: k.nama,
+      bidang: k.bidang || 'HMSI UNPAM',
+      tanggal: tgl || `${k.periode.slice(0, 4)}-07-01`,
+      periode: k.periode || hitungPeriode(tgl),
+      jumlahPeserta: 0,
+      ringkasan: k.deskripsi || 'Program kerja HMSI yang telah terlaksana.',
+      luaran: dokMatch?.beritaId ? 'berita' : 'tidak_ada',
+      beritaId: dokMatch?.beritaId,
+      albumId: dokMatch?.albumId,
+      sumber: 'proker',
+    })
+  }
+
+  const hasil = items
+    .filter((r) => {
+      if (bidangFilter && r.bidang !== bidangFilter) return false
+      if (periodeFilter) {
+        if (/^\d{4}[-/]\d{4}$/.test(periodeFilter)) {
+          if (r.periode !== periodeFilter.replace('/', '-')) return false
+        } else if (/^\d{4}$/.test(periodeFilter)) {
+          if (!r.tanggal.startsWith(`${periodeFilter}-`)) return false
+        } else if (r.periode !== periodeFilter) {
+          return false
+        }
+      }
+      if (q) {
+        const hay = `${r.namaKegiatan} ${r.ringkasan} ${r.luaranJudul ?? ''} ${r.bidang}`.toLowerCase()
+        if (!hay.includes(q)) return false
+      }
+      return true
+    })
+    .sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || '') || a.namaKegiatan.localeCompare(b.namaKegiatan, 'id'))
+
+  res.json(hasil)
 })
 
 // ---------- 2. Laporan Berkala untuk Kaprodi & Pembina (PRO-14) ----------
@@ -768,12 +930,32 @@ kelolaFitur.delete('/sosmed/:id', (req, res) => {
 
 // ---------- 8. Seleksi Kandidat Pemilihan Ketua Umum (PUB-16) ----------
 
+// Tambahkan kolom persyaratan SK MUBES V secara aman bila belum tersedia di tabel pemilihan_kandidat.
+try {
+  const cols = db.prepare('pragma table_info(pemilihan_kandidat)').all().map((c) => c.name)
+  if (!cols.includes('semester')) db.exec('alter table pemilihan_kandidat add column semester integer')
+  if (!cols.includes('ipk')) db.exec('alter table pemilihan_kandidat add column ipk real')
+  if (!cols.includes('pengalaman_hmsi')) db.exec("alter table pemilihan_kandidat add column pengalaman_hmsi text not null default ''")
+  if (!cols.includes('program_unggulan')) db.exec("alter table pemilihan_kandidat add column program_unggulan text not null default ''")
+  if (!cols.includes('tema_esai')) db.exec("alter table pemilihan_kandidat add column tema_esai text not null default ''")
+  if (!cols.includes('setuju_sk')) db.exec('alter table pemilihan_kandidat add column setuju_sk integer not null default 0')
+  if (!cols.includes('foto_url')) db.exec("alter table pemilihan_kandidat add column foto_url text not null default ''")
+} catch {
+  /* tabel belum siap */
+}
+
 const kandidatOut = (r) => ({
   id: r.id,
   nama: r.nama,
   nim: r.nim,
   email: r.email,
   angkatan: r.angkatan,
+  semester: r.semester ?? undefined,
+  ipk: r.ipk ?? undefined,
+  pengalamanHmsi: r.pengalaman_hmsi || undefined,
+  programUnggulan: r.program_unggulan || undefined,
+  temaEsai: r.tema_esai || undefined,
+  setujuSk: r.setuju_sk === 1,
   visi: r.visi,
   misi: r.misi,
   linkGdrive: r.link_gdrive || undefined,
@@ -803,6 +985,7 @@ publikFitur.get('/pemilihan/kandidat-lolos', (_req, res) => {
       angkatan: r.angkatan,
       visi: r.visi,
       misi: r.misi,
+      fotoUrl: r.foto_url || undefined,
     })),
   )
 })
@@ -814,6 +997,12 @@ publikFitur.post('/pemilihan/daftar', (req, res) => {
       nim: z.string().trim().regex(/^\d{6,20}$/, 'NIM harus berupa angka 6 sampai 20 digit.'),
       email: z.string().trim().toLowerCase().email('Email tidak valid.').max(120),
       angkatan: z.string().trim().max(10).default(''),
+      semester: z.coerce.number().int('Semester harus bilangan bulat.').min(3, 'Minimal duduk di semester 3.').max(6, 'Maksimal semester 6.').optional(),
+      ipk: z.coerce.number().min(3.0, 'IPK minimal 3.00 sesuai SK MUBES V.').max(4.0, 'IPK maksimal 4.00.').optional(),
+      pengalamanHmsi: z.string().trim().max(300).optional().default(''),
+      programUnggulan: z.string().trim().max(2000).optional().default(''),
+      temaEsai: z.string().trim().max(300).optional().default(''),
+      setujuSk: z.boolean().optional().default(false),
       visi: z.string().trim().min(10, 'Visi minimal 10 huruf.').max(1000),
       misi: z.string().trim().min(10, 'Misi minimal 10 huruf.').max(2000),
       linkGdrive: z.string().trim().max(500).optional().default(''),
@@ -829,9 +1018,29 @@ publikFitur.post('/pemilihan/daftar', (req, res) => {
   }
   const id = randomUUID()
   db.prepare(
-    `insert into pemilihan_kandidat (id, nama, nim, email, angkatan, visi, misi, link_gdrive, berkas_cv, berkas_portofolio, berkas_sks)
-     values (?,?,?,?,?,?,?,?,?,?,?)`,
-  ).run(id, d.nama, d.nim, d.email, d.angkatan, d.visi, d.misi, d.linkGdrive, d.berkasCv, d.berkasPortofolio, d.berkasSks)
+    `insert into pemilihan_kandidat (
+      id, nama, nim, email, angkatan, semester, ipk, pengalaman_hmsi, program_unggulan, tema_esai, setuju_sk,
+      visi, misi, link_gdrive, berkas_cv, berkas_portofolio, berkas_sks
+    ) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  ).run(
+    id,
+    d.nama,
+    d.nim,
+    d.email,
+    d.angkatan,
+    d.semester ?? null,
+    d.ipk ?? null,
+    d.pengalamanHmsi,
+    d.programUnggulan,
+    d.temaEsai,
+    d.setujuSk ? 1 : 0,
+    d.visi,
+    d.misi,
+    d.linkGdrive,
+    d.berkasCv,
+    d.berkasPortofolio,
+    d.berkasSks,
+  )
   res.status(201).json({ ok: true, id })
 })
 
@@ -844,8 +1053,10 @@ kelolaFitur.get('/pemilihan/kandidat', (req, res) => {
 })
 
 kelolaFitur.post('/pemilihan/kandidat/:id/berkas', (req, res) => {
-  if (!bolehPeriksaBerkasRekrutmen(req.user)) {
-    return res.status(403).json({ error: 'Hanya PAO atau Admin yang berwenang memeriksa berkas bakal calon Ketua Umum.' })
+  const bolehVerifikasi =
+    req.user?.role === 'admin' || (req.user?.role === 'pengurus' && kodeBidangUser(req.user) === 'PAO')
+  if (!bolehVerifikasi) {
+    return res.status(403).json({ error: 'Hanya Bidang PAO atau Admin yang berwenang memverifikasi berkas bakal calon Ketua Umum.' })
   }
   const cur = db.prepare('select * from pemilihan_kandidat where id = ?').get(req.params.id)
   if (!cur) return res.status(404).json({ error: 'Kandidat tidak ditemukan.' })

@@ -41,6 +41,14 @@ try {
   /* tabel belum siap */
 }
 
+// Video boleh dimasukkan ke folder (album), mis. video Dies Natalis; kosong berarti video lepas.
+try {
+  const cols = db.prepare('pragma table_info(video_galeri)').all().map((c) => c.name)
+  if (!cols.includes('album_id')) db.exec('alter table video_galeri add column album_id text')
+} catch {
+  /* tabel belum siap */
+}
+
 function ekstrakDriveId(rawUrl) {
   const teks = String(rawUrl ?? '').trim()
   if (!teks) return null
@@ -101,6 +109,7 @@ const videoOut = (r) => ({
   jenis: r.jenis,
   tanggal: r.tanggal ?? undefined,
   deskripsi: r.deskripsi,
+  albumId: r.album_id ?? undefined,
   status: r.status,
   updatedAt: r.updated_at,
 })
@@ -113,12 +122,16 @@ publikGaleri.get('/galeri/:id', (req, res) => {
   const a = db.prepare(`${ALBUM} where a.id = ? and a.status = 'terbit'`).get(req.params.id)
   if (!a) return res.status(404).json({ error: 'Album tidak ditemukan.' })
   const foto = db.prepare('select * from foto_album where album_id = ? order by created_at, rowid').all(a.id).map(fotoOut)
-  res.json({ ...albumOut(a), foto })
+  const video = db
+    .prepare("select * from video_galeri where album_id = ? and status = 'terbit' order by coalesce(tanggal, substr(created_at,1,10)), created_at")
+    .all(a.id)
+    .map(videoOut)
+  res.json({ ...albumOut(a), foto, video })
 })
 publikGaleri.get('/video-galeri', (_req, res) => {
   res.json(
     db
-      .prepare("select * from video_galeri where status = 'terbit' order by coalesce(tanggal, substr(created_at,1,10)) desc, created_at desc")
+      .prepare("select * from video_galeri where status = 'terbit' and album_id is null order by coalesce(tanggal, substr(created_at,1,10)) desc, created_at desc")
       .all()
       .map(videoOut),
   )
@@ -187,6 +200,7 @@ kelolaGaleri.delete('/galeri/:id', (req, res) => {
   const cur = db.prepare('select id from album where id = ?').get(req.params.id)
   if (!cur) return res.status(404).json({ error: 'Album tidak ditemukan.' })
   const files = db.prepare('select file from foto_album where album_id = ?').all(cur.id)
+  db.prepare('update video_galeri set album_id = null where album_id = ?').run(cur.id)
   db.prepare('delete from album where id = ?').run(cur.id)
   for (const f of files) removeImage(f.file)
   res.status(204).end()
@@ -235,7 +249,11 @@ const videoFields = {
   tanggal,
   deskripsi: z.string().trim().max(1000, 'Deskripsi terlalu panjang (maksimal 1000 huruf).').default(''),
   status: z.enum(['draf', 'terbit'], { error: 'Status harus draf atau terbit.' }).default('terbit'),
+  albumId: z.string().nullable().default(null),
 }
+
+// Kosong atau null = video lepas; selain itu album harus ada.
+const albumValid = (id) => !id || Boolean(db.prepare('select 1 from album where id = ?').get(id))
 
 kelolaGaleri.get('/video-galeri', (_req, res) => {
   res.json(db.prepare('select * from video_galeri order by updated_at desc').all().map(videoOut))
@@ -244,12 +262,13 @@ kelolaGaleri.post('/video-galeri', (req, res) => {
   const parsed = z.object(videoFields).safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
+  if (!albumValid(d.albumId)) return res.status(400).json({ error: 'Folder album tidak ditemukan.' })
   const driveId = ekstrakDriveId(d.driveUrl)
   const id = randomUUID()
   const ts = now()
   db.prepare(
-    'insert into video_galeri (id, judul, drive_url, drive_id, bidang, jenis, tanggal, deskripsi, status, penulis_id, created_at, updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?)',
-  ).run(id, d.judul, d.driveUrl, driveId, d.bidang, d.jenis, d.tanggal, d.deskripsi, d.status, req.user.id, ts, ts)
+    'insert into video_galeri (id, judul, drive_url, drive_id, bidang, jenis, tanggal, deskripsi, status, album_id, penulis_id, created_at, updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+  ).run(id, d.judul, d.driveUrl, driveId, d.bidang, d.jenis, d.tanggal, d.deskripsi, d.status, d.albumId || null, req.user.id, ts, ts)
   res.status(201).json(videoOut(db.prepare('select * from video_galeri where id = ?').get(id)))
 })
 kelolaGaleri.patch('/video-galeri/:id', (req, res) => {
@@ -259,10 +278,11 @@ kelolaGaleri.patch('/video-galeri/:id', (req, res) => {
   const parsed = z.object(videoFields).partial().safeParse(body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const p = parsed.data
+  if (has(body, 'albumId') && !albumValid(p.albumId)) return res.status(400).json({ error: 'Folder album tidak ditemukan.' })
   const driveUrl = p.driveUrl ?? cur.drive_url
   const driveId = p.driveUrl ? ekstrakDriveId(p.driveUrl) : cur.drive_id
   db.prepare(
-    'update video_galeri set judul=?, drive_url=?, drive_id=?, bidang=?, jenis=?, tanggal=?, deskripsi=?, status=?, updated_at=? where id=?',
+    'update video_galeri set judul=?, drive_url=?, drive_id=?, bidang=?, jenis=?, tanggal=?, deskripsi=?, status=?, album_id=?, updated_at=? where id=?',
   ).run(
     p.judul ?? cur.judul,
     driveUrl,
@@ -272,6 +292,7 @@ kelolaGaleri.patch('/video-galeri/:id', (req, res) => {
     has(body, 'tanggal') ? p.tanggal : cur.tanggal,
     p.deskripsi ?? cur.deskripsi,
     p.status ?? cur.status,
+    has(body, 'albumId') ? p.albumId || null : cur.album_id,
     now(),
     cur.id,
   )

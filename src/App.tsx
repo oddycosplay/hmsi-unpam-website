@@ -33,7 +33,6 @@ const PemilihanPage = lazy(() => import('./pages/Halaman').then((m) => ({ defaul
 const ProfilPage = lazy(() => import('./pages/Halaman').then((m) => ({ default: m.ProfilPage })))
 const FilosofiLogoDetailPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.FilosofiLogoDetailPage })))
 const StrukturPeriodePage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.StrukturPeriodePage })))
-const KewirausahaanAjuanPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.KewirausahaanAjuanPage })))
 const KewirausahaanKatalogPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.KewirausahaanKatalogPage })))
 const PartnershipJadiMitraPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.PartnershipJadiMitraPage })))
 const PartnershipMitraPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.PartnershipMitraPage })))
@@ -136,7 +135,6 @@ export default function App() {
         <Route path="pemilihan/hasil" element={<PemilihanHasilPage />} />
         <Route path="kewirausahaan" element={<KewirausahaanPage />} />
         <Route path="kewirausahaan/katalog" element={<KewirausahaanKatalogPage />} />
-        <Route path="kewirausahaan/ajuan" element={<KewirausahaanAjuanPage />} />
         <Route path="partnership" element={<PartnershipPage />} />
         <Route path="partnership/mitra" element={<PartnershipMitraPage />} />
         <Route path="partnership/jadi-mitra" element={<PartnershipJadiMitraPage />} />

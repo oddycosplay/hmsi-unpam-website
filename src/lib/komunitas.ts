@@ -28,6 +28,7 @@ export interface Album {
   tanggal?: string
   deskripsi: string
   jumlah: number
+  jumlahVideo?: number
   sampulUrl?: string
   status: StatusTerbit
 }
@@ -36,7 +37,7 @@ export interface Foto {
   url: string
   keterangan: string
 }
-export type AlbumDetail = Album & { foto: Foto[] }
+export type AlbumDetail = Album & { foto: Foto[]; video?: VideoGaleri[] }
 
 export interface VideoGaleri {
   id: string
@@ -49,6 +50,7 @@ export interface VideoGaleri {
   jenis: JenisAlbum
   tanggal?: string
   deskripsi: string
+  albumId?: string
   status: StatusTerbit
   updatedAt?: string
 }

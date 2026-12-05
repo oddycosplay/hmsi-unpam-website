@@ -146,10 +146,9 @@ export default function Kontak() {
         <div className={`${kartu} mt-10 text-center`}>
           <div className="text-[14px] font-bold text-brand-red">{t("Kolaborasi")}</div>
           <h2 className="font-display text-2xl font-extrabold">{t("Tertarik bekerja sama dengan HMSI?")}</h2>
-          <p className="mx-auto mt-2 max-w-xl text-fg-muted">{t("Sponsor, mitra, dan media bisa mengajukan kerja sama lewat halaman khusus.")}</p>
+          <p className="mx-auto mt-2 max-w-xl text-fg-muted">{t("Sponsor, mitra, dan media bisa bergabung lewat halaman khusus.")}</p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <Link to="/partnership/jadi-mitra" className="inline-flex min-h-12 items-center rounded-xl bg-brand-blue px-6 font-bold text-white no-underline">{t("Jadi mitra")}</Link>
-            <Link to="/kewirausahaan/ajuan" className="inline-flex min-h-12 items-center rounded-xl border-2 border-ink px-6 font-bold text-fg no-underline">{t("Ajukan kerja sama")}</Link>
           </div>
         </div>
 

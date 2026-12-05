@@ -141,7 +141,7 @@ export function ProfilSejarahPage() {
             <li key="Mohammad Reza">Mohammad Reza</li>
             <li key="Tubagus Muhammad Alviansyah">Tubagus Muhammad Alviansyah</li>
             <li key="Ahmad Mubarok">Ahmad Mubarok</li>
-            <li key="Muhammad Rizki">Muhammad Rizki</li>
+            <li key="Muhammad Rizky">Muhammad Rizky</li>
           </ol>
         </section>
         <p className="mt-2 text-[13px] text-fg-muted">{SUMBER_ADART}</p>
@@ -725,15 +725,6 @@ export function KewirausahaanKatalogPage() {
       </div>
       <Entrepreneurship />
     </>
-  )
-}
-
-export function KewirausahaanAjuanPage() {
-  const { t } = useBahasa()
-  return (
-    <Kerangka induk={KEWIRAUSAHAAN} crumb={t('Ajukan kerja sama')} judul={t('Ajukan kerja sama')}>
-      <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">{t('Formulir ajuan kerja sama belum dibuka. Hubungi pengurus HMSI untuk informasi lebih lanjut.')}</p>
-    </Kerangka>
   )
 }
 

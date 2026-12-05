@@ -33,7 +33,6 @@ const PemilihanPage = lazy(() => import('./pages/Halaman').then((m) => ({ defaul
 const ProfilPage = lazy(() => import('./pages/Halaman').then((m) => ({ default: m.ProfilPage })))
 const FilosofiLogoDetailPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.FilosofiLogoDetailPage })))
 const StrukturPeriodePage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.StrukturPeriodePage })))
-const KewirausahaanAjuanPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.KewirausahaanAjuanPage })))
 const KewirausahaanKatalogPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.KewirausahaanKatalogPage })))
 const PartnershipJadiMitraPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.PartnershipJadiMitraPage })))
 const PartnershipMitraPage = lazy(() => import('./pages/Subhalaman').then((m) => ({ default: m.PartnershipMitraPage })))
@@ -63,6 +62,7 @@ const PeranAkun = lazy(() => import('./pages/dashboard/PeranAkun'))
 const AksesFitur = lazy(() => import('./pages/dashboard/AksesFitur'))
 const LogLogin = lazy(() => import('./pages/dashboard/LogLogin'))
 const DataAdmin = lazy(() => import('./pages/dashboard/DataAdmin'))
+const PengaturanAkun = lazy(() => import('./pages/dashboard/PengaturanAkun'))
 const KelolaFaq = lazy(() => import('./pages/dashboard/KelolaFaq'))
 const AjuanKerjasama = lazy(() => import('./pages/dashboard/AjuanKerjasama'))
 const KelolaDana = lazy(() => import('./pages/dashboard/KelolaDana'))
@@ -136,7 +136,6 @@ export default function App() {
         <Route path="pemilihan/hasil" element={<PemilihanHasilPage />} />
         <Route path="kewirausahaan" element={<KewirausahaanPage />} />
         <Route path="kewirausahaan/katalog" element={<KewirausahaanKatalogPage />} />
-        <Route path="kewirausahaan/ajuan" element={<KewirausahaanAjuanPage />} />
         <Route path="partnership" element={<PartnershipPage />} />
         <Route path="partnership/mitra" element={<PartnershipMitraPage />} />
         <Route path="partnership/jadi-mitra" element={<PartnershipJadiMitraPage />} />
@@ -162,6 +161,7 @@ export default function App() {
       <Route path="dashboard" element={<RequireAuth />}>
         <Route element={<DashboardLayout />}>
           <Route index element={<DashboardHome />} />
+          <Route path="pengaturan" element={<PengaturanAkun />} />
           <Route element={<RequireRole role="admin" />}>
             <Route path="admin" element={<Admin />} />
           </Route>

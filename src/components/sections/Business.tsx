@@ -4,7 +4,6 @@ import { useApi } from '../../lib/useApi'
 import { ShoppingCartIcon } from '../icons/ShoppingCartIcon'
 import PreOrderModal from '../PreOrderModal'
 import ProdukModal from '../ProdukModal'
-import AjuanModal from '../AjuanModal'
 import SectionHeading from '../SectionHeading'
 import { useBahasa } from '../../lib/bahasa'
 
@@ -101,7 +100,6 @@ function KartuMitraEksternal({ m }: { m: Mitra }) {
 export function Partnership() {
   const { t } = useBahasa()
   const { data, loading, error } = useApi<Mitra[]>('/mitra')
-  const [ajuan, setAjuan] = useState(false)
   const daftar = data ?? []
   const hima = daftar.filter((m) => m.tipe === 'media')
   const eksternal = daftar.filter((m) => m.tipe !== 'media' && m.kelompok === 'eksternal')
@@ -113,15 +111,8 @@ export function Partnership() {
           <div className="text-[13px] font-bold tracking-[0.1em] text-brand-red">{t("SPONSOR DAN KEMITRAAN")}</div>
           <h2 className="font-display text-3xl font-extrabold tracking-tight md:text-[40px]">{t("Bergandengan dengan mitra")}</h2>
           <p className="text-fg-muted">
-            {t('Mitra yang pernah bekerja sama dengan HMSI beserta bentuk kerja samanya. Ingin mendukung kegiatan kami? Ajukan kerja sama lewat portal.')}
+            {t('Mitra yang pernah bekerja sama dengan HMSI beserta bentuk kerja samanya.')}
           </p>
-          <button
-            type="button"
-            onClick={() => setAjuan(true)}
-            className="inline-flex min-h-[52px] cursor-pointer items-center self-start rounded-xl bg-brand-red px-7 font-bold text-white hover:bg-ink"
-          >
-            {t('Ajukan kerja sama')}
-          </button>
         </div>
         <div className="mt-14">
           {loading ? (
@@ -207,7 +198,6 @@ export function Partnership() {
           )}
         </div>
       </div>
-      {ajuan && <AjuanModal onClose={() => setAjuan(false)} />}
     </section>
   )
 }

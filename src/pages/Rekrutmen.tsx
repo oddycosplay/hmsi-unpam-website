@@ -1,4 +1,4 @@
-import { CekStatus, FormDaftar } from '../components/RekrutmenForm'
+import { FormDaftar } from '../components/RekrutmenForm'
 import SectionHeading from '../components/SectionHeading'
 import { faseLabel, rentang } from '../lib/pemilihan'
 import type { Rekrutmen as R } from '../lib/komunitas'
@@ -79,17 +79,11 @@ export default function Rekrutmen() {
 
           <section aria-labelledby="r-pengurus-2023">
             <h2 id="r-pengurus-2023" className="mb-4 font-display text-2xl font-extrabold">{t("Pengurus periode 2023")}</h2>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-3 sm:gap-0 sm:overflow-hidden sm:rounded-2xl">
               {[1, 2, 3].map((n) => (
-                <img key={n} src={`/rekrutmen/pengurus-2023-${n}.jpg`} alt={`${t('Foto pengurus HMSI periode 2023')} (${n})`} width="1000" height="1000" loading="lazy" className="aspect-square w-full rounded-2xl object-cover" />
+                <img key={n} src={`/rekrutmen/pengurus-2023-${n}.jpg`} alt={`${t('Foto pengurus HMSI periode 2023')} (${n})`} width="1000" height="1000" loading="lazy" className="aspect-square w-full rounded-2xl object-cover sm:rounded-none" />
               ))}
             </div>
-          </section>
-
-          <section id="status" aria-labelledby="r-status" className="scroll-mt-24">
-            <h2 id="r-status" className="mb-2 font-display text-2xl font-extrabold">{t("Cek status pendaftaran")}</h2>
-            <p className="mb-4 max-w-2xl text-sm text-fg-muted">{data.hasilDiumumkan ? t('Hasil seleksi sudah diumumkan. Masukkan NIM dan email saat mendaftar untuk melihat hasilmu.') : t('Masukkan NIM dan email saat mendaftar untuk melihat perkembangan seleksimu.')}</p>
-            <CekStatus />
           </section>
 
           {data.syarat && (

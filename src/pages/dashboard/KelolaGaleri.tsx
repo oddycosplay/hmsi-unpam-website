@@ -81,7 +81,7 @@ function AlbumForm({ album, onClose, onSaved }: { album: Album | null; onClose: 
   )
 }
 
-function VideoDriveForm({ video, onClose, onSaved }: { video: VideoGaleri | null; onClose: () => void; onSaved: () => void }) {
+function VideoDriveForm({ video, albums, onClose, onSaved }: { video: VideoGaleri | null; albums: Album[]; onClose: () => void; onSaved: () => void }) {
   const { t } = useBahasa()
   const [f, setF] = useState({
     judul: video?.judul ?? '',
@@ -90,6 +90,7 @@ function VideoDriveForm({ video, onClose, onSaved }: { video: VideoGaleri | null
     jenis: (video?.jenis ?? 'seminar') as JenisAlbum,
     tanggal: video?.tanggal ?? '',
     deskripsi: video?.deskripsi ?? '',
+    albumId: video?.albumId ?? '',
   })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -100,7 +101,7 @@ function VideoDriveForm({ video, onClose, onSaved }: { video: VideoGaleri | null
     setError('')
     const r = await api<VideoGaleri>(video ? `/kelola/video-galeri/${video.id}` : '/kelola/video-galeri', {
       method: video ? 'PATCH' : 'POST',
-      body: { ...f, tanggal: f.tanggal || null, status: target },
+      body: { ...f, tanggal: f.tanggal || null, albumId: f.albumId || null, status: target },
     })
     setBusy(false)
     if (!r.ok) return setError(r.data.error ?? t('Video gagal disimpan.'))
@@ -127,6 +128,14 @@ function VideoDriveForm({ video, onClose, onSaved }: { video: VideoGaleri | null
             {t('Pastikan akses file di Google Drive diset ke "Siapa saja yang memiliki link" (Viewer) agar video dapat diputar di situs.')}
           </span>
         </div>
+        <Select id="v-album" label={t('Folder album (opsional)')} value={f.albumId} onChange={(e) => setF({ ...f, albumId: e.target.value })}>
+          <option value="">{t('Tanpa folder (video lepas)')}</option>
+          {albums.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.nama}
+            </option>
+          ))}
+        </Select>
         <Select id="v-bidang" label={t('Bidang (opsional)')} value={f.bidang} onChange={(e) => setF({ ...f, bidang: e.target.value as KodeBidang | '' })}>
           <option value="">{t('Otomatis dari kategori kegiatan')}</option>
           {BIDANG_BAKU.map((b) => (
@@ -425,6 +434,7 @@ export default function KelolaGaleri() {
       {videoForm && (
         <VideoDriveForm
           video={videoForm.video}
+          albums={data ?? []}
           onClose={() => setVideoForm(null)}
           onSaved={() => {
             setVideoForm(null)

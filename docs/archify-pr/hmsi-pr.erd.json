@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Skema SQLite HMSI — RBAC Akses Fitur, Pemilihan & Arsip",
+    "locale": "en",
+    "output": "hmsi-pr-erd.html",
+    "quality_profile": "showcase"
+  },
+  "layout": { "mode": "grid", "gapX": 76, "gapY": 44 },
+  "entities": [
+    {
+      "id": "users",
+      "label": "users",
+      "tag": "auth",
+      "row": 0,
+      "col": 0,
+      "emphasis": true,
+      "attributes": [
+        { "name": "id", "type": "text", "key": "pk" },
+        { "name": "email", "type": "text", "key": "uk" },
+        { "name": "role", "type": "text" },
+        { "name": "bidang", "type": "text" },
+        { "name": "jabatan", "type": "text" }
+      ]
+    },
+    {
+      "id": "role_akses_fitur",
+      "label": "role_akses_fitur",
+      "tag": "rbac",
+      "row": 0,
+      "col": 1,
+      "change": "added",
+      "attributes": [
+        { "name": "target_key", "type": "text", "key": "pk" },
+        { "name": "fitur_key", "type": "text", "key": "pk" },
+        { "name": "aktif", "type": "integer" },
+        { "name": "updated_by", "type": "text", "key": "fk", "references": "users.id" },
+        { "name": "updated_at", "type": "text" }
+      ]
+    },
+    {
+      "id": "dokumen",
+      "label": "dokumen",
+      "tag": "arsip",
+      "row": 0,
+      "col": 2,
+      "change": "modified",
+      "attributes": [
+        { "name": "id", "type": "text", "key": "pk" },
+        { "name": "nama", "type": "text" },
+        { "name": "jenis", "type": "text (8 enum)", "previousType": "text (4 enum)", "change": "modified" },
+        { "name": "akses", "type": "text" },
+        { "name": "uploader_id", "type": "text", "key": "fk", "references": "users.id" }
+      ]
+    },
+    {
+      "id": "ketum_pemilihan",
+      "label": "ketum_pemilihan",
+      "tag": "pemilihan",
+      "row": 1,
+      "col": 0,
+      "change": "added",
+      "attributes": [
+        { "name": "id", "type": "text", "key": "pk" },
+        { "name": "nama", "type": "text" },
+        { "name": "periode", "type": "text" },
+        { "name": "visi", "type": "text" },
+        { "name": "misi", "type": "text" }
+      ]
+    },
+    {
+      "id": "hasil_calon_pemilihan",
+      "label": "hasil_calon_pemilihan",
+      "tag": "pemilihan",
+      "row": 1,
+      "col": 1,
+      "change": "added",
+      "attributes": [
+        { "name": "id", "type": "text", "key": "pk" },
+        { "name": "nama", "type": "text" },
+        { "name": "suara_online", "type": "integer" },
+        { "name": "suara_offline", "type": "integer" },
+        { "name": "terpilih", "type": "integer" }
+      ]
+    },
+    {
+      "id": "laporan_kendala",
+      "label": "laporan_kendala",
+      "tag": "operasi",
+      "row": 1,
+      "col": 2,
+      "change": "modified",
+      "attributes": [
+        { "name": "id", "type": "text", "key": "pk" },
+        { "name": "pelapor_id", "type": "text", "key": "fk", "references": "users.id" },
+        { "name": "tiket_kode", "type": "text", "change": "added" },
+        { "name": "kategori", "type": "text", "change": "added" },
+        { "name": "status", "type": "text" }
+      ]
+    }
+  ],
+  "relationships": [
+    { "id": "akses_updated_by", "from": "role_akses_fitur", "to": "users", "label": "diubah oleh", "fromCardinality": "many", "toCardinality": "one", "change": "added" },
+    { "id": "dokumen_uploader", "from": "dokumen", "to": "users", "label": "diunggah oleh", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "kendala_pelapor", "from": "laporan_kendala", "to": "users", "label": "dilaporkan oleh", "fromCardinality": "many", "toCardinality": "one" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Perubahan Skema SQLite",
+      "items": [
+        "Tabel role_akses_fitur menyimpan override centang akses fitur per target role dan bidang.",
+        "Tabel ketum_pemilihan dan hasil_calon_pemilihan ditambahkan untuk modul Pemilihan Ketua Umum.",
+        "Migrasi dokumen memperluas CHECK jenis (internal, eksternal, hmsi, pengurus) dan laporan_kendala menambah tiket_kode serta kategori."
+      ]
+    }
+  ]
+}

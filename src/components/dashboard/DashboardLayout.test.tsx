@@ -196,5 +196,15 @@ describe('DashboardLayout dynamic aksesFitur filtering', () => {
     expect(screen.queryByRole('link', { name: 'Program kerja' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Laporan kendala' })).not.toBeInTheDocument()
     expect(screen.queryByText('Organisasi & Keuangan')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Pengaturan' })).toHaveAttribute('href', '/dashboard/pengaturan')
+  })
+
+  it('shows Pengaturan menu for all roles including admin, pembina, kaprodi, anggota, and super_admin', () => {
+    for (const role of ['super_admin', 'admin', 'pembina', 'kaprodi', 'pengurus', 'anggota'] as const) {
+      authMock.user = { id: `u-${role}`, nama: `Uji ${role}`, role }
+      const { unmount } = renderLayout()
+      expect(screen.getByRole('link', { name: 'Pengaturan' })).toHaveAttribute('href', '/dashboard/pengaturan')
+      unmount()
+    }
   })
 })

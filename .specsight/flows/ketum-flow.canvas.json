@@ -1,0 +1,209 @@
+{
+  "specsight": 1,
+  "name": "Ketua Umum Flow — Portal HMSI UNPAM",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "shape",
+      "position": {
+        "x": 498,
+        "y": 0
+      },
+      "width": 170,
+      "data": {
+        "shape": "terminal",
+        "label": "Login Ketua Umum\n(/masuk)"
+      }
+    },
+    {
+      "id": "home",
+      "type": "shape",
+      "position": {
+        "x": 483,
+        "y": 126
+      },
+      "width": 200,
+      "data": {
+        "shape": "process",
+        "label": "Redirect /dashboard\n-> /dashboard/pengurus"
+      }
+    },
+    {
+      "id": "menu",
+      "type": "shape",
+      "position": {
+        "x": 478,
+        "y": 268
+      },
+      "width": 210,
+      "data": {
+        "shape": "decision",
+        "label": "Pilih Aktivitas\nKetua Umum"
+      }
+    },
+    {
+      "id": "proposal",
+      "type": "shape",
+      "position": {
+        "x": 900,
+        "y": 633
+      },
+      "data": {
+        "shape": "process",
+        "label": "Pemeriksaan Proposal\n& Program Kerja"
+      }
+    },
+    {
+      "id": "monitoring",
+      "type": "shape",
+      "position": {
+        "x": 600,
+        "y": 633
+      },
+      "width": 240,
+      "data": {
+        "shape": "process",
+        "label": "Monitoring Berita, Galeri,\nUsaha, Dana & Keuangan"
+      }
+    },
+    {
+      "id": "organisasi",
+      "type": "shape",
+      "position": {
+        "x": 45,
+        "y": 472
+      },
+      "width": 200,
+      "data": {
+        "shape": "process",
+        "label": "Profil HMSI & Struktur\n(Periode Berjalan)"
+      }
+    },
+    {
+      "id": "bph_ops",
+      "type": "shape",
+      "position": {
+        "x": 350,
+        "y": 633
+      },
+      "data": {
+        "shape": "process",
+        "label": "BILAS, Pesan Kontak,\nPemilihan & Rekrutmen"
+      }
+    },
+    {
+      "id": "restricted",
+      "type": "shape",
+      "position": {
+        "x": 0,
+        "y": 614
+      },
+      "width": 290,
+      "data": {
+        "shape": "decision",
+        "label": "Ubah Struktur Periode\nLama / Tulis Dana?"
+      }
+    },
+    {
+      "id": "err_403",
+      "type": "shape",
+      "position": {
+        "x": 65,
+        "y": 818
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Ditolak 403",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "done",
+      "type": "shape",
+      "position": {
+        "x": 618,
+        "y": 818
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Selesai",
+        "color": "#10b981"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_start_home",
+      "source": "start",
+      "target": "home"
+    },
+    {
+      "id": "e_home_menu",
+      "source": "home",
+      "target": "menu"
+    },
+    {
+      "id": "e_menu_proposal",
+      "source": "menu",
+      "target": "proposal",
+      "label": "Proposal & Proker"
+    },
+    {
+      "id": "e_proposal_done",
+      "source": "proposal",
+      "target": "done"
+    },
+    {
+      "id": "e_menu_monitoring",
+      "source": "menu",
+      "target": "monitoring",
+      "label": "Monitoring"
+    },
+    {
+      "id": "e_monitoring_done",
+      "source": "monitoring",
+      "target": "done"
+    },
+    {
+      "id": "e_menu_organisasi",
+      "source": "menu",
+      "target": "organisasi",
+      "label": "Profil & Struktur"
+    },
+    {
+      "id": "e_organisasi_restricted",
+      "source": "organisasi",
+      "target": "restricted"
+    },
+    {
+      "id": "e_restricted_err_403",
+      "source": "restricted",
+      "target": "err_403",
+      "label": "Ya",
+      "data": {
+        "color": "#ef4444",
+        "dashed": true
+      }
+    },
+    {
+      "id": "e_restricted_done",
+      "source": "restricted",
+      "target": "done",
+      "label": "Tidak",
+      "data": {
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "e_menu_bph_ops",
+      "source": "menu",
+      "target": "bph_ops",
+      "label": "BPH & Pemilihan"
+    },
+    {
+      "id": "e_bph_ops_done",
+      "source": "bph_ops",
+      "target": "done"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "specsight": 1,
+  "name": "Anggota Flow — Portal HMSI UNPAM",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "shape",
+      "position": {
+        "x": 288,
+        "y": 0
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Login Anggota\n(/masuk)"
+      }
+    },
+    {
+      "id": "home",
+      "type": "shape",
+      "position": {
+        "x": 228,
+        "y": 126
+      },
+      "width": 280,
+      "data": {
+        "shape": "process",
+        "label": "Redirect /dashboard\n-> /dashboard/anggota/publikasi"
+      }
+    },
+    {
+      "id": "menu",
+      "type": "shape",
+      "position": {
+        "x": 283,
+        "y": 268
+      },
+      "data": {
+        "shape": "decision",
+        "label": "Pilih Menu\nAnggota"
+      }
+    },
+    {
+      "id": "pub",
+      "type": "shape",
+      "position": {
+        "x": 523,
+        "y": 472
+      },
+      "width": 210,
+      "data": {
+        "shape": "process",
+        "label": "Publikasi Saya\n(Ajukan & Kelola Karya)"
+      }
+    },
+    {
+      "id": "kendala",
+      "type": "shape",
+      "position": {
+        "x": 273,
+        "y": 472
+      },
+      "data": {
+        "shape": "process",
+        "label": "Laporan Kendala\n(/dashboard/kendala)"
+      }
+    },
+    {
+      "id": "other_try",
+      "type": "shape",
+      "position": {
+        "x": 20,
+        "y": 472
+      },
+      "data": {
+        "shape": "process",
+        "label": "Coba Akses Menu\nPengurus / Admin"
+      }
+    },
+    {
+      "id": "err_403",
+      "type": "shape",
+      "position": {
+        "x": 0,
+        "y": 614
+      },
+      "width": 230,
+      "data": {
+        "shape": "terminal",
+        "label": "Redirect / Ditolak 403",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "done",
+      "type": "shape",
+      "position": {
+        "x": 418,
+        "y": 614
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Selesai",
+        "color": "#10b981"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_start_home",
+      "source": "start",
+      "target": "home"
+    },
+    {
+      "id": "e_home_menu",
+      "source": "home",
+      "target": "menu"
+    },
+    {
+      "id": "e_menu_pub",
+      "source": "menu",
+      "target": "pub",
+      "label": "Publikasi Saya"
+    },
+    {
+      "id": "e_pub_done",
+      "source": "pub",
+      "target": "done"
+    },
+    {
+      "id": "e_menu_kendala",
+      "source": "menu",
+      "target": "kendala",
+      "label": "Laporan Kendala"
+    },
+    {
+      "id": "e_kendala_done",
+      "source": "kendala",
+      "target": "done"
+    },
+    {
+      "id": "e_menu_other_try",
+      "source": "menu",
+      "target": "other_try",
+      "label": "Rute Terlarang"
+    },
+    {
+      "id": "e_other_try_err_403",
+      "source": "other_try",
+      "target": "err_403"
+    }
+  ]
+}

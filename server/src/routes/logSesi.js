@@ -2,6 +2,7 @@ import express, { Router } from 'express'
 import { z } from 'zod'
 import { bumpTokenVersion, requireAuth, requireRole } from '../auth.js'
 import { db } from '../db.js'
+import { blokirIp, bukaBlokirIp, daftarIpDiblokir, isIpDiblokir } from '../keamanan.js'
 import { config } from '../config.js'
 import { detectImage, imageUrl, removeImage, saveImage } from '../upload.js'
 
@@ -48,7 +49,11 @@ logSesi.get('/log-sesi', (_req, res) => {
       trafikHariIni: trafikHariIni[u.id] ?? 0,
       trafik7Hari: mingguan[u.id]?.total ?? 0,
     })),
-    kejadian: db.prepare('select nama, email, peristiwa, ip, agen, created_at from log_sesi order by created_at desc limit 200').all(),
+    kejadian: db
+      .prepare('select id, user_id, nama, email, peristiwa, ip, agen, created_at from log_sesi order by created_at desc limit 200')
+      .all()
+      .map((k) => ({ ...k, ipDiblokir: isIpDiblokir(k.ip) })),
+    blockedIps: daftarIpDiblokir(),
   })
 })
 
@@ -125,4 +130,31 @@ logSesi.patch('/akun/:id/izin-masuk', (req, res) => {
   db.prepare('update users set login_aktif = ? where id = ?').run(parsed.data.bolehMasuk ? 1 : 0, target.id)
   if (!parsed.data.bolehMasuk) bumpTokenVersion(target.id)
   res.json({ id: target.id, bolehMasuk: parsed.data.bolehMasuk })
+})
+
+const ipSchema = z.strictObject({
+  ip: z.string().trim().min(3, 'Alamat IP wajib diisi.').max(64, 'Alamat IP terlalu panjang.'),
+  alasan: z.string().trim().max(200).optional().default('Aktivitas mencurigakan'),
+})
+
+logSesi.post('/ip/blokir', (req, res) => {
+  const parsed = ipSchema.safeParse(req.body ?? {})
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Data IP tidak valid.' })
+  const targetIp = parsed.data.ip
+  if (targetIp === String(req.ip ?? '').trim()) {
+    return res.status(409).json({ error: 'Tidak dapat memblokir alamat IP Anda sendiri.' })
+  }
+  blokirIp(targetIp, parsed.data.alasan, req.user.id)
+  res.json({ ok: true, ip: targetIp, diblokir: true })
+})
+
+const bukaIpSchema = z.strictObject({
+  ip: z.string().trim().min(3, 'Alamat IP wajib diisi.').max(64, 'Alamat IP terlalu panjang.'),
+})
+
+logSesi.post('/ip/buka', (req, res) => {
+  const parsed = bukaIpSchema.safeParse(req.body ?? {})
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Data IP tidak valid.' })
+  bukaBlokirIp(parsed.data.ip)
+  res.json({ ok: true, ip: parsed.data.ip, diblokir: false })
 })

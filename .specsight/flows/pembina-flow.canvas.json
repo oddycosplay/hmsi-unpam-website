@@ -1,0 +1,208 @@
+{
+  "specsight": 1,
+  "name": "Pembina Flow — Portal HMSI UNPAM",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "shape",
+      "position": {
+        "x": 275,
+        "y": 0
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Login Pembina\n(/masuk)"
+      }
+    },
+    {
+      "id": "home",
+      "type": "shape",
+      "position": {
+        "x": 260,
+        "y": 126
+      },
+      "data": {
+        "shape": "process",
+        "label": "Redirect /dashboard\n-> /dashboard/pembina"
+      }
+    },
+    {
+      "id": "menu",
+      "type": "shape",
+      "position": {
+        "x": 270,
+        "y": 268
+      },
+      "data": {
+        "shape": "decision",
+        "label": "Pilih Menu\nPembina"
+      }
+    },
+    {
+      "id": "proposal",
+      "type": "shape",
+      "position": {
+        "x": 520,
+        "y": 472
+      },
+      "width": 200,
+      "data": {
+        "shape": "process",
+        "label": "Antrean Pemeriksaan\nProposal Tahap Pembina"
+      }
+    },
+    {
+      "id": "prop_dec",
+      "type": "shape",
+      "position": {
+        "x": 535,
+        "y": 614
+      },
+      "data": {
+        "shape": "decision",
+        "label": "Keputusan\nProposal?"
+      }
+    },
+    {
+      "id": "prop_ok",
+      "type": "shape",
+      "position": {
+        "x": 650,
+        "y": 818
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Lanjut ke Tahap\nKaprodi",
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "prop_rev",
+      "type": "shape",
+      "position": {
+        "x": 430,
+        "y": 818
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Status revisi\n(Wajib Catatan)",
+        "color": "#f59e0b"
+      }
+    },
+    {
+      "id": "laporan",
+      "type": "shape",
+      "position": {
+        "x": 250,
+        "y": 472
+      },
+      "width": 210,
+      "data": {
+        "shape": "process",
+        "label": "Laporan Berkala Lengkap\n& Arsip Read-Only"
+      }
+    },
+    {
+      "id": "cms_try",
+      "type": "shape",
+      "position": {
+        "x": 0,
+        "y": 472
+      },
+      "data": {
+        "shape": "process",
+        "label": "Coba Tulis CMS /\nUnggah Dokumen"
+      }
+    },
+    {
+      "id": "err_403",
+      "type": "shape",
+      "position": {
+        "x": 15,
+        "y": 641
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Ditolak 403",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "done",
+      "type": "shape",
+      "position": {
+        "x": 275,
+        "y": 641
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Selesai",
+        "color": "#10b981"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_start_home",
+      "source": "start",
+      "target": "home"
+    },
+    {
+      "id": "e_home_menu",
+      "source": "home",
+      "target": "menu"
+    },
+    {
+      "id": "e_menu_proposal",
+      "source": "menu",
+      "target": "proposal",
+      "label": "Periksa Proposal"
+    },
+    {
+      "id": "e_proposal_prop_dec",
+      "source": "proposal",
+      "target": "prop_dec"
+    },
+    {
+      "id": "e_prop_dec_prop_ok",
+      "source": "prop_dec",
+      "target": "prop_ok",
+      "label": "Setujui",
+      "data": {
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "e_prop_dec_prop_rev",
+      "source": "prop_dec",
+      "target": "prop_rev",
+      "label": "Kembalikan / Tolak",
+      "data": {
+        "color": "#f59e0b",
+        "dashed": true
+      }
+    },
+    {
+      "id": "e_menu_laporan",
+      "source": "menu",
+      "target": "laporan",
+      "label": "Laporan & Arsip"
+    },
+    {
+      "id": "e_laporan_done",
+      "source": "laporan",
+      "target": "done"
+    },
+    {
+      "id": "e_menu_cms_try",
+      "source": "menu",
+      "target": "cms_try",
+      "label": "Akses Tulis CMS"
+    },
+    {
+      "id": "e_cms_try_err_403",
+      "source": "cms_try",
+      "target": "err_403"
+    }
+  ]
+}

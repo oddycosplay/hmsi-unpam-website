@@ -1,0 +1,231 @@
+{
+  "specsight": 1,
+  "name": "Admin Flow — Portal HMSI UNPAM",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "shape",
+      "position": {
+        "x": 430,
+        "y": 0
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Login Admin\n(/masuk)"
+      }
+    },
+    {
+      "id": "home",
+      "type": "shape",
+      "position": {
+        "x": 415,
+        "y": 126
+      },
+      "data": {
+        "shape": "process",
+        "label": "Redirect /dashboard\n-> /dashboard/admin"
+      }
+    },
+    {
+      "id": "menu",
+      "type": "shape",
+      "position": {
+        "x": 425,
+        "y": 268
+      },
+      "data": {
+        "shape": "decision",
+        "label": "Pilih Modul\nAdmin"
+      }
+    },
+    {
+      "id": "acc_queue",
+      "type": "shape",
+      "position": {
+        "x": 790,
+        "y": 472
+      },
+      "data": {
+        "shape": "process",
+        "label": "Persetujuan Akun\n(/dashboard/admin)"
+      }
+    },
+    {
+      "id": "acc_dec",
+      "type": "shape",
+      "position": {
+        "x": 800,
+        "y": 614
+      },
+      "data": {
+        "shape": "decision",
+        "label": "Setujui atau\nTolak Akun?"
+      }
+    },
+    {
+      "id": "acc_ok",
+      "type": "shape",
+      "position": {
+        "x": 915,
+        "y": 818
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Status approved\n(Bisa Login)",
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "acc_rej",
+      "type": "shape",
+      "position": {
+        "x": 695,
+        "y": 818
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Status rejected\n+ Alasan",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "ops_admin",
+      "type": "shape",
+      "position": {
+        "x": 540,
+        "y": 472
+      },
+      "data": {
+        "shape": "process",
+        "label": "Daftarkan Anggota,\nFAQ, & Rekrutmen"
+      }
+    },
+    {
+      "id": "verif_ketum",
+      "type": "shape",
+      "position": {
+        "x": 290,
+        "y": 472
+      },
+      "data": {
+        "shape": "process",
+        "label": "Verifikasi Berkas\nCalon Ketum (200)"
+      }
+    },
+    {
+      "id": "restricted",
+      "type": "shape",
+      "position": {
+        "x": 25,
+        "y": 472
+      },
+      "width": 200,
+      "data": {
+        "shape": "process",
+        "label": "Coba Peran/Akses Fitur\natau Pesan Kontak"
+      }
+    },
+    {
+      "id": "err_403",
+      "type": "shape",
+      "position": {
+        "x": 0,
+        "y": 641
+      },
+      "width": 250,
+      "data": {
+        "shape": "terminal",
+        "label": "Ditolak 403\n(Super Admin / BPH only)",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "done",
+      "type": "shape",
+      "position": {
+        "x": 430,
+        "y": 641
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Selesai",
+        "color": "#10b981"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_start_home",
+      "source": "start",
+      "target": "home"
+    },
+    {
+      "id": "e_home_menu",
+      "source": "home",
+      "target": "menu"
+    },
+    {
+      "id": "e_menu_acc_queue",
+      "source": "menu",
+      "target": "acc_queue",
+      "label": "Persetujuan Akun"
+    },
+    {
+      "id": "e_acc_queue_acc_dec",
+      "source": "acc_queue",
+      "target": "acc_dec"
+    },
+    {
+      "id": "e_acc_dec_acc_ok",
+      "source": "acc_dec",
+      "target": "acc_ok",
+      "label": "Setujui",
+      "data": {
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "e_acc_dec_acc_rej",
+      "source": "acc_dec",
+      "target": "acc_rej",
+      "label": "Tolak",
+      "data": {
+        "color": "#ef4444",
+        "dashed": true
+      }
+    },
+    {
+      "id": "e_menu_ops_admin",
+      "source": "menu",
+      "target": "ops_admin",
+      "label": "Anggota / FAQ / Rekrutmen"
+    },
+    {
+      "id": "e_ops_admin_done",
+      "source": "ops_admin",
+      "target": "done"
+    },
+    {
+      "id": "e_menu_verif_ketum",
+      "source": "menu",
+      "target": "verif_ketum",
+      "label": "Berkas Ketum"
+    },
+    {
+      "id": "e_verif_ketum_done",
+      "source": "verif_ketum",
+      "target": "done"
+    },
+    {
+      "id": "e_menu_restricted",
+      "source": "menu",
+      "target": "restricted",
+      "label": "Menu Terlarang"
+    },
+    {
+      "id": "e_restricted_err_403",
+      "source": "restricted",
+      "target": "err_403"
+    }
+  ]
+}

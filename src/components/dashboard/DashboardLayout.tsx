@@ -334,7 +334,17 @@ export default function DashboardLayout() {
           )}
         </nav>
 
-        <div className="mt-auto flex flex-col gap-3 pt-2">
+        <div className="mt-auto flex flex-col gap-2 pt-2">
+          <NavLink
+            to="/dashboard/pengaturan"
+            end
+            className={({ isActive }) =>
+              `flex min-h-10 shrink-0 items-center gap-3 whitespace-nowrap rounded-[10px] px-3 text-sm font-semibold no-underline ${isActive ? 'bg-brand-blue text-white' : 'text-[#c9ceda] hover:bg-surface/10'}`
+            }
+          >
+            <span className="h-2 w-2 rounded-full bg-current opacity-70" />
+            {t('Pengaturan')}
+          </NavLink>
           <button
             type="button"
             aria-label={t('Keluar dari akun')}
@@ -351,14 +361,18 @@ export default function DashboardLayout() {
       <main className="min-w-0 flex-1 p-6 md:p-10 print:p-0">
         <div className="mb-6 flex justify-end print:hidden">
           <div className="flex items-center gap-3 rounded-xl border border-edge bg-surface px-3.5 py-2 text-[13px]">
-            <div
-              role="img"
-              aria-label={t('Ikon pengguna')}
-              style={{ backgroundColor: warnaIkonPeran[user.role] }}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white"
-            >
-              <UserIcon size={20} strokeWidth={2} />
-            </div>
+            {user.fotoUrl ? (
+              <img src={user.fotoUrl} alt={user.nama} className="h-9 w-9 shrink-0 rounded-full object-cover" />
+            ) : (
+              <div
+                role="img"
+                aria-label={t('Ikon pengguna')}
+                style={{ backgroundColor: user.avatar || warnaIkonPeran[user.role] }}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white"
+              >
+                <UserIcon size={20} strokeWidth={2} />
+              </div>
+            )}
             <div className="flex min-w-0 flex-col">
               <span className="truncate font-bold text-fg">{user.nama}</span>
               <span className="text-xs leading-snug text-fg-muted">

@@ -1,0 +1,159 @@
+{
+  "specsight": 1,
+  "name": "Pengurus Inti (BPH) Flow — Portal HMSI UNPAM",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "shape",
+      "position": {
+        "x": 270,
+        "y": 0
+      },
+      "width": 190,
+      "data": {
+        "shape": "terminal",
+        "label": "Login Pengurus BPH\n(/masuk)"
+      }
+    },
+    {
+      "id": "home",
+      "type": "shape",
+      "position": {
+        "x": 265,
+        "y": 126
+      },
+      "width": 200,
+      "data": {
+        "shape": "process",
+        "label": "Redirect /dashboard\n-> /dashboard/pengurus"
+      }
+    },
+    {
+      "id": "jabatan",
+      "type": "shape",
+      "position": {
+        "x": 280,
+        "y": 268
+      },
+      "data": {
+        "shape": "decision",
+        "label": "Jabatan BPH?"
+      }
+    },
+    {
+      "id": "ketum",
+      "type": "shape",
+      "position": {
+        "x": 540,
+        "y": 472
+      },
+      "width": 230,
+      "height": 86,
+      "data": {
+        "shape": "process",
+        "label": "Ketua Umum:\nMonitoring Berita/Galeri,\nPemeriksaan Proposal,\nStruktur Periode Berjalan"
+      }
+    },
+    {
+      "id": "sekum",
+      "type": "shape",
+      "position": {
+        "x": 250,
+        "y": 479
+      },
+      "width": 230,
+      "data": {
+        "shape": "process",
+        "label": "Sekretaris Umum:\nAgenda, Pustaka Aset,\nArsip Dokumen & Notulensi"
+      }
+    },
+    {
+      "id": "bendahara",
+      "type": "shape",
+      "position": {
+        "x": 0,
+        "y": 479
+      },
+      "data": {
+        "shape": "process",
+        "label": "Bendahara:\nPenggalangan Dana &\nKeuangan Kegiatan"
+      }
+    },
+    {
+      "id": "bph_shared",
+      "type": "shape",
+      "position": {
+        "x": 240,
+        "y": 628
+      },
+      "width": 250,
+      "data": {
+        "shape": "process",
+        "label": "Akses Bersama BPH:\nBILAS, Pesan Kontak,\nPemilihan Ketum & Rekrutmen"
+      }
+    },
+    {
+      "id": "done",
+      "type": "shape",
+      "position": {
+        "x": 285,
+        "y": 770
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Selesai",
+        "color": "#10b981"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_start_home",
+      "source": "start",
+      "target": "home"
+    },
+    {
+      "id": "e_home_jabatan",
+      "source": "home",
+      "target": "jabatan"
+    },
+    {
+      "id": "e_jabatan_ketum",
+      "source": "jabatan",
+      "target": "ketum",
+      "label": "Ketum"
+    },
+    {
+      "id": "e_ketum_bph_shared",
+      "source": "ketum",
+      "target": "bph_shared"
+    },
+    {
+      "id": "e_jabatan_sekum",
+      "source": "jabatan",
+      "target": "sekum",
+      "label": "Sekum"
+    },
+    {
+      "id": "e_sekum_bph_shared",
+      "source": "sekum",
+      "target": "bph_shared"
+    },
+    {
+      "id": "e_jabatan_bendahara",
+      "source": "jabatan",
+      "target": "bendahara",
+      "label": "Bendahara"
+    },
+    {
+      "id": "e_bendahara_bph_shared",
+      "source": "bendahara",
+      "target": "bph_shared"
+    },
+    {
+      "id": "e_bph_shared_done",
+      "source": "bph_shared",
+      "target": "done"
+    }
+  ]
+}

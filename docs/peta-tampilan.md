@@ -33,7 +33,7 @@ Catatan: artboard yang baru dibuat memakai placeholder [..] untuk teks dan gamba
 | `/pemilihan/hasil` | `pages/Subhalaman.tsx` (PemilihanHasilPage) | PemilihanHasil.dc.html | sinkron (baru dibuat) |
 | `/kewirausahaan` | `pages/Halaman.tsx` (KewirausahaanPage) | `PageKewirausahaan.dc.html` | sinkron (navbar dropdown) |
 | `/kewirausahaan/katalog` | `pages/Subhalaman.tsx` (KewirausahaanKatalogPage) | KewirausahaanKatalog.dc.html | sinkron (baru dibuat) |
-| `/kewirausahaan/ajuan` | `pages/Subhalaman.tsx` (KewirausahaanAjuanPage) | KewirausahaanAjuan.dc.html | sinkron (baru dibuat) |
+| `/kewirausahaan/ajuan` | (disembunyikan dari publik, rute dihapus) | KewirausahaanAjuan.dc.html | perlu update: artboard dihapus dari canvas |
 | `/partnership` | `pages/Halaman.tsx` (PartnershipPage) | `PagePartnership.dc.html` | sinkron (navbar dropdown) |
 | `/partnership/mitra` | `pages/Subhalaman.tsx` (PartnershipMitraPage) | PartnershipMitra.dc.html | sinkron (baru dibuat) |
 | `/partnership/jadi-mitra` | `pages/Subhalaman.tsx` (PartnershipJadiMitraPage) | PartnershipJadiMitra.dc.html | sinkron (baru dibuat) |

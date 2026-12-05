@@ -25,7 +25,8 @@ Hasilnya, informasi tidak terpusat, program kerja dan progresnya sulit dipantau,
 
 ## 3. Tujuan dan ruang lingkup
 
-**Tujuan**
+### Tujuan
+
 - G1. Menjadi media informasi terpusat HMSI untuk publik (mahasiswa).
 - G2. Memindahkan pengajuan dan pemeriksaan proposal ke alur digital dengan riwayat lengkap, termasuk putaran revisi.
 - G3. Menyimpan berita acara dan dokumentasi per kegiatan dan per periode kepengurusan, siap ditelusuri.
@@ -36,9 +37,10 @@ Hasilnya, informasi tidak terpusat, program kerja dan progresnya sulit dipantau,
 - G8. Memberi setiap Kepala Bidang satu dashboard sendiri yang memuat menu sesuai tugas bidangnya.
 - G9. Menjamin dokumentasi setiap kegiatan terkumpul rapi dalam satu folder per kegiatan dan sudah divalidasi HUMINKOM sebelum masuk arsip dan pustaka aset.
 
-**Ruang lingkup (rilis awal)**
+### Ruang lingkup (rilis awal)
 
-*Dalam cakupan*
+#### Dalam cakupan
+
 1. **Situs publik.** Berita, agenda dan pendaftaran kegiatan, pengumuman, profil dan struktur, sponsor dan partnership (termasuk formulir ajuan kerja sama), kewirausahaan, tahapan pemilihan Ketua Umum, galeri, prestasi, publikasi mahasiswa, transparansi penggalangan dana, Bilik Aspirasi Mahasiswa (BILAS), open recruitment, program kerja, dan pencarian.
 2. **CMS.** Halaman kelola untuk semua konten di atas, dengan hak kelola menurut bidang dan jabatan pengurus (bagian 4.3 dan 6.5), termasuk konten social media, aset media, dan dokumentasi kegiatan yang dikelola HUMINKOM.
 3. **Alur internal.** Pengajuan dan pemeriksaan proposal berjenjang, lembar pengesahan cetak, perencanaan program kerja, berita acara, arsip dokumen, notulensi, dan pemantauan oleh Prodi.
@@ -46,7 +48,8 @@ Hasilnya, informasi tidak terpusat, program kerja dan progresnya sulit dipantau,
 5. **Platform.** Web berbahasa Indonesia. Situs publik responsif di ponsel dan desktop, dashboard khusus desktop.
 6. **Dashboard kepala bidang.** Satu dashboard untuk tiap bidang (PA, PAO, HUMINKOM, KWH, Minat dan Bakat, BPH) dengan halaman terpisah untuk tiap menu di sidebar (CMS-12). Saat ini baru berupa prototipe desain.
 
-*Di luar cakupan (rilis awal)*
+#### Di luar cakupan (rilis awal)
+
 - Aplikasi mobile native. Dashboard khusus desktop.
 - Penyelenggaraan perlombaan atau sistem e-voting. Bagian pemilihan Ketua Umum hanya menyampaikan informasi dan tahapan.
 - Sistem akuntansi. Bendahara hanya memeriksa informasi anggaran pada kegiatan.
@@ -147,6 +150,7 @@ Keterangan: **B** baca, **I** isi atau kirim, **K** kelola (tambah, ubah, hapus)
 | Notulensi: baca | – | B (yang final, atau miliknya) | B (yang final) | B (yang final) | – |
 
 Cara bidang dikenali:
+
 1. Admin menetapkan bidang saat menyetujui akun, dan formulir daftar memakai pilihan bidang baku.
 2. Teks bidang lama dipetakan otomatis (HUMINKOM atau Humas, PAO atau Aparatur, KWH atau Kewirausahaan, Minat atau Bakat, BPH, PA atau Akademik).
 3. Akun pengurus dengan bidang yang tidak dikenali tidak punya hak kelola konten sampai Admin menetapkan bidangnya.
@@ -156,6 +160,7 @@ Cara bidang dikenali:
 Sumber: bagan struktur kepengurusan HMSI periode 2025-2026 dari penyusun (29 Oktober 2026). Nama pemegang jabatan sengaja tidak dicantumkan karena berganti tiap periode. Bagan ini bukan hasil wawancara. Periode 2025-2026 dipakai sebagai acuan struktur dokumen ini (keputusan penyusun, 29 Oktober 2026).
 
 Sumber tambahan: Anggaran Dasar dan Anggaran Rumah Tangga (AD/ART) HMSI Universitas Pamulang, naskah dari penyusun (10 November 2026). Pengesahan terakhir yang tercatat adalah 11 Januari 2025 (pembaruan ke-4, AD Pasal 20), walau judul naskah bertuliskan "Tahun 2024". Hal yang diambil dari AD/ART:
+
 1. ART Pasal 9 menyebut kelembagaan: Dewan Pembina, Dewan Pengawas dan Konsultasi Pengurus (DPKP), Ketua Umum, Sekretaris Umum, Bendahara Umum, Ketua Bidang, **Wakil Sekretaris Bidang**, dan Departemen Bidang. Karena itu jabatan wakil di tiap bidang disebut Wakil Sekretaris Bidang di seluruh dokumen dan situs (keputusan penyusun, 10 November 2026). Wakil Sekretaris Bidang juga termasuk peserta Rapat Presidium (ART Pasal 26).
 2. ART memakai istilah Dewan Pembina. Pembimbing Organisasi di bagan tetap dianggap sama dengan Pembina.
 3. ART Pasal 31 dan 32 menyebut DPKP mengawasi kinerja pengurus HMSI secara umum, sedangkan keterangan penyusun menyebut DPKP mengawasi BPH. Perbedaan ini belum diselesaikan (pertanyaan terbuka no. 17).
@@ -178,6 +183,7 @@ Sumber tambahan: Anggaran Dasar dan Anggaran Rumah Tangga (AD/ART) HMSI Universi
 | KWH | Manajemen Produk, Marketing |
 
 Dampak pada portal:
+
 1. **Wakil Sekretaris Bidang** ada di semua bidang, bukan hanya PAO. Jabatan ini perlu ditambahkan di samping jabatan Sekum, Bendahara, dan Ketua Umum (AKN-7, pertanyaan terbuka no. 18).
 2. **Departemen** belum dimodelkan. Akun hanya mengenal bidang. Pilihan ringan: departemen hanya keterangan pada profil pengurus (struktur di halaman Profil dan Struktur, PUB-3); pilihan berat: departemen menjadi unit dengan hak akses sendiri.
 3. **Pembimbing Organisasi** dianggap sama dengan Pembina. **DPKP** adalah pengawas BPH (keterangan penyusun, 29 Oktober 2026); belum ada fitur pengawasan di portal (pertanyaan terbuka no. 17).

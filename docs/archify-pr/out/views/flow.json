@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Alur Akses Fitur RBAC — Super Admin ke Sidebar Pengurus",
+    "output": "hmsi-pr-sequence.html",
+    "quality_profile": "showcase",
+    "visual_preset": "classic"
+  },
+  "participants": [
+    {
+      "id": "sa",
+      "label": "Super Admin UI",
+      "type": "frontend",
+      "change": "added"
+    },
+    {
+      "id": "roleApi",
+      "label": "roleAkses API",
+      "type": "backend",
+      "change": "added"
+    },
+    {
+      "id": "db",
+      "label": "SQLite hmsi.db",
+      "type": "database"
+    },
+    {
+      "id": "authApi",
+      "label": "Auth API",
+      "type": "backend",
+      "change": "modified"
+    },
+    {
+      "id": "dash",
+      "label": "DashboardLayout",
+      "type": "frontend",
+      "change": "modified"
+    }
+  ],
+  "messages": [
+    {
+      "id": "put-akses",
+      "from": "sa",
+      "to": "roleApi",
+      "y": 165,
+      "label": "PUT /api/admin/akses-fitur/:targetKey",
+      "change": "added",
+      "payload": {
+        "summary": "Simpan override checkbox akses fitur untuk satu role/bidang",
+        "contentType": "application/json",
+        "sample": {
+          "akses": {
+            "/dashboard/pengurus/berita": true,
+            "/dashboard/pengurus/galeri": false
+          }
+        }
+      }
+    },
+    {
+      "id": "upsert-db",
+      "from": "roleApi",
+      "to": "db",
+      "y": 215,
+      "label": "UPSERT role_akses_fitur",
+      "change": "added"
+    },
+    {
+      "id": "put-ok",
+      "from": "roleApi",
+      "to": "sa",
+      "y": 275,
+      "label": "200 OK (matrix)",
+      "variant": "return",
+      "change": "added"
+    },
+    {
+      "id": "get-me",
+      "from": "dash",
+      "to": "authApi",
+      "y": 345,
+      "label": "GET /api/auth/me",
+      "change": "modified",
+      "payload": {
+        "summary": "Respons profil kini menyertakan array aksesFitur efektif",
+        "contentType": "application/json",
+        "before": {
+          "id": "u1",
+          "role": "pengurus",
+          "bidang": "HUMINKOM"
+        },
+        "after": {
+          "id": "u1",
+          "role": "pengurus",
+          "bidang": "HUMINKOM",
+          "aksesFitur": [
+            "/dashboard/pengurus/berita"
+          ]
+        }
+      }
+    },
+    {
+      "id": "read-db",
+      "from": "authApi",
+      "to": "db",
+      "y": 405,
+      "label": "getEffectiveAksesFitur()",
+      "change": "added"
+    },
+    {
+      "id": "me-ok",
+      "from": "authApi",
+      "to": "dash",
+      "y": 465,
+      "label": "200 OK + aksesFitur[]",
+      "variant": "return",
+      "change": "modified"
+    }
+  ]
+}

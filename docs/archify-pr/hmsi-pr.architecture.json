@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Topologi Perubahan HMSI Portal — RBAC, Pemilihan & Bahasa",
+    "output": "hmsi-pr-architecture.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "browser", "type": "external", "label": "Pengguna Portal", "sublabel": "Publik & Pengurus", "pos": [40, 260], "size": [140, 64], "emphasis": true },
+    { "id": "pub_ui", "type": "frontend", "label": "Halaman Publik", "sublabel": "Pemilihan, Galeri, EN/ID", "pos": [260, 110], "size": [165, 68], "change": "modified" },
+    { "id": "dash_ui", "type": "frontend", "label": "DashboardLayout", "sublabel": "Sidebar dinamis RBAC", "pos": [260, 260], "size": [165, 68], "change": "modified" },
+    { "id": "akses_ui", "type": "frontend", "label": "AksesFitur.tsx", "sublabel": "/dashboard/admin/role", "pos": [260, 410], "size": [165, 68], "change": "added" },
+    { "id": "auth_api", "type": "backend", "label": "Auth API", "sublabel": "/api/auth/me & login", "pos": [520, 180], "size": [165, 68], "change": "modified" },
+    { "id": "role_api", "type": "backend", "label": "Role Akses API", "sublabel": "/api/admin/akses-fitur", "pos": [520, 340], "size": [165, 68], "change": "added" },
+    { "id": "pem_api", "type": "backend", "label": "Pemilihan & Galeri", "sublabel": "/api/pemilihan & galeri", "pos": [520, 60], "size": [165, 68], "change": "modified" },
+    { "id": "catalog", "type": "backend", "label": "roleAksesCatalog", "sublabel": "13 target · 41 fitur", "pos": [770, 260], "size": [165, 68], "change": "added" },
+    { "id": "sqlite", "type": "database", "label": "SQLite hmsi.db", "sublabel": "db.js + tabel-tambahan", "pos": [770, 100], "size": [165, 68], "change": "modified" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "React + Vite (:5176)", "wraps": ["pub_ui", "dash_ui", "akses_ui"] },
+    { "kind": "region", "label": "Express API (:3001)", "wraps": ["pem_api", "auth_api", "role_api", "catalog", "sqlite"] }
+  ],
+  "connections": [
+    { "id": "u-pub", "from": "browser", "to": "pub_ui", "label": "baca & voting" },
+    { "id": "u-dash", "from": "browser", "to": "dash_ui", "label": "kelola" },
+    { "id": "u-akses", "from": "browser", "to": "akses_ui", "label": "Super Admin", "change": "added" },
+    { "id": "pub-pem", "from": "pub_ui", "to": "pem_api", "label": "GET /pemilihan", "change": "modified" },
+    { "id": "dash-auth", "from": "dash_ui", "to": "auth_api", "label": "aksesFitur[]", "change": "modified" },
+    { "id": "akses-role", "from": "akses_ui", "to": "role_api", "label": "PUT/POST", "change": "added" },
+    { "id": "auth-cat", "from": "auth_api", "to": "catalog", "label": "getEffectiveAksesFitur", "change": "added" },
+    { "id": "role-cat", "from": "role_api", "to": "catalog", "label": "validasi & matrix", "change": "added" },
+    { "id": "cat-db", "from": "catalog", "to": "sqlite", "label": "role_akses_fitur", "change": "added" },
+    { "id": "pem-db", "from": "pem_api", "to": "sqlite", "label": "ketum & hasil", "change": "modified" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "RBAC Dinamis",
+      "items": [
+        "roleAksesCatalog.js memetakan 13 target role/bidang dan 41 fitur dari role-akses-diagram.drawio.",
+        "Super Admin mengelola centang akses melalui AksesFitur.tsx dan /api/admin/akses-fitur."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Portal Publik & Pemilihan",
+      "items": [
+        "PemilihanPublik.tsx menampilkan timeline, hitung mundur WIB, profil Ketum saat ini, dan hasil suara.",
+        "Terjemahan bilingual ID/EN diperluas ke halaman publik dan pesan server."
+      ]
+    }
+  ]
+}

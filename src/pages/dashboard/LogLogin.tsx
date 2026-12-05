@@ -26,11 +26,19 @@ interface OnlineItem {
   jumlahHariIni: number
 }
 interface KejadianItem {
+  id?: string
+  user_id?: string | null
   nama: string
   email: string
   peristiwa: 'masuk' | 'keluar' | 'gagal'
   ip: string
   agen: string
+  created_at: string
+  ipDiblokir?: boolean
+}
+interface BlockedIpItem {
+  ip: string
+  reason: string
   created_at: string
 }
 interface AuditItem {
@@ -46,6 +54,7 @@ interface LogResponse {
   online: OnlineItem[]
   akun: AkunLog[]
   kejadian: KejadianItem[]
+  blockedIps?: BlockedIpItem[]
 }
 
 const waktu = (iso: string | null) =>
@@ -65,6 +74,20 @@ export default function LogLogin() {
   async function ubahIzin(a: AkunLog) {
     const r = await api(`/super/akun/${a.id}/izin-masuk`, { method: 'PATCH', body: { bolehMasuk: !a.bolehMasuk } })
     setPesan(r.ok ? `${a.nama} ${a.bolehMasuk ? 'tidak lagi boleh masuk' : 'boleh masuk kembali'}.` : (r.data.error ?? t('Izin gagal diubah.')))
+    reload()
+  }
+
+  async function blokirAkses(ip: string) {
+    if (!ip) return
+    const r = await api('/super/ip/blokir', { method: 'POST', body: { ip, alasan: 'Aktivitas mencurigakan dari riwayat masuk/keluar' } })
+    setPesan(r.ok ? `IP ${ip} berhasil diblokir.` : (r.data.error ?? t('Gagal memblokir IP.')))
+    reload()
+  }
+
+  async function openAkses(ip: string) {
+    if (!ip) return
+    const r = await api('/super/ip/buka', { method: 'POST', body: { ip } })
+    setPesan(r.ok ? `Akses IP ${ip} berhasil dibuka kembali.` : (r.data.error ?? t('Gagal membuka akses IP.')))
     reload()
   }
 
@@ -169,6 +192,7 @@ export default function LogLogin() {
                   <th>{t("Kejadian")}</th>
                   <th>{t('IP')}</th>
                   <th>{t("Perangkat")}</th>
+                  <th>{t("Eksekusi")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -180,8 +204,35 @@ export default function LogLogin() {
                       <span className="text-xs text-fg-muted">{k.email}</span>
                     </td>
                     <td><Chip tone={peristiwaTone[k.peristiwa]}>{t(peristiwaLabel[k.peristiwa])}</Chip></td>
-                    <td className="text-xs">{k.ip || '-'}</td>
+                    <td className="text-xs">
+                      <span className="block font-mono">{k.ip || '-'}</span>
+                      {k.ipDiblokir && <span className="inline-block rounded bg-[#fdecef] px-1.5 py-0.5 text-[10px] font-bold text-[#a3162b]">{t('Diblokir')}</span>}
+                    </td>
                     <td className="max-w-[260px] truncate text-xs text-fg-muted" title={k.agen}>{k.agen || '-'}</td>
+                    <td>
+                      {k.ip ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            disabled={Boolean(k.ipDiblokir)}
+                            onClick={() => blokirAkses(k.ip)}
+                            className="min-h-9 cursor-pointer rounded-lg border border-[#a3162b] bg-[#fdecef] px-2.5 text-xs font-bold text-[#a3162b] disabled:cursor-not-allowed disabled:opacity-45"
+                          >
+                            {t('Blokir')}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!k.ipDiblokir}
+                            onClick={() => openAkses(k.ip)}
+                            className="min-h-9 cursor-pointer rounded-lg border border-[#1f7a4d] bg-[#e8f6ee] px-2.5 text-xs font-bold text-[#1f7a4d] disabled:cursor-not-allowed disabled:opacity-45"
+                          >
+                            {t('Open Akses')}
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-fg-muted">-</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

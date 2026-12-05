@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/montserrat";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -12,8 +11,9 @@
   --color-soft: #f4f5f8;
   --color-brand-blue: #1e40af;
   --color-brand-red: #d7263d;
-  --font-display: "Bricolage Grotesque", sans-serif;
-  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-display: "Montserrat Variable", "Montserrat", sans-serif;
+  --font-sans: "Montserrat Variable", "Montserrat", sans-serif;
+  --font-body: "Montserrat Variable", "Montserrat", sans-serif;
 
   /* Token untuk komponen beUI (memakai nama shadcn), dipetakan ke palet situs. */
   --color-foreground: #0e1116;
@@ -81,8 +81,9 @@
 }
 
 @theme inline {
-  --font-heading: "Bricolage Grotesque", sans-serif;
-  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-heading: "Montserrat Variable", "Montserrat", sans-serif;
+  --font-sans: "Montserrat Variable", "Montserrat", sans-serif;
+  --font-body: "Montserrat Variable", "Montserrat", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);

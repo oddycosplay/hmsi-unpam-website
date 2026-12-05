@@ -1,0 +1,350 @@
+{
+  "specsight": 1,
+  "name": "Publik Flow — Portal HMSI UNPAM",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "shape",
+      "position": {
+        "x": 625,
+        "y": 0
+      },
+      "width": 180,
+      "data": {
+        "shape": "terminal",
+        "label": "Pengunjung Publik\n(Tanpa Login)"
+      }
+    },
+    {
+      "id": "choice",
+      "type": "shape",
+      "position": {
+        "x": 620,
+        "y": 126
+      },
+      "width": 190,
+      "data": {
+        "shape": "decision",
+        "label": "Pilih Layanan\nPublik"
+      }
+    },
+    {
+      "id": "info_publik",
+      "type": "shape",
+      "position": {
+        "x": 272,
+        "y": 352
+      },
+      "width": 230,
+      "data": {
+        "shape": "process",
+        "label": "Info & Profil\n(Beranda, Berita, Galeri,\nProker, Struktur, Dana)"
+      }
+    },
+    {
+      "id": "pemilihan_menu",
+      "type": "shape",
+      "position": {
+        "x": 760,
+        "y": 330
+      },
+      "data": {
+        "shape": "decision",
+        "label": "Pemilihan\nMUBES V?"
+      }
+    },
+    {
+      "id": "daftar_ketum",
+      "type": "shape",
+      "position": {
+        "x": 958,
+        "y": 534
+      },
+      "width": 220,
+      "data": {
+        "shape": "process",
+        "label": "Daftar Calon Ketum\n(/pemilihan/persyaratan)"
+      }
+    },
+    {
+      "id": "cek_syarat",
+      "type": "shape",
+      "position": {
+        "x": 928,
+        "y": 676
+      },
+      "width": 280,
+      "data": {
+        "shape": "decision",
+        "label": "IPK >= 3.00 &\nNIM belum terdaftar?"
+      }
+    },
+    {
+      "id": "err_ketum",
+      "type": "shape",
+      "position": {
+        "x": 1100,
+        "y": 880
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Ditolak\n(400 / 409)",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "ok_ketum",
+      "type": "shape",
+      "position": {
+        "x": 870,
+        "y": 880
+      },
+      "width": 170,
+      "data": {
+        "shape": "terminal",
+        "label": "Kode Pendaftaran\nTercatat (201)",
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "voting",
+      "type": "shape",
+      "position": {
+        "x": 510,
+        "y": 534
+      },
+      "width": 220,
+      "data": {
+        "shape": "process",
+        "label": "Voting Online\n(Input Data + Minta OTP)"
+      }
+    },
+    {
+      "id": "cek_vote",
+      "type": "shape",
+      "position": {
+        "x": 485,
+        "y": 676
+      },
+      "width": 270,
+      "data": {
+        "shape": "decision",
+        "label": "NIM belum memilih &\nOTP valid?"
+      }
+    },
+    {
+      "id": "err_vote",
+      "type": "shape",
+      "position": {
+        "x": 650,
+        "y": 880
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Ditolak 409\n(Double Voting)",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "ok_vote",
+      "type": "shape",
+      "position": {
+        "x": 344,
+        "y": 880
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Suara Rahasia &\nReceipt Hash",
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "layanan",
+      "type": "shape",
+      "position": {
+        "x": 0,
+        "y": 349
+      },
+      "data": {
+        "shape": "process",
+        "label": "Kirim BILAS (/bilas)\natau Kontak (/kontak)"
+      }
+    },
+    {
+      "id": "dash_try",
+      "type": "shape",
+      "position": {
+        "x": 1223,
+        "y": 349
+      },
+      "data": {
+        "shape": "process",
+        "label": "Akses /dashboard/*\ntanpa sesi"
+      }
+    },
+    {
+      "id": "redirect_login",
+      "type": "shape",
+      "position": {
+        "x": 1238,
+        "y": 542
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Redirect /masuk\n(API 401)",
+        "color": "#ef4444"
+      }
+    },
+    {
+      "id": "done",
+      "type": "shape",
+      "position": {
+        "x": 150,
+        "y": 542
+      },
+      "data": {
+        "shape": "terminal",
+        "label": "Selesai",
+        "color": "#10b981"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_start_choice",
+      "source": "start",
+      "target": "choice"
+    },
+    {
+      "id": "e_choice_info_publik",
+      "source": "choice",
+      "target": "info_publik",
+      "label": "Konten Publik"
+    },
+    {
+      "id": "e_info_publik_done",
+      "source": "info_publik",
+      "target": "done"
+    },
+    {
+      "id": "e_choice_pemilihan_menu",
+      "source": "choice",
+      "target": "pemilihan_menu",
+      "label": "Pemilihan"
+    },
+    {
+      "id": "e_pemilihan_menu_daftar_ketum",
+      "source": "pemilihan_menu",
+      "target": "daftar_ketum",
+      "label": "Daftar Calon"
+    },
+    {
+      "id": "e_daftar_ketum_cek_syarat",
+      "source": "daftar_ketum",
+      "target": "cek_syarat"
+    },
+    {
+      "id": "e_cek_syarat_err_ketum",
+      "source": "cek_syarat",
+      "target": "err_ketum",
+      "label": "Tidak",
+      "data": {
+        "color": "#ef4444",
+        "dashed": true
+      }
+    },
+    {
+      "id": "e_cek_syarat_ok_ketum",
+      "source": "cek_syarat",
+      "target": "ok_ketum",
+      "label": "Ya",
+      "data": {
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "e_pemilihan_menu_voting",
+      "source": "pemilihan_menu",
+      "target": "voting",
+      "label": "Voting Online"
+    },
+    {
+      "id": "e_voting_cek_vote",
+      "source": "voting",
+      "target": "cek_vote"
+    },
+    {
+      "id": "e_cek_vote_err_vote",
+      "source": "cek_vote",
+      "target": "err_vote",
+      "label": "Tidak",
+      "data": {
+        "color": "#ef4444",
+        "dashed": true
+      }
+    },
+    {
+      "id": "e_cek_vote_ok_vote",
+      "source": "cek_vote",
+      "target": "ok_vote",
+      "label": "Ya",
+      "data": {
+        "color": "#10b981"
+      }
+    },
+    {
+      "id": "e_choice_layanan",
+      "source": "choice",
+      "target": "layanan",
+      "label": "BILAS / Kontak",
+      "data": {
+        "waypoints": [
+          {
+            "x": 94,
+            "y": 181
+          },
+          {
+            "x": 94,
+            "y": 327
+          },
+          {
+            "x": 95,
+            "y": 327
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_layanan_done",
+      "source": "layanan",
+      "target": "done"
+    },
+    {
+      "id": "e_choice_dash_try",
+      "source": "choice",
+      "target": "dash_try",
+      "label": "Buka Dashboard",
+      "data": {
+        "waypoints": [
+          {
+            "x": 715,
+            "y": 284
+          },
+          {
+            "x": 1165,
+            "y": 284
+          },
+          {
+            "x": 1165,
+            "y": 385
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_dash_try_redirect_login",
+      "source": "dash_try",
+      "target": "redirect_login"
+    }
+  ]
+}

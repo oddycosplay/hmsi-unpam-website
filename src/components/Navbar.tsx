@@ -26,7 +26,6 @@ function pasangPeriode(nodes: MenuNode[], periodes: string[]): MenuNode[] {
                 href: `/profil/struktur/${p}`,
                 anak: [
                   { label: 'Ketua umum SYIFA', href: `/profil/struktur/${p}?bagan=syifa` },
-                  { label: 'Ketua umum ANDRE', href: `/profil/struktur/${p}?bagan=andre` },
                 ],
               }
             : { label: `Periode ${p}`, href: `/profil/struktur/${p}` },

@@ -6,7 +6,7 @@ export const STRUKTUR_ANDRE: { bagian: string; posisi: { jabatan: string; nama: 
     bagian: 'Pimpinan Inti (BPH)',
     posisi: [
       { jabatan: 'Ketua Umum', nama: 'Andra Nurahman Rosyidin' },
-      { jabatan: 'Sekretaris Umum', nama: 'M Faril Surya R' },
+      { jabatan: 'Sekretaris Umum', nama: 'M Azril Surya R' },
       { jabatan: 'Bendahara Umum', nama: 'Atika Rahmawati' },
     ],
   },

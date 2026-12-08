@@ -16,6 +16,7 @@ export const aksesLabel: Record<AksesDokumen, string> = { internal: 'Internal', 
 export interface Dokumen {
   id: string
   proposalId?: string
+  folderKey?: string
   nama: string
   tipe: string
   ukuran: number
@@ -27,8 +28,10 @@ export interface Dokumen {
 }
 export interface Folder {
   proposalId: string | null
+  folderKey?: string
   nama: string
   jumlah: number
+  khususSekum?: boolean
 }
 
 export function ukuranLabel(b: number) {

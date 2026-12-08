@@ -10,11 +10,13 @@ import { fmtTanggal } from '../../lib/proposals'
 import { useApi } from '../../lib/useApi'
 
 const input = 'h-12 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
-const kunci = (id: string | null) => id ?? 'umum'
+const kunci = (f: Pick<Folder, 'proposalId' | 'folderKey'>) => f.proposalId ?? f.folderKey ?? 'umum'
 
-function UnggahForm({ folders, awal, onClose, onDone }: { folders: Folder[]; awal: string; onClose: () => void; onDone: (folder: string) => void }) {
+function UnggahForm({ folders, awal, isSekum, onClose, onDone }: { folders: Folder[]; awal: string; isSekum: boolean; onClose: () => void; onDone: (folder: string) => void }) {
   const { t } = useBahasa()
-  const [folder, setFolder] = useState(awal)
+  const uploadFolders = folders.filter((f) => !f.khususSekum || isSekum)
+  const initialFolder = uploadFolders.some((f) => kunci(f) === awal) ? awal : kunci(uploadFolders[0] ?? { proposalId: null })
+  const [folder, setFolder] = useState(initialFolder)
   const [jenis, setJenis] = useState<JenisDokumen>('pendukung')
   const [akses, setAkses] = useState<AksesDokumen>('internal')
   const [file, setFile] = useState<File | null>(null)
@@ -48,8 +50,8 @@ function UnggahForm({ folders, awal, onClose, onDone }: { folders: Folder[]; awa
       <form onSubmit={unggah} className="flex flex-col gap-4">
         {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Select id="u-folder" label={t("Kegiatan")} value={folder} onChange={(e) => setFolder(e.target.value)}>
-          {folders.map((f) => (
-            <option key={kunci(f.proposalId)} value={kunci(f.proposalId)}>
+          {uploadFolders.map((f) => (
+            <option key={kunci(f)} value={kunci(f)}>
               {f.nama}
             </option>
           ))}
@@ -110,9 +112,10 @@ export default function ArsipDokumen() {
   }, [pilih, versi])
 
   const folders = folderApi.data ?? []
-  const aktif = folders.find((f) => kunci(f.proposalId) === pilih)
+  const aktif = folders.find((f) => kunci(f) === pilih)
   const rows = dokumen.filter((d) => (!q || d.nama.toLowerCase().includes(q.toLowerCase())) && (!jenis || d.jenis === jenis))
   const pengurus = user?.role === 'pengurus'
+  const isSekum = pengurus && user?.jabatan === 'sekum'
 
   async function hapusDok(id: string) {
     const r = await api(`/dokumen/${id}`, { method: 'DELETE' })
@@ -143,7 +146,7 @@ export default function ArsipDokumen() {
           ) : (
             <nav aria-label={t("Daftar kegiatan")} className="flex flex-col gap-1">
               {folders.map((f) => {
-                const k = kunci(f.proposalId)
+                const k = kunci(f)
                 return (
                   <button
                     key={k}
@@ -239,6 +242,7 @@ export default function ArsipDokumen() {
         <UnggahForm
           folders={folders}
           awal={pilih}
+          isSekum={isSekum}
           onClose={() => setBuka(false)}
           onDone={(f) => {
             setBuka(false)

@@ -1,6 +1,6 @@
 import type { Pengurus } from '../lib/profil'
 
-// Daftar pengurus untuk bagan ketua umum ANDRE, periode 2025-2026, sesuai tabel yang dikirim pengurus.
+// Daftar pengurus untuk bagan ketua umum ANDRE, periode 2026-2027, sesuai tabel yang dikirim pengurus.
 export const STRUKTUR_ANDRE: { bagian: string; posisi: { jabatan: string; nama: string; departemen?: string }[] }[] = [
   {
     bagian: 'Pimpinan Inti (BPH)',
@@ -34,7 +34,7 @@ export const STRUKTUR_ANDRE: { bagian: string; posisi: { jabatan: string; nama: 
   {
     bagian: 'Bidang Huminkom',
     posisi: [
-      { jabatan: 'Kabid Huminkom', nama: 'Muhammad Diandra K' },
+      { jabatan: 'Kabid Huminkom', nama: 'Muhammad Kharmasih Diandra Kusuma' },
       { jabatan: 'Wasekbid Huminkom', nama: 'Queen Nu Ray' },
     ],
   },
@@ -48,8 +48,8 @@ export const STRUKTUR_ANDRE: { bagian: string; posisi: { jabatan: string; nama: 
   {
     bagian: 'Bidang KWH',
     posisi: [
-      { jabatan: 'Kabid KWH', nama: 'Abdul Ahmad Sadawi' },
-      { jabatan: 'Wasekbid KWH', nama: 'Alyan Kanwa' },
+      { jabatan: 'Kabid KWH', nama: 'Abdul Ahmad Badawi' },
+      { jabatan: 'Wasekbid KWH', nama: 'Aliyan Nazwa' },
     ],
   },
 ]
@@ -70,7 +70,7 @@ export function strukturAndreSebagaiPengurus(): Pengurus[] {
         jabatan,
         bidang,
         departemen: p.departemen,
-        periode: '2025-2026',
+        periode: '2026-2027',
         urutan,
         status: 'terbit' as const,
         updatedAt: '',

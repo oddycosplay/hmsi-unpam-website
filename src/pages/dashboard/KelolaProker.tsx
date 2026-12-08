@@ -8,6 +8,7 @@ import { periodeLabel, periodeSekarang, statusProkerLabel, statusProkerTone, typ
 import { fmtJadwal, fmtTanggal, type Proposal } from '../../lib/proposals'
 import { useApi } from '../../lib/useApi'
 import { useBahasa } from '../../lib/bahasa'
+import TimelineProker2026 from '../../components/TimelineProker2026'
 
 type Target = 'draf' | 'terbit'
 
@@ -57,7 +58,7 @@ function ProkerForm({ item, proposals, dipakai, onClose, onSaved }: { item: Prok
               <option key={p} value={p}>{periodeLabel(p)}</option>
             ))}
           </Select>
-          <Field id="pk-bidang" label={t("Bidang")} value={f.bidang} onChange={(e) => setF({ ...f, bidang: e.target.value })} readOnly={Boolean(user?.bidang)} required />
+          <Field id="pk-bidang" label={t("Bidang")} value={f.bidang} onChange={(e) => setF({ ...f, bidang: e.target.value })} readOnly={Boolean(user?.bidang) && user?.jabatan !== 'sekum'} required />
         </div>
         <Field autoFocus id="pk-nama" label={t("Nama program kerja")} value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} required />
         <Textarea id="pk-desk" label={t("Deskripsi singkat (opsional)")} rows={3} maxLength={1000} value={f.deskripsi} onChange={(e) => setF({ ...f, deskripsi: e.target.value })} />
@@ -99,16 +100,27 @@ export default function KelolaProker() {
   const { user } = useAuth()
   // Ketua Umum hanya memantau: tidak menambah atau mengubah program kerja.
   const hanyaMemantau = user?.jabatan === 'ketum'
+  const [tab, setTab] = useState<'daftar' | 'timeline'>('daftar')
   const [filter, setFilter] = useState<'semua' | 'berjalan' | 'terlaksana'>('semua')
+  const [filterPeriode, setFilterPeriode] = useState<string>('semua')
+  const [filterBidang, setFilterBidang] = useState<string>('semua')
   const { data, loading, error, reload } = useApi<Proker[]>('/kelola/proker')
   const props = useApi<Proposal[]>('/proposals')
   const [form, setForm] = useState<{ item: Proker | null } | null>(null)
   const [hapus, setHapus] = useState<string | null>(null)
   const [msg, setMsg] = useState('')
   const semua = data ?? []
-  const rows = hanyaMemantau
-    ? semua.filter((p) => filter === 'semua' || (filter === 'berjalan' ? BERJALAN.includes(p.status) : p.status === 'terlaksana'))
-    : semua
+  const daftarPeriode = [...new Set(semua.map((p) => p.periode))].sort().reverse()
+  const daftarBidang = [...new Set(semua.map((p) => p.bidang))].sort()
+  const rows = semua.filter((p) => {
+    if (hanyaMemantau && filter !== 'semua') {
+      if (filter === 'berjalan' && !BERJALAN.includes(p.status)) return false
+      if (filter === 'terlaksana' && p.status !== 'terlaksana') return false
+    }
+    if (filterPeriode !== 'semua' && p.periode !== filterPeriode) return false
+    if (filterBidang !== 'semua' && p.bidang !== filterBidang) return false
+    return true
+  })
   const dipakai = new Set(rows.map((r) => r.proposalId).filter((x): x is string => Boolean(x)))
 
   async function hapusItem(id: string) {
@@ -125,10 +137,60 @@ export default function KelolaProker() {
           title={hanyaMemantau ? t('Pemantauan Program Kerja') : t('Kelola Program Kerja')}
           text={hanyaMemantau ? t('Pantau program kerja yang sedang berjalan dan yang sudah terlaksana. Perubahan dilakukan oleh pengurus bidang masing-masing.') : t('Rencana kegiatan bidangmu per periode. Hubungkan ke proposal agar statusnya ikut berjalan.')}
         />
-        {!hanyaMemantau && (
+        {!hanyaMemantau && tab === 'daftar' && (
           <button type="button" onClick={() => setForm({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">{t("Program kerja baru")}</button>
         )}
       </div>
+      <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label={t("Tampilan program kerja")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'daftar'}
+          onClick={() => setTab('daftar')}
+          className={`min-h-11 cursor-pointer rounded-xl border px-4 text-sm font-bold ${tab === 'daftar' ? 'border-brand-blue bg-brand-blue text-white' : 'border-edge bg-surface text-fg'}`}
+        >
+          {t('Daftar Program Kerja')}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'timeline'}
+          onClick={() => setTab('timeline')}
+          className={`min-h-11 cursor-pointer rounded-xl border px-4 text-sm font-bold ${tab === 'timeline' ? 'border-brand-blue bg-brand-blue text-white' : 'border-edge bg-surface text-fg'}`}
+        >
+          {t('Timeline Proker 2026/2027')}
+        </button>
+      </div>
+      {tab === 'timeline' ? (
+        <TimelineProker2026 showAnggaran />
+      ) : (
+        <>
+          {!hanyaMemantau && (daftarPeriode.length > 1 || daftarBidang.length > 1) && (
+            <div className="mb-4 flex flex-wrap gap-3">
+              <select
+                aria-label={t('Saring periode')}
+                value={filterPeriode}
+                onChange={(e) => setFilterPeriode(e.target.value)}
+                className="min-h-10 rounded-xl border border-edge bg-surface px-3 text-sm font-semibold"
+              >
+                <option value="semua">{t('Semua periode')}</option>
+                {daftarPeriode.map((p) => (
+                  <option key={p} value={p}>{periodeLabel(p)}</option>
+                ))}
+              </select>
+              <select
+                aria-label={t('Saring bidang')}
+                value={filterBidang}
+                onChange={(e) => setFilterBidang(e.target.value)}
+                className="min-h-10 rounded-xl border border-edge bg-surface px-3 text-sm font-semibold"
+              >
+                <option value="semua">{t('Semua bidang')}</option>
+                {daftarBidang.map((b) => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
+              </select>
+            </div>
+          )}
       {hanyaMemantau && (
         <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t("Saring program kerja")}>
           {(
@@ -181,6 +243,8 @@ export default function KelolaProker() {
           ))
         )}
       </Card>
+        </>
+      )}
       {form && (
         <ProkerForm
           item={form.item}

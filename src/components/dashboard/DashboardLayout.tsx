@@ -57,8 +57,9 @@ function bangunGrupPengurus(jabatanAkun: string | undefined, kode: string): Menu
           { to: '/dashboard/notulensi', label: 'Notulensi' },
         ]),
     ...(kabid ? [{ to: '/dashboard/pengurus/dokumentasi', label: 'Folder dokumentasi' }] : []),
-    // Kepala bidang dan wakil sekretaris bidang: to-do dan kalender program kerja bidangnya.
-    ...(bidangSaja ? [{ to: '/dashboard/pengurus/todo', label: 'To-do bidang' }, { to: '/dashboard/kalender-proker', label: 'Kalender program kerja' }] : []),
+    // Kepala bidang dan wakil sekretaris bidang: to-do dan kalender program kerja bidangnya. Sekretaris Umum juga mengakses kalender program kerja.
+    ...(bidangSaja ? [{ to: '/dashboard/pengurus/todo', label: 'To-do bidang' }] : []),
+    ...(bidangSaja || sekum ? [{ to: '/dashboard/kalender-proker', label: 'Kalender program kerja' }] : []),
   ]
   const kontenMedia: MenuItem[] = [
     // Berita dan Galeri: HUMINKOM mengelola, Ketua Umum hanya melihat.

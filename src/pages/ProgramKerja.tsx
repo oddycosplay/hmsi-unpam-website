@@ -5,6 +5,7 @@ import { kelompokBidang, periodeLabel, statusProkerLabel, statusProkerTone, type
 import { fmtJadwal } from '../lib/proposals'
 import { useApi } from '../lib/useApi'
 import { useBahasa } from '../lib/bahasa'
+import TimelineProker2026 from '../components/TimelineProker2026'
 
 const chip = { gray: 'bg-[#f1f2f5] text-[#3a4152]', blue: 'bg-[#e6f0ff] text-brand-blue', green: 'bg-[#e3f6e8] text-[#1c6b34]', red: 'bg-[#fde8ea] text-[#a3162b]' }
 
@@ -12,6 +13,7 @@ export default function ProgramKerja() {
   const { t } = useBahasa()
   const { data, loading, error } = useApi<ProkerPublik>('/proker')
   const [pilih, setPilih] = useState('')
+  const [tampilan, setTampilan] = useState<'daftar' | 'timeline'>('daftar')
   const periode = pilih || (data?.periode.includes(data.sekarang) ? data.sekarang : data?.periode[0]) || ''
   const daftar = (data?.items ?? []).filter((i) => i.periode === periode)
   const jumlahArsip = data?.jumlahDiarsipkan?.[periode] ?? 0
@@ -36,6 +38,28 @@ export default function ProgramKerja() {
                 ))}
               </select>
             </div>
+            {periode === '2026-2027' && (
+              <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('Tampilan program kerja')}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tampilan === 'daftar'}
+                  onClick={() => setTampilan('daftar')}
+                  className={`min-h-11 cursor-pointer rounded-xl border px-4 text-sm font-bold ${tampilan === 'daftar' ? 'border-brand-blue bg-brand-blue text-white' : 'border-edge bg-surface text-fg'}`}
+                >
+                  {t('Daftar Program Kerja')}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tampilan === 'timeline'}
+                  onClick={() => setTampilan('timeline')}
+                  className={`min-h-11 cursor-pointer rounded-xl border px-4 text-sm font-bold ${tampilan === 'timeline' ? 'border-brand-blue bg-brand-blue text-white' : 'border-edge bg-surface text-fg'}`}
+                >
+                  {t('Timeline Proker 2026/2027')}
+                </button>
+              </div>
+            )}
             {jumlahArsip > 0 && (
               <Link
                 to={`/arsip?periode=${encodeURIComponent(periode)}`}
@@ -45,14 +69,38 @@ export default function ProgramKerja() {
               </Link>
             )}
           </div>
-          {daftar.length === 0 ? (
+          {periode === '2026-2027' && tampilan === 'timeline' ? (
+            <TimelineProker2026 showAnggaran={false} />
+          ) : daftar.length === 0 ? (
             <div className="rounded-2xl border border-edge bg-surface p-8 text-center">
               <p className="font-semibold text-fg-muted">
                 {jumlahArsip > 0
                   ? t('Seluruh program kerja pada periode ini telah terlaksana dan dipindahkan ke Arsip Kegiatan.')
                   : t('Belum ada program kerja aktif pada periode ini.')}
               </p>
-              {jumlahArsip > 0 && (
+              {periode === '2026-2027' && (
+              <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('Tampilan program kerja')}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tampilan === 'daftar'}
+                  onClick={() => setTampilan('daftar')}
+                  className={`min-h-11 cursor-pointer rounded-xl border px-4 text-sm font-bold ${tampilan === 'daftar' ? 'border-brand-blue bg-brand-blue text-white' : 'border-edge bg-surface text-fg'}`}
+                >
+                  {t('Daftar Program Kerja')}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tampilan === 'timeline'}
+                  onClick={() => setTampilan('timeline')}
+                  className={`min-h-11 cursor-pointer rounded-xl border px-4 text-sm font-bold ${tampilan === 'timeline' ? 'border-brand-blue bg-brand-blue text-white' : 'border-edge bg-surface text-fg'}`}
+                >
+                  {t('Timeline Proker 2026/2027')}
+                </button>
+              </div>
+            )}
+            {jumlahArsip > 0 && (
                 <Link
                   to={`/arsip?periode=${encodeURIComponent(periode)}`}
                   className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-brand-blue px-5 text-sm font-bold text-white"

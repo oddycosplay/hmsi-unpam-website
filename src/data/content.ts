@@ -45,7 +45,8 @@ export const WARNA_IDENTITAS: { nama: string; hex: string; makna?: string; teran
 ]
 
 // Periode kepengurusan yang selalu tampil di submenu Struktur pengurus, walau datanya belum diisi.
-export const PERIODE_KEPENGURUSAN = ['2026-2027', '2025-2026']
+ export const PERIODE_KEPENGURUSAN = ['2027-2028', '2026-2027', '2025-2026', '2023-2024', '2022-2023']
+export const PERIODE_TERKUNCI = new Set(['2022-2023', '2023-2024'])
 
 // Item di bawah "Filosofi logo". `src` gambar bila sudah ada; `deskripsi` diisi pengurus bila sudah ada.
 export const FILOSOFI_LOGO: { slug: string; nama: string; src?: string; deskripsi?: string; terkunci?: boolean }[] = [

@@ -119,8 +119,8 @@ kelola.get('/proker', (_req, res) => {
   res.json(db.prepare(`${SELECT} order by k.periode desc, k.bidang collate nocase, coalesce(k.tanggal, p.tanggal_pelaksanaan, '9999-99-99')`).all().map((r) => out(r, hari, true, dok)))
 })
 
-// Pengurus hanya mengelola proker bidangnya sendiri (bila bidangnya terisi). Super admin dapat mengelola semua bidang.
-const bidangBoleh = (u, bidang) => u.role === 'super_admin' || !u.bidang || u.bidang === bidang
+// Pengurus hanya mengelola proker bidangnya sendiri (bila bidangnya terisi). Super admin dan Sekretaris Umum dapat mengelola semua bidang.
+const bidangBoleh = (u, bidang) => u.role === 'super_admin' || u.jabatan === 'sekum' || !u.bidang || u.bidang === bidang
 
 function cekProposal(u, proposalId, kecuali) {
   if (!proposalId) return null

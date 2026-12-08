@@ -28,6 +28,9 @@ export interface Proker {
   nama: string
   deskripsi: string
   tanggal?: string
+  tanggalSelesai?: string
+  lokasi?: string
+  penanggungJawab?: string
   status: StatusProker
   beritaId?: string
   albumId?: string

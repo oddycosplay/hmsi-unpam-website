@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import SectionHeading from '../components/SectionHeading'
 import { kelompokBidang, periodeLabel, statusProkerLabel, statusProkerTone, type ProkerPublik } from '../lib/proker'
-import { fmtTanggal } from '../lib/proposals'
+import { fmtJadwal } from '../lib/proposals'
 import { useApi } from '../lib/useApi'
 import { useBahasa } from '../lib/bahasa'
 
@@ -71,7 +71,7 @@ export default function ProgramKerja() {
                       <li key={i.id} className="flex flex-col gap-2 rounded-2xl border border-edge bg-surface p-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${chip[statusProkerTone[i.status]]}`}>{t(statusProkerLabel[i.status])}</span>
-                          <span className="text-[13px] text-fg-muted">{i.tanggal ? fmtTanggal(i.tanggal) : t('Jadwal belum ditentukan')}</span>
+                          <span className="text-[13px] text-fg-muted">{i.tanggal ? fmtJadwal(i.tanggal, i.tanggalSelesai) : t('Jadwal belum ditentukan')}{i.lokasi ? ` · ${i.lokasi}` : ''}</span>
                         </div>
                         <h3 className="text-[17px] font-bold leading-snug">{i.nama}</h3>
                         {i.deskripsi && <p className="text-sm text-fg-muted">{i.deskripsi}</p>}

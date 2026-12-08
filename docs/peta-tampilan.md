@@ -12,11 +12,11 @@ Catatan: artboard yang baru dibuat memakai placeholder [..] untuk teks dan gamba
 
 | Rute | Komponen sumber | Artboard (file) | Status |
 | :--- | :--- | :--- | :--- |
-| `/` | `pages/Landing.tsx` | `Main.dc.html`, `LandingMobile.dc.html` | sinkron (2026-12-08; hero berfoto latar mengikuti kode yang belum di-commit) |
+| `/` | `pages/Landing.tsx` | `Main.dc.html`, `LandingMobile.dc.html` | sinkron (2026-12-08; banner utuh di atas judul, v0.4.1) |
 | `/berita` | `pages/BeritaList.tsx` | `PageBerita.dc.html` | sinkron (navbar dropdown) |
 | `/berita/:id` | `pages/BeritaBaca.tsx` | `PageBeritaDetail.dc.html` | sinkron (navbar dropdown) |
 | `/agenda` | `pages/AgendaList.tsx` | `PageAgenda.dc.html` | sinkron (navbar dropdown) |
-| `/pengumuman` | `pages/Pengumuman.tsx` | `Pengumuman.dc.html` | sinkron (2026-12-08; gambar pengumuman mengikuti kode yang belum di-commit) |
+| `/pengumuman` | `pages/Pengumuman.tsx` | `Pengumuman.dc.html` | sinkron (2026-12-08; dengan gambar pengumuman) |
 | `/arsip` | `pages/ArsipPublik.tsx` | `Arsip.dc.html` | sinkron (baru dibuat) |
 | `/cari` | `pages/Cari.tsx` | `Cari.dc.html` | sinkron (baru dibuat) |
 | `/profil` | `pages/Halaman.tsx` (ProfilPage) | `PageProfil.dc.html` | sinkron (navbar dropdown) |
@@ -30,7 +30,7 @@ Catatan: artboard yang baru dibuat memakai placeholder [..] untuk teks dan gamba
 | `/profil/struktur/:periode` | `pages/Subhalaman.tsx` (StrukturPeriodePage) | `StrukturPeriode.dc.html` | sinkron (baru dibuat, data kosong) |
 | `/pemilihan` | `pages/Halaman.tsx` (PemilihanPage) | `PagePemilihan.dc.html` | sinkron (navbar dropdown) |
 | `/pemilihan/tahapan` | `pages/Subhalaman.tsx` (PemilihanTahapanPage) | PemilihanTahapan.dc.html | sinkron (baru dibuat) |
-| `/pemilihan/hasil` | `pages/Subhalaman.tsx` (PemilihanHasilPage) | PemilihanHasil.dc.html | sinkron (2026-12-08; kandidat 2027/2028 mengikuti kode yang belum di-commit) |
+| `/pemilihan/hasil` | `pages/Subhalaman.tsx` (PemilihanHasilPage) | PemilihanHasil.dc.html | sinkron (2026-12-08; kandidat 2027/2028, v0.4.0) |
 | `/kewirausahaan` | `pages/Halaman.tsx` (KewirausahaanPage) | `PageKewirausahaan.dc.html` | sinkron (navbar dropdown) |
 | `/kewirausahaan/katalog` | `pages/Subhalaman.tsx` (KewirausahaanKatalogPage) | KewirausahaanKatalog.dc.html | sinkron (baru dibuat) |
 | `/kewirausahaan/ajuan` | (disembunyikan dari publik, rute dihapus) | KewirausahaanAjuan.dc.html | perlu update: artboard dihapus dari canvas |
@@ -104,7 +104,7 @@ Catatan: artboard yang baru dibuat memakai placeholder [..] untuk teks dan gamba
 | `pengurus/proker` | `pages/dashboard/KelolaProker.tsx` | `KbPAProker.dc.html`, `KbBphPantau.dc.html` | sinkron (2026-12-08, v0.3.0) |
 | `pengurus/dana` | `pages/dashboard/KelolaDana.tsx` | KelolaDana.dc.html | sinkron (baru dibuat, dashboard) |
 | `pengurus/dana/:id` | `pages/dashboard/KelolaDanaCatatan.tsx` | KelolaDanaCatatan.dc.html | sinkron (baru dibuat, dashboard) |
-| `pengurus/pengumuman` | `pages/dashboard/KelolaPengumuman.tsx` | KelolaPengumuman.dc.html | sinkron (baru dibuat, dashboard) |
+| `pengurus/pengumuman` | `pages/dashboard/KelolaPengumuman.tsx` | KelolaPengumuman.dc.html | sinkron (2026-12-08, isian gambar) |
 | `pengurus/publikasi` | `pages/dashboard/KelolaPublikasi.tsx` | KelolaPublikasi.dc.html | sinkron (baru dibuat, dashboard) |
 | `pengurus/rekrutmen` | `pages/dashboard/KelolaRekrutmen.tsx` | `KbPAORekrutmen.dc.html` | sinkron |
 | `pengurus/pendaftar-rekrutmen` | `pages/dashboard/KelolaPendaftarRekrutmen.tsx` | KelolaPendaftarRekrutmen.dc.html | sinkron (baru dibuat, dashboard) |

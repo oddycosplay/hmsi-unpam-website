@@ -41,28 +41,38 @@ export function Announcement() {
     );
 }
 
-// Banner resmi periode 2026/2027 sudah berisi judul dan logo, jadi ditampilkan utuh tanpa tulisan di atasnya.
-const BANNER_BERANDA = "/pengumuman/hmsi-2026-2027-pamit.jpg";
+// Foto latar beranda diambil dari sampul album galeri ini.
+const ALBUM_LATAR = "PKKMB Semester Genap 2024/2025";
 
 export function Hero() {
     const { t } = useBahasa();
+    const { data: albums } =
+        useApi<{ nama: string; sampulUrl?: string }[]>("/galeri");
+    const foto = albums?.find((a) => a.nama === ALBUM_LATAR)?.sampulUrl;
 
     return (
-        <section className="w-full bg-ink text-white">
-            <img
-                src={BANNER_BERANDA}
-                alt={t("Pengurus HMSI Universitas Pamulang periode 2026/2027")}
-                width={1430}
-                height={617}
-                className="h-auto max-h-[calc(100dvh-300px)] min-h-[160px] w-full object-cover object-[50%_20%]"
-                fetchPriority="high"
+        <section className="relative isolate flex min-h-[calc(100dvh-69px)] w-full items-center overflow-hidden bg-ink text-white">
+            {foto && (
+                <img
+                    src={foto}
+                    alt=""
+                    className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_80%]"
+                    fetchPriority="high"
+                />
+            )}
+            <div
+                className="absolute inset-0 -z-10 bg-ink/70"
+                aria-hidden="true"
             />
-            <div className="mx-auto flex w-full max-w-[1280px] flex-col items-center gap-4 px-5 py-6 text-center md:px-10">
+            <div className="mx-auto flex w-full max-w-[1280px] flex-col items-center gap-6 px-5 py-20 text-center md:px-10 md:py-24">
                 <span className="text-[13px] font-bold tracking-[0.12em] text-white/85">
                     {t("WEBSITE RESMI HMSI UNPAM")}
                 </span>
-                <h1 className="mx-auto max-w-[1100px] font-display text-[28px] font-extrabold leading-[1.15] tracking-tight md:text-[36px]">
-                    {t("Ikuti kegiatan HMSI")} {t("dan temukan informasi terbarunya.")}
+                <h1 className="mx-auto max-w-[900px] font-display text-[40px] font-extrabold leading-[1.05] tracking-tight md:text-[64px]">
+                    <span className="block">{t("Ikuti kegiatan HMSI")}</span>
+                    <span className="mt-3 block">
+                        {t("dan temukan informasi terbarunya.")}
+                    </span>
                 </h1>
                 <div className="flex flex-wrap justify-center gap-3">
                     <a
@@ -79,6 +89,27 @@ export function Hero() {
                     </a>
                 </div>
             </div>
+            <a
+                href="#visi-hmsi"
+                aria-label={t("Gulir ke bawah")}
+                title={t("Gulir ke bawah")}
+                className="absolute bottom-6 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full border border-white/45 bg-ink/35 text-white/90 backdrop-blur-sm transition hover:border-white hover:bg-white/20 hover:text-white"
+            >
+                <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="animate-bounce motion-reduce:animate-none"
+                    aria-hidden="true"
+                >
+                    <path d="M6 9l6 6 6-6" />
+                </svg>
+            </a>
         </section>
     );
 }

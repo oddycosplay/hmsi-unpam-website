@@ -3,26 +3,35 @@ import { useState, type FormEvent } from 'react'
 import { ErrorBox, Field } from '../../components/auth/ui'
 import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
 import { Modal, RowActions, Textarea } from '../../components/dashboard/forms'
-import { api } from '../../lib/api'
+import { api, uploadGambar } from '../../lib/api'
 import type { Pengumuman } from '../../lib/pengumuman'
 import { fmtTanggal } from '../../lib/proposals'
 import { useApi } from '../../lib/useApi'
 
-function PengumumanForm({ item, onClose, onSaved }: { item: Pengumuman | null; onClose: () => void; onSaved: () => void }) {
+function PengumumanForm({ item, onClose, onSaved }: { item: Pengumuman | null; onClose: () => void; onSaved: (pesan?: string) => void }) {
   const { t } = useBahasa()
   const [f, setF] = useState({ judul: item?.judul ?? '', isi: item?.isi ?? '', penting: item?.penting ?? false, berlakuSampai: item?.berlakuSampai ?? '' })
+  const [gambar, setGambar] = useState<File | null>(null)
+  const [buang, setBuang] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const terbit = item?.status === 'terbit'
 
   async function simpan(target: 'draf' | 'terbit', e?: FormEvent) {
     e?.preventDefault()
+    // Dicek sebelum menyimpan supaya pengumuman tidak tayang tanpa gambarnya.
+    if (gambar && gambar.size > 1024 * 1024) return setError('Gambar terlalu besar. Maksimal 1 MB.')
     setBusy(true)
     setError('')
-    const r = await api(item ? `/kelola/pengumuman/${item.id}` : '/kelola/pengumuman', { method: item ? 'PATCH' : 'POST', body: { ...f, berlakuSampai: f.berlakuSampai || null, status: target } })
+    const r = await api<Pengumuman>(item ? `/kelola/pengumuman/${item.id}` : '/kelola/pengumuman', { method: item ? 'PATCH' : 'POST', body: { ...f, berlakuSampai: f.berlakuSampai || null, status: target, ...(buang && !gambar ? { gambarUrl: null } : {}) } })
+    if (!r.ok) {
+      setBusy(false)
+      return setError(r.data.error ?? t('Pengumuman gagal disimpan.'))
+    }
+    // Bila unggahan gagal, pesannya dibawa ke daftar agar mengulang simpan tidak membuat pengumuman ganda.
+    const up = gambar ? await uploadGambar(`/kelola/pengumuman/${r.data.id}/gambar`, gambar, 'POST') : null
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? t('Pengumuman gagal disimpan.'))
-    onSaved()
+    onSaved(up && !up.ok ? `${t('Pengumuman tersimpan, tetapi gambar gagal diunggah:')} ${t(up.error ?? '')}` : undefined)
   }
 
   return (
@@ -31,6 +40,18 @@ function PengumumanForm({ item, onClose, onSaved }: { item: Pengumuman | null; o
         {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Field autoFocus id="pg-judul" label={t("Judul")} value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
         <Textarea id="pg-isi" label={t("Isi pengumuman")} rows={5} maxLength={3000} value={f.isi} onChange={(e) => setF({ ...f, isi: e.target.value })} required />
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="pg-gambar" className="text-[13px] font-bold">{t('Gambar (opsional)')}</label>
+          {item?.gambarUrl && !gambar && !buang && <img src={item.gambarUrl} alt={t('Gambar saat ini')} className="max-h-40 w-fit rounded-xl border border-edge" />}
+          <input id="pg-gambar" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => setGambar(e.target.files?.[0] ?? null)} className="text-sm" />
+          <p className="text-xs text-fg-muted">{t('PNG, JPEG, WebP, atau SVG. Maksimal 1 MB.')}</p>
+          {item?.gambarUrl && !gambar && (
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
+              <input type="checkbox" checked={buang} onChange={(e) => setBuang(e.target.checked)} className="h-5 w-5" />
+              {t('Hapus gambar saat disimpan')}
+            </label>
+          )}
+        </div>
         <Field id="pg-sampai" type="date" label={t("Tampil sampai (opsional)")} value={f.berlakuSampai} onChange={(e) => setF({ ...f, berlakuSampai: e.target.value })} />
         <p className="-mt-2 text-xs text-fg-muted">{t("Setelah tanggal ini pengumuman hilang dari situs. Kosongkan bila berlaku terus.")}</p>
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
@@ -101,9 +122,9 @@ export default function KelolaPengumuman() {
         <PengumumanForm
           item={form.item}
           onClose={() => setForm(null)}
-          onSaved={() => {
+          onSaved={(pesan) => {
             setForm(null)
-            setMsg(t('Pengumuman disimpan.'))
+            setMsg(pesan ?? t('Pengumuman disimpan.'))
             reload()
           }}
         />

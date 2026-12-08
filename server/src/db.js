@@ -639,6 +639,9 @@ create table if not exists pengumuman (
 );
 create index if not exists idx_pengumuman_status on pengumuman(status, penting);
 `)
+if (!db.prepare("select 1 from pragma_table_info('pengumuman') where name = 'gambar_url'").get()) {
+  db.exec('alter table pengumuman add column gambar_url text')
+}
 
 // Open Recruitment di portal: pendaftar, seleksi, dan pengumuman hasil.
 if (!db.prepare("select 1 from pragma_table_info('rekrutmen') where name = 'hasil_umum'").get()) {

@@ -67,7 +67,7 @@ function MenuDesktop({ node, level }: { node: MenuNode; level: number }) {
   useTutupSaatLuar(buka, setBuka, ref)
   const id = `menu-${level}-${node.label.toLowerCase().replace(/\s+/g, '-')}`
 
-  const gaya = level === 0 ? `whitespace-nowrap py-2.5 text-[13px] 2xl:text-sm font-semibold no-underline hover:text-brand-red ${aktif ? 'text-brand-blue dark:text-blue-400' : 'text-fg'}` :'flex min-h-11 w-full items-center rounded-lg px-3 text-sm font-semibold text-fg no-underline hover:bg-subtle'
+  const gaya = level === 0 ? `whitespace-nowrap py-2.5 text-[13px] font-semibold no-underline hover:text-brand-red ${aktif ? 'text-brand-blue dark:text-blue-400' : 'text-fg'}` :'flex min-h-11 w-full items-center rounded-lg px-3 text-sm font-semibold text-fg no-underline hover:bg-subtle'
 
   if (!punyaAnak) {
     if (node.terkunci) {
@@ -116,7 +116,7 @@ function MenuDesktop({ node, level }: { node: MenuNode; level: number }) {
           level === 0 && node.href
             ? 'ml-0.5 flex h-11 w-6 cursor-pointer items-center justify-center border-0 bg-transparent text-fg'
             : level === 0
-              ? 'flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap border-0 bg-transparent py-2.5 text-[13px] 2xl:text-sm font-semibold text-fg hover:text-brand-red'
+              ? 'flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap border-0 bg-transparent py-2.5 text-[13px] font-semibold text-fg hover:text-brand-red'
               : 'flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-3 text-left text-sm font-semibold text-fg hover:bg-subtle'
         }
       >
@@ -208,22 +208,23 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-edge bg-surface">
-      <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-x-2.5 gap-y-3 px-4 py-3 md:px-6 lg:flex-nowrap 2xl:gap-x-5 2xl:px-8">
+      <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-x-2.5 gap-y-3 px-4 py-3 md:px-6 xl:flex-nowrap">
         <Link to="/" className="flex flex-none items-center gap-2 text-fg no-underline">
-          <img src="/hmsi-logo.png" alt={t('Logo HMSI')} width="44" height="44" className="h-10 w-10 flex-none object-contain 2xl:h-11 2xl:w-11" />
+          <img src="/hmsi-logo.png" alt={t('Logo HMSI')} width="44" height="44" className="h-10 w-10 flex-none object-contain" />
           <span className="flex flex-col leading-tight">
             <span className="font-bold">HMSI</span>
-            <span className="whitespace-nowrap text-[11px] text-fg-muted 2xl:text-xs">{t('Universitas Pamulang')}</span>
+            {/* Disembunyikan di 1280-1359px: menu lengkap tidak muat bersama tulisan ini. */}
+            <span className="whitespace-nowrap text-[11px] text-fg-muted xl:max-[1359px]:hidden">{t('Universitas Pamulang')}</span>
           </span>
         </Link>
 
-        <nav className="hidden min-w-0 flex-1 items-center justify-center gap-2.5 lg:flex xl:gap-3.5 2xl:gap-5" aria-label={t('Navigasi utama')}>
+        <nav className="hidden min-w-0 flex-1 items-center justify-center gap-3.5 xl:flex" aria-label={t('Navigasi utama')}>
           {menu.map((n) => (
             <MenuDesktop key={t(n.label)} node={n} level={0} />
           ))}
         </nav>
 
-        <div className="ml-auto flex flex-none items-center gap-1.5 sm:gap-2 lg:ml-0">
+        <div className="ml-auto flex flex-none items-center gap-1.5 sm:gap-2 xl:ml-0">
           <TombolBahasa />
           <TombolTema />
           <Link to="/cari" aria-label={t('Cari berita dan kegiatan')} className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-edge bg-surface text-fg">
@@ -234,7 +235,7 @@ export default function Navbar() {
           </Link>
           <Link
             to="/masuk"
-            className="hidden min-h-11 items-center whitespace-nowrap rounded-[10px] bg-ink px-3 text-[13px] font-semibold text-white no-underline hover:bg-brand-blue sm:inline-flex 2xl:px-5 2xl:text-sm"
+            className="hidden min-h-11 items-center whitespace-nowrap rounded-[10px] bg-ink px-3 text-[13px] font-semibold text-white no-underline hover:bg-brand-blue sm:inline-flex"
           >
             {t('Masuk Pengurus')}
           </Link>
@@ -243,7 +244,7 @@ export default function Navbar() {
             aria-label={open ? t('Tutup menu') : t('Buka menu')}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-edge bg-surface lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-edge bg-surface xl:hidden"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -253,7 +254,7 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <nav className="max-h-[70vh] overflow-y-auto border-t border-edge bg-surface px-5 pb-4 lg:hidden" aria-label={t('Navigasi seluler')}>
+        <nav className="max-h-[70vh] overflow-y-auto border-t border-edge bg-surface px-5 pb-4 xl:hidden" aria-label={t('Navigasi seluler')}>
           <MenuMobil nodes={menu} level={0} onPilih={() => setOpen(false)} />
           <Link
             to="/masuk"

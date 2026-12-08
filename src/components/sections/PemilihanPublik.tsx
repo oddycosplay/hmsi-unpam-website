@@ -1134,84 +1134,76 @@ export function InformasiPemilihanPanel() {
   )
 }
 
-const ARSIP_CALON_2024 = [
+const KANDIDAT_2027_2028 = [
   {
     no: '01',
-    nama: 'M. Aryandito',
-    foto: '/pemilihan/arsip-2024-2025/calon-01-aryandito.jpg',
-    program: 'Bahas Minat Bakat, KOPDAR (Kopi Darat), Evaluasi Diri Tiap Departemen.',
-    terpilih: false,
+    nama: 'ALFASADAN REDHO FAHLEVI',
+    foto: '/pemilihan/kandidat-2027-2028/calon-01-alfasadan-redho-fahlevi.jpg',
+    deskripsi:
+      'Visinya bikin HMSI jadi keluarga yang disiplin, jago di akademik, dan berani berpikir kritis. Tempat yang nyaman buat bertumbuh, tapi tetep ada ruang buat diskusi dan nyari solusi bareng-bareng. Buat HMSI yang solid dan berprestasi.',
   },
   {
     no: '02',
-    nama: 'Anggara Budi W',
-    foto: '/pemilihan/arsip-2024-2025/calon-02-anggara.jpg',
-    program: 'Bahas Minat Bakat, KOPDAR (Kopi Darat), Evaluasi Diri Tiap Departemen.',
-    terpilih: false,
-  },
-  {
-    no: '03',
-    nama: 'M. Rangga P',
-    foto: '/pemilihan/arsip-2024-2025/calon-03-rangga.jpg',
-    program: 'Dies Natalis.',
-    terpilih: true,
+    nama: 'AZRIL PUJANGGA',
+    foto: '/pemilihan/kandidat-2027-2028/calon-02-azril-pujangga.jpg',
+    deskripsi:
+      'Visinya bikin HMSI jadi ruang inkubasi yang progresif, kreatif, dan percaya diri. Tempat kamu bisa ngembangin potensi, berani coba hal baru, dan berkarya lewat seminar, kompetisi, sampai teknologi yang bermanfaat. Buat HMSI yang aktif dan berdampak!',
   },
 ] as const
 
-function ArsipHasil2024() {
+function KandidatPeriode2027() {
   const { t } = useBahasa()
   return (
-    <section aria-labelledby="arsip-hasil-2024" className="mt-4 flex flex-col gap-6 rounded-3xl border border-edge bg-subtle p-6 md:p-8">
+    <section aria-labelledby="kandidat-2027-2028" className="mt-4 flex flex-col gap-6 rounded-3xl border border-edge bg-subtle p-6 md:p-8">
       <div>
         <p className="text-xs font-extrabold tracking-[0.12em] text-brand-red uppercase">
-          {t('ARSIP PEMILIHAN · MUBES II')}
+          {t('KANDIDAT PEMILIHAN · PERIODE 2027/2028')}
         </p>
-        <h2 id="arsip-hasil-2024" className="mt-1 font-display text-2xl font-extrabold text-fg">
-          {t('Pemilihan Ketua Umum Periode 2024–2025')}
+        <h2 id="kandidat-2027-2028" className="mt-1 font-display text-2xl font-extrabold text-fg">
+          {t('Calon Ketua Umum HMSI UNPAM Periode 2027/2028')}
         </h2>
         <p className="mt-1 text-sm text-fg-muted">
-          {t('Dokumentasi kandidat dan Ketua Umum terpilih hasil Musyawarah Besar II HMSI Universitas Pamulang.')}
+          {t('Dua nama, satu tujuan. Kenali visi dan misinya, tentukan pilihanmu. #BerjayaHMSI')}
         </p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-[280px_1fr] md:items-center rounded-2xl border border-edge bg-surface p-5">
         <img
-          src="/pemilihan/arsip-2024-2025/terpilih-rangga-2024-2025.jpg"
-          alt={t('Selamat & Sukses Terpilihnya M. Rangga P sebagai Ketua Umum HMSI UNPAM Periode 2024-2025')}
-          className="aspect-square w-full rounded-xl object-cover"
+          src="/pemilihan/kandidat-2027-2028/banner-kandidat-2027-2028.jpg"
+          alt={t('Calon Ketua Umum HMSI Universitas Pamulang Periode 2027-2028: 01 Alfasadan Redho Fahlevi dan 02 Azril Pujangga')}
+          className="aspect-[4/5] w-full rounded-xl object-cover"
           loading="lazy"
         />
         <div className="flex flex-col gap-2">
           <span className="w-fit rounded-full bg-brand-red/10 px-3 py-1 text-xs font-extrabold text-brand-red">
-            {t('KETUA UMUM TERPILIH 2024–2025')}
+            {t('CALON KETUA UMUM 2027/2028')}
           </span>
-          <h3 className="font-display text-2xl font-extrabold text-fg">M. Rangga P (Calon 03)</h3>
+          <h3 className="font-display text-2xl font-extrabold text-fg">{t('Dua nama, satu tujuan.')}</h3>
           <p className="text-sm leading-relaxed text-fg-muted">
-            <strong>{t('Visi')}:</strong> Menjadikan HMSI sebagai organisasi yang harmonis, humanis dan berkarakter.
+            Bukan tentang siapa yang paling lantang, tapi siapa yang paling siap untuk mendengar, merangkul, dan membawa HMSI melangkah lebih jauh.
           </p>
           <p className="text-sm leading-relaxed text-fg-muted">
-            <strong>{t('Program Unggulan')}:</strong> Dies Natalis.
+            Kenali visi dan misinya, tentukan pilihanmu. Karena masa depan HMSI ada di tangan kita semua.
           </p>
+          <ul className="mt-1 flex flex-col gap-1 text-sm font-bold text-fg">
+            <li>01 - ALFASADAN REDHO FAHLEVI</li>
+            <li>02 - AZRIL PUJANGGA</li>
+          </ul>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        {ARSIP_CALON_2024.map((c) => (
+      <div className="grid gap-4 sm:grid-cols-2">
+        {KANDIDAT_2027_2028.map((c) => (
           <article key={c.no} className="flex flex-col overflow-hidden rounded-2xl border border-edge bg-surface">
-            <img src={c.foto} alt={`Calon ${c.no} — ${c.nama}`} className="aspect-square w-full object-cover" loading="lazy" />
-            <div className="flex flex-col gap-1 p-4">
+            <img src={c.foto} alt={`Calon ${c.no} — ${c.nama}`} className="aspect-[4/5] w-full object-cover" loading="lazy" />
+            <div className="flex flex-col gap-1.5 p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-extrabold text-brand-blue dark:text-blue-400">
                   {t('CALON')} {c.no}
                 </span>
-                {c.terpilih && (
-                  <span className="rounded-full bg-brand-red px-2 py-0.5 text-[10px] font-bold text-white">
-                    {t('Terpilih')}
-                  </span>
-                )}
               </div>
               <h4 className="font-display text-base font-extrabold text-fg">{c.nama}</h4>
-              <p className="text-xs leading-relaxed text-fg-muted">{c.program}</p>
+              <p className="text-xs leading-relaxed text-fg-muted">{c.deskripsi}</p>
             </div>
           </article>
         ))}
@@ -1232,7 +1224,7 @@ export function HasilPemilihanPublik() {
         <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">
           {t('Hasil pemilihan periode berjalan belum dapat ditampilkan. Hasil dibuka saat tahap hasil berlangsung.')}
         </p>
-        <ArsipHasil2024 />
+        <KandidatPeriode2027 />
       </div>
     )
   }
@@ -1273,7 +1265,7 @@ export function HasilPemilihanPublik() {
           </table>
         </div>
       )}
-      <ArsipHasil2024 />
+      <KandidatPeriode2027 />
     </div>
   )
 }

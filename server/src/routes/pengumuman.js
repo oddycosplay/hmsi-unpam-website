@@ -30,6 +30,7 @@ const fields = {
   isi: z.string().trim().min(10, 'Isi pengumuman minimal 10 huruf.').max(3000, 'Isi pengumuman maksimal 3.000 huruf.'),
   penting: z.boolean({ error: 'Penanda penting harus true atau false.' }),
   berlakuSampai: sampai,
+  gambarUrl: z.string().trim().max(300).or(z.literal('')).nullish().transform((v) => v || null),
   status: z.enum(['draf', 'terbit'], { error: 'Status harus draf atau terbit.' }),
 }
 
@@ -39,6 +40,7 @@ const out = (r, hari = todayWIB()) => ({
   isi: r.isi,
   penting: Boolean(r.penting),
   berlakuSampai: r.berlaku_sampai ?? undefined,
+  gambarUrl: r.gambar_url ?? undefined,
   status: r.status,
   berakhir: Boolean(r.berlaku_sampai && r.berlaku_sampai < hari),
   terbitAt: r.terbit_at ?? undefined,
@@ -64,8 +66,8 @@ kelola.post('/pengumuman', (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
   const id = randomUUID()
-  db.prepare('insert into pengumuman (id, judul, isi, penting, berlaku_sampai, status, terbit_at, penulis_id) values (?,?,?,?,?,?,?,?)').run(
-    id, d.judul, d.isi, d.penting ? 1 : 0, d.berlakuSampai, d.status, d.status === 'terbit' ? now() : null, req.user.id,
+  db.prepare('insert into pengumuman (id, judul, isi, penting, berlaku_sampai, gambar_url, status, terbit_at, penulis_id) values (?,?,?,?,?,?,?,?,?)').run(
+    id, d.judul, d.isi, d.penting ? 1 : 0, d.berlakuSampai, d.gambarUrl ?? null, d.status, d.status === 'terbit' ? now() : null, req.user.id,
   )
   res.status(201).json(out(db.prepare('select * from pengumuman where id = ?').get(id)))
 })
@@ -78,8 +80,8 @@ kelola.patch('/pengumuman/:id', (req, res) => {
   const p = parsed.data
   const status = p.status ?? cur.status
   const terbitAt = status === 'terbit' ? (cur.terbit_at ?? now()) : cur.terbit_at
-  db.prepare('update pengumuman set judul=?, isi=?, penting=?, berlaku_sampai=?, status=?, terbit_at=?, updated_at=? where id=?').run(
-    p.judul ?? cur.judul, p.isi ?? cur.isi, (p.penting ?? Boolean(cur.penting)) ? 1 : 0, has(body, 'berlakuSampai') ? p.berlakuSampai : cur.berlaku_sampai, status, terbitAt, now(), cur.id,
+  db.prepare('update pengumuman set judul=?, isi=?, penting=?, berlaku_sampai=?, gambar_url=?, status=?, terbit_at=?, updated_at=? where id=?').run(
+    p.judul ?? cur.judul, p.isi ?? cur.isi, (p.penting ?? Boolean(cur.penting)) ? 1 : 0, has(body, 'berlakuSampai') ? p.berlakuSampai : cur.berlaku_sampai, has(body, 'gambarUrl') ? p.gambarUrl : cur.gambar_url, status, terbitAt, now(), cur.id,
   )
   res.json(out(db.prepare('select * from pengumuman where id = ?').get(cur.id)))
 })

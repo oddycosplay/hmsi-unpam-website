@@ -4,6 +4,7 @@ export interface Pengumuman {
   isi: string
   penting: boolean
   berlakuSampai?: string
+  gambarUrl?: string
   terbitAt?: string
   // hanya pada kelola
   status?: 'draf' | 'terbit'

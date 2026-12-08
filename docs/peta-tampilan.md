@@ -12,7 +12,7 @@ Catatan: artboard yang baru dibuat memakai placeholder [..] untuk teks dan gamba
 
 | Rute | Komponen sumber | Artboard (file) | Status |
 | :--- | :--- | :--- | :--- |
-| `/` | `pages/Landing.tsx` | `Main.dc.html`, `LandingMobile.dc.html` | sinkron (2026-12-08; banner utuh di atas judul, v0.4.1) |
+| `/` | `pages/Landing.tsx` | `Main.dc.html`, `LandingMobile.dc.html` | sinkron (2026-12-08; judul di atas foto PKKMB yang digelapkan) |
 | `/berita` | `pages/BeritaList.tsx` | `PageBerita.dc.html` | sinkron (navbar dropdown) |
 | `/berita/:id` | `pages/BeritaBaca.tsx` | `PageBeritaDetail.dc.html` | sinkron (navbar dropdown) |
 | `/agenda` | `pages/AgendaList.tsx` | `PageAgenda.dc.html` | sinkron (navbar dropdown) |

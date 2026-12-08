@@ -544,6 +544,18 @@ export function ProfilStrukturPage() {
   )
 }
 
+function gabungStrukturAndre(daftar: Pengurus[]): Pengurus[] {
+  const sudahAda = new Set(daftar.map((d) => d.nama.trim().toLowerCase()))
+  const sudahAdaKetum = daftar.some((d) => d.jabatan.trim().toLowerCase() === 'ketua umum')
+  const tambahan = strukturAndreSebagaiPengurus().filter((item) => {
+    const namaKey = item.nama.trim().toLowerCase()
+    if (sudahAda.has(namaKey)) return false
+    if (item.jabatan.trim().toLowerCase() === 'ketua umum' && sudahAdaKetum) return false
+    return true
+  })
+  return [...daftar, ...tambahan]
+}
+
 export function StrukturPeriodePage() {
   const { t } = useBahasa()
   const { periode = '' } = useParams()
@@ -571,16 +583,6 @@ export function StrukturPeriodePage() {
       )}
       {periode === '2025-2026' && (
         <div className="mb-8 flex flex-col gap-4">
-          <details className="rounded-2xl border border-edge bg-surface p-5" open={bagan === 'andre'} key={`andre-${bagan}`}>
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-bold text-fg">
-              {t('Bagan struktur kepengurusan 2025-2026 (ketua umum ANDRE)')}
-              <span aria-hidden="true">▾</span>
-            </summary>
-            <img src="/struktur/struktur-2025-2026.jpg" alt={t('Bagan struktur kepengurusan HMSI periode 2025-2026 (ketua umum Andre Nuraiman Assyidik)')} className="mt-4 w-full rounded-xl" loading="lazy" />
-            <div className="mt-6">
-              <StrukturOrganisasi items={strukturAndreSebagaiPengurus()} />
-            </div>
-          </details>
           <details className="rounded-2xl border border-edge bg-surface p-5" open={bagan === 'syifa'} key={`syifa-${bagan}`}>
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-bold text-fg">
               {t('Bagan struktur kepengurusan 2025-2026 (ketua umum SYIFA)')}
@@ -592,17 +594,31 @@ export function StrukturPeriodePage() {
           </details>
         </div>
       )}
+      {periode === '2026-2027' && (
+        <div className="mb-8 flex flex-col gap-4">
+          <details className="rounded-2xl border border-edge bg-surface p-5" open>
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-bold text-fg">
+              {t('Bagan struktur kepengurusan 2026-2027 (ketua umum ANDRE)')}
+              <span aria-hidden="true">▾</span>
+            </summary>
+            <img src="/struktur/struktur-2025-2026.jpg" alt={t('Bagan struktur kepengurusan HMSI periode 2026-2027 (ketua umum Andre Nuraiman Assyidik)')} className="mt-4 w-full rounded-xl" loading="lazy" />
+            <div className="mt-6">
+              <StrukturOrganisasi items={gabungStrukturAndre(daftar)} />
+            </div>
+          </details>
+        </div>
+      )}
       {loading ? (
         <p className="text-fg-muted">{t('Memuat...')}</p>
       ) : error ? (
         <p className="text-fg-muted">{t('Struktur belum dapat dimuat.')}</p>
-      ) : !daftar.length ? (
+      ) : !daftar.length && periode !== '2026-2027' ? (
         <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">{t('Struktur untuk periode ini belum dipublikasikan.')}</p>
-      ) : periode === '2025-2026' ? null : (
+      ) : periode === '2025-2026' || periode === '2026-2027' ? null : (
         <StrukturOrganisasi items={daftar} />
       )}
-      {daftar.length > 0 && (
-        <StrukturPerBidang periode={periode} daftar={periode === '2025-2026' ? strukturAndreSebagaiPengurus() : daftar} />
+      {(daftar.length > 0 || periode === '2026-2027') && (
+        <StrukturPerBidang periode={periode} daftar={periode === '2026-2027' ? gabungStrukturAndre(daftar) : daftar} />
       )}
     </Kerangka>
   )

@@ -7,16 +7,16 @@ import { api, uploadBerkas } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import {
   aksiLabel,
-  fmtTanggal,
+  fmtJadwal,
   fmtWaktu,
-  jenisProposalLabel,
+  namaJenis,
   statusInfo,
   tahapNama,
-  tanggalPalingAwal,
-  type JenisProposal,
   type Proposal,
   type ProposalDetail,
+  type RincianKegiatan,
 } from '../../lib/proposals'
+import IsianKegiatan from '../../components/dashboard/IsianKegiatan'
 
 const stepTahap = ['sekum', 'bendahara', 'ketum', 'pembina', 'kaprodi'] as const
 const langkah = ['Unggah', ...stepTahap.map((t) => tahapNama[t]), 'Cetak']
@@ -68,16 +68,15 @@ export default function ProposalDetailPage() {
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [catatan, setCatatan] = useState('')
-  const [edit, setEdit] = useState<{
-    namaKegiatan: string
-    jenis: JenisProposal
-    tanggalPelaksanaan: string
-    penanggungJawab: string
-    deskripsi: string
-  }>({
+  const [edit, setEdit] = useState<RincianKegiatan & { namaKegiatan: string; penanggungJawab: string; deskripsi: string }>({
     namaKegiatan: '',
-    jenis: 'kegiatan_lain',
+    jenisKegiatan: '',
     tanggalPelaksanaan: '',
+    tanggalSelesai: '',
+    jamMulai: '',
+    jamSelesai: '',
+    lokasi: '',
+    ketuaPelaksana: '',
     penanggungJawab: '',
     deskripsi: '',
   })
@@ -89,8 +88,13 @@ export default function ProposalDetailPage() {
       setP(r.data)
       setEdit({
         namaKegiatan: r.data.namaKegiatan,
-        jenis: r.data.jenis ?? 'kegiatan_lain',
+        jenisKegiatan: r.data.jenisKegiatan ?? '',
         tanggalPelaksanaan: r.data.tanggalPelaksanaan,
+        tanggalSelesai: r.data.tanggalSelesai ?? '',
+        jamMulai: r.data.jamMulai ?? '',
+        jamSelesai: r.data.jamSelesai ?? '',
+        lokasi: r.data.lokasi ?? '',
+        ketuaPelaksana: r.data.ketuaPelaksana ?? '',
         penanggungJawab: r.data.penanggungJawab,
         deskripsi: r.data.deskripsi,
       })
@@ -198,29 +202,7 @@ export default function ProposalDetailPage() {
             {editable ? (
               <div className="flex flex-col gap-4">
                 <Field id="e-nama" label={t("Nama kegiatan")} value={edit.namaKegiatan} onChange={(e) => setEdit({ ...edit, namaKegiatan: e.target.value })} />
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="e-jenis" className="text-[13px] font-bold">
-                    {t('Jenis kegiatan')}
-                  </label>
-                  <select
-                    id="e-jenis"
-                    value={edit.jenis}
-                    onChange={(e) => setEdit({ ...edit, jenis: e.target.value as JenisProposal })}
-                    className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3 text-sm"
-                  >
-                    <option value="kegiatan_lain">{jenisProposalLabel.kegiatan_lain}</option>
-                    <option value="workshop_seminar">{jenisProposalLabel.workshop_seminar}</option>
-                  </select>
-                </div>
-                <Field
-                  id="e-tgl"
-                  type="date"
-                  label={t("Tanggal pelaksanaan")}
-                  min={tanggalPalingAwal()}
-                  value={edit.tanggalPelaksanaan}
-                  onChange={(e) => setEdit({ ...edit, tanggalPelaksanaan: e.target.value })}
-                  hint={`Paling awal ${tanggalPalingAwal()}.`}
-                />
+                <IsianKegiatan idAwal="e" nilai={edit} onChange={(ubah) => setEdit((x) => ({ ...x, ...ubah }))} bidang={p.bidang} jenisLama={namaJenis(p)} />
                 <Field id="e-pj" label={t("Penanggung jawab")} value={edit.penanggungJawab} onChange={(e) => setEdit({ ...edit, penanggungJawab: e.target.value })} />
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="e-desk" className="text-[13px] font-bold">
@@ -238,9 +220,11 @@ export default function ProposalDetailPage() {
             ) : (
               <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                 {[
-                  ['Jenis kegiatan', jenisProposalLabel[p.jenis ?? 'kegiatan_lain']],
+                  ['Jenis kegiatan', namaJenis(p)],
                   ['Bidang', p.bidang],
-                  ['Tanggal pelaksanaan', fmtTanggal(p.tanggalPelaksanaan)],
+                  ['Tanggal pelaksanaan', fmtJadwal(p.tanggalPelaksanaan, p.tanggalSelesai, p.jamMulai, p.jamSelesai)],
+                  ['Lokasi', p.lokasi || '-'],
+                  ['Ketua pelaksana', p.ketuaPelaksana || '-'],
                   ['Penanggung jawab', p.penanggungJawab],
                   ['Diajukan oleh', p.pengusulNama ?? '-'],
                 ].map(([k, v]) => (

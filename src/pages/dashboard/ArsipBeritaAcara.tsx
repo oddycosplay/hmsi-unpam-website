@@ -1,11 +1,17 @@
 import { useBahasa } from '../../lib/bahasa'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ErrorBox } from '../../components/auth/ui'
 import { Card, PageTitle } from '../../components/dashboard/bits'
 import { Modal } from '../../components/dashboard/forms'
 import { luaranLabel, rupiah, type BaRow, type Luaran } from '../../lib/beritaAcara'
+import { useAuth } from '../../lib/auth'
 import { fmtTanggal } from '../../lib/proposals'
+import { normKodeBidang } from '../../lib/types'
 import { useApi } from '../../lib/useApi'
+
+// Entri arsip publik yang berasal dari berita, agenda, atau program kerja, bukan dari berita acara.
+type Terdokumentasi = { id: string; namaKegiatan: string; bidang: string; tanggal: string; periode: string; luaran: Luaran; sumber: string; beritaId?: string; albumId?: string }
 
 const input = 'h-12 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
 
@@ -17,9 +23,17 @@ export default function ArsipBeritaAcara() {
   const [periode, setPeriode] = useState('')
   const [luaran, setLuaran] = useState<Luaran | ''>('')
   const [buka, setBuka] = useState<BaRow | null>(null)
+  const { user } = useAuth()
+  const arsipPublik = useApi<{ items?: Terdokumentasi[] } | Terdokumentasi[]>('/arsip')
+  const semuaDok = (Array.isArray(arsipPublik.data) ? arsipPublik.data : (arsipPublik.data?.items ?? [])).filter(
+    (r) => r.sumber !== 'berita_acara' && (user?.role !== 'pengurus' || !user.bidang || r.bidang === user.bidang || (!!normKodeBidang(user.bidang) && normKodeBidang(r.bidang) === normKodeBidang(user.bidang))),
+  )
 
-  const bidangList = useMemo(() => Array.from(new Set((data ?? []).map((r) => r.bidang))).sort(), [data])
-  const periodeList = useMemo(() => Array.from(new Set((data ?? []).map((r) => r.periode).filter(Boolean) as string[])).sort().reverse(), [data])
+  const bidangList = Array.from(new Set([...(data ?? []), ...semuaDok].map((r) => r.bidang))).sort()
+  const periodeList = Array.from(new Set([...(data ?? []), ...semuaDok].map((r) => r.periode).filter(Boolean) as string[])).sort().reverse()
+  const terdokumentasi = semuaDok.filter(
+    (r) => (!q || r.namaKegiatan.toLowerCase().includes(q.toLowerCase())) && (!bidang || r.bidang === bidang) && (!periode || r.periode === periode) && (!luaran || r.luaran === luaran),
+  )
   const rows = (data ?? []).filter(
     (r) =>
       (!q || `${r.namaKegiatan} ${r.penanggungJawab}`.toLowerCase().includes(q.toLowerCase())) &&
@@ -139,6 +153,34 @@ export default function ArsipBeritaAcara() {
           </>
         )}
       </Card>
+      {terdokumentasi.length > 0 && (
+        <Card className="mt-6">
+          <h2 className="text-lg font-bold">{t('Kegiatan terdokumentasi')}</h2>
+          <p className="mb-2 text-sm text-fg-muted">{t('Kegiatan yang sudah tercatat di berita, galeri, agenda, atau program kerja, tetapi belum punya berita acara.')}</p>
+          <ul>
+            {terdokumentasi.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center gap-3 border-t border-[#f1f2f5] py-3 text-sm">
+                <span className="flex min-w-60 flex-1 flex-col">
+                  <strong>{r.namaKegiatan}</strong>
+                  <span className="text-xs text-fg-muted">
+                    {r.bidang} · {fmtTanggal(r.tanggal)}
+                  </span>
+                </span>
+                {r.beritaId && (
+                  <Link to={`/berita/${r.beritaId}`} className="inline-flex min-h-11 items-center font-bold text-brand-blue">
+                    {t('Baca berita')}
+                  </Link>
+                )}
+                {r.albumId && (
+                  <Link to={`/galeri/${r.albumId}`} className="inline-flex min-h-11 items-center font-bold text-brand-blue">
+                    {t('Lihat galeri')}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       {buka?.ba && (
         <Modal title={buka.namaKegiatan} onClose={() => setBuka(null)}>
           <dl className="grid gap-3 text-sm sm:grid-cols-2">

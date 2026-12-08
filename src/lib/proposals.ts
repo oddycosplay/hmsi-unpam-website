@@ -1,3 +1,4 @@
+import { normKodeBidang } from './types'
 export type ProposalStatus = 'draf' | 'menunggu' | 'revisi' | 'disetujui' | 'ditolak'
 export type JenisProposal = 'workshop_seminar' | 'kegiatan_lain'
 
@@ -16,7 +17,30 @@ export const jenisProposalLabel: Record<JenisProposal, string> = {
   kegiatan_lain: 'Kegiatan Lainnya',
 }
 
-export interface Proposal {
+// Pilihan awal jenis kegiatan per bidang. Jenis tambahan yang pernah dipakai bidang ikut muncul dari server.
+const JENIS_PER_BIDANG: Record<string, string[]> = {
+  PA: ['Seminar', 'Workshop', 'Pelatihan Teknologi', 'Kajian dan Diskusi', 'Lomba Akademik'],
+  PAO: ['LDKO', 'Makrab', 'Rekrutmen Anggota', 'Upgrading Pengurus', 'MUBES'],
+  HUMINKOM: ['InterHima Connect', 'Studi Banding / HIMA Excursion', 'Safari HIMA', 'PKKMB', 'Publikasi dan Dokumentasi', 'Pelatihan Desain dan Media'],
+  KWH: ['Bazar', 'Penjualan Produk', 'Pelatihan Kewirausahaan', 'Kerja Sama Mitra'],
+  MB: ['Turnamen Olahraga', 'Kegiatan Keagamaan', 'Pentas Seni', 'Latihan Rutin'],
+  BPH: ['Rapat Kerja', 'Rapat Pleno', 'MUBES', 'Dies Natalis'],
+}
+export const jenisKegiatanBidang = (bidang?: string) => [...(JENIS_PER_BIDANG[normKodeBidang(bidang)] ?? []), 'Kegiatan Lainnya']
+
+export const namaJenis = (p: { jenis?: JenisProposal; jenisKegiatan?: string }) => p.jenisKegiatan || jenisProposalLabel[p.jenis ?? 'kegiatan_lain']
+
+export interface RincianKegiatan {
+  jenisKegiatan: string
+  tanggalPelaksanaan: string
+  tanggalSelesai: string
+  jamMulai: string
+  jamSelesai: string
+  lokasi: string
+  ketuaPelaksana: string
+}
+
+export interface Proposal extends Partial<Omit<RincianKegiatan, 'tanggalPelaksanaan'>> {
   id: string
   namaKegiatan: string
   jenis?: JenisProposal
@@ -103,6 +127,12 @@ export const fmtTanggal = (d: string) =>
 
 export const fmtWaktu = (iso: string) =>
   new Date(iso).toLocaleString(lokal(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+
+// "8 Januari 2027 s.d. 10 Januari 2027, 09:00-12:00". Bagian yang kosong dilewati.
+export function fmtJadwal(mulai: string, selesai?: string, jamMulai?: string, jamSelesai?: string) {
+  const tanggal = selesai && selesai !== mulai ? `${fmtTanggal(mulai)} s.d. ${fmtTanggal(selesai)}` : fmtTanggal(mulai)
+  return jamMulai ? `${tanggal}, ${jamMulai}${jamSelesai ? `-${jamSelesai}` : ''}` : tanggal
+}
 
 // Tanggal paling awal kegiatan: satu bulan dari hari ini (cermin aturan server, hanya untuk petunjuk di formulir).
 export function tanggalPalingAwal(): string {

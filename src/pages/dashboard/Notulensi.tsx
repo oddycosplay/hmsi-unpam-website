@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ErrorBox, Field } from '../../components/auth/ui'
 import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
 import { Modal, Select, Textarea } from '../../components/dashboard/forms'
+import PilihPeserta, { daftarPeserta } from '../../components/dashboard/PilihPeserta'
 import { api } from '../../lib/api'
 import { statusTugasLabel, statusTugasTone, type Notulensi as N, type StatusTugas, type Tugas } from '../../lib/arsip'
 import { useAuth } from '../../lib/auth'
@@ -20,10 +21,13 @@ function Form({ awal, onClose, onSaved }: { awal: N | null; onClose: () => void;
     lokasi: awal?.lokasi ?? '',
     bidang: awal?.bidang ?? '',
     peserta: awal?.peserta ?? '',
+    tautanDrive: awal?.tautanDrive ?? '',
     pembahasan: awal?.pembahasan ?? '',
     keputusan: awal?.keputusan ?? '',
   })
   const [tugas, setTugas] = useState<Tugas[]>(awal?.tugas?.map((t) => ({ ...t })) ?? [])
+  const [foto, setFoto] = useState<File[]>([])
+  const [idTersimpan, setIdTersimpan] = useState(awal?.id)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -34,9 +38,23 @@ function Form({ awal, onClose, onSaved }: { awal: N | null; onClose: () => void;
     setBusy(true)
     setError('')
     const body = { ...f, status, tugas: tugas.map((t) => ({ nama: t.nama, pj: t.pj, tenggat: t.tenggat || null, status: t.status })) }
-    const r = await api<N>(awal ? `/notulensi/${awal.id}` : '/notulensi', { method: awal ? 'PUT' : 'POST', body })
+    // Setelah tersimpan sekali, percobaan ulang (misalnya foto gagal) memperbarui notulensi yang sama.
+    const r = await api<N>(idTersimpan ? `/notulensi/${idTersimpan}` : '/notulensi', { method: idTersimpan ? 'PUT' : 'POST', body })
+    if (!r.ok) {
+      setBusy(false)
+      return setError(r.data.error ?? t('Notulensi gagal disimpan.'))
+    }
+    setIdTersimpan(r.data.id)
+    for (const [i, f] of foto.entries()) {
+      const res = await fetch(`/api/notulensi/${r.data.id}/foto`, { method: 'POST', body: f, credentials: 'same-origin' }).catch(() => null)
+      if (!res?.ok) {
+        const d = (await res?.json().catch(() => ({}))) as { error?: string } | undefined
+        setFoto(foto.slice(i))
+        setBusy(false)
+        return setError(`${f.name}: ${d?.error ?? t('Foto gagal diunggah.')} ${t('Notulensinya sudah tersimpan.')}`)
+      }
+    }
     setBusy(false)
-    if (!r.ok) return setError(r.data.error ?? t('Notulensi gagal disimpan.'))
     onSaved(r.data.id)
   }
 
@@ -51,7 +69,7 @@ function Form({ awal, onClose, onSaved }: { awal: N | null; onClose: () => void;
         </div>
         <Field id="n-lokasi" label={t("Lokasi atau tautan rapat (opsional)")} value={f.lokasi} onChange={(e) => setF({ ...f, lokasi: e.target.value })} />
         <Field id="n-bidang" label={t("Bidang yang hadir (opsional)")} placeholder={t("Humas, Kominfo")} value={f.bidang} onChange={(e) => setF({ ...f, bidang: e.target.value })} />
-        <Textarea id="n-peserta" label={t("Peserta")} rows={2} value={f.peserta} onChange={(e) => setF({ ...f, peserta: e.target.value })} />
+        <PilihPeserta nilai={f.peserta} onChange={(peserta) => setF((x) => ({ ...x, peserta }))} />
         <Textarea id="n-bahas" label={t("Pembahasan")} rows={4} value={f.pembahasan} onChange={(e) => setF({ ...f, pembahasan: e.target.value })} hint={t("Tulis poin utama, bukan seluruh percakapan.")} />
         <Textarea id="n-putus" label={t("Keputusan")} rows={3} value={f.keputusan} onChange={(e) => setF({ ...f, keputusan: e.target.value })} hint={t("Satu keputusan per baris.")} />
 
@@ -76,6 +94,13 @@ function Form({ awal, onClose, onSaved }: { awal: N | null; onClose: () => void;
             {t('Tambah tugas')}
           </button>
         </fieldset>
+
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="n-foto" className="text-[13px] font-bold">{t('Foto dokumentasi kegiatan (opsional)')}</label>
+          <input id="n-foto" type="file" accept="image/*" multiple onChange={(e) => setFoto([...(e.target.files ?? [])])} className="text-sm" />
+          <span className="text-xs text-fg-muted">{t('JPG, PNG, atau WebP, maksimal 10 MB per foto dan 12 foto.')}</span>
+        </div>
+        <Field id="n-drive" type="url" label={t('Tautan dokumentasi di Google Drive (opsional)')} placeholder="https://drive.google.com/..." maxLength={500} value={f.tautanDrive} onChange={(e) => setF({ ...f, tautanDrive: e.target.value })} />
 
         <div className="flex flex-wrap gap-3">
           <button type="submit" disabled={busy} className="min-h-12 flex-1 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
@@ -125,6 +150,13 @@ export default function Notulensi() {
   }, [idAktif, versi])
 
   const milikSaya = detail?.penulisId === user?.id && user?.role === 'pengurus'
+
+  async function hapusFoto(fotoId: string) {
+    if (!detail) return
+    const r = await api(`/notulensi/${detail.id}/foto/${fotoId}`, { method: 'DELETE' })
+    if (!r.ok) return setMsg(r.data.error ?? t('Foto gagal dihapus.'))
+    setVersi((v) => v + 1)
+  }
 
   async function hapusNotulensi() {
     if (!detail) return
@@ -210,7 +242,31 @@ export default function Notulensi() {
               {detail.peserta && (
                 <section aria-labelledby="nt-peserta">
                   <h3 id="nt-peserta" className="mb-1 text-xs font-bold uppercase tracking-wide text-fg-muted">{t("Peserta")}</h3>
-                  <p className="whitespace-pre-line text-sm">{detail.peserta}</p>
+                  <p className="text-sm">{daftarPeserta(detail.peserta).join(', ')}</p>
+                </section>
+              )}
+              {(!!detail.foto?.length || detail.tautanDrive) && (
+                <section aria-labelledby="nt-dok" className="print:hidden">
+                  <h3 id="nt-dok" className="mb-1 text-xs font-bold uppercase tracking-wide text-fg-muted">{t('Dokumentasi')}</h3>
+                  {detail.tautanDrive && (
+                    <a href={detail.tautanDrive} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-bold text-brand-blue">
+                      {t('Buka folder Google Drive')}
+                    </a>
+                  )}
+                  <div className="flex flex-wrap gap-3">
+                    {detail.foto?.map((id, i) => (
+                      <figure key={id} className="flex flex-col gap-1">
+                        <a href={`/api/notulensi/${detail.id}/foto/${id}`} target="_blank" rel="noopener noreferrer">
+                          <img src={`/api/notulensi/${detail.id}/foto/${id}`} alt={`${t('Dokumentasi')} ${i + 1}`} loading="lazy" className="h-32 w-44 rounded-lg border border-edge object-cover" />
+                        </a>
+                        {(milikSaya || (user?.role === 'pengurus' && user.jabatan === 'sekum')) && (
+                          <button type="button" onClick={() => hapusFoto(id)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface text-sm font-bold text-[#a3162b]">
+                            {t('Hapus foto')}
+                          </button>
+                        )}
+                      </figure>
+                    ))}
+                  </div>
                 </section>
               )}
               {detail.pembahasan && (

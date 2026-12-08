@@ -31,6 +31,7 @@ export interface Album {
   jumlahVideo?: number
   sampulUrl?: string
   status: StatusTerbit
+  tautanDrive?: string // hanya dikirim ke dashboard
 }
 export interface Foto {
   id: string

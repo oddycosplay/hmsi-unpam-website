@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ErrorBox } from '../auth/ui'
 import { kelompokBidang, periodeLabel, periodeSekarang, statusProkerLabel, statusProkerTone, type Proker } from '../../lib/proker'
-import { fmtTanggal } from '../../lib/proposals'
+import { fmtJadwal } from '../../lib/proposals'
 import { useApi } from '../../lib/useApi'
 import { Card, Chip, PageTitle, Stat } from './bits'
 import { useBahasa } from '../../lib/bahasa'
@@ -61,7 +61,7 @@ export default function RencanaProker() {
                       {items.map((i) => (
                         <tr key={i.id} className="border-t border-[#f1f2f5]">
                           <td className="p-3"><strong>{i.nama}</strong>{i.deskripsi && <><br /><span className="text-xs text-fg-muted">{i.deskripsi}</span></>}</td>
-                          <td className="whitespace-nowrap p-3">{i.tanggal ? fmtTanggal(i.tanggal) : t('Belum ditentukan')}</td>
+                          <td className="whitespace-nowrap p-3">{i.tanggal ? fmtJadwal(i.tanggal, i.tanggalSelesai) : t('Belum ditentukan')}</td>
                           <td className="p-3"><Chip tone={statusProkerTone[i.status]}>{t(statusProkerLabel[i.status])}</Chip></td>
                           <td className="p-3"><Chip tone={i.terbit === 'terbit' ? 'green' : 'gray'}>{i.terbit === 'terbit' ? t('Tampil') : t('Draf')}</Chip></td>
                         </tr>

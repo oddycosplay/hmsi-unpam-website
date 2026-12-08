@@ -27,6 +27,14 @@ export default function Pengumuman() {
                 {p.berlakuSampai && <span>{t('· berlaku sampai')}{' '}{fmtTanggal(p.berlakuSampai)}</span>}
               </div>
               <h2 className="text-lg font-bold leading-snug">{p.judul}</h2>
+              {p.gambarUrl && (
+                <img
+                  src={p.gambarUrl}
+                  alt={p.judul}
+                  className="my-1 w-full rounded-xl object-cover"
+                  loading="lazy"
+                />
+              )}
               <p className="whitespace-pre-line text-[15px]">{p.isi}</p>
             </li>
           ))}

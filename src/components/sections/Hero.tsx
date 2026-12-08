@@ -41,25 +41,20 @@ export function Announcement() {
     );
 }
 
-// Foto latar beranda diambil dari sampul album galeri ini.
-const ALBUM_LATAR = "PKKMB Semester Genap 2024/2025";
+// Foto latar beranda menggunakan banner resmi periode 2026/2027.
+const FOTO_LATAR_BERANDA = "/pengumuman/hmsi-2026-2027-pamit.jpg";
 
 export function Hero() {
     const { t } = useBahasa();
-    const { data: albums } =
-        useApi<{ nama: string; sampulUrl?: string }[]>("/galeri");
-    const foto = albums?.find((a) => a.nama === ALBUM_LATAR)?.sampulUrl;
 
     return (
         <section className="relative isolate flex min-h-[calc(100dvh-69px)] w-full items-center overflow-hidden bg-ink text-white">
-            {foto && (
-                <img
-                    src={foto}
-                    alt=""
-                    className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_80%]"
-                    fetchPriority="high"
-                />
-            )}
+            <img
+                src={FOTO_LATAR_BERANDA}
+                alt=""
+                className="absolute inset-0 -z-10 h-full w-full object-cover object-center"
+                fetchPriority="high"
+            />
             <div
                 className="absolute inset-0 -z-10 bg-ink/70"
                 aria-hidden="true"

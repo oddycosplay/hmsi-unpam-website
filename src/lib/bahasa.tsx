@@ -281,6 +281,7 @@ const EN: Record<string, string> = {
   'Informasi kontak': 'Contact information',
   'PENGUMUMAN': 'ANNOUNCEMENTS',
   'WEBSITE RESMI HMSI UNPAM': 'OFFICIAL WEBSITE OF HMSI UNPAM',
+  'Pengurus HMSI Universitas Pamulang periode 2026/2027': 'HMSI Universitas Pamulang board, 2026/2027 term',
   'Ikuti kegiatan HMSI': 'Join HMSI activities',
   'dan temukan informasi terbarunya.': 'and find the latest information.',
   'Lihat agenda': 'View agenda',

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { ArrowRight, Compass, Lock, Target } from 'lucide-react'
+import { ArrowRight, Compass, Lock, Target, User } from 'lucide-react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import PageBanner, { Breadcrumb } from '../components/PageBanner'
 import Election from '../components/sections/Election'
@@ -10,7 +10,7 @@ import {
   ALUMNI_INFO, DPKP_INFO, FORUM_RAPAT, IDENTITAS_ORGANISASI, KELEMBAGAAN, KEANGGOTAAN, KEPENGURUSAN, KEWAJIBAN_ANGGOTA,
   MISI_HMSI, MUKADIMAH_RINGKAS, VISI_HMSI, PEMBAGIAN_IURAN, PRINSIP_KEUANGAN, RAKUSO, SUMBER_ADART, TONGGAK_SEJARAH, TUJUAN_HMSI,
 } from '../data/adart'
-import { ANGKATAN_NAMA, FILOSOFI_LOGO, PERIODE_KEPENGURUSAN } from '../data/content'
+import { ANGKATAN_NAMA, FILOSOFI_LOGO, PERIODE_KEPENGURUSAN, PERIODE_TERKUNCI } from '../data/content'
 import { SEJARAH_HMSI } from '../data/sejarah'
 import { BouncyAccordion } from '../components/motion/bouncy-accordion'
 import { StrukturOrganisasi } from '../components/struktur/StrukturOrganisasi'
@@ -102,6 +102,22 @@ export function SejarahAngkatanDetailPage() {
   )
 }
 
+const PENDIRI_HMSI_UNPAM = [
+  'Afsyal Suwandi',
+  'Moh. Reza',
+  'Tubagus Alviansyah',
+  'Dede Maulana',
+  'Syahwafaa Andaruni',
+  'Dhea Amalia Putri',
+  'Ratna Sari Dewi',
+  'Arsya Julia',
+  'Arvie Gita Safitri',
+  'Citra Asyifa Bachtiar',
+  'Sukotib',
+  'Nopi Dwi Lestari',
+  'Desi Fitriani',
+]
+
 export function ProfilSejarahPage() {
   const { t } = useBahasa()
   const { data, loading } = useApi<Profil>('/profil')
@@ -125,24 +141,21 @@ export function ProfilSejarahPage() {
             </li>
           ))}
         </ol>
-        <section className="mt-10" aria-labelledby="pendiri-hmsi">
-          <h2 id="pendiri-hmsi" className="mb-3 text-lg font-bold">{t('Pendiri HMSI')}</h2>
-          <p className="mb-3 text-[15px] text-[#4A5160]">{t('Pengurus HMSI periode 2021-2022:')}</p>
-          <ol className="grid list-decimal gap-2 pl-6 text-[15px] sm:grid-cols-2">
-            <li key="Afsyal Suwandi">Afsyal Suwandi</li>
-            <li key="Citra Asyifa Bachtiar">Citra Asyifa Bachtiar</li>
-            <li key="Syahwafa Andaruni">Syahwafa Andaruni</li>
-            <li key="Novi Dwi Lestari">Novi Dwi Lestari</li>
-            <li key="Dede Maulana">Dede Maulana</li>
-            <li key="Ratna Sari Dewi">Ratna Sari Dewi</li>
-            <li key="Abdul Rohman">Abdul Rohman</li>
-            <li key="Desi Fitriani">Desi Fitriani</li>
-            <li key="Dhea Amalia Putri">Dhea Amalia Putri</li>
-            <li key="Mohammad Reza">Mohammad Reza</li>
-            <li key="Tubagus Muhammad Alviansyah">Tubagus Muhammad Alviansyah</li>
-            <li key="Ahmad Mubarok">Ahmad Mubarok</li>
-            <li key="Muhammad Rizky">Muhammad Rizky</li>
-          </ol>
+        <section className="mt-10 rounded-2xl border border-edge bg-surface p-6 md:p-8" aria-labelledby="pendiri-hmsi">
+          <div className="text-center text-xs font-bold uppercase tracking-[0.12em] text-brand-red">
+            {t('INISIATOR ORGANISASI')}
+          </div>
+          <h2 id="pendiri-hmsi" className="mt-1 text-center font-display text-2xl font-extrabold text-ink md:text-3xl">
+            {t('13 Pendiri HMSI UNPAM')}
+          </h2>
+          <ul className="mt-8 grid list-none gap-x-8 gap-y-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            {PENDIRI_HMSI_UNPAM.map((nama) => (
+              <li key={nama} className="flex items-center gap-2.5 border-b border-edge/60 pb-3 text-[15px] font-bold text-[#d97706]">
+                <User className="h-4 w-4 shrink-0 text-[#d97706]" aria-hidden="true" />
+                <span>{nama}</span>
+              </li>
+            ))}
+          </ul>
         </section>
         <p className="mt-2 text-[13px] text-fg-muted">{SUMBER_ADART}</p>
       </div>
@@ -530,14 +543,25 @@ export function ProfilStrukturPage() {
         <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">{t('Struktur pengurus belum dipublikasikan.')}</p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-          {periodes.map((p) => (
-            <li key={p}>
-              <Link to={`/profil/struktur/${p}`} className="flex min-h-11 flex-col rounded-2xl border border-edge p-5 text-fg no-underline hover:border-ink">
-                <span className="font-bold">{t('Periode')}{' '}{p}</span>
-                <span className="text-[13px] text-fg-muted">{t('Lihat struktur pengurus')}</span>
-              </Link>
-            </li>
-          ))}
+          {periodes.map((p) => {
+            const terkunci = PERIODE_TERKUNCI.has(p)
+            return (
+              <li key={p}>
+                <Link to={`/profil/struktur/${p}`} className={`flex min-h-11 flex-col gap-1 rounded-2xl border p-5 text-fg no-underline ${terkunci ? 'border-edge bg-subtle/70 hover:border-brand-red/40' : 'border-edge hover:border-ink'}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold">{t('Periode')}{' '}{p}</span>
+                    {terkunci && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-brand-red/10 px-2.5 py-0.5 text-[11px] font-bold text-brand-red">
+                        <Lock className="h-3 w-3" aria-hidden="true" />
+                        {t('Terkunci')}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[13px] text-fg-muted">{terkunci ? t('Tahap pengembangan') : t('Lihat struktur pengurus')}</span>
+                </Link>
+              </li>
+            )
+          })}
         </ul>
       )}
     </Kerangka>
@@ -547,10 +571,22 @@ export function ProfilStrukturPage() {
 function gabungStrukturAndre(daftar: Pengurus[]): Pengurus[] {
   const sudahAda = new Set(daftar.map((d) => d.nama.trim().toLowerCase()))
   const sudahAdaKetum = daftar.some((d) => d.jabatan.trim().toLowerCase() === 'ketua umum')
+  const slotBidang = new Set<string>()
+  for (const d of daftar) {
+    const b = (d.bidang ?? '').trim().toUpperCase()
+    const j = d.jabatan.trim().toLowerCase()
+    if (!b) continue
+    if (j.includes('kepala bidang') || j.includes('ketua bidang')) slotBidang.add(`${b}:kabid`)
+    if (j.includes('wakil sekretaris bidang')) slotBidang.add(`${b}:wasekbid`)
+  }
   const tambahan = strukturAndreSebagaiPengurus().filter((item) => {
     const namaKey = item.nama.trim().toLowerCase()
     if (sudahAda.has(namaKey)) return false
-    if (item.jabatan.trim().toLowerCase() === 'ketua umum' && sudahAdaKetum) return false
+    const j = item.jabatan.trim().toLowerCase()
+    if (j === 'ketua umum' && sudahAdaKetum) return false
+    const b = (item.bidang ?? '').trim().toUpperCase()
+    if (b && (j.includes('kepala bidang') || j.includes('ketua bidang')) && slotBidang.has(`${b}:kabid`)) return false
+    if (b && j.includes('wakil sekretaris bidang') && slotBidang.has(`${b}:wasekbid`)) return false
     return true
   })
   return [...daftar, ...tambahan]
@@ -608,17 +644,29 @@ export function StrukturPeriodePage() {
           </details>
         </div>
       )}
-      {loading ? (
-        <p className="text-fg-muted">{t('Memuat...')}</p>
-      ) : error ? (
-        <p className="text-fg-muted">{t('Struktur belum dapat dimuat.')}</p>
-      ) : !daftar.length && periode !== '2026-2027' ? (
-        <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">{t('Struktur untuk periode ini belum dipublikasikan.')}</p>
-      ) : periode === '2025-2026' || periode === '2026-2027' ? null : (
-        <StrukturOrganisasi items={daftar} />
-      )}
-      {(daftar.length > 0 || periode === '2026-2027') && (
-        <StrukturPerBidang periode={periode} daftar={periode === '2026-2027' ? gabungStrukturAndre(daftar) : daftar} />
+      {PERIODE_TERKUNCI.has(periode) ? (
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-brand-red/25 bg-subtle p-10 text-center">
+          <Lock className="h-9 w-9 text-brand-red" aria-hidden="true" />
+          <p className="font-display text-2xl font-extrabold text-fg">{t('Masih dikunci · Tahap pengembangan')}</p>
+          <p className="max-w-md text-[15px] text-fg-muted">
+            {t('Struktur pengurus periode {periode} saat ini masih dikunci dan dalam tahap pengembangan.').replace('{periode}', periode)}
+          </p>
+        </div>
+      ) : (
+        <>
+          {loading ? (
+            <p className="text-fg-muted">{t('Memuat...')}</p>
+          ) : error ? (
+            <p className="text-fg-muted">{t('Struktur belum dapat dimuat.')}</p>
+          ) : !daftar.length && periode !== '2026-2027' ? (
+            <p className="rounded-2xl border border-dashed border-edge p-5 text-fg-muted">{t('Struktur untuk periode ini belum dipublikasikan.')}</p>
+          ) : periode === '2025-2026' || periode === '2026-2027' ? null : (
+            <StrukturOrganisasi items={daftar} />
+          )}
+          {(daftar.length > 0 || periode === '2026-2027') && (
+            <StrukturPerBidang periode={periode} daftar={periode === '2026-2027' ? gabungStrukturAndre(daftar) : daftar} />
+          )}
+        </>
       )}
     </Kerangka>
   )

@@ -4,6 +4,7 @@ import { Card, PageTitle } from '../../components/dashboard/bits'
 import type { Proker } from '../../lib/proker'
 import { fmtTanggal } from '../../lib/proposals'
 import { useApi } from '../../lib/useApi'
+import TimelineProker2026 from '../../components/TimelineProker2026'
 
 const HARI = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
@@ -12,6 +13,7 @@ const kunci = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padSta
 // Kalender program kerja HIMA untuk Kaprodi: kegiatan dari seluruh bidang, diletakkan pada tanggal pelaksanaannya.
 export default function KalenderProker() {
   const { t } = useBahasa()
+  const [tab, setTab] = useState<'timeline' | 'kalender'>('timeline')
   const { data, loading, error } = useApi<Proker[]>('/proker-pantau')
   const [bulan, setBulan] = useState(() => {
     const h = new Date()
@@ -45,6 +47,30 @@ export default function KalenderProker() {
   return (
     <>
       <PageTitle title={t("Kalender program kerja HIMA")} text={t("Kegiatan program kerja dari seluruh bidang, sesuai tanggal pelaksanaannya. Tampilan baca saja.")} />
+      <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label={t("Mode kalender program kerja")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'timeline'}
+          onClick={() => setTab('timeline')}
+          className={`min-h-11 cursor-pointer rounded-xl border px-4 text-sm font-bold ${tab === 'timeline' ? 'border-brand-blue bg-brand-blue text-white' : 'border-edge bg-surface text-fg'}`}
+        >
+          {t('Timeline Proker 2026/2027')}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'kalender'}
+          onClick={() => setTab('kalender')}
+          className={`min-h-11 cursor-pointer rounded-xl border px-4 text-sm font-bold ${tab === 'kalender' ? 'border-brand-blue bg-brand-blue text-white' : 'border-edge bg-surface text-fg'}`}
+        >
+          {t('Kalender Bulanan')}
+        </button>
+      </div>
+      {tab === 'timeline' ? (
+        <TimelineProker2026 showAnggaran />
+      ) : (
+        <>
       {error && <p role="alert" className="mb-4 text-[#a3162b]">{error && t(error)}</p>}
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -116,6 +142,8 @@ export default function KalenderProker() {
           </ul>
         )}
       </Card>
+        </>
+      )}
     </>
   )
 }

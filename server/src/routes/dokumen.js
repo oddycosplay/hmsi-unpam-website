@@ -13,10 +13,25 @@ router.use(requireAuth)
 
 const JENIS = ['proposal', 'lpj', 'notulensi', 'pendukung', 'internal', 'eksternal', 'hmsi', 'pengurus']
 const AKSES = ['internal', 'pengurus']
+const FOLDER_SEKUM = [
+  { key: 'internal', nama: 'Dokumen Internal' },
+  { key: 'mubes', nama: 'Musyawarah Besar (MUBES)' },
+  { key: 'rapat_internal', nama: 'Rapat Internal Pengurus' },
+  { key: 'ldko', nama: 'LDKO' },
+  { key: 'pkkmb', nama: 'PKKMB' },
+  { key: 'makrab', nama: 'MAKRAB' },
+  { key: 'rekrutmen', nama: 'Rekrutmen (Open Recruitment)' },
+  { key: 'rakasi', nama: 'RAKASI' },
+  { key: 'hima_excursion', nama: 'HIMA EXCURSION' },
+  { key: 'seminar_workshop', nama: 'Seminar / Workshop' },
+]
+const FOLDER_SEKUM_KEYS = new Set(FOLDER_SEKUM.map((f) => f.key))
 const MAX_PER_BATCH = 500
 const rawFile = express.raw({ type: () => true, limit: config.maxUploadBytes })
 const now = () => new Date().toISOString()
 const boleh = (u) => ['pengurus', 'pembina', 'kaprodi', 'super_admin'].includes(u?.role)
+const isSekum = (u) => u?.role === 'pengurus' && u?.jabatan === 'sekum'
+const kunciFolder = (d) => (d.proposal_id ? d.proposal_id : d.folder_key && FOLDER_SEKUM_KEYS.has(d.folder_key) ? d.folder_key : 'umum')
 
 function detectType(buf) {
   if (buf.length >= 5 && buf.subarray(0, 5).toString('latin1') === '%PDF-') return { ext: 'pdf', label: 'PDF' }
@@ -28,7 +43,7 @@ function detectType(buf) {
 const lihatProposal = (u, p) => u.role !== 'pengurus' || p.pengusul_id === u.id || (u.bidang && p.bidang === u.bidang)
 
 function dokOut(d) {
-  return { id: d.id, proposalId: d.proposal_id ?? undefined, nama: d.nama, tipe: d.tipe, ukuran: d.ukuran, jenis: d.jenis, akses: d.akses, oleh: d.uploader_nama, uploaderId: d.uploader_id, createdAt: d.created_at }
+  return { id: d.id, proposalId: d.proposal_id ?? undefined, folderKey: d.folder_key ?? undefined, nama: d.nama, tipe: d.tipe, ukuran: d.ukuran, jenis: d.jenis, akses: d.akses, oleh: d.uploader_nama, uploaderId: d.uploader_id, createdAt: d.created_at }
 }
 
 // Dokumen terlihat bila: Pembina, Kaprodi, Super Admin, atau Sekretaris Umum (arsiparis);
@@ -57,12 +72,18 @@ router.get('/folder', (req, res) => {
   if (!boleh(req.user)) return res.status(403).json({ error: 'Tidak punya akses.' })
   const { proposals, docs } = semuaTerlihat(req.user)
   const hitung = new Map()
-  for (const d of docs) hitung.set(d.proposal_id ?? 'umum', (hitung.get(d.proposal_id ?? 'umum') ?? 0) + 1)
+  for (const d of docs) {
+    const key = kunciFolder(d)
+    hitung.set(key, (hitung.get(key) ?? 0) + 1)
+  }
+  const sekumFolders = FOLDER_SEKUM
+    .filter((f) => isSekum(req.user) || hitung.has(f.key))
+    .map((f) => ({ proposalId: null, folderKey: f.key, nama: f.nama, jumlah: hitung.get(f.key) ?? 0, khususSekum: true }))
   const folders = [...proposals.values()]
     .filter((p) => p.status !== 'draf' && (lihatProposal(req.user, p) || hitung.has(p.id)))
     .sort((a, b) => b.tanggal_pelaksanaan.localeCompare(a.tanggal_pelaksanaan))
     .map((p) => ({ proposalId: p.id, nama: p.nama_kegiatan, jumlah: hitung.get(p.id) ?? 0 }))
-  res.json([{ proposalId: null, nama: 'Dokumen umum', jumlah: hitung.get('umum') ?? 0 }, ...folders])
+  res.json([{ proposalId: null, nama: 'Dokumen umum', jumlah: hitung.get('umum') ?? 0 }, ...sekumFolders, ...folders])
 })
 
 router.get('/', (req, res) => {
@@ -73,7 +94,8 @@ router.get('/', (req, res) => {
   if (!q.success) return res.status(400).json({ error: 'Penyaring tidak valid.' })
   const f = q.data
   let { docs } = semuaTerlihat(req.user)
-  if (f.proposalId === 'umum') docs = docs.filter((d) => !d.proposal_id)
+  if (f.proposalId === 'umum') docs = docs.filter((d) => !d.proposal_id && !d.folder_key)
+  else if (f.proposalId && FOLDER_SEKUM_KEYS.has(f.proposalId)) docs = docs.filter((d) => !d.proposal_id && d.folder_key === f.proposalId)
   else if (f.proposalId) docs = docs.filter((d) => d.proposal_id === f.proposalId)
   if (f.jenis) docs = docs.filter((d) => d.jenis === f.jenis)
   if (f.q) docs = docs.filter((d) => d.nama.toLowerCase().includes(f.q.toLowerCase()))
@@ -95,10 +117,16 @@ router.post('/', (req, res, next) => {
     if (!meta.success) return res.status(400).json({ error: meta.error.issues[0]?.message ?? 'Data tidak valid.' })
     const m = meta.data
     let proposalId = null
+    let folderKey = null
     if (m.proposalId && m.proposalId !== 'umum') {
-      const p = db.prepare('select * from proposals where id = ?').get(m.proposalId)
-      if (!p || p.status === 'draf' || !lihatProposal(req.user, p)) return res.status(404).json({ error: 'Kegiatan tidak ditemukan.' })
-      proposalId = p.id
+      if (FOLDER_SEKUM_KEYS.has(m.proposalId)) {
+        if (!isSekum(req.user)) return res.status(403).json({ error: 'Menu kegiatan ini khusus untuk Sekretaris Umum.' })
+        folderKey = m.proposalId
+      } else {
+        const p = db.prepare('select * from proposals where id = ?').get(m.proposalId)
+        if (!p || p.status === 'draf' || !lihatProposal(req.user, p)) return res.status(404).json({ error: 'Kegiatan tidak ditemukan.' })
+        proposalId = p.id
+      }
     }
     const buf = req.body
     if (!Buffer.isBuffer(buf) || buf.length === 0) return res.status(400).json({ error: 'Berkas kosong.' })
@@ -115,8 +143,8 @@ router.post('/', (req, res, next) => {
     const file = `${randomUUID()}.${type.ext}`
     writeFileSync(join(config.uploadDir, file), buf)
     const id = randomUUID()
-    db.prepare('insert into dokumen (id, proposal_id, nama, file, tipe, ukuran, jenis, akses, uploader_id, uploader_nama, created_at) values (?,?,?,?,?,?,?,?,?,?,?)').run(
-      id, proposalId, nama, file, type.label, buf.length, m.jenis, m.akses, req.user.id, req.user.nama, now(),
+    db.prepare('insert into dokumen (id, proposal_id, folder_key, nama, file, tipe, ukuran, jenis, akses, uploader_id, uploader_nama, created_at) values (?,?,?,?,?,?,?,?,?,?,?,?)').run(
+      id, proposalId, folderKey, nama, file, type.label, buf.length, m.jenis, m.akses, req.user.id, req.user.nama, now(),
     )
     res.status(201).json(dokOut(db.prepare('select * from dokumen where id = ?').get(id)))
   })

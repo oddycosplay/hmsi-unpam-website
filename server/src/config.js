@@ -27,8 +27,7 @@ export const config = {
   reminderDays: Math.max(0, Math.floor(Number(process.env.PROPOSAL_REMINDER_DAYS ?? 0)) || 0),
   maxUploadBytes: 10 * 1024 * 1024,
   maxImageBytes: 1024 * 1024,
-  // Pisahkan file database bawaan antara dev (data/hmsi.db) dan produksi (data/hmsi.prod.db) bila DB_FILE tidak diisi.
-  dbFile: process.env.DB_FILE ?? fileURLToPath(new URL(isProd ? '../data/hmsi.prod.db' : '../data/hmsi.db', import.meta.url)),
+  dbFile: process.env.DB_FILE ?? fileURLToPath(new URL('../data/hmsi.db', import.meta.url)),
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET,

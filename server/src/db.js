@@ -572,6 +572,11 @@ create index if not exists idx_dokumen_proposal on dokumen(proposal_id);
   }
 }
 
+if (!db.prepare("select 1 from pragma_table_info('dokumen') where name = 'folder_key'").get()) {
+  db.exec('alter table dokumen add column folder_key text')
+}
+db.exec('create index if not exists idx_dokumen_folder_key on dokumen(folder_key)')
+
 db.exec(`
 create table if not exists notulensi (
   id text primary key,

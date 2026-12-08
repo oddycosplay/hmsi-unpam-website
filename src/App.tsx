@@ -62,7 +62,6 @@ const PeranAkun = lazy(() => import('./pages/dashboard/PeranAkun'))
 const AksesFitur = lazy(() => import('./pages/dashboard/AksesFitur'))
 const LogLogin = lazy(() => import('./pages/dashboard/LogLogin'))
 const DataAdmin = lazy(() => import('./pages/dashboard/DataAdmin'))
-const PengaturanAkun = lazy(() => import('./pages/dashboard/PengaturanAkun'))
 const KelolaFaq = lazy(() => import('./pages/dashboard/KelolaFaq'))
 const AjuanKerjasama = lazy(() => import('./pages/dashboard/AjuanKerjasama'))
 const KelolaDana = lazy(() => import('./pages/dashboard/KelolaDana'))
@@ -161,7 +160,6 @@ export default function App() {
       <Route path="dashboard" element={<RequireAuth />}>
         <Route element={<DashboardLayout />}>
           <Route index element={<DashboardHome />} />
-          <Route path="pengaturan" element={<PengaturanAkun />} />
           <Route element={<RequireRole role="admin" />}>
             <Route path="admin" element={<Admin />} />
           </Route>

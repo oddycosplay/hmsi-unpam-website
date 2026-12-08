@@ -21,6 +21,7 @@ function AlbumForm({ album, onClose, onSaved }: { album: Album | null; onClose: 
     deskripsi: album?.deskripsi ?? '',
     namaEn: album?.namaEn ?? '',
     deskripsiEn: album?.deskripsiEn ?? '',
+    tautanDrive: album?.tautanDrive ?? '',
   })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -60,6 +61,7 @@ function AlbumForm({ album, onClose, onSaved }: { album: Album | null; onClose: 
         </Select>
         <Field id="a-tgl" type="date" label={t('Tanggal kegiatan (opsional)')} value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} />
         <Textarea id="a-desk" label={t('Deskripsi (opsional)')} rows={3} value={f.deskripsi} onChange={(e) => setF({ ...f, deskripsi: e.target.value })} />
+        <Field id="a-drive" type="url" label={t('Tautan Google Drive (opsional, hanya terlihat pengurus)')} placeholder="https://drive.google.com/..." value={f.tautanDrive} onChange={(e) => setF({ ...f, tautanDrive: e.target.value })} />
         <details className="rounded-xl border border-line p-4">
           <summary className="min-h-11 cursor-pointer font-bold">{t('Versi bahasa Inggris (opsional)')}</summary>
           <div className="mt-4 flex flex-col gap-4">
@@ -175,6 +177,18 @@ function FotoPanel({ album, onClose, onChanged }: { album: Album; onClose: () =>
   const [msg, setMsg] = useState('')
   const [pesanError, setPesanError] = useState('')
   const [hapusFotoId, setHapusFotoId] = useState<string | null>(null)
+  const [drive, setDrive] = useState(album.tautanDrive ?? '')
+
+  async function simpanDrive(e: FormEvent) {
+    e.preventDefault()
+    setPesanError('')
+    setMsg('')
+    const r = await api(`/kelola/galeri/${album.id}`, { method: 'PATCH', body: { tautanDrive: drive } })
+    if (!r.ok) return setPesanError(r.data.error ?? t('Album gagal disimpan.'))
+    setMsg(t('Tautan Google Drive disimpan.'))
+    reload()
+    onChanged()
+  }
 
   async function unggah(e: FormEvent) {
     e.preventDefault()
@@ -228,6 +242,19 @@ function FotoPanel({ album, onClose, onChanged }: { album: Album; onClose: () =>
         <button type="submit" disabled={busy} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white disabled:opacity-60">
           {busy ? t('Mengunggah & mengompres...') : t('Unggah foto')}
         </button>
+      </form>
+      <form onSubmit={simpanDrive} className="flex flex-col gap-3 border-t border-edge pt-4">
+        <Field id="f-drive" type="url" label={t('Tautan Google Drive (opsional, hanya terlihat pengurus)')} placeholder="https://drive.google.com/..." value={drive} onChange={(e) => setDrive(e.target.value)} />
+        <div className="flex flex-wrap gap-3">
+          <button type="submit" className="min-h-11 cursor-pointer rounded-xl border-2 border-ink bg-surface px-5 font-bold">
+            {t('Simpan tautan')}
+          </button>
+          {data?.tautanDrive && (
+            <a href={data.tautanDrive} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-bold text-brand-blue">
+              {t('Buka Drive')}
+            </a>
+          )}
+        </div>
       </form>
       {loading ? (
         <p className="text-fg-muted">{t('Memuat foto...')}</p>
@@ -352,6 +379,11 @@ export default function KelolaGaleri() {
                 <button type="button" onClick={() => setFoto(a)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-brand-blue dark:text-blue-400">
                   {t('Kelola foto')}
                 </button>
+                {a.tautanDrive && (
+                  <a href={a.tautanDrive} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-edge bg-surface px-4 text-sm font-bold text-brand-blue no-underline dark:text-blue-400">
+                    {t('Buka Drive')}
+                  </a>
+                )}
                 {hapus === a.id ? (
                   <span className="flex flex-1 items-center gap-2">
                     <button type="button" onClick={() => hapusAlbum(a.id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-4 text-sm font-bold text-white">

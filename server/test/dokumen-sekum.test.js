@@ -74,7 +74,7 @@ describe('arsip dokumen menu kegiatan khusus sekum', () => {
     const resSekum = await fetch(`${basis}/api/dokumen/folder`, { headers: { cookie: cookie('sekum') } })
     expect(resSekum.status).toBe(200)
     const foldersSekum = await resSekum.json()
-    expect(foldersSekum.map((f) => f.nama)).toEqual([
+    expect(foldersSekum.filter((f) => !f.kategoriBidang).map((f) => f.nama)).toEqual([
       'Dokumen umum',
       'Dokumen Internal',
       'Musyawarah Besar (MUBES)',
@@ -91,7 +91,7 @@ describe('arsip dokumen menu kegiatan khusus sekum', () => {
     const resStaf = await fetch(`${basis}/api/dokumen/folder`, { headers: { cookie: cookie('stafPa') } })
     expect(resStaf.status).toBe(200)
     const foldersStaf = await resStaf.json()
-    expect(foldersStaf.map((f) => f.nama)).toEqual(['Dokumen umum'])
+    expect(foldersStaf.filter((f) => !f.kategoriBidang).map((f) => f.nama)).toEqual(['Dokumen umum'])
   })
 
   it('menolak unggah ke menu kegiatan khusus sekum oleh pengurus lain', async () => {

@@ -11,7 +11,11 @@ export const jenisDokumenLabel: Record<JenisDokumen, string> = {
   hmsi: 'HMSI',
   pengurus: 'Pengurus',
 }
-export const aksesLabel: Record<AksesDokumen, string> = { internal: 'Internal', pengurus: 'Pengurus' }
+export const aksesLabel: Record<AksesDokumen, string> = { internal: 'Khusus bidang', pengurus: 'Semua pengurus' }
+export const aksesPenjelasan: Record<AksesDokumen, string> = {
+  internal: 'Pengunggah, pengurus sebidang, Sekretaris Umum, Pembina, Kaprodi, dan Super Admin.',
+  pengurus: 'Seluruh pengurus semua bidang, Pembina, Kaprodi, dan Super Admin.',
+}
 
 export interface Dokumen {
   id: string
@@ -25,6 +29,8 @@ export interface Dokumen {
   oleh: string
   uploaderId: string
   createdAt: string
+  tautanDrive?: string
+  bisaUbah?: boolean
 }
 export interface Folder {
   proposalId: string | null
@@ -32,6 +38,8 @@ export interface Folder {
   nama: string
   jumlah: number
   khususSekum?: boolean
+  kategoriBidang?: boolean
+  bisaUnggah?: boolean
 }
 
 export function ukuranLabel(b: number) {
@@ -66,4 +74,6 @@ export interface Notulensi {
   penulisId: string
   updatedAt: string
   tugas?: Tugas[]
+  tautanDrive?: string
+  foto?: string[]
 }

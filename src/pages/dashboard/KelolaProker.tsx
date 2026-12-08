@@ -5,7 +5,7 @@ import { Modal, RowActions, Select, Textarea } from '../../components/dashboard/
 import { api } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { periodeLabel, periodeSekarang, statusProkerLabel, statusProkerTone, type Proker, type StatusProker } from '../../lib/proker'
-import { fmtTanggal, type Proposal } from '../../lib/proposals'
+import { fmtJadwal, fmtTanggal, type Proposal } from '../../lib/proposals'
 import { useApi } from '../../lib/useApi'
 import { useBahasa } from '../../lib/bahasa'
 
@@ -26,6 +26,9 @@ function ProkerForm({ item, proposals, dipakai, onClose, onSaved }: { item: Prok
     deskripsi: item?.deskripsi ?? '',
     tanggal: item?.tanggal && !item.proposalId ? item.tanggal : '',
     proposalId: item?.proposalId ?? '',
+    tanggalSelesai: item?.tanggalSelesai && !item.proposalId ? item.tanggalSelesai : '',
+    lokasi: item?.lokasi && !item.proposalId ? item.lokasi : '',
+    penanggungJawab: item?.penanggungJawab ?? '',
     batal: item?.batal ?? false,
   })
   const [busy, setBusy] = useState(false)
@@ -37,7 +40,7 @@ function ProkerForm({ item, proposals, dipakai, onClose, onSaved }: { item: Prok
     e?.preventDefault()
     setBusy(true)
     setError('')
-    const body = { periode: f.periode, bidang: f.bidang, nama: f.nama, deskripsi: f.deskripsi, tanggal: f.proposalId ? null : f.tanggal || null, proposalId: f.proposalId || null, batal: f.batal, status: target }
+    const body = { periode: f.periode, bidang: f.bidang, nama: f.nama, deskripsi: f.deskripsi, tanggal: f.proposalId ? null : f.tanggal || null, proposalId: f.proposalId || null, batal: f.batal, status: target, tanggalSelesai: f.proposalId ? null : f.tanggalSelesai || null, lokasi: f.proposalId ? '' : f.lokasi, penanggungJawab: f.penanggungJawab }
     const r = await api(item ? `/kelola/proker/${item.id}` : '/kelola/proker', { method: item ? 'PATCH' : 'POST', body })
     setBusy(false)
     if (!r.ok) return setError(r.data.error ?? t('Program kerja gagal disimpan.'))
@@ -65,10 +68,17 @@ function ProkerForm({ item, proposals, dipakai, onClose, onSaved }: { item: Prok
           ))}
         </Select>
         {f.proposalId ? (
-          <p className="text-sm text-fg-muted">{t("Jadwal dan status mengikuti proposal yang dihubungkan.")}</p>
+          <p className="text-sm text-fg-muted">{t("Jadwal, lokasi, dan status mengikuti proposal yang dihubungkan.")}</p>
         ) : (
-          <Field id="pk-tgl" type="date" label={t("Rencana tanggal (opsional)")} value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} />
+          <>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field id="pk-tgl" type="date" label={t("Rencana tanggal mulai (opsional)")} value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} />
+              <Field id="pk-tgl-selesai" type="date" label={t("Tanggal selesai (opsional)")} min={f.tanggal} value={f.tanggalSelesai} onChange={(e) => setF({ ...f, tanggalSelesai: e.target.value })} />
+            </div>
+            <Field id="pk-lokasi" label={t("Lokasi (opsional)")} maxLength={150} value={f.lokasi} onChange={(e) => setF({ ...f, lokasi: e.target.value })} />
+          </>
         )}
+        <Field id="pk-pj" label={t("Penanggung jawab (opsional)")} maxLength={100} value={f.penanggungJawab} onChange={(e) => setF({ ...f, penanggungJawab: e.target.value })} />
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
           <input type="checkbox" checked={f.batal} onChange={(e) => setF({ ...f, batal: e.target.checked })} className="h-5 w-5" />
           {t('Program kerja ini dibatalkan')}
@@ -153,7 +163,7 @@ export default function KelolaProker() {
             <div key={p.id} className="flex flex-wrap items-center gap-3 border-b border-[#f1f2f5] py-3.5 text-sm last:border-0">
               <span className="flex min-w-48 flex-[2] flex-col">
                 <span className="font-bold">{p.nama}</span>
-                <span className="text-xs text-fg-muted">{periodeLabel(p.periode)} · {p.bidang}{p.tanggal ? ` · ${fmtTanggal(p.tanggal)}` : ''}</span>
+                <span className="text-xs text-fg-muted">{periodeLabel(p.periode)} · {p.bidang}{p.tanggal ? ` · ${fmtJadwal(p.tanggal, p.tanggalSelesai)}` : ''}{p.lokasi ? ` · ${p.lokasi}` : ''}{p.penanggungJawab ? ` · PJ: ${p.penanggungJawab}` : ''}</span>
               </span>
               <span className="flex flex-1 flex-wrap gap-1.5">
                 <Chip tone={statusProkerTone[p.status]}>{t(statusProkerLabel[p.status])}</Chip>

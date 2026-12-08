@@ -6,7 +6,7 @@ import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
 import { Modal, Textarea } from '../../components/dashboard/forms'
 import { api } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
-import { fmtTanggal } from '../../lib/proposals'
+import { fmtJadwal } from '../../lib/proposals'
 import { BIDANG_BAKU, normKodeBidang } from '../../lib/types'
 import { useApi } from '../../lib/useApi'
 
@@ -16,6 +16,9 @@ interface FolderDokumentasi {
   namaKegiatan: string
   bidang: string
   tanggalKegiatan: string
+  tanggalSelesai?: string
+  lokasi?: string
+  ketuaPelaksana?: string
   namaFolder: string
   tautanFolder: string
   cekSampul: boolean
@@ -43,6 +46,9 @@ export default function DokumentasiKegiatan() {
     namaKegiatan: '',
     bidang: user?.bidang && user.bidang !== '-' ? user.bidang : 'HUMINKOM',
     tanggalKegiatan: '',
+    tanggalSelesai: '',
+    lokasi: '',
+    ketuaPelaksana: '',
     tautanFolder: '',
     cekSampul: true,
     cekKegiatan: true,
@@ -71,7 +77,7 @@ export default function DokumentasiKegiatan() {
     if (!r.ok) return setErr(r.data.error ?? t('Gagal menyimpan folder dokumentasi.'))
     setBukaTambah(false)
     setMsg(`Folder dokumentasi ${r.data.namaFolder} berhasil diajukan untuk divalidasi HUMINKOM.`)
-    setF({ ...f, namaKegiatan: '', tanggalKegiatan: '', tautanFolder: '' })
+    setF({ ...f, namaKegiatan: '', tanggalKegiatan: '', tanggalSelesai: '', lokasi: '', ketuaPelaksana: '', tautanFolder: '' })
     reload()
   }
 
@@ -131,8 +137,13 @@ export default function DokumentasiKegiatan() {
                       <div className="font-mono text-xs font-bold text-brand-blue">{d.namaFolder}</div>
                       <h3 className="mt-0.5 text-base font-bold">{d.namaKegiatan}</h3>
                       <div className="text-xs text-fg-muted">
-                        {t('Bidang')}{' '}{d.bidang} · {fmtTanggal(d.tanggalKegiatan)}{' '}{t('· Diunggah oleh')}{' '}{d.pengunggahNama}
+                        {t('Bidang')}{' '}{d.bidang} · {fmtJadwal(d.tanggalKegiatan, d.tanggalSelesai)}{' '}{t('· Diunggah oleh')}{' '}{d.pengunggahNama}
                       </div>
+                      {(d.lokasi || d.ketuaPelaksana) && (
+                        <div className="text-xs text-fg-muted">
+                          {[d.lokasi && `${t('Lokasi')}: ${d.lokasi}`, d.ketuaPelaksana && `${t('Ketua pelaksana')}: ${d.ketuaPelaksana}`].filter(Boolean).join(' · ')}
+                        </div>
+                      )}
                     </div>
                     <div className="flex items-center gap-2">
                       <Chip tone={d.status === 'valid' ? 'green' : d.status === 'revisi' ? 'red' : 'blue'}>
@@ -203,27 +214,15 @@ export default function DokumentasiKegiatan() {
               {t('Format nama folder baku otomatis:')}{' '}<b className="font-mono text-brand-blue">{previewNamaFolder}</b>
             </div>
             <Field id="dk-nama" label={t("Nama kegiatan")} value={f.namaKegiatan} onChange={(e) => setF({ ...f, namaKegiatan: e.target.value })} required />
+            <Field id="dk-bidang" list="dk-bidang-list" label={t("Bidang")} value={f.bidang} onChange={(e) => setF({ ...f, bidang: e.target.value })} required />
+            <datalist id="dk-bidang-list">
+              {BIDANG_BAKU.map((b) => (
+                <option key={b.kode} value={b.nama}>
+                  {b.singkat}
+                </option>
+              ))}
+            </datalist>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="dk-bidang" className="text-[13px] font-bold">
-                  {t('Bidang')}
-                </label>
-                <input
-                  id="dk-bidang"
-                  list="dk-bidang-list"
-                  value={f.bidang}
-                  onChange={(e) => setF({ ...f, bidang: e.target.value })}
-                  required
-                  className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-sm"
-                />
-                <datalist id="dk-bidang-list">
-                  {BIDANG_BAKU.map((b) => (
-                    <option key={b.kode} value={b.nama}>
-                      {b.singkat}
-                    </option>
-                  ))}
-                </datalist>
-              </div>
               <Field
                 id="dk-tgl"
                 type="date"
@@ -232,7 +231,17 @@ export default function DokumentasiKegiatan() {
                 onChange={(e) => setF({ ...f, tanggalKegiatan: e.target.value })}
                 required
               />
+              <Field
+                id="dk-tgl-selesai"
+                type="date"
+                label={t("Sampai tanggal (opsional)")}
+                min={f.tanggalKegiatan || undefined}
+                value={f.tanggalSelesai}
+                onChange={(e) => setF({ ...f, tanggalSelesai: e.target.value })}
+              />
             </div>
+            <Field id="dk-lokasi" label={t("Lokasi kegiatan")} maxLength={150} value={f.lokasi} onChange={(e) => setF({ ...f, lokasi: e.target.value })} required />
+            <Field id="dk-ketua" label={t("Ketua pelaksana (opsional)")} maxLength={120} value={f.ketuaPelaksana} onChange={(e) => setF({ ...f, ketuaPelaksana: e.target.value })} />
             <Field
               id="dk-link"
               type="url"

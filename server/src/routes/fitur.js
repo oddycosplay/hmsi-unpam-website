@@ -1,9 +1,13 @@
-import { Router } from 'express'
+import express, { Router } from 'express'
+import { join } from 'node:path'
+import { config } from '../config.js'
+import { detectImage, imageDir, removeImage, saveImage } from '../upload.js'
 import { eAdmin, kodeBidangUser } from '../akses.js'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { adalahPanelPewawancara, bolehKelolaBidang, bolehPeriksaBerkasRekrutmen, normalisasiBidang } from '../akses.js'
 import { requireAuth } from '../auth.js'
+import { cekJadwal } from './proposals.js'
 import { db } from '../db.js'
 import { cariDokumentasiProker, muatDokumentasiTerbit } from '../prokerArsip.js'
 
@@ -566,6 +570,9 @@ const dokOut = (r) => ({
   namaKegiatan: r.nama_kegiatan,
   bidang: r.bidang,
   tanggalKegiatan: r.tanggal_kegiatan,
+  tanggalSelesai: r.tanggal_selesai || undefined,
+  lokasi: r.lokasi || undefined,
+  ketuaPelaksana: r.ketua_pelaksana || undefined,
   namaFolder: r.nama_folder,
   tautanFolder: r.tautan_folder,
   cekSampul: r.cek_sampul === 1,
@@ -590,6 +597,9 @@ const dokSchema = z.object({
   proposalId: z.string().trim().max(80).nullish().transform((v) => v || null),
   namaKegiatan: z.string().trim().min(3, 'Nama kegiatan minimal 3 huruf.').max(150),
   tanggalKegiatan: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal kegiatan harus TTTT-BB-HH.'),
+  tanggalSelesai: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal selesai harus TTTT-BB-HH.').or(z.literal('')).optional(),
+  lokasi: z.string().trim().max(150, 'Lokasi maksimal 150 huruf.').optional(),
+  ketuaPelaksana: z.string().trim().max(120, 'Nama ketua pelaksana maksimal 120 huruf.').optional(),
   tautanFolder: z
     .string()
     .trim()
@@ -617,14 +627,16 @@ kelolaFitur.post('/dokumentasi', (req, res) => {
   const parsed = dokSchema.safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
+  const salahJadwal = cekJadwal(d.tanggalKegiatan, d.tanggalSelesai)
+  if (salahJadwal) return res.status(400).json({ error: salahJadwal })
   const id = randomUUID()
   const namaFolder = formatNamaFolder(bidang, d.namaKegiatan, d.tanggalKegiatan)
   db.prepare(
     `insert into folder_dokumentasi (
       id, proposal_id, nama_kegiatan, bidang, tanggal_kegiatan, nama_folder, tautan_folder,
       cek_sampul, cek_kegiatan, cek_materi, cek_peserta, cek_panitia,
-      status, pengunggah_id, pengunggah_nama
-    ) values (?,?,?,?,?,?,?,?,?,?,?,?,'menunggu',?,?)`,
+      status, pengunggah_id, pengunggah_nama, tanggal_selesai, lokasi, ketua_pelaksana
+    ) values (?,?,?,?,?,?,?,?,?,?,?,?,'menunggu',?,?,?,?,?)`,
   ).run(
     id,
     d.proposalId,
@@ -640,6 +652,9 @@ kelolaFitur.post('/dokumentasi', (req, res) => {
     d.cekPanitia ? 1 : 0,
     req.user.id,
     req.user.nama,
+    d.tanggalSelesai ?? '',
+    d.lokasi ?? '',
+    d.ketuaPelaksana ?? '',
   )
   res.status(201).json(dokOut(db.prepare('select * from folder_dokumentasi where id = ?').get(id)))
 })
@@ -821,13 +836,21 @@ kelolaFitur.patch('/aset/permintaan/:id', (req, res) => {
 
 // ---------- 7. Manajemen Konten Sosial Media (CMS-9) ----------
 
-const sosmedOut = (r) => ({
+const MAKS_GAMBAR = 10
+const gambarDari = (id) => db.prepare('select id, file from konten_sosmed_foto where konten_id = ? order by created_at, rowid').all(id)
+// HUMINKOM dan Admin selalu boleh; pengaju hanya selama kontennya belum tayang.
+const bolehGambar = (user, r) => normalisasiBidang(user.bidang) === 'HUMINKOM' || eAdmin(user.role) || (r.pengaju_id === user.id && r.status !== 'tayang')
+
+const sosmedOut = (r, user) => ({
+  foto: gambarDari(r.id).map((g) => g.id),
+  bisaFoto: bolehGambar(user, r),
   id: r.id,
   judul: r.judul,
   platform: r.platform,
   jenis: r.jenis,
   bidang: r.bidang,
   jadwalTayang: r.jadwal_tayang,
+  tanggalPublish: r.tanggal_publish || undefined,
   tautanKonten: r.tautan_konten || undefined,
   tautanDesain: r.tautan_desain || undefined,
   takrir: r.takrir,
@@ -839,16 +862,17 @@ const sosmedOut = (r) => ({
   updatedAt: r.updated_at,
 })
 
-kelolaFitur.get('/sosmed', (_req, res) => {
-  res.json(db.prepare('select * from konten_sosmed order by jadwal_tayang desc, created_at desc').all().map(sosmedOut))
+kelolaFitur.get('/sosmed', (req, res) => {
+  res.json(db.prepare('select * from konten_sosmed order by jadwal_tayang desc, created_at desc').all().map((r) => sosmedOut(r, req.user)))
 })
 
 const sosmedSchema = z.object({
   judul: z.string().trim().min(3, 'Judul konten minimal 3 huruf.').max(150),
-  platform: z.enum(['instagram', 'tiktok', 'youtube', 'linkedin', 'x']),
-  jenis: z.enum(['feed', 'reels', 'story', 'video', 'artikel']),
+  platform: z.string().trim().min(1, 'Platform wajib diisi.').max(40, 'Nama platform maksimal 40 huruf.'),
+  jenis: z.enum(['feed', 'reels', 'story', 'video', 'artikel', 'podcast']),
   bidang: z.string().trim().max(80).optional(),
   jadwalTayang: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Jadwal tayang harus berformat TTTT-BB-HH.'),
+  tanggalPublish: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal publish harus berformat TTTT-BB-HH.').or(z.literal('')).optional(),
   tautanKonten: z.string().trim().max(500).optional().default(''),
   tautanDesain: z.string().trim().max(500).optional().default(''),
   takrir: z.string().trim().max(2000).optional().default(''),
@@ -864,8 +888,8 @@ kelolaFitur.post('/sosmed', (req, res) => {
   const id = randomUUID()
   db.prepare(
     `insert into konten_sosmed (
-      id, judul, platform, jenis, bidang, jadwal_tayang, tautan_konten, tautan_desain, takrir, status, pengaju_id, pengaju_nama
-    ) values (?,?,?,?,?,?,?,?,?,?,?,?)`,
+      id, judul, platform, jenis, bidang, jadwal_tayang, tautan_konten, tautan_desain, takrir, status, pengaju_id, pengaju_nama, tanggal_publish
+    ) values (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
   ).run(
     id,
     d.judul,
@@ -879,8 +903,9 @@ kelolaFitur.post('/sosmed', (req, res) => {
     isHuminkom ? (d.status ?? 'terjadwal') : 'draf',
     req.user.id,
     req.user.nama,
+    d.tanggalPublish ?? '',
   )
-  res.status(201).json(sosmedOut(db.prepare('select * from konten_sosmed where id = ?').get(id)))
+  res.status(201).json(sosmedOut(db.prepare('select * from konten_sosmed where id = ?').get(id), req.user))
 })
 
 kelolaFitur.patch('/sosmed/:id', (req, res) => {
@@ -894,10 +919,11 @@ kelolaFitur.patch('/sosmed/:id', (req, res) => {
     .partial()
     .safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
-  const d = parsed.data
+  // .partial() tetap menjalankan .default(), jadi hanya kunci yang dikirim yang dipakai.
+  const d = Object.fromEntries(Object.entries(parsed.data).filter(([k]) => Object.hasOwn(req.body, k)))
   db.prepare(
     `update konten_sosmed set
-      judul = ?, platform = ?, jenis = ?, jadwal_tayang = ?,
+      judul = ?, platform = ?, jenis = ?, jadwal_tayang = ?, tanggal_publish = ?,
       tautan_konten = ?, tautan_desain = ?, takrir = ?, status = ?,
       catatan_validator = ?, validator_id = ?, validator_nama = ?, updated_at = ?
      where id = ?`,
@@ -906,6 +932,7 @@ kelolaFitur.patch('/sosmed/:id', (req, res) => {
     d.platform ?? cur.platform,
     d.jenis ?? cur.jenis,
     d.jadwalTayang ?? cur.jadwal_tayang,
+    d.tanggalPublish ?? cur.tanggal_publish,
     d.tautanKonten ?? cur.tautan_konten,
     d.tautanDesain ?? cur.tautan_desain,
     d.takrir ?? cur.takrir,
@@ -916,16 +943,64 @@ kelolaFitur.patch('/sosmed/:id', (req, res) => {
     now(),
     cur.id,
   )
-  res.json(sosmedOut(db.prepare('select * from konten_sosmed where id = ?').get(cur.id)))
+  res.json(sosmedOut(db.prepare('select * from konten_sosmed where id = ?').get(cur.id), req.user))
 })
 
 kelolaFitur.delete('/sosmed/:id', (req, res) => {
   if (normalisasiBidang(req.user.bidang) !== 'HUMINKOM' && !eAdmin(req.user.role)) {
     return res.status(403).json({ error: 'Hanya HUMINKOM yang dapat menghapus jadwal konten sosial media.' })
   }
+  const gambar = gambarDari(req.params.id)
   const info = db.prepare('delete from konten_sosmed where id = ?').run(req.params.id)
   if (!info.changes) return res.status(404).json({ error: 'Konten sosial media tidak ditemukan.' })
+  gambar.forEach((g) => removeImage(g.file))
   res.status(204).end()
+})
+
+const rawGambar = express.raw({ type: () => true, limit: config.maxImageBytes })
+const ambilKonten = (req, res) => {
+  const r = db.prepare('select * from konten_sosmed where id = ?').get(req.params.id)
+  if (!r) res.status(404).json({ error: 'Konten sosial media tidak ditemukan.' })
+  return r
+}
+
+kelolaFitur.post('/sosmed/:id/foto', (req, res, next) => {
+  const r = ambilKonten(req, res)
+  if (!r) return
+  if (!bolehGambar(req.user, r)) return res.status(403).json({ error: 'Anda tidak bisa menambah gambar pada konten ini.' })
+  rawGambar(req, res, async (err) => {
+    try {
+      if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'Gambar terlalu besar. Maksimal 10 MB.' })
+      if (err) return next(err)
+      if (gambarDari(r.id).length >= MAKS_GAMBAR) return res.status(409).json({ error: `Maksimal ${MAKS_GAMBAR} gambar per konten.` })
+      const type = detectImage(req.body)
+      const file = type && (await saveImage(req.body, type))
+      if (!file) return res.status(415).json({ error: 'Berkas harus berupa gambar (JPG, PNG, atau WebP).' })
+      const id = randomUUID()
+      db.prepare('insert into konten_sosmed_foto (id, konten_id, file) values (?,?,?)').run(id, r.id, file)
+      res.status(201).json({ id })
+    } catch (e) {
+      next(e)
+    }
+  })
+})
+
+kelolaFitur.get('/sosmed/:id/foto/:fotoId', (req, res) => {
+  const g = db.prepare('select file from konten_sosmed_foto where id = ? and konten_id = ?').get(req.params.fotoId, req.params.id)
+  if (!g) return res.status(404).json({ error: 'Gambar tidak ditemukan.' })
+  res.setHeader('Cache-Control', 'private, max-age=3600')
+  res.sendFile(join(imageDir, g.file))
+})
+
+kelolaFitur.delete('/sosmed/:id/foto/:fotoId', (req, res) => {
+  const r = ambilKonten(req, res)
+  if (!r) return
+  if (!bolehGambar(req.user, r)) return res.status(403).json({ error: 'Anda tidak bisa menghapus gambar pada konten ini.' })
+  const g = db.prepare('select file from konten_sosmed_foto where id = ? and konten_id = ?').get(req.params.fotoId, r.id)
+  if (!g) return res.status(404).json({ error: 'Gambar tidak ditemukan.' })
+  db.prepare('delete from konten_sosmed_foto where id = ?').run(req.params.fotoId)
+  removeImage(g.file)
+  res.json({ ok: true })
 })
 
 // ---------- 8. Seleksi Kandidat Pemilihan Ketua Umum (PUB-16) ----------

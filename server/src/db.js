@@ -1228,3 +1228,52 @@ for (const [kolom, ddl] of [
 }
 // Laporan lama belum punya kategori: isi dari jenisnya.
 db.exec("update laporan_kendala set kategori = case when jenis = 'hima' then 'bidang_hima' else 'sistem_website' end where kategori = ''")
+
+// Konten sosmed: platform boleh ditambah sendiri dan format bertambah (podcast), jadi batasan lama dilepas. Nilai divalidasi di rute.
+const skemaSosmed = db.prepare("select sql from sqlite_master where type = 'table' and name = 'konten_sosmed'").get()?.sql ?? ''
+if (/check \((platform|jenis) in/.test(skemaSosmed)) {
+  db.transaction(() => {
+    db.exec(skemaSosmed.replace(/ check \((platform|jenis) in \([^)]*\)\)/g, '').replace('konten_sosmed', 'konten_sosmed_baru'))
+    db.exec(`
+insert into konten_sosmed_baru select * from konten_sosmed;
+drop table konten_sosmed;
+alter table konten_sosmed_baru rename to konten_sosmed;
+create index if not exists idx_konten_sosmed on konten_sosmed(platform, jadwal_tayang);
+`)
+  })()
+}
+
+// Rincian jadwal, tempat, dan panitia pada proposal, program kerja, dan folder dokumentasi. Ditaruh paling akhir supaya tidak hilang saat tabel dibangun ulang.
+for (const [tabel, kolom] of [
+  ...['jenis_kegiatan', 'tanggal_selesai', 'jam_mulai', 'jam_selesai', 'lokasi', 'ketua_pelaksana'].map((k) => ['proposals', k]),
+  ...['tanggal_selesai', 'lokasi', 'penanggung_jawab'].map((k) => ['proker', k]),
+  ...['tanggal_selesai', 'lokasi', 'ketua_pelaksana'].map((k) => ['folder_dokumentasi', k]),
+  ['dokumen', 'tautan_drive'],
+  ['konten_sosmed', 'tanggal_publish'],
+  ['album', 'tautan_drive'],
+  ['notulensi', 'tautan_drive'],
+]) {
+  if (!db.prepare('select 1 from pragma_table_info(?) where name = ?').get(tabel, kolom)) db.exec(`alter table ${tabel} add column ${kolom} text not null default ''`)
+}
+
+// Foto dokumentasi rapat pada notulensi. Nama berkas tidak pernah dikirim ke peramban.
+db.exec(`
+create table if not exists notulensi_foto (
+  id text primary key,
+  notulensi_id text not null references notulensi(id) on delete cascade,
+  file text not null,
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+create index if not exists idx_notulensi_foto on notulensi_foto(notulensi_id);
+`)
+
+// Gambar materi konten sosmed. Dibuat setelah pembangunan ulang konten_sosmed di atas supaya tidak ikut terhapus.
+db.exec(`
+create table if not exists konten_sosmed_foto (
+  id text primary key,
+  konten_id text not null references konten_sosmed(id) on delete cascade,
+  file text not null,
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+create index if not exists idx_konten_sosmed_foto on konten_sosmed_foto(konten_id);
+`)

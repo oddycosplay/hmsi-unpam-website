@@ -3,16 +3,16 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ErrorBox, Field } from '../../components/auth/ui'
 import { api, uploadBerkas } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
-import { jenisProposalLabel, tanggalPalingAwal, type JenisProposal, type Proposal } from '../../lib/proposals'
-import { normKodeBidang } from '../../lib/types'
+import IsianKegiatan from '../../components/dashboard/IsianKegiatan'
+import { Textarea } from '../../components/dashboard/forms'
+import type { Proposal, RincianKegiatan } from '../../lib/proposals'
 
 // Popup formulir pengajuan (langkah 1). Menyimpan sebagai draf, mengunggah berkas, lalu bila diminta langsung mengirim.
 export default function ProposalForm({ onClose, onSaved }: { onClose: () => void; onSaved: (id: string) => void }) {
   const { t } = useBahasa()
   const { user } = useAuth()
   const [nama, setNama] = useState('')
-  const [jenis, setJenis] = useState<JenisProposal>('kegiatan_lain')
-  const [tanggal, setTanggal] = useState('')
+  const [rincian, setRincian] = useState<RincianKegiatan>({ jenisKegiatan: '', tanggalPelaksanaan: '', tanggalSelesai: '', jamMulai: '', jamSelesai: '', lokasi: '', ketuaPelaksana: '' })
   const [pj, setPj] = useState(user?.nama ?? '')
   const [deskripsi, setDeskripsi] = useState('')
   const [file, setFile] = useState<File | null>(null)
@@ -25,18 +25,13 @@ export default function ProposalForm({ onClose, onSaved }: { onClose: () => void
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const adalahPA = normKodeBidang(user?.bidang) === 'PA'
-
   async function submit(kirim: boolean, e?: FormEvent) {
     e?.preventDefault()
     setError('')
-    if (jenis === 'workshop_seminar' && !adalahPA) {
-      return setError(t('Proposal kegiatan Workshop atau Seminar hanya dapat diajukan oleh bidang Pengembangan Akademik.'))
-    }
     if (kirim && !file) return setError(t('Pilih berkas proposal (PDF atau DOCX) sebelum mengirim.'))
     setBusy(true)
     const created = await api<Proposal>('/proposals', {
-      body: { namaKegiatan: nama, jenis, tanggalPelaksanaan: tanggal, penanggungJawab: pj, deskripsi },
+      body: { namaKegiatan: nama, ...rincian, penanggungJawab: pj, deskripsi },
     })
     if (!created.ok) {
       setBusy(false)
@@ -88,50 +83,21 @@ export default function ProposalForm({ onClose, onSaved }: { onClose: () => void
         </div>
         {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Field autoFocus id="f-nama" label={t("Nama kegiatan")} value={nama} onChange={(e) => setNama(e.target.value)} required />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="f-jenis" className="text-[13px] font-bold">
-              {t('Jenis kegiatan')}
-            </label>
-            <select
-              id="f-jenis"
-              value={jenis}
-              onChange={(e) => setJenis(e.target.value as JenisProposal)}
-              className="min-h-11 rounded-[10px] border border-[#9aa1b0] bg-surface px-3 text-sm"
-            >
-              <option value="kegiatan_lain">{jenisProposalLabel.kegiatan_lain}</option>
-              <option value="workshop_seminar">{jenisProposalLabel.workshop_seminar}</option>
-            </select>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-bold">{t("Bidang")}</span>
-            <p className="min-h-11 rounded-[10px] border border-edge bg-subtle px-3.5 py-2.5 text-[15px]">{user?.bidang && user.bidang !== '-' ? user.bidang : '-'}</p>
-            <p className="text-xs text-fg-muted">{t("Bidang diambil dari akun Anda.")}</p>
-          </div>
-        </div>
-        <Field
-          id="f-tanggal"
-          type="date"
-          label={t("Tanggal pelaksanaan")}
-          min={tanggalPalingAwal()}
-          value={tanggal}
-          onChange={(e) => setTanggal(e.target.value)}
-          hint={`Paling awal ${tanggalPalingAwal()}.`}
-          required
+        <IsianKegiatan
+          idAwal="f"
+          nilai={rincian}
+          onChange={(ubah) => setRincian((r) => ({ ...r, ...ubah }))}
+          bidang={user?.bidang}
+          samping={
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[13px] font-bold">{t('Bidang')}</span>
+              <p className="flex h-12 items-center rounded-[10px] border border-edge bg-subtle px-3.5 text-[15px]">{user?.bidang && user.bidang !== '-' ? user.bidang : '-'}</p>
+              <p className="text-xs text-fg-muted">{t('Bidang diambil dari akun Anda.')}</p>
+            </div>
+          }
         />
         <Field id="f-pj" label={t("Penanggung jawab")} value={pj} onChange={(e) => setPj(e.target.value)} required />
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="f-desk" className="text-[13px] font-bold">
-            {t('Deskripsi singkat (opsional)')}
-          </label>
-          <textarea
-            id="f-desk"
-            rows={3}
-            value={deskripsi}
-            onChange={(e) => setDeskripsi(e.target.value)}
-            className="rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 py-3 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25"
-          />
-        </div>
+        <Textarea id="f-desk" label={t('Deskripsi singkat (opsional)')} rows={3} maxLength={2000} value={deskripsi} onChange={(e) => setDeskripsi(e.target.value)} />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="f-file" className="text-[13px] font-bold">
             {t('Berkas proposal')}

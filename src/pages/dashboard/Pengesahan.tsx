@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ErrorBox } from '../../components/auth/ui'
 import { api } from '../../lib/api'
-import { fmtTanggal, type Pengesahan, type TemplatePengesahan } from '../../lib/proposals'
+import { fmtJadwal, fmtTanggal, type Pengesahan, type TemplatePengesahan } from '../../lib/proposals'
 
 export default function PengesahanPage() {
   const { t } = useBahasa()
@@ -71,7 +71,9 @@ export default function PengesahanPage() {
             {[
               ['Nama kegiatan', p.namaKegiatan],
               ['Bidang', p.bidang],
-              ['Tanggal pelaksanaan', fmtTanggal(p.tanggalPelaksanaan)],
+              ['Tanggal pelaksanaan', fmtJadwal(p.tanggalPelaksanaan, p.tanggalSelesai, p.jamMulai, p.jamSelesai)],
+              ...(p.lokasi ? [['Lokasi', p.lokasi]] : []),
+              ...(p.ketuaPelaksana ? [['Ketua pelaksana', p.ketuaPelaksana]] : []),
               ['Penanggung jawab', p.penanggungJawab],
               ['Disetujui pada', p.disetujuiAt ? fmtTanggal(p.disetujuiAt) : '-'],
             ].map(([k, v]) => (

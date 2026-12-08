@@ -1,41 +1,59 @@
 import { useBahasa } from '../../lib/bahasa'
 import { useEffect, useState, type FormEvent } from 'react'
-import { ErrorBox } from '../../components/auth/ui'
+import { ErrorBox, Field } from '../../components/auth/ui'
 import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
 import { Modal, Select } from '../../components/dashboard/forms'
 import { api } from '../../lib/api'
-import { aksesLabel, jenisDokumenLabel, ukuranLabel, type AksesDokumen, type Dokumen, type Folder, type JenisDokumen } from '../../lib/arsip'
+import { aksesLabel, aksesPenjelasan, jenisDokumenLabel, ukuranLabel, type AksesDokumen, type Dokumen, type Folder, type JenisDokumen } from '../../lib/arsip'
 import { useAuth } from '../../lib/auth'
 import { fmtTanggal } from '../../lib/proposals'
 import { useApi } from '../../lib/useApi'
 
 const input = 'h-12 rounded-[10px] border border-[#9aa1b0] bg-surface px-3.5 text-[15px] outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25'
-const kunci = (id: string | null) => id ?? 'umum'
+const kunci = (f: Pick<Folder, 'proposalId' | 'folderKey'>) => f.proposalId ?? f.folderKey ?? 'umum'
 
-function UnggahForm({ folders, awal, onClose, onDone }: { folders: Folder[]; awal: string; onClose: () => void; onDone: (folder: string) => void }) {
+// Formulir unggah dokumen baru, atau ubah data dokumen yang sudah ada (tanpa mengganti berkas).
+function DokumenForm({ folders, awal, isSekum, item, onClose, onDone }: { folders: Folder[]; awal: string; isSekum: boolean; item: Dokumen | null; onClose: () => void; onDone: (folder: string) => void }) {
   const { t } = useBahasa()
-  const [folder, setFolder] = useState(awal)
-  const [jenis, setJenis] = useState<JenisDokumen>('pendukung')
-  const [akses, setAkses] = useState<AksesDokumen>('internal')
+  const folderAwal = item ? (item.proposalId ?? item.folderKey ?? 'umum') : awal
+  const bisaDipilih = folders.filter((f) => kunci(f) === folderAwal || (f.khususSekum ? isSekum : !f.kategoriBidang || f.bisaUnggah))
+  const kelompok = [
+    { label: 'Umum', isi: bisaDipilih.filter((f) => !f.proposalId && !f.folderKey) },
+    { label: 'Kategori kegiatan bidang', isi: bisaDipilih.filter((f) => f.kategoriBidang) },
+    { label: 'Kegiatan Sekretaris Umum', isi: bisaDipilih.filter((f) => f.khususSekum) },
+    { label: 'Kegiatan dari proposal', isi: bisaDipilih.filter((f) => f.proposalId) },
+  ].filter((k) => k.isi.length)
+  const [folder, setFolder] = useState(item || bisaDipilih.some((f) => kunci(f) === awal) ? folderAwal : 'umum')
+  const [nama, setNama] = useState(item?.nama ?? '')
+  const [jenis, setJenis] = useState<JenisDokumen>(item?.jenis ?? 'pendukung')
+  const [akses, setAkses] = useState<AksesDokumen>(item?.akses ?? 'internal')
+  const [tautan, setTautan] = useState(item?.tautanDrive ?? '')
   const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  async function unggah(e: FormEvent) {
+  async function simpan(e: FormEvent) {
     e.preventDefault()
-    if (!file) return setError(t('Pilih berkas PDF atau DOCX.'))
+    if (!item && !file && !tautan.trim()) return setError(t('Pilih berkas atau isi tautan Google Drive.'))
     setBusy(true)
     setError('')
     try {
-      const res = await fetch(`/api/dokumen?proposalId=${encodeURIComponent(folder)}&jenis=${jenis}&akses=${akses}`, {
-        method: 'POST',
-        headers: { 'X-Nama-Berkas': encodeURIComponent(file.name) },
-        body: file,
-        credentials: 'same-origin',
-      })
+      const res = item
+        ? await fetch(`/api/dokumen/${item.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nama, folder, jenis, akses, tautanDrive: tautan }),
+            credentials: 'same-origin',
+          })
+        : await fetch(`/api/dokumen?proposalId=${encodeURIComponent(folder)}&jenis=${jenis}&akses=${akses}`, {
+            method: 'POST',
+            headers: { 'X-Nama-Berkas': encodeURIComponent(file?.name ?? nama), 'X-Tautan-Drive': encodeURIComponent(tautan.trim()) },
+            body: file,
+            credentials: 'same-origin',
+          })
       if (!res.ok) {
         const d = (await res.json().catch(() => ({}))) as { error?: string }
-        setError(d.error ?? t('Dokumen gagal diunggah.'))
+        setError(d.error ?? t('Dokumen gagal disimpan.'))
       } else onDone(folder)
     } catch {
       setError(t('Server tidak bisa dihubungi. Pastikan server sudah berjalan.'))
@@ -44,14 +62,18 @@ function UnggahForm({ folders, awal, onClose, onDone }: { folders: Folder[]; awa
   }
 
   return (
-    <Modal title={t("Unggah dokumen")} onClose={onClose}>
-      <form onSubmit={unggah} className="flex flex-col gap-4">
+    <Modal title={item ? t('Ubah dokumen') : t('Unggah dokumen')} onClose={onClose}>
+      <form onSubmit={simpan} className="flex flex-col gap-4">
         {error && <ErrorBox>{error && t(error)}</ErrorBox>}
         <Select id="u-folder" label={t("Kegiatan")} value={folder} onChange={(e) => setFolder(e.target.value)}>
-          {folders.map((f) => (
-            <option key={kunci(f.proposalId)} value={kunci(f.proposalId)}>
-              {f.nama}
-            </option>
+          {kelompok.map((k) => (
+            <optgroup key={k.label} label={t(k.label)}>
+              {k.isi.map((f) => (
+                <option key={kunci(f)} value={kunci(f)}>
+                  {f.nama}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </Select>
         <Select id="u-jenis" label={t("Jenis dokumen")} value={jenis} onChange={(e) => setJenis(e.target.value as JenisDokumen)}>
@@ -61,17 +83,31 @@ function UnggahForm({ folders, awal, onClose, onDone }: { folders: Folder[]; awa
             </option>
           ))}
         </Select>
-        <Select id="u-akses" label={t("Akses")} value={akses} onChange={(e) => setAkses(e.target.value as AksesDokumen)}>
-          <option value="internal">{t("Internal: pengunggah, sebidang (folder kegiatan), Pembina, Kaprodi")}</option>
-          <option value="pengurus">{t("Pengurus: seluruh pengurus, Pembina, Kaprodi")}</option>
-        </Select>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="u-file" className="text-[13px] font-bold">{t("Berkas")}</label>
-          <input id="u-file" type="file" accept=".pdf,.docx,application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-sm" />
-          <span className="text-xs text-fg-muted">{t("PDF atau DOCX, maksimal 10 MB.")}</span>
-        </div>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1.5 text-[13px] font-bold">{t('Siapa yang boleh membuka?')}</legend>
+          {(Object.keys(aksesLabel) as AksesDokumen[]).map((k) => (
+            <label key={k} className={`flex cursor-pointer items-start gap-3 rounded-[10px] border p-3 ${akses === k ? 'border-brand-blue ring-2 ring-brand-blue/25' : 'border-[#9aa1b0]'}`}>
+              <input type="radio" name="u-akses" value={k} checked={akses === k} onChange={() => setAkses(k)} className="mt-0.5 h-5 w-5" />
+              <span className="flex flex-col">
+                <span className="text-sm font-bold">{t(aksesLabel[k])}</span>
+                <span className="text-xs text-fg-muted">{t(aksesPenjelasan[k])}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        {item ? (
+          <Field id="u-nama" label={t('Nama berkas')} maxLength={120} value={nama} onChange={(e) => setNama(e.target.value)} required />
+        ) : (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="u-file" className="text-[13px] font-bold">{t("Berkas")}</label>
+            <input id="u-file" type="file" accept=".pdf,.docx,application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-sm" />
+            <span className="text-xs text-fg-muted">{t("PDF atau DOCX, maksimal 10 MB. Boleh dikosongkan bila hanya mengisi tautan Drive.")}</span>
+          </div>
+        )}
+        <Field id="u-drive" type="url" label={t('Tautan dokumentasi kegiatan di Google Drive (opsional)')} placeholder="https://drive.google.com/..." maxLength={500} value={tautan} onChange={(e) => setTautan(e.target.value)} />
+        {!item && !file && tautan && <Field id="u-judul" label={t('Judul dokumentasi')} maxLength={120} value={nama} onChange={(e) => setNama(e.target.value)} required />}
         <button type="submit" disabled={busy} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white disabled:opacity-60">
-          {busy ? t('Mengunggah...') : t('Unggah')}
+          {busy ? t('Menyimpan...') : item ? t('Simpan perubahan') : t('Unggah')}
         </button>
       </form>
     </Modal>
@@ -88,7 +124,7 @@ export default function ArsipDokumen() {
   const [error, setError] = useState('')
   const [q, setQ] = useState('')
   const [jenis, setJenis] = useState<JenisDokumen | ''>('')
-  const [buka, setBuka] = useState(false)
+  const [buka, setBuka] = useState<{ item: Dokumen | null } | null>(null)
   const [hapus, setHapus] = useState<string | null>(null)
   const [msg, setMsg] = useState('')
   const [versi, setVersi] = useState(0)
@@ -110,9 +146,10 @@ export default function ArsipDokumen() {
   }, [pilih, versi])
 
   const folders = folderApi.data ?? []
-  const aktif = folders.find((f) => kunci(f.proposalId) === pilih)
+  const aktif = folders.find((f) => kunci(f) === pilih)
   const rows = dokumen.filter((d) => (!q || d.nama.toLowerCase().includes(q.toLowerCase())) && (!jenis || d.jenis === jenis))
   const pengurus = user?.role === 'pengurus'
+  const isSekum = pengurus && user?.jabatan === 'sekum'
 
   async function hapusDok(id: string) {
     const r = await api(`/dokumen/${id}`, { method: 'DELETE' })
@@ -129,7 +166,7 @@ export default function ArsipDokumen() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageTitle title={t("Arsip Dokumen")} text={t("Proposal, laporan, dan dokumen pendukung yang dikelompokkan per kegiatan.")} />
         {pengurus && (
-          <button type="button" onClick={() => setBuka(true)} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
+          <button type="button" onClick={() => setBuka({ item: null })} className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-6 font-bold text-white">
             {t('Unggah dokumen')}
           </button>
         )}
@@ -142,8 +179,8 @@ export default function ArsipDokumen() {
             <p className="text-fg-muted">{t("Memuat...")}</p>
           ) : (
             <nav aria-label={t("Daftar kegiatan")} className="flex flex-col gap-1">
-              {folders.map((f) => {
-                const k = kunci(f.proposalId)
+              {folders.filter((f) => !f.kategoriBidang || f.jumlah > 0).map((f) => {
+                const k = kunci(f)
                 return (
                   <button
                     key={k}
@@ -202,12 +239,22 @@ export default function ArsipDokumen() {
                   <tbody>
                     {rows.map((d) => (
                       <tr key={d.id} className="border-t border-edge">
-                        <td className="max-w-[240px] break-words px-2.5 py-3"><strong className="break-all sm:break-words">{d.nama}</strong><br /><span className="text-xs text-fg-muted">{d.tipe} · {ukuranLabel(d.ukuran)}</span></td>
+                        <td className="max-w-[240px] break-words px-2.5 py-3"><strong className="break-all sm:break-words">{d.nama}</strong><br /><span className="text-xs text-fg-muted">{d.tipe === 'TAUTAN' ? t('Tautan Google Drive') : `${d.tipe} · ${ukuranLabel(d.ukuran)}`}</span></td>
                         <td className="whitespace-nowrap px-2.5 py-3">{t(jenisDokumenLabel[d.jenis])}</td>
                         <td className="whitespace-nowrap px-2.5 py-3">{fmtTanggal(d.createdAt)}<br /><span className="text-xs text-fg-muted">{d.oleh}</span></td>
                         <td className="whitespace-nowrap px-2.5 py-3"><Chip tone={d.akses === 'internal' ? 'blue' : 'gray'}>{t(aksesLabel[d.akses])}</Chip></td>
-                        <td className="whitespace-nowrap px-2.5 py-3 text-right">
-                          <a href={`/api/dokumen/${d.id}/unduh`} className="inline-flex min-h-11 items-center px-2 font-bold text-brand-blue no-underline dark:text-blue-400">{t("Unduh")}</a>
+                        <td className="px-2.5 py-3 text-right">
+                          <div className="flex min-w-56 flex-wrap items-center justify-end gap-1">
+                          {d.tipe === 'PDF' && (
+                            <a href={`/api/dokumen/${d.id}/lihat`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-2 font-bold text-brand-blue no-underline dark:text-blue-400">{t("Lihat")}</a>
+                          )}
+                          {d.tautanDrive && (
+                            <a href={d.tautanDrive} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-2 font-bold text-brand-blue no-underline dark:text-blue-400">{t("Buka Drive")}</a>
+                          )}
+                          {d.tipe !== 'TAUTAN' && <a href={`/api/dokumen/${d.id}/unduh`} className="inline-flex min-h-11 items-center px-2 font-bold text-brand-blue no-underline dark:text-blue-400">{t("Unduh")}</a>}
+                          {d.bisaUbah && (
+                            <button type="button" onClick={() => setBuka({ item: d })} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold">{t("Ubah")}</button>
+                          )}
                           {d.uploaderId === user?.id &&
                             (hapus === d.id ? (
                               <span className="inline-flex gap-2">
@@ -217,6 +264,7 @@ export default function ArsipDokumen() {
                             ) : (
                               <button type="button" onClick={() => setHapus(d.id)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-3 font-bold text-[#a3162b] dark:text-rose-400">{t("Hapus")}</button>
                             ))}
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -228,21 +276,23 @@ export default function ArsipDokumen() {
           <div className="max-w-3xl text-[13px] text-fg-muted">
             <p className="mb-1">{t("Akses menentukan siapa yang bisa membuka berkas:")}</p>
             <ul className="list-disc pl-5">
-              <li>{t("Internal pada folder kegiatan: pengunggah, pengusul dan pengurus sebidang, Pembina, Kaprodi, dan Super Admin.")}</li>
-              <li>{t("Internal pada Dokumen umum: hanya pengunggah, Pembina, Kaprodi, dan Super Admin.")}</li>
-              <li>{t("Pengurus: seluruh pengurus, Pembina, Kaprodi, dan Super Admin.")}</li>
+              {(Object.keys(aksesLabel) as AksesDokumen[]).map((k) => (
+                <li key={k}><strong>{t(aksesLabel[k])}</strong>: {t(aksesPenjelasan[k])}</li>
+              ))}
             </ul>
           </div>
         </div>
       </div>
       {buka && (
-        <UnggahForm
+        <DokumenForm
           folders={folders}
           awal={pilih}
-          onClose={() => setBuka(false)}
+          isSekum={isSekum}
+          item={buka.item}
+          onClose={() => setBuka(null)}
           onDone={(f) => {
-            setBuka(false)
-            setMsg(t('Dokumen diunggah.'))
+            setBuka(null)
+            setMsg(buka.item ? t('Perubahan disimpan.') : t('Dokumen diunggah.'))
             setPilih(f)
             setVersi((v) => v + 1)
             folderApi.reload()

@@ -5,6 +5,7 @@ import { requireAuth, requireFitur, requireRole } from '../auth.js'
 import { config } from '../config.js'
 import { db } from '../db.js'
 import { detectImage, imageUrl, removeImage, saveImage } from '../upload.js'
+import { cekTautan } from './dokumen.js'
 
 const MAKS_FOTO = 60
 const now = () => new Date().toISOString()
@@ -101,6 +102,8 @@ const albumOut = (r) => ({
   status: r.status,
   updatedAt: r.updated_at,
 })
+// Tautan Drive hanya untuk pengurus: sengaja tidak ada di albumOut yang dipakai halaman publik.
+const albumKelola = (r) => ({ ...albumOut(r), tautanDrive: r.tautan_drive || undefined })
 const fotoOut = (r) => ({ id: r.id, url: imageUrl(r.file), keterangan: r.keterangan })
 const videoOut = (r) => ({
   id: r.id,
@@ -169,24 +172,25 @@ const fields = {
   deskripsi: z.string().trim().max(1000, 'Deskripsi terlalu panjang (maksimal 1000 huruf).'),
   namaEn: z.string().trim().max(120).default(''),
   deskripsiEn: z.string().trim().max(1000).default(''),
+  tautanDrive: z.string().trim().refine((v) => !cekTautan(v), 'Tautan dokumentasi harus berupa tautan Google Drive (https://drive.google.com/...).').optional(),
   status: z.enum(['draf', 'terbit'], { error: 'Status harus draf atau terbit.' }),
 }
 
 kelolaGaleri.get('/galeri', (_req, res) => {
-  res.json(db.prepare(`${ALBUM} order by a.updated_at desc`).all().map(albumOut))
+  res.json(db.prepare(`${ALBUM} order by a.updated_at desc`).all().map(albumKelola))
 })
 kelolaGaleri.get('/galeri/:id', (req, res) => {
   const a = db.prepare(`${ALBUM} where a.id = ?`).get(req.params.id)
   if (!a) return res.status(404).json({ error: 'Album tidak ditemukan.' })
-  res.json({ ...albumOut(a), foto: db.prepare('select * from foto_album where album_id = ? order by created_at, rowid').all(a.id).map(fotoOut) })
+  res.json({ ...albumKelola(a), foto: db.prepare('select * from foto_album where album_id = ? order by created_at, rowid').all(a.id).map(fotoOut) })
 })
 kelolaGaleri.post('/galeri', (req, res) => {
   const parsed = z.object({ ...fields, jenis: fields.jenis.default('lainnya'), bidang: fields.bidang.default(''), deskripsi: fields.deskripsi.default(''), status: fields.status.default('draf') }).safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
   const id = randomUUID()
-  db.prepare('insert into album (id, nama, jenis, bidang, tanggal, deskripsi, status, penulis_id, nama_en, deskripsi_en) values (?,?,?,?,?,?,?,?,?,?)').run(id, d.nama, d.jenis, d.bidang, d.tanggal, d.deskripsi, d.status, req.user.id, d.namaEn, d.deskripsiEn)
-  res.status(201).json(albumOut(db.prepare(`${ALBUM} where a.id = ?`).get(id)))
+  db.prepare('insert into album (id, nama, jenis, bidang, tanggal, deskripsi, status, penulis_id, nama_en, deskripsi_en, tautan_drive) values (?,?,?,?,?,?,?,?,?,?,?)').run(id, d.nama, d.jenis, d.bidang, d.tanggal, d.deskripsi, d.status, req.user.id, d.namaEn, d.deskripsiEn, d.tautanDrive ?? '')
+  res.status(201).json(albumKelola(db.prepare(`${ALBUM} where a.id = ?`).get(id)))
 })
 kelolaGaleri.patch('/galeri/:id', (req, res) => {
   const cur = db.prepare('select * from album where id = ?').get(req.params.id)
@@ -194,11 +198,12 @@ kelolaGaleri.patch('/galeri/:id', (req, res) => {
   const body = req.body ?? {}
   const parsed = z.object(fields).partial().safeParse(body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
-  const p = parsed.data
-  db.prepare('update album set nama=?, jenis=?, bidang=?, tanggal=?, deskripsi=?, status=?, updated_at=?, nama_en=?, deskripsi_en=? where id=?').run(
-    p.nama ?? cur.nama, p.jenis ?? cur.jenis, p.bidang ?? cur.bidang ?? '', has(body, 'tanggal') ? p.tanggal : cur.tanggal, p.deskripsi ?? cur.deskripsi, p.status ?? cur.status, now(), p.namaEn ?? cur.nama_en ?? '', p.deskripsiEn ?? cur.deskripsi_en ?? '', cur.id,
+  // .partial() tetap menjalankan .default(), jadi hanya kunci yang dikirim yang dipakai.
+  const p = Object.fromEntries(Object.entries(parsed.data).filter(([k]) => has(body, k)))
+  db.prepare('update album set nama=?, jenis=?, bidang=?, tanggal=?, deskripsi=?, status=?, updated_at=?, nama_en=?, deskripsi_en=?, tautan_drive=? where id=?').run(
+    p.nama ?? cur.nama, p.jenis ?? cur.jenis, p.bidang ?? cur.bidang ?? '', has(body, 'tanggal') ? p.tanggal : cur.tanggal, p.deskripsi ?? cur.deskripsi, p.status ?? cur.status, now(), p.namaEn ?? cur.nama_en ?? '', p.deskripsiEn ?? cur.deskripsi_en ?? '', p.tautanDrive ?? cur.tautan_drive, cur.id,
   )
-  res.json(albumOut(db.prepare(`${ALBUM} where a.id = ?`).get(cur.id)))
+  res.json(albumKelola(db.prepare(`${ALBUM} where a.id = ?`).get(cur.id)))
 })
 kelolaGaleri.delete('/galeri/:id', (req, res) => {
   const cur = db.prepare('select id from album where id = ?').get(req.params.id)

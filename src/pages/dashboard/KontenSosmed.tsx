@@ -4,7 +4,7 @@ import { eAdminUser } from '../../lib/types'
 import { ErrorBox, Field } from '../../components/auth/ui'
 import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
 import { Modal, Select, Textarea } from '../../components/dashboard/forms'
-import { api } from '../../lib/api'
+import { api, uploadGambar } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { fmtTanggal } from '../../lib/proposals'
 import { normKodeBidang } from '../../lib/types'
@@ -13,10 +13,11 @@ import { useApi } from '../../lib/useApi'
 interface KontenSosmedItem {
   id: string
   judul: string
-  platform: 'instagram' | 'tiktok' | 'youtube' | 'linkedin' | 'x'
-  jenis: 'feed' | 'reels' | 'story' | 'video' | 'artikel'
+  platform: string // kode baku, atau nama platform yang ditambahkan sendiri
+  jenis: 'feed' | 'reels' | 'story' | 'video' | 'artikel' | 'podcast'
   bidang: string
   jadwalTayang: string
+  tanggalPublish?: string
   tautanKonten?: string
   tautanDesain?: string
   takrir: string
@@ -24,15 +25,20 @@ interface KontenSosmedItem {
   catatanValidator?: string
   pengajuNama: string
   validatorNama?: string
+  foto: string[]
+  bisaFoto: boolean
 }
 
-const platformLabel = {
+const BARU = '__baru__'
+
+const platformLabel: Record<string, string> = {
   instagram: 'Instagram',
   tiktok: 'TikTok',
   youtube: 'YouTube',
   linkedin: 'LinkedIn',
   x: 'X / Twitter',
-} as const
+  threads: 'Threads',
+}
 
 const jenisLabel = {
   feed: 'Feed / Carousel',
@@ -40,6 +46,7 @@ const jenisLabel = {
   story: 'Story',
   video: 'Video Panjang',
   artikel: 'Utas / Artikel',
+  podcast: 'Podcast',
 } as const
 
 export default function KontenSosmed() {
@@ -52,13 +59,39 @@ export default function KontenSosmed() {
   const [err, setErr] = useState('')
   const [hapusId, setHapusId] = useState<string | null>(null)
 
+  const [platformBaru, setPlatformBaru] = useState(false)
+  const [berkas, setBerkas] = useState<File[]>([])
+  const [hapusGambarId, setHapusGambarId] = useState<string | null>(null)
+
+  async function unggahGambar(id: string, files: File[]) {
+    setErr('')
+    for (const file of files) {
+      const r = await uploadGambar(`/kelola/sosmed/${id}/foto`, file, 'POST')
+      if (!r.ok) {
+        setErr(`${file.name}: ${t(r.error ?? '')}`)
+        break
+      }
+    }
+    reload()
+  }
+
+  async function hapusGambar(kontenId: string, fotoId: string) {
+    setHapusGambarId(null)
+    const r = await api(`/kelola/sosmed/${kontenId}/foto/${fotoId}`, { method: 'DELETE' })
+    if (!r.ok) return setErr(r.data.error ?? t('Gambar gagal dihapus.'))
+    reload()
+  }
+  // Platform tambahan yang sudah pernah dipakai ikut muncul di pilihan.
+  const daftarPlatform = [...new Set([...Object.keys(platformLabel), ...(data ?? []).map((k) => k.platform)])]
+
   const adalahHuminkom = normKodeBidang(user?.bidang) === 'HUMINKOM' || eAdminUser(user?.role)
 
   const [f, setF] = useState({
     judul: '',
-    platform: 'instagram' as KontenSosmedItem['platform'],
+    platform: 'instagram',
     jenis: 'feed' as KontenSosmedItem['jenis'],
     jadwalTayang: '',
+    tanggalPublish: '',
     tautanKonten: '',
     tautanDesain: '',
     takrir: '',
@@ -69,12 +102,14 @@ export default function KontenSosmed() {
   async function tambah(e: FormEvent) {
     e.preventDefault()
     setErr('')
-    const r = await api('/kelola/sosmed', { method: 'POST', body: f })
+    const r = await api<KontenSosmedItem>('/kelola/sosmed', { method: 'POST', body: f })
     if (!r.ok) return setErr(r.data.error ?? t('Gagal menyimpan jadwal konten sosmed.'))
     setBukaTambah(false)
+    setPlatformBaru(false)
     setMsg(adalahHuminkom ? t('Jadwal konten sosial media berhasil ditambahkan.') : t('Pengajuan konten sosial media berhasil dikirim ke HUMINKOM.'))
-    setF({ judul: '', platform: 'instagram', jenis: 'feed', jadwalTayang: '', tautanKonten: '', tautanDesain: '', takrir: '', status: 'terjadwal', catatanValidator: '' })
-    reload()
+    setF({ judul: '', platform: 'instagram', jenis: 'feed', jadwalTayang: '', tanggalPublish: '', tautanKonten: '', tautanDesain: '', takrir: '', status: 'terjadwal', catatanValidator: '' })
+    await unggahGambar(r.data.id, berkas)
+    setBerkas([])
   }
 
   async function simpanEdit(e: FormEvent) {
@@ -84,8 +119,10 @@ export default function KontenSosmed() {
     const r = await api(`/kelola/sosmed/${editItem.id}`, { method: 'PATCH', body: f })
     if (!r.ok) return setErr(r.data.error ?? t('Gagal memperbarui konten sosmed.'))
     setEditItem(null)
+    setPlatformBaru(false)
     setMsg(t('Status & jadwal konten sosial media diperbarui.'))
-    reload()
+    await unggahGambar(editItem.id, berkas)
+    setBerkas([])
   }
 
   async function hapus(id: string) {
@@ -132,10 +169,11 @@ export default function KontenSosmed() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-bold text-brand-blue">{t(platformLabel[k.platform])}</span>
+                      <span className="font-bold text-brand-blue">{t(platformLabel[k.platform] ?? k.platform)}</span>
                       <span>· {t(jenisLabel[k.jenis])}</span>
                       <span>{t('· Bidang')}{' '}{k.bidang}</span>
                       <span>{t('· Tayang')}{' '}{fmtTanggal(k.jadwalTayang)}</span>
+                      {k.tanggalPublish && <span>· {t('Publish')}{' '}{fmtTanggal(k.tanggalPublish)}</span>}
                     </div>
                     <h3 className="mt-1 font-bold">{t(k.judul)}</h3>
                   </div>
@@ -143,6 +181,43 @@ export default function KontenSosmed() {
                     {k.status === 'tayang' ? t('Sudah Tayang') : k.status === 'terjadwal' ? t('Terjadwal') : k.status === 'revisi' ? t('Perlu Revisi') : t('Menunggu Validasi')}
                   </Chip>
                 </div>
+                {(k.foto.length > 0 || k.bisaFoto) && (
+                  <div className="flex flex-wrap items-start gap-3">
+                    {k.foto.map((id, i) => (
+                      <div key={id} className="flex flex-col gap-1">
+                        <a href={`/api/kelola/sosmed/${k.id}/foto/${id}`} target="_blank" rel="noopener noreferrer">
+                          <img src={`/api/kelola/sosmed/${k.id}/foto/${id}`} alt={`${t('Gambar konten')} ${i + 1}`} loading="lazy" className="h-24 w-32 rounded-lg border border-edge object-cover" />
+                        </a>
+                        {k.bisaFoto &&
+                          (hapusGambarId === id ? (
+                            <button type="button" onClick={() => void hapusGambar(k.id, id)} className="min-h-11 cursor-pointer rounded-lg bg-[#a3162b] px-2 text-xs font-bold text-white">
+                              {t('Ya, hapus')}
+                            </button>
+                          ) : (
+                            <button type="button" onClick={() => setHapusGambarId(id)} className="min-h-11 cursor-pointer rounded-lg border border-edge bg-surface px-2 text-xs font-bold text-[#a3162b]">
+                              {t('Hapus gambar')}
+                            </button>
+                          ))}
+                      </div>
+                    ))}
+                    {k.bisaFoto && (
+                      <label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-edge bg-surface px-3 text-xs font-bold text-brand-blue focus-within:ring-2 focus-within:ring-brand-blue/40">
+                        {t('Unggah gambar')}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          className="sr-only"
+                          onChange={(e) => {
+                            const files = [...(e.target.files ?? [])]
+                            e.target.value = ''
+                            void unggahGambar(k.id, files)
+                          }}
+                        />
+                      </label>
+                    )}
+                  </div>
+                )}
                 {k.takrir && <p className="whitespace-pre-line text-xs text-fg-muted">{t('Takarir:')}{' '}{k.takrir}</p>}
                 {k.catatanValidator && (
                   <div className="rounded-lg bg-subtle p-2 text-xs">
@@ -169,11 +244,14 @@ export default function KontenSosmed() {
                         type="button"
                         onClick={() => {
                           setEditItem(k)
+                          setPlatformBaru(false)
+                          setBerkas([])
                           setF({
                             judul: k.judul,
                             platform: k.platform,
                             jenis: k.jenis,
                             jadwalTayang: k.jadwalTayang,
+                            tanggalPublish: k.tanggalPublish ?? '',
                             tautanKonten: k.tautanKonten ?? '',
                             tautanDesain: k.tautanDesain ?? '',
                             takrir: k.takrir ?? '',
@@ -214,18 +292,34 @@ export default function KontenSosmed() {
           onClose={() => {
             setBukaTambah(false)
             setEditItem(null)
+            setPlatformBaru(false)
+            setBerkas([])
           }}
         >
           <form onSubmit={editItem ? simpanEdit : tambah} className="flex flex-col gap-4">
             <Field id="sm-judul" label={t("Judul konten")} value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} required />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Select id="sm-plat" label={t("Platform")} value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value as KontenSosmedItem['platform'] })}>
-                {(Object.keys(platformLabel) as KontenSosmedItem['platform'][]).map((p) => (
-                  <option key={p} value={p}>
-                    {t(platformLabel[p])}
-                  </option>
-                ))}
-              </Select>
+            <div className="grid items-start gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-4">
+                <Select
+                  id="sm-plat"
+                  label={t("Platform")}
+                  value={platformBaru ? BARU : f.platform}
+                  onChange={(e) => {
+                    setPlatformBaru(e.target.value === BARU)
+                    setF({ ...f, platform: e.target.value === BARU ? '' : e.target.value })
+                  }}
+                >
+                  {daftarPlatform.map((p) => (
+                    <option key={p} value={p}>
+                      {t(platformLabel[p] ?? p)}
+                    </option>
+                  ))}
+                  <option value={BARU}>{t('+ Tambah platform')}</option>
+                </Select>
+                {platformBaru && (
+                  <Field autoFocus id="sm-plat-baru" label={t("Nama platform baru")} maxLength={40} value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })} required />
+                )}
+              </div>
               <Select id="sm-jenis" label={t("Format konten")} value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value as KontenSosmedItem['jenis'] })}>
                 {(Object.keys(jenisLabel) as KontenSosmedItem['jenis'][]).map((j) => (
                   <option key={j} value={j}>
@@ -234,7 +328,10 @@ export default function KontenSosmed() {
                 ))}
               </Select>
             </div>
-            <Field id="sm-jadwal" type="date" label={t("Rencana tanggal tayang")} value={f.jadwalTayang} onChange={(e) => setF({ ...f, jadwalTayang: e.target.value })} required />
+            <div className="grid items-start gap-4 sm:grid-cols-2">
+              <Field id="sm-jadwal" type="date" label={t("Rencana tanggal tayang")} value={f.jadwalTayang} onChange={(e) => setF({ ...f, jadwalTayang: e.target.value })} required />
+              <Field id="sm-publish" type="date" label={t("Tanggal publish tayang (opsional)")} value={f.tanggalPublish} onChange={(e) => setF({ ...f, tanggalPublish: e.target.value })} />
+            </div>
             <Field
               id="sm-desain"
               type="url"
@@ -243,6 +340,11 @@ export default function KontenSosmed() {
               value={f.tautanDesain}
               onChange={(e) => setF({ ...f, tautanDesain: e.target.value })}
             />
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="sm-gambar" className="text-[13px] font-bold">{t('Unggah gambar konten (opsional)')}</label>
+              <input id="sm-gambar" type="file" accept="image/*" multiple onChange={(e) => setBerkas([...(e.target.files ?? [])])} className="text-sm" />
+              <span className="text-xs text-fg-muted">{t('JPG, PNG, atau WebP, maksimal 10 MB per gambar dan 10 gambar.')}</span>
+            </div>
             <Field
               id="sm-tayang"
               type="url"

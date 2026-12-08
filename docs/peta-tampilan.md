@@ -42,7 +42,7 @@ Catatan: artboard yang baru dibuat memakai placeholder [..] untuk teks dan gamba
 | `/bilas` | `pages/Bilas.tsx` | `Bilas.dc.html` | sinkron (baru dibuat) |
 | `/rekrutmen` | `pages/Rekrutmen.tsx` | `Rekrutmen.dc.html` | sinkron (baru dibuat) |
 | `/prestasi` | `pages/Prestasi.tsx` | `Prestasi.dc.html` | sinkron (baru dibuat) |
-| `/program-kerja` | `pages/ProgramKerja.tsx` | `ProgramKerja.dc.html` | sinkron (baru dibuat) |
+| `/program-kerja` | `pages/ProgramKerja.tsx` | `ProgramKerja.dc.html` | perlu update (2026-12-08: jadwal, lokasi, panitia, atau arsip dokumen berubah di kode) |
 | `/publikasi` | `pages/Publikasi.tsx` | `Publikasi.dc.html` | sinkron (baru dibuat) |
 | `/transparansi-dana` | `pages/Dana.tsx` (DanaList) | `TransparansiDana.dc.html` | sinkron (baru dibuat) |
 | `/kontak` | `pages/Kontak.tsx` | `Kontak.dc.html` | sinkron (baru dibuat) |
@@ -74,20 +74,20 @@ Catatan: artboard yang baru dibuat memakai placeholder [..] untuk teks dan gamba
 | `/dashboard` (pengurus) | `pages/dashboard/Proposals.tsx` (Pengurus) + `components/dashboard/DashboardKetum.tsx` (khusus jabatan ketum) | `DashboardPengurus-ve4g.dc.html` | perlu update (ringkasan Ketua Umum sudah diedit di salinan lokal, belum dipublish ke canvas karena izin publish) |
 | `/dashboard` (pembina) | `pages/dashboard/Proposals.tsx` (Pembina) | `DashboardPembina-0ig8.dc.html` | sinkron |
 | `/dashboard` (kaprodi) | `pages/dashboard/Proposals.tsx` (Kaprodi) | `DashboardKaprodi-z0g1.dc.html` | sinkron |
-| `/dashboard/proposal/:id` | `pages/dashboard/ProposalDetail.tsx` | ProposalDetail.dc.html | sinkron (baru dibuat, dashboard) |
-| `/dashboard/proposal/:id/pengesahan` | `pages/dashboard/Pengesahan.tsx` | Pengesahan.dc.html | sinkron (baru dibuat, menggantikan artboard sebagian) |
+| `/dashboard/proposal/:id` | `pages/dashboard/ProposalDetail.tsx` | ProposalDetail.dc.html | perlu update (2026-12-08: jadwal, lokasi, panitia, atau arsip dokumen berubah di kode) |
+| `/dashboard/proposal/:id/pengesahan` | `pages/dashboard/Pengesahan.tsx` | Pengesahan.dc.html | perlu update (2026-12-08: jadwal, lokasi, panitia, atau arsip dokumen berubah di kode) |
 | `/dashboard/bidang` | `pages/dashboard/DashboardBidang.tsx` | DashboardBidang.dc.html | sinkron (baru dibuat, dashboard) |
 | `/dashboard/laporan` | `pages/dashboard/LaporanBerkala.tsx` | Laporan.dc.html | sinkron (baru dibuat, dashboard) |
-| `/dashboard/notulensi` | `pages/dashboard/Notulensi.tsx` | Notulensi.dc.html | sinkron (baru dibuat, dashboard) |
-| `/dashboard/rencana-proker` | `components/dashboard/RencanaProker.tsx` | RencanaProker.dc.html | sinkron (baru dibuat, dashboard) |
+| `/dashboard/notulensi` | `pages/dashboard/Notulensi.tsx` | Notulensi.dc.html | perlu update (2026-12-08: isian baru di kode) |
+| `/dashboard/rencana-proker` | `components/dashboard/RencanaProker.tsx` | RencanaProker.dc.html | perlu update (2026-12-08: jadwal, lokasi, panitia, atau arsip dokumen berubah di kode) |
 | `/dashboard/kalender-proker` | `pages/dashboard/KalenderProker.tsx` | `KalenderProker.dc.html` | artboard dibuat 2026-11-20, belum ada di canvas (publish terblokir izin baca) |
 | `/dashboard/kendala` | `pages/dashboard/LaporanKendala.tsx` | Kendala.dc.html | sinkron (dibuat 2026-11-16) |
-| `/dashboard/arsip-dokumen` | `pages/dashboard/ArsipDokumen.tsx` | ArsipDokumen.dc.html | sinkron (baru dibuat, menggantikan artboard sebagian) |
-| `/dashboard/arsip-berita-acara` | `pages/dashboard/ArsipBeritaAcara.tsx` | ArsipBeritaAcara.dc.html | sinkron (baru dibuat, menggantikan artboard sebagian) |
+| `/dashboard/arsip-dokumen` | `pages/dashboard/ArsipDokumen.tsx` | ArsipDokumen.dc.html | perlu update (2026-12-08: jadwal, lokasi, panitia, atau arsip dokumen berubah di kode) |
+| `/dashboard/arsip-berita-acara` | `pages/dashboard/ArsipBeritaAcara.tsx` | ArsipBeritaAcara.dc.html | perlu update (2026-12-08: jadwal, lokasi, panitia, atau arsip dokumen berubah di kode) |
 | `pengurus/berita-acara` | `pages/dashboard/BeritaAcara.tsx` | BeritaAcara.dc.html | sinkron (baru dibuat, menggantikan artboard sebagian) |
-| `pengurus/dokumentasi` | `pages/dashboard/DokumentasiKegiatan.tsx` | `KbHumDokumentasi.dc.html` | sinkron |
+| `pengurus/dokumentasi` | `pages/dashboard/DokumentasiKegiatan.tsx` | `KbHumDokumentasi.dc.html` | perlu update (2026-12-08: isian baru di kode) |
 | `pengurus/aset` | `pages/dashboard/AsetMedia.tsx` | `KbHumAsset.dc.html` | sinkron |
-| `pengurus/sosmed` | `pages/dashboard/KontenSosmed.tsx` | `KbHumSosmed.dc.html` | sinkron |
+| `pengurus/sosmed` | `pages/dashboard/KontenSosmed.tsx` | `KbHumSosmed.dc.html` | perlu update (2026-12-08: isian baru di kode) |
 | `pengurus/keuangan` | `pages/dashboard/KeuanganKegiatan.tsx` | KeuanganKegiatan.dc.html | sinkron (baru dibuat, dashboard) |
 | `pengurus/bakat` | `pages/dashboard/DataBakat.tsx` | `KbMinatBakat.dc.html`, `KbMBData.dc.html` | sinkron |
 | `pengurus/berita` | `pages/dashboard/KelolaBerita.tsx` | KelolaBerita.dc.html | sinkron (baru dibuat, dashboard) |
@@ -97,11 +97,11 @@ Catatan: artboard yang baru dibuat memakai placeholder [..] untuk teks dan gamba
 | `pengurus/pemilihan` | `pages/dashboard/KelolaPemilihan.tsx` | `KbPAOPemilihan.dc.html` | sinkron |
 | `pengurus/mitra` | `pages/dashboard/KelolaMitra.tsx` | `KbHumMitra.dc.html` | sinkron |
 | `pengurus/usaha` | `pages/dashboard/KelolaUsaha.tsx` | `KbKwhProduk.dc.html` | sinkron |
-| `pengurus/galeri` | `pages/dashboard/KelolaGaleri.tsx` | KelolaGaleri.dc.html | sinkron (baru dibuat, dashboard) |
+| `pengurus/galeri` | `pages/dashboard/KelolaGaleri.tsx` | KelolaGaleri.dc.html | perlu update (2026-12-08: isian baru di kode) |
 | `pengurus/aspirasi` | `pages/dashboard/KelolaAspirasi.tsx` | KelolaAspirasi.dc.html | sinkron (baru dibuat, dashboard) |
 | `pengurus/pesan-kontak` | `pages/dashboard/KelolaPesanKontak.tsx` | `KelolaPesanKontak.dc.html` | artboard dibuat 2026-11-20, belum ada di canvas (publish terblokir izin baca) |
 | `pengurus/prestasi` | `pages/dashboard/KelolaPrestasi.tsx` | KelolaPrestasi.dc.html | sinkron (baru dibuat, dashboard) |
-| `pengurus/proker` | `pages/dashboard/KelolaProker.tsx` | `KbPAProker.dc.html`, `KbBphPantau.dc.html` | sinkron |
+| `pengurus/proker` | `pages/dashboard/KelolaProker.tsx` | `KbPAProker.dc.html`, `KbBphPantau.dc.html` | perlu update (2026-12-08: jadwal, lokasi, panitia, atau arsip dokumen berubah di kode) |
 | `pengurus/dana` | `pages/dashboard/KelolaDana.tsx` | KelolaDana.dc.html | sinkron (baru dibuat, dashboard) |
 | `pengurus/dana/:id` | `pages/dashboard/KelolaDanaCatatan.tsx` | KelolaDanaCatatan.dc.html | sinkron (baru dibuat, dashboard) |
 | `pengurus/pengumuman` | `pages/dashboard/KelolaPengumuman.tsx` | KelolaPengumuman.dc.html | sinkron (baru dibuat, dashboard) |

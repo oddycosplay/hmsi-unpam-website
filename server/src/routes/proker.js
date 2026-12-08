@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { requireAuth, requireRole } from '../auth.js'
 import { db } from '../db.js'
 import { cariDokumentasiProker, muatDokumentasiTerbit } from '../prokerArsip.js'
+import { cekJadwal } from './proposals.js'
 
 // Perencanaan program kerja per periode dan bidang. Dapat dikaitkan ke proposal; status mengikuti proposal.
 export const publik = Router()
@@ -45,6 +46,9 @@ const fields = {
   nama: z.string().trim().min(3, 'Nama program kerja minimal 3 huruf.').max(150, 'Nama program kerja maksimal 150 huruf.'),
   deskripsi: z.string().trim().max(1000, 'Deskripsi maksimal 1.000 huruf.'),
   tanggal,
+  tanggalSelesai: tanggal,
+  lokasi: z.string().trim().max(150, 'Lokasi maksimal 150 huruf.'),
+  penanggungJawab: z.string().trim().max(100, 'Nama penanggung jawab maksimal 100 huruf.'),
   proposalId: z.string().max(80).nullish().transform((v) => v || null),
   batal: z.boolean({ error: 'Penanda batal harus true atau false.' }),
   status: z.enum(['draf', 'terbit'], { error: 'Status harus draf atau terbit.' }),
@@ -54,7 +58,8 @@ const fields = {
 function hitung(r, hari, dokMatch) {
   if (r.batal) return { rinci: 'batal', umum: 'batal' }
   if (dokMatch?.terlaksana) return { rinci: 'terlaksana', umum: 'terlaksana' }
-  const tgl = r.proposal_id ? (r.tanggal ?? r.p_tanggal) : r.tanggal
+  // Kegiatan beberapa hari baru dianggap terlaksana pada tanggal selesainya.
+  const tgl = r.tanggal ? r.tanggal_selesai || r.tanggal : r.proposal_id ? r.p_selesai || r.p_tanggal : null
   if (!r.proposal_id) return { rinci: 'rencana', umum: 'rencana' }
   if (r.p_status === 'disetujui') {
     const lewat = tgl && tgl <= hari
@@ -64,7 +69,7 @@ function hitung(r, hari, dokMatch) {
   return { rinci, umum: 'persiapan' }
 }
 
-const SELECT = `select k.*, p.status as p_status, p.tanggal_pelaksanaan as p_tanggal from proker k left join proposals p on p.id = k.proposal_id`
+const SELECT = `select k.*, p.status as p_status, p.tanggal_pelaksanaan as p_tanggal, p.tanggal_selesai as p_selesai, p.lokasi as p_lokasi from proker k left join proposals p on p.id = k.proposal_id`
 
 function out(r, hari, rinci, dok) {
   const dokMatch = dok ? cariDokumentasiProker(r, dok) : null
@@ -76,10 +81,12 @@ function out(r, hari, rinci, dok) {
     nama: r.nama,
     deskripsi: r.deskripsi,
     tanggal: r.tanggal ?? (r.proposal_id ? r.p_tanggal : undefined) ?? dokMatch?.tanggalDok ?? undefined,
+    tanggalSelesai: (r.tanggal ? r.tanggal_selesai : r.proposal_id ? r.p_selesai : '') || undefined,
+    lokasi: r.lokasi || r.p_lokasi || undefined,
     status: rinci ? s.rinci : s.umum,
     beritaId: dokMatch?.beritaId,
     albumId: dokMatch?.albumId,
-    ...(rinci ? { proposalId: r.proposal_id ?? undefined, batal: Boolean(r.batal), terbit: r.status, penulisId: r.penulis_id } : {}),
+    ...(rinci ? { proposalId: r.proposal_id ?? undefined, batal: Boolean(r.batal), terbit: r.status, penulisId: r.penulis_id, penanggungJawab: r.penanggung_jawab || undefined } : {}),
   }
 }
 
@@ -125,15 +132,15 @@ function cekProposal(u, proposalId, kecuali) {
 }
 
 kelola.post('/proker', (req, res) => {
-  const parsed = z.object({ ...fields, deskripsi: fields.deskripsi.default(''), batal: fields.batal.default(false), status: fields.status.default('draf') }).safeParse(req.body)
+  const parsed = z.object({ ...fields, lokasi: fields.lokasi.default(''), penanggungJawab: fields.penanggungJawab.default(''), deskripsi: fields.deskripsi.default(''), batal: fields.batal.default(false), status: fields.status.default('draf') }).safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
   if (!bidangBoleh(req.user, d.bidang)) return res.status(403).json({ error: 'Kamu hanya bisa merencanakan program kerja untuk bidangmu sendiri.' })
-  const err = cekProposal(req.user, d.proposalId)
+  const err = cekProposal(req.user, d.proposalId) ?? cekJadwal(d.tanggal, d.tanggalSelesai)
   if (err) return res.status(400).json({ error: err })
   const id = randomUUID()
-  db.prepare('insert into proker (id, periode, bidang, nama, deskripsi, tanggal, proposal_id, batal, status, penulis_id) values (?,?,?,?,?,?,?,?,?,?)').run(
-    id, d.periode, d.bidang, d.nama, d.deskripsi, d.tanggal, d.proposalId, d.batal ? 1 : 0, d.status, req.user.id,
+  db.prepare('insert into proker (id, periode, bidang, nama, deskripsi, tanggal, proposal_id, batal, status, penulis_id, tanggal_selesai, lokasi, penanggung_jawab) values (?,?,?,?,?,?,?,?,?,?,?,?,?)').run(
+    id, d.periode, d.bidang, d.nama, d.deskripsi, d.tanggal, d.proposalId, d.batal ? 1 : 0, d.status, req.user.id, d.tanggalSelesai ?? '', d.lokasi, d.penanggungJawab,
   )
   res.status(201).json(out(db.prepare(`${SELECT} where k.id = ?`).get(id), todayWIB(), true))
 })
@@ -152,6 +159,13 @@ kelola.patch('/proker/:id', (req, res) => {
     const err = cekProposal(req.user, proposalId, cur.id)
     if (err) return res.status(400).json({ error: err })
   }
+  const mulai = has(body, 'tanggal') ? p.tanggal : cur.tanggal
+  const selesai = has(body, 'tanggalSelesai') ? (p.tanggalSelesai ?? '') : cur.tanggal_selesai
+  const jadwalErr = cekJadwal(mulai, selesai)
+  if (jadwalErr) return res.status(400).json({ error: jadwalErr })
+  db.prepare('update proker set tanggal_selesai=?, lokasi=?, penanggung_jawab=? where id=?').run(
+    selesai, has(body, 'lokasi') ? p.lokasi : cur.lokasi, has(body, 'penanggungJawab') ? p.penanggungJawab : cur.penanggung_jawab, cur.id,
+  )
   db.prepare('update proker set periode=?, bidang=?, nama=?, deskripsi=?, tanggal=?, proposal_id=?, batal=?, status=?, updated_at=? where id=?').run(
     p.periode ?? cur.periode, p.bidang ?? cur.bidang, p.nama ?? cur.nama, p.deskripsi ?? cur.deskripsi,
     has(body, 'tanggal') ? p.tanggal : cur.tanggal, proposalId, (p.batal ?? Boolean(cur.batal)) ? 1 : 0, p.status ?? cur.status, now(), cur.id,

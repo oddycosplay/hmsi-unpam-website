@@ -35,7 +35,27 @@ const dateStr = z
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal harus berformat TTTT-BB-HH.')
   .refine((v) => !Number.isNaN(Date.parse(v)), 'Tanggal tidak valid.')
 
+const jam = z.string().regex(/^(([01]\d|2[0-3]):[0-5]\d)?$/, 'Jam harus berformat JJ:MM.')
+
+// Tanggal selesai dan jam bersifat opsional (teks kosong); bila diisi harus berurutan.
+export function cekJadwal(mulai, selesai, jamMulai, jamSelesai) {
+  if (selesai && !mulai) return 'Isi tanggal mulai sebelum tanggal selesai.'
+  if (selesai && selesai < mulai) return 'Tanggal selesai tidak boleh sebelum tanggal mulai.'
+  if (jamSelesai && !jamMulai) return 'Isi jam mulai sebelum jam selesai.'
+  if (jamSelesai && (!selesai || selesai === mulai) && jamSelesai <= jamMulai) return 'Jam selesai harus setelah jam mulai.'
+  return null
+}
+
+// Workshop dan seminar tetap khusus bidang PA, jadi kelompok `jenis` diturunkan dari nama jenis kegiatannya.
+const kelompokJenis = (nama) => (/workshop|seminar/i.test(nama) ? 'workshop_seminar' : 'kegiatan_lain')
+
 const fields = {
+  jenisKegiatan: z.string().trim().max(80, 'Jenis kegiatan maksimal 80 huruf.').optional(),
+  tanggalSelesai: dateStr.or(z.literal('')).optional(),
+  jamMulai: jam.optional(),
+  jamSelesai: jam.optional(),
+  lokasi: z.string().trim().max(150, 'Lokasi maksimal 150 huruf.').optional(),
+  ketuaPelaksana: z.string().trim().max(100, 'Nama ketua pelaksana maksimal 100 huruf.').optional(),
   namaKegiatan: z.string().trim().min(3, 'Nama kegiatan minimal 3 huruf.').max(150),
   jenis: z.enum(['workshop_seminar', 'kegiatan_lain'], { error: 'Jenis proposal tidak valid.' }).default('kegiatan_lain'),
   tanggalPelaksanaan: dateStr,
@@ -198,7 +218,13 @@ function toProposal(r, user) {
     namaKegiatan: r.nama_kegiatan,
     bidang: r.bidang,
     jenis: r.jenis ?? 'kegiatan_lain',
+    jenisKegiatan: r.jenis_kegiatan,
     tanggalPelaksanaan: r.tanggal_pelaksanaan,
+    tanggalSelesai: r.tanggal_selesai,
+    jamMulai: r.jam_mulai,
+    jamSelesai: r.jam_selesai,
+    lokasi: r.lokasi,
+    ketuaPelaksana: r.ketua_pelaksana,
     penanggungJawab: r.penanggung_jawab,
     deskripsi: r.deskripsi,
     status: r.status,
@@ -338,6 +364,12 @@ router.get('/ringkasan', (req, res) => {
   res.json(out)
 })
 
+// Jenis kegiatan yang pernah dipakai bidang sendiri, supaya jenis tambahan muncul lagi di pilihan.
+router.get('/jenis-kegiatan', requireRole('pengurus'), (req, res) => {
+  const rows = db.prepare("select distinct jenis_kegiatan as nama from proposals where bidang = ? and jenis_kegiatan != '' order by 1 collate nocase").all(String(req.user.bidang ?? '').trim())
+  res.json(rows.map((r) => r.nama))
+})
+
 // ---------- Buat dan ubah (pengurus) ----------
 
 router.post('/', requireRole('pengurus'), (req, res) => {
@@ -348,15 +380,16 @@ router.post('/', requireRole('pengurus'), (req, res) => {
   // Nilai bidang akun dipakai apa adanya agar sejalan dengan pemeriksaan kepemilikan di canView.
   const bidang = String(req.user.bidang ?? '').trim()
   if (!bidang || bidang === '-') return res.status(403).json({ error: 'Akun ini belum punya bidang, sehingga tidak bisa mengajukan proposal.' })
-  const paErr = checkJenisPA(req.user, d.jenis)
+  const jenis = d.jenisKegiatan ? kelompokJenis(d.jenisKegiatan) : d.jenis
+  const paErr = checkJenisPA(req.user, jenis)
   if (paErr) return res.status(403).json({ error: paErr })
-  const dateErr = checkDate(d.tanggalPelaksanaan)
+  const dateErr = checkDate(d.tanggalPelaksanaan) ?? cekJadwal(d.tanggalPelaksanaan, d.tanggalSelesai, d.jamMulai, d.jamSelesai)
   if (dateErr) return res.status(400).json({ error: dateErr })
   const id = randomUUID()
   db.prepare(
-    `insert into proposals (id, nama_kegiatan, bidang, jenis, tanggal_pelaksanaan, penanggung_jawab, deskripsi, pengusul_id)
-     values (?,?,?,?,?,?,?,?)`,
-  ).run(id, d.namaKegiatan, bidang, d.jenis, d.tanggalPelaksanaan, d.penanggungJawab, d.deskripsi, req.user.id)
+    `insert into proposals (id, nama_kegiatan, bidang, jenis, tanggal_pelaksanaan, penanggung_jawab, deskripsi, pengusul_id, jenis_kegiatan, tanggal_selesai, jam_mulai, jam_selesai, lokasi, ketua_pelaksana)
+     values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  ).run(id, d.namaKegiatan, bidang, jenis, d.tanggalPelaksanaan, d.penanggungJawab, d.deskripsi, req.user.id, d.jenisKegiatan ?? '', d.tanggalSelesai ?? '', d.jamMulai ?? '', d.jamSelesai ?? '', d.lokasi ?? '', d.ketuaPelaksana ?? '')
   addEvent(id, req.user, 'dibuat')
   res.status(201).json(toProposal(find(id), req.user))
 })
@@ -369,13 +402,25 @@ router.patch('/:id', requireRole('pengurus'), (req, res) => {
   const parsed = updateSchema.safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
-  const jenisBaru = d.jenis ?? p.jenis ?? 'kegiatan_lain'
+  const jenisKegiatan = d.jenisKegiatan || p.jenis_kegiatan
+  // Skema partial tetap mengisi default `jenis`, jadi hanya dipakai bila memang dikirim.
+  const jenisBaru = jenisKegiatan ? kelompokJenis(jenisKegiatan) : req.body?.jenis ? d.jenis : (p.jenis ?? 'kegiatan_lain')
   const paErr = checkJenisPA(req.user, jenisBaru)
   if (paErr) return res.status(403).json({ error: paErr })
   if (d.tanggalPelaksanaan) {
     const dateErr = checkDate(d.tanggalPelaksanaan)
     if (dateErr) return res.status(400).json({ error: dateErr })
   }
+  const baru = {
+    tanggalSelesai: d.tanggalSelesai ?? p.tanggal_selesai,
+    jamMulai: d.jamMulai ?? p.jam_mulai,
+    jamSelesai: d.jamSelesai ?? p.jam_selesai,
+  }
+  const jadwalErr = cekJadwal(d.tanggalPelaksanaan ?? p.tanggal_pelaksanaan, baru.tanggalSelesai, baru.jamMulai, baru.jamSelesai)
+  if (jadwalErr) return res.status(400).json({ error: jadwalErr })
+  db.prepare('update proposals set jenis_kegiatan = ?, tanggal_selesai = ?, jam_mulai = ?, jam_selesai = ?, lokasi = ?, ketua_pelaksana = ? where id = ?').run(
+    jenisKegiatan, baru.tanggalSelesai, baru.jamMulai, baru.jamSelesai, d.lokasi ?? p.lokasi, d.ketuaPelaksana ?? p.ketua_pelaksana, p.id,
+  )
   db.prepare(
     `update proposals set nama_kegiatan = ?, jenis = ?, tanggal_pelaksanaan = ?, penanggung_jawab = ?, deskripsi = ?, updated_at = ? where id = ?`,
   ).run(

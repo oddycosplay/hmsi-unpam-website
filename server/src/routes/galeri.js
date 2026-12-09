@@ -43,9 +43,12 @@ try {
 }
 
 // Video boleh dimasukkan ke folder (album), mis. video Dies Natalis; kosong berarti video lepas.
+// Kolom video_url dan thumbnail_url mendukung pemutaran file video MP4 langsung (selain Google Drive).
 try {
   const cols = db.prepare('pragma table_info(video_galeri)').all().map((c) => c.name)
   if (!cols.includes('album_id')) db.exec('alter table video_galeri add column album_id text')
+  if (!cols.includes('video_url')) db.exec('alter table video_galeri add column video_url text')
+  if (!cols.includes('thumbnail_url')) db.exec('alter table video_galeri add column thumbnail_url text')
 } catch {
   /* tabel belum siap */
 }
@@ -108,10 +111,11 @@ const fotoOut = (r) => ({ id: r.id, url: imageUrl(r.file), keterangan: r.keteran
 const videoOut = (r) => ({
   id: r.id,
   judul: r.judul,
-  driveUrl: r.drive_url,
-  driveId: r.drive_id,
-  embedUrl: `https://drive.google.com/file/d/${r.drive_id}/preview`,
-  thumbnailUrl: `https://drive.google.com/thumbnail?id=${r.drive_id}&sz=w800`,
+  driveUrl: r.drive_url || '',
+  driveId: r.drive_id || '',
+  videoUrl: r.video_url || undefined,
+  embedUrl: r.drive_id ? `https://drive.google.com/file/d/${r.drive_id}/preview` : '',
+  thumbnailUrl: r.thumbnail_url || (r.drive_id ? `https://drive.google.com/thumbnail?id=${r.drive_id}&sz=w800` : ''),
   bidang: r.bidang || BIDANG_DARI_JENIS[r.jenis] || '',
   jenis: r.jenis,
   tanggal: r.tanggal ?? undefined,

@@ -105,6 +105,45 @@ export default function BeritaBaca() {
           </div>
         )}
 
+        {b.albumVideos && b.albumVideos.length > 0 && (
+          <section aria-labelledby="judul-video-galeri-berita" className="mt-12">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 id="judul-video-galeri-berita" className="font-display text-2xl font-extrabold">
+                {t('Video Dokumentasi Galeri')}
+              </h2>
+              {b.albumId && (
+                <Link to={`/galeri/${b.albumId}`} className="text-sm font-bold text-brand-blue no-underline hover:underline">
+                  {t('Lihat semua di Galeri →')}
+                </Link>
+              )}
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2">
+              {b.albumVideos.map((v) => (
+                <article key={v.id} className="flex flex-col overflow-hidden rounded-2xl border border-edge bg-surface">
+                  <div className="aspect-video w-full bg-ink">
+                    {v.videoUrl ? (
+                      <video src={v.videoUrl} poster={v.thumbnailUrl || undefined} controls playsInline className="h-full w-full" />
+                    ) : (
+                      <iframe
+                        src={v.embedUrl}
+                        title={v.judul}
+                        loading="lazy"
+                        allow="autoplay; fullscreen"
+                        allowFullScreen
+                        className="h-full w-full border-0"
+                      />
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-1 p-4">
+                    <h3 className="font-bold leading-snug text-fg">{v.judul}</h3>
+                    {v.deskripsi && <p className="text-xs text-fg-muted">{v.deskripsi}</p>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
         {fotoBawah.length > 0 && (
           <div className="mt-12 flex flex-col gap-6">
             {fotoBawah.map((src, i) => (

@@ -292,7 +292,26 @@ publik.get('/cari', cariLimiter, (req, res) => {
 publik.get('/berita/:id', (req, res) => {
   const r = db.prepare(`${BERITA} where b.id = ? and b.status = 'terbit'`).get(req.params.id)
   if (!r) return res.status(404).json({ error: 'Berita tidak ditemukan.' })
-  res.json(beritaOut(r))
+  let albumVideos = []
+  if (r.album_id) {
+    try {
+      albumVideos = db
+        .prepare("select id, judul, drive_url, drive_id, video_url, thumbnail_url, deskripsi from video_galeri where album_id = ? and status = 'terbit' order by coalesce(tanggal, substr(created_at,1,10)), created_at")
+        .all(r.album_id)
+        .map((v) => ({
+          id: v.id,
+          judul: v.judul,
+          driveUrl: v.drive_url || '',
+          videoUrl: v.video_url || undefined,
+          embedUrl: v.drive_id ? `https://drive.google.com/file/d/${v.drive_id}/preview` : '',
+          thumbnailUrl: v.thumbnail_url || (v.drive_id ? `https://drive.google.com/thumbnail?id=${v.drive_id}&sz=w800` : ''),
+          deskripsi: v.deskripsi || '',
+        }))
+    } catch {
+      albumVideos = []
+    }
+  }
+  res.json({ ...beritaOut(r), albumId: r.album_id ?? undefined, albumVideos })
 })
 
 publik.get('/agenda', (req, res) => {

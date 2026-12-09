@@ -37,7 +37,12 @@ import { kelolaTambahan, publikTambahan } from './routes/tambahan.js'
 import { todoRouter } from './routes/todo.js'
 
 ensureAdmin()
-syncKetum2027(db)
+// Sinkron data Ketum 2027: dalam satu transaksi dan tidak boleh menjatuhkan server (mis. belum ada akun pengurus).
+try {
+  db.transaction(() => syncKetum2027(db))()
+} catch (err) {
+  console.error('[sync-ketum-2027] dilewati:', err.message)
+}
 
 // Pesan bawaan zod (mis. field tidak dikenal) dalam bahasa Indonesia.
 z.config(z.locales.id())

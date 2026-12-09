@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { kategoriLabel, type Berita } from '../lib/konten'
 import { fmtTanggal } from '../lib/proposals'
@@ -10,6 +11,11 @@ export default function BeritaBaca() {
   const { pilih } = useBahasa()
   const { id } = useParams()
   const { data: b, loading, error } = useApi<Berita>(`/berita/${id}`)
+  const [sampulPotrait, setSampulPotrait] = useState(false)
+
+  useEffect(() => {
+    setSampulPotrait(false)
+  }, [id])
 
   usePageMeta(
     b
@@ -50,14 +56,19 @@ export default function BeritaBaca() {
   }
 
   const [sampul, ...fotoLain] = b.fotoUrls ?? []
+  const fotoBawah = sampulPotrait && sampul ? [sampul, ...fotoLain] : fotoLain
 
   return (
     <article>
       {sampul && (
-        <figure className="m-0">
+        <figure className={sampulPotrait ? 'hidden' : 'm-0'}>
           <img
             src={sampul}
             alt={`${t('Foto sampul')}: ${b.judul}`}
+            onLoad={(e) => {
+              const img = e.currentTarget
+              if (img.naturalHeight > img.naturalWidth) setSampulPotrait(true)
+            }}
             className="h-[280px] w-full object-cover md:h-[460px]"
           />
         </figure>
@@ -94,13 +105,13 @@ export default function BeritaBaca() {
           </div>
         )}
 
-        {fotoLain.length > 0 && (
+        {fotoBawah.length > 0 && (
           <div className="mt-12 flex flex-col gap-6">
-            {fotoLain.map((src, i) => (
+            {fotoBawah.map((src, i) => (
               <figure key={src} className="m-0">
                 <img
                   src={src}
-                  alt={`${t('Foto kegiatan')} ${i + 2}: ${b.judul}`}
+                  alt={`${t('Foto kegiatan')} ${i + 1}: ${b.judul}`}
                   loading="lazy"
                   className="mx-auto max-h-[680px] w-auto max-w-full rounded-2xl border border-edge object-contain"
                 />

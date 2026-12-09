@@ -8,6 +8,7 @@ import { auditMutasi, loadUser } from './auth.js'
 import { blockBlockedIp, ddosLimiter } from './keamanan.js'
 import { config } from './config.js'
 import { db, ensureAdmin } from './db.js'
+import { syncKetum2027 } from './sync-ketum-2027.js'
 import adminRoutes from './routes/admin.js'
 import roleAksesRoutes from './routes/roleAkses.js'
 import authRoutes from './routes/auth.js'
@@ -36,6 +37,7 @@ import { kelolaTambahan, publikTambahan } from './routes/tambahan.js'
 import { todoRouter } from './routes/todo.js'
 
 ensureAdmin()
+syncKetum2027(db)
 
 // Pesan bawaan zod (mis. field tidak dikenal) dalam bahasa Indonesia.
 z.config(z.locales.id())

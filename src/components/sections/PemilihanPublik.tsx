@@ -1231,11 +1231,28 @@ export function HasilPemilihanPublik() {
   return (
     <div className="flex flex-col gap-6">
       {data.terpilih ? (
-        <div className="rounded-2xl border border-brand-red bg-brand-red/5 p-6">
-          <p className="font-display text-2xl font-extrabold">{t('Selamat dan terima kasih!')}</p>
-          <p className="mt-2 text-fg">
-            {t('Terima kasih kepada seluruh pemilih. Selamat kepada')} <strong>{data.terpilih.nama}</strong> {t('yang terpilih sebagai Calon Ketua Umum.')}
-          </p>
+        <div className="grid gap-6 rounded-2xl border border-brand-red bg-brand-red/5 p-6 md:grid-cols-[220px_1fr] md:items-center">
+          {data.terpilih.nama.toLowerCase().includes('azril') && (
+            <img
+              src="/pemilihan/azril-pujangga-ketum-2027-2028.webp"
+              alt={`Selamat & Sukses ${data.terpilih.nama} — Ketua Umum Terpilih HMSI UNPAM Periode 2027/2028`}
+              className="aspect-[4/5] w-full rounded-xl border border-edge object-cover"
+              loading="lazy"
+            />
+          )}
+          <div className="flex flex-col gap-2">
+            <p className="text-xs font-extrabold tracking-[0.12em] text-brand-red uppercase">
+              {t('KETUA UMUM TERPILIH PERIODE 2027/2028')}
+            </p>
+            <p className="font-display text-2xl font-extrabold">{t('Selamat & Sukses!')}</p>
+            <p className="text-fg">
+              {t('Keluarga besar HMSI mengucapkan selamat kepada')} <strong>{data.terpilih.nama}</strong>{' '}
+              {t('atas terpilihnya sebagai Ketua Umum HMSI Universitas Pamulang.')}
+            </p>
+            <p className="text-sm text-fg-muted">
+              Semoga amanah dalam mengemban tanggung jawab, membawa semangat baru, serta menjadikan HMSI semakin solid, progresif, dan penuh prestasi. Satu kepemimpinan, sejuta harapan, menuju HMSI yang lebih baik! #BerjayaHMSI
+            </p>
+          </div>
         </div>
       ) : (
         <p className="text-fg-muted">{t('Calon terpilih belum ditetapkan.')}</p>

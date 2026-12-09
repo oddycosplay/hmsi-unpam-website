@@ -273,7 +273,7 @@ export default function DashboardLayout() {
     <div className="flex min-h-screen flex-col bg-subtle md:flex-row">
       <aside className="flex min-w-0 flex-col gap-6 bg-ink p-4 text-[#c9ceda] md:min-h-screen md:w-64 md:p-6 print:hidden">
         <div className="flex items-center gap-2.5 text-white">
-          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-brand-red font-display font-extrabold">HM</div>
+          <img src="/hmsi-logo.png" alt={t('Logo HMSI')} width="40" height="40" className="h-10 w-10 flex-none object-contain" />
           <div className="flex min-w-0 flex-col leading-tight">
             <span className="font-bold">HMSI</span>
             <span className="text-xs text-[#c9ceda]">{t('Panel')}{' '}{user.role === 'pengurus' && user.jabatan ? t(jabatanLabel[user.jabatan]) : t(roleLabel[user.role]).toLowerCase()}</span>

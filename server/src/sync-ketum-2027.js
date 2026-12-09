@@ -124,7 +124,7 @@ export function syncKetum2027(db) {
     '2026-12-09T08:00:00.000Z',
     '2026-12-09T08:00:00.000Z',
     ts,
-    '["azril-pujangga-ketum-2027-2028.webp"]',
+    '["hero-periode-2026-2027.webp","azril-pujangga-ketum-2027-2028.webp"]',
   )
 
   // 4. Struktur Periode 2027-2028 (Azril Pujangga sebagai Ketua Umum)

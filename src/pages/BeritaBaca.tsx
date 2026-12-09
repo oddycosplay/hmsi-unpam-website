@@ -102,7 +102,7 @@ export default function BeritaBaca() {
                   src={src}
                   alt={`${t('Foto kegiatan')} ${i + 2}: ${b.judul}`}
                   loading="lazy"
-                  className="w-full rounded-2xl border border-edge object-cover"
+                  className="mx-auto max-h-[680px] w-auto max-w-full rounded-2xl border border-edge object-contain"
                 />
               </figure>
             ))}

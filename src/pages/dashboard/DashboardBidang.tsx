@@ -2,6 +2,7 @@ import { useBahasa } from '../../lib/bahasa'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card, Chip, PageTitle } from '../../components/dashboard/bits'
+import DashboardBidangAnalytics from '../../components/dashboard/DashboardBidangAnalytics'
 import TodoBidang from '../../components/dashboard/TodoBidang'
 import { useAuth } from '../../lib/auth'
 import { BIDANG_BAKU, DEPARTEMEN_PER_BIDANG, eAdminUser, normKodeBidang, type KodeBidang } from '../../lib/types'
@@ -11,6 +12,7 @@ interface ModulBidang {
   deskripsi: string
   to: string
   wewenang: string
+  jabatanKhusus?: readonly string[]
 }
 
 const MODUL_PER_BIDANG: Record<KodeBidang, ModulBidang[]> = {
@@ -138,12 +140,14 @@ const MODUL_PER_BIDANG: Record<KodeBidang, ModulBidang[]> = {
       deskripsi: 'Verifikasi pelunasan peserta kegiatan, catat pengeluaran kegiatan (Bendahara), dan kelola penggalangan dana.',
       to: '/dashboard/pengurus/keuangan',
       wewenang: 'Khusus Bendahara',
+      jabatanKhusus: ['bendahara'],
     },
     {
       judul: 'Arsip Dokumen, Notulensi & Template Pengesahan',
       deskripsi: 'Kelola surat-menyurat, AD/ART, LPJ, notulensi rapat, dan template lembar pengesahan resmi (Sekum).',
       to: '/dashboard/arsip-dokumen',
       wewenang: 'Sekretaris Umum',
+      jabatanKhusus: ['sekum'],
     },
   ],
 }
@@ -151,44 +155,64 @@ const MODUL_PER_BIDANG: Record<KodeBidang, ModulBidang[]> = {
 export default function DashboardBidang() {
   const { t } = useBahasa()
   const { user } = useAuth()
-  const kodeUser = normKodeBidang(user?.bidang) || 'HUMINKOM'
+  const jabatan = user?.jabatan ?? ''
+  const kodeUser: KodeBidang =
+    normKodeBidang(user?.bidang) || (['ketum', 'sekum', 'bendahara'].includes(jabatan) ? 'BPH' : 'HUMINKOM')
+  // Hanya Ketua Umum, admin, dan super_admin yang dapat berpindah antar semua bidang; pengurus bidang, Sekum, dan Bendahara terkunci pada bidangnya.
+  const lihatSemua = eAdminUser(user?.role) || user?.role !== 'pengurus' || jabatan === 'ketum'
   const [aktif, setAktif] = useState<KodeBidang>(kodeUser)
+  const aktifEfektif: KodeBidang = lihatSemua ? aktif : kodeUser
 
-  const infoBidang = BIDANG_BAKU.find((b) => b.kode === aktif) ?? BIDANG_BAKU[0]
-  const departemenList = DEPARTEMEN_PER_BIDANG[aktif] ?? []
-  const modulList = MODUL_PER_BIDANG[aktif] ?? []
-  // Ketua Umum, Sekretaris Umum, Bendahara, admin, dan akun non-pengurus melihat semua bidang; pengurus bidang hanya bidangnya.
-  const lihatSemua = eAdminUser(user?.role) || user?.role !== 'pengurus' || ['ketum', 'sekum', 'bendahara'].includes(user?.jabatan ?? '')
+  const infoBidang = BIDANG_BAKU.find((b) => b.kode === aktifEfektif) ?? BIDANG_BAKU[0]
+  const departemenBaku = DEPARTEMEN_PER_BIDANG[aktifEfektif] ?? []
+  const departemenList =
+    aktifEfektif === 'BPH' && !lihatSemua
+      ? jabatan === 'sekum'
+        ? ['Sekretariat']
+        : jabatan === 'bendahara'
+          ? ['Kebendaharaan']
+          : departemenBaku
+      : departemenBaku
+
+  const modulList = (MODUL_PER_BIDANG[aktifEfektif] ?? []).filter(
+    (m) => !m.jabatanKhusus || lihatSemua || m.jabatanKhusus.includes(jabatan),
+  )
   const bidangTampil = lihatSemua ? BIDANG_BAKU : BIDANG_BAKU.filter((b) => b.kode === kodeUser)
 
   return (
     <>
       <PageTitle
         title={t("Dashboard Bidang & Departemen")}
-        text={t("Ruang kerja terstruktur untuk setiap bidang kepengurusan HMSI sesuai pembagian wewenang pada PRD & MVP.")}
+        text={
+          lihatSemua
+            ? t("Ruang kerja terstruktur untuk setiap bidang kepengurusan HMSI sesuai pembagian wewenang pada PRD & MVP.")
+            : t("Ruang kerja, KPI kinerja, dan departemen sesuai akun bidang Anda.")
+        }
       />
 
-      <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label={t("Pilih bidang HMSI")}>
-        {bidangTampil.map((b) => {
-          const isSaya = b.kode === kodeUser
-          const selected = b.kode === aktif
-          return (
-            <button
-              key={b.kode}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => setAktif(b.kode)}
-              className={`min-h-11 cursor-pointer rounded-full border-2 px-4 text-sm font-bold ${
-                selected ? 'border-brand-blue bg-[#e8eefb] text-[#1e3a8a]' : 'border-edge bg-surface text-fg'
-              }`}
-            >
-              {b.singkat} - {t(b.nama)}
-              {isSaya && <span className="ml-2 rounded-full bg-brand-blue px-2 py-0.5 text-[10px] text-white">{t("Bidang saya")}</span>}
-            </button>
-          )
-        })}
-      </div>
+      {lihatSemua && (
+        <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label={t("Pilih bidang HMSI")}>
+          {bidangTampil.map((b) => {
+            const isSaya = b.kode === kodeUser
+            const selected = b.kode === aktifEfektif
+            return (
+              <button
+                key={b.kode}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setAktif(b.kode)}
+                className={`min-h-11 cursor-pointer rounded-full border-2 px-4 text-sm font-bold ${
+                  selected ? 'border-brand-blue bg-[#e8eefb] text-[#1e3a8a]' : 'border-edge bg-surface text-fg'
+                }`}
+              >
+                {b.singkat} - {t(b.nama)}
+                {isSaya && <span className="ml-2 rounded-full bg-brand-blue px-2 py-0.5 text-[10px] text-white">{t("Bidang saya")}</span>}
+              </button>
+            )
+          })}
+        </div>
+      )}
 
       <Card className="mb-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -207,12 +231,12 @@ export default function DashboardBidang() {
               ))}
             </p>
           </div>
-          {user?.bidang && (
+          {(user?.bidang || jabatan) && (
             <div className="rounded-xl bg-subtle px-4 py-2.5 text-xs">
               <div>
-                {t('Bidang akun kamu:')}{' '}<b>{t(user.bidang)}</b>
+                {t('Bidang akun kamu:')}{' '}<b>{t(user?.bidang || kodeUser)}</b>
               </div>
-              {user.departemen && (
+              {user?.departemen && (
                 <div>
                   {t('Departemen:')}{' '}<b>{user.departemen}</b>
                 </div>
@@ -222,8 +246,10 @@ export default function DashboardBidang() {
         </div>
       </Card>
 
+      <DashboardBidangAnalytics kode={aktifEfektif} />
+
       <div className="grid gap-5 md:grid-cols-2">
-        <TodoBidang kode={aktif} namaBidang={t(infoBidang.nama)} />
+        <TodoBidang kode={aktifEfektif} namaBidang={t(infoBidang.nama)} />
         {modulList.map((m) => (
           <Card key={m.judul} className="flex flex-col justify-between gap-4">
             <div>

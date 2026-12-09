@@ -111,7 +111,7 @@ export default function BeritaList() {
             {halamanIni.map((b) => (
               <Link key={b.id} to={`/berita/${b.id}`} className="flex flex-col overflow-hidden rounded-2xl border border-edge bg-surface text-fg no-underline hover:border-brand-blue">
                 <div className={`relative flex h-44 items-end overflow-hidden p-4 text-sm font-bold tracking-wider text-white ${kategoriWarna[b.kategori]}`}>
-                  {b.sampulUrl && <img src={b.sampulUrl} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />}
+                  {b.sampulUrl && <img src={b.sampulUrl} alt="" className="absolute inset-0 h-full w-full object-cover object-top" loading="lazy" />}
                   {b.sampulUrl && <span className="absolute inset-0 bg-ink/35" aria-hidden="true" />}
                   <span className="relative">{t(kategoriLabel[b.kategori]).toUpperCase()}</span>
                 </div>

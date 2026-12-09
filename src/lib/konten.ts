@@ -19,6 +19,16 @@ export interface Berita {
   terbitAt?: string
   fotoUrls?: string[]
   videoId?: string
+  albumId?: string
+  albumVideos?: {
+    id: string
+    judul: string
+    driveUrl: string
+    videoUrl?: string
+    embedUrl: string
+    thumbnailUrl: string
+    deskripsi: string
+  }[]
   sampulUrl?: string
   createdAt: string
   updatedAt: string

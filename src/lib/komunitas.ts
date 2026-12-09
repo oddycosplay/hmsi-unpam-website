@@ -45,6 +45,7 @@ export interface VideoGaleri {
   judul: string
   driveUrl: string
   driveId: string
+  videoUrl?: string
   embedUrl: string
   thumbnailUrl: string
   bidang?: string

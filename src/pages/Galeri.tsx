@@ -422,7 +422,8 @@ export default function Galeri() {
                         <span className="font-bold leading-snug">{item.namaTampil}</span>
                         <span className="text-[13px] text-fg-muted">
                           {t(jenisAlbumLabel[item.video.jenis])}
-                          {item.video.tanggal ? ` · ${fmtTanggal(item.video.tanggal)}` : ''}{' '}{t('· Google Drive')}
+                          {item.video.tanggal ? ` · ${fmtTanggal(item.video.tanggal)}` : ''}{' '}
+                          {item.video.videoUrl ? t('· Video') : t('· Google Drive')}
                         </span>
                       </div>
                     </button>
@@ -518,24 +519,37 @@ export default function Galeri() {
               </button>
             </div>
             <div className="aspect-video w-full overflow-hidden rounded-xl bg-ink">
-              <iframe
-                src={videoAktif.embedUrl}
-                title={videoAktif.judul}
-                allow="autoplay; fullscreen"
-                allowFullScreen
-                className="h-full w-full border-0"
-              />
+              {videoAktif.videoUrl ? (
+                <video
+                  src={videoAktif.videoUrl}
+                  poster={videoAktif.thumbnailUrl || undefined}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="h-full w-full"
+                />
+              ) : (
+                <iframe
+                  src={videoAktif.embedUrl}
+                  title={videoAktif.judul}
+                  allow="autoplay; fullscreen"
+                  allowFullScreen
+                  className="h-full w-full border-0"
+                />
+              )}
             </div>
             {videoAktif.deskripsi && <p className="text-sm text-fg-muted">{videoAktif.deskripsi}</p>}
             <div className="flex flex-wrap items-center justify-end gap-3">
-              <a
-                href={videoAktif.driveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center rounded-xl border border-edge bg-surface px-4 text-sm font-bold text-brand-blue no-underline hover:border-brand-blue"
-              >
-                {t('Buka di Google Drive')}
-              </a>
+              {videoAktif.driveUrl && (
+                <a
+                  href={videoAktif.driveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center rounded-xl border border-edge bg-surface px-4 text-sm font-bold text-brand-blue no-underline hover:border-brand-blue"
+                >
+                  {t('Buka di Google Drive')}
+                </a>
+              )}
               <button
                 type="button"
                 onClick={() => setVideoAktif(null)}

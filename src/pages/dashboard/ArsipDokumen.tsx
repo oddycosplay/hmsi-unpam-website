@@ -125,6 +125,7 @@ export default function ArsipDokumen() {
   const [q, setQ] = useState('')
   const [jenis, setJenis] = useState<JenisDokumen | ''>('')
   const [buka, setBuka] = useState<{ item: Dokumen | null } | null>(null)
+  const [bukaAturan, setBukaAturan] = useState(false)
   const [hapus, setHapus] = useState<string | null>(null)
   const [msg, setMsg] = useState('')
   const [versi, setVersi] = useState(0)
@@ -270,6 +271,62 @@ export default function ArsipDokumen() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+            )}
+          </Card>
+          <Card>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-bold text-fg">{t('Aturan Dokumen & Standarisasi Kesekretariatan (Sekum)')}</h2>
+                <p className="text-xs text-fg-muted">{t('Panduan Sosialisasi Kesekretariatan: klasifikasi surat resmi, kodefikasi tujuan, dan kode pengeluar surat.')}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBukaAturan((v) => !v)}
+                className="min-h-10 cursor-pointer rounded-xl border border-edge bg-surface px-4 text-xs font-bold text-brand-blue"
+              >
+                {bukaAturan ? t('Tutup aturan') : t('Lihat aturan dokumen')}
+              </button>
+            </div>
+            {bukaAturan && (
+              <div className="mt-4 space-y-4 border-t border-edge pt-4 text-sm text-fg">
+                <div>
+                  <h3 className="font-bold text-brand-blue">{t('Sosialisasi Kesekretariatan')}</h3>
+                  <p className="mt-1 text-fg-muted">
+                    {t('Program kerja Sosialisasi Kesekretariatan dilaksanakan untuk menyeragamkan tata kelola administrasi di lingkungan HIMA Sistem Informasi UNPAM agar setiap pengurus memahami klasifikasi surat dan standarisasi pengkodean sehingga tertib administrasi tercapai secara maksimal.')}
+                  </p>
+                </div>
+                <div className="grid gap-4 md:grid-cols-3">
+                  <div className="rounded-xl border border-edge bg-subtle p-3.5">
+                    <h4 className="font-bold text-fg">{t('Klasifikasi Surat Resmi')}</h4>
+                    <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-fg-muted">
+                      <li><strong>SE</strong> — {t('Surat Edaran')}</li>
+                      <li><strong>SK</strong> — {t('Surat Keterangan')}</li>
+                      <li><strong>KPTS</strong> — {t('Surat Keputusan')}</li>
+                      <li><strong>SU</strong> — {t('Surat Undangan')}</li>
+                      <li><strong>ST</strong> — {t('Surat Tugas')}</li>
+                      <li><strong>SP</strong> — {t('Surat Permohonan')}</li>
+                      <li><strong>SERT</strong> — {t('Sertifikat')}</li>
+                    </ul>
+                  </div>
+                  <div className="rounded-xl border border-edge bg-subtle p-3.5">
+                    <h4 className="font-bold text-fg">{t('Kodefikasi Tujuan Surat')}</h4>
+                    <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-fg-muted">
+                      <li><strong>Kode A</strong>: {t('Untuk urusan internal HIMA Sistem Informasi.')}</li>
+                      <li><strong>Kode B</strong>: {t('Untuk jajaran birokrasi di Universitas Pamulang.')}</li>
+                      <li><strong>Kode C</strong>: {t('Untuk pihak eksternal di luar pengurus HIMA namun masih dalam lingkup tertentu.')}</li>
+                      <li><strong>Kode D</strong>: {t('Untuk pihak eksternal di luar lingkungan Universitas Pamulang.')}</li>
+                    </ul>
+                  </div>
+                  <div className="rounded-xl border border-edge bg-subtle p-3.5">
+                    <h4 className="font-bold text-fg">{t('Kode Pengeluar Surat')}</h4>
+                    <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-fg-muted">
+                      <li><strong>SEK</strong>: {t('Digunakan oleh Sekretaris Umum (BPH).')}</li>
+                      <li><strong>KBD</strong>: {t('Digunakan oleh Wakil Sekretaris Bidang.')}</li>
+                      <li><strong>SPL</strong>: {t('Digunakan oleh Sekretaris Pelaksana dalam kepanitiaan tertentu.')}</li>
+                    </ul>
+                  </div>
+                </div>
               </div>
             )}
           </Card>

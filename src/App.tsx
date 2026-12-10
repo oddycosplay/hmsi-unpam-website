@@ -92,6 +92,7 @@ const ProposalDetail = lazy(() => import('./pages/dashboard/ProposalDetail'))
 const DashboardBidang = lazy(() => import('./pages/dashboard/DashboardBidang'))
 const DokumentasiKegiatan = lazy(() => import('./pages/dashboard/DokumentasiKegiatan'))
 const AsetMedia = lazy(() => import('./pages/dashboard/AsetMedia'))
+const AssetManagement = lazy(() => import('./pages/dashboard/AssetManagement'))
 const KontenSosmed = lazy(() => import('./pages/dashboard/KontenSosmed'))
 const KeuanganKegiatan = lazy(() => import('./pages/dashboard/KeuanganKegiatan'))
 const DataBakat = lazy(() => import('./pages/dashboard/DataBakat'))
@@ -213,6 +214,7 @@ export default function App() {
             <Route path="pengurus/berita-acara" element={<BeritaAcara />} />
             <Route path="pengurus/dokumentasi" element={<DokumentasiKegiatan />} />
             <Route path="pengurus/aset" element={<AsetMedia />} />
+            <Route path="pengurus/asset-management" element={<AssetManagement />} />
             <Route path="pengurus/sosmed" element={<KontenSosmed />} />
             <Route path="pengurus/keuangan" element={<KeuanganKegiatan />} />
             <Route path="pengurus/bakat" element={<DataBakat />} />

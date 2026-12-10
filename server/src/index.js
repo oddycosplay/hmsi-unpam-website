@@ -9,6 +9,7 @@ import { blockBlockedIp, ddosLimiter } from './keamanan.js'
 import { config } from './config.js'
 import { db, ensureAdmin } from './db.js'
 import { syncKetum2027 } from './sync-ketum-2027.js'
+import { syncLpjSekum } from './sync-lpj-sekum.js'
 import { syncRoleAksesOverrides } from './sync-role-akses.js'
 import adminRoutes from './routes/admin.js'
 import roleAksesRoutes from './routes/roleAkses.js'
@@ -48,6 +49,11 @@ try {
   db.transaction(() => syncRoleAksesOverrides(db))()
 } catch (err) {
   console.error('[sync-role-akses] dilewati:', err.message)
+}
+try {
+  db.transaction(() => syncLpjSekum(db))()
+} catch (err) {
+  console.error('[sync-lpj-sekum] dilewati:', err.message)
 }
 
 // Pesan bawaan zod (mis. field tidak dikenal) dalam bahasa Indonesia.

@@ -273,6 +273,13 @@ export const FITUR_CATALOG = [
     deskripsi: 'Pengelolaan inventaris asset barang HMSI, barang masuk/keluar, dan peminjaman asset.',
   },
   {
+    key: '/dashboard/pengurus/surat',
+    label: 'Surat masuk & keluar',
+    kategori: 'Administrasi',
+    route: '/dashboard/pengurus/surat',
+    deskripsi: 'Pencatatan dan pengarsipan surat masuk, surat keluar, dan penomoran resmi HMSI.',
+  },
+  {
     key: '/dashboard/pengurus/prestasi',
     label: 'Prestasi',
     kategori: 'Konten & Media',
@@ -426,6 +433,7 @@ export const DEFAULT_AKSES = {
     '/dashboard/rencana-proker',
     '/dashboard/arsip-berita-acara',
     '/dashboard/arsip-dokumen',
+    '/dashboard/pengurus/surat',
     '/dashboard/notulensi',
   ],
   kaprodi: [
@@ -436,6 +444,7 @@ export const DEFAULT_AKSES = {
     '/dashboard/kalender-proker',
     '/dashboard/arsip-berita-acara',
     '/dashboard/arsip-dokumen',
+    '/dashboard/pengurus/surat',
     '/dashboard/notulensi',
   ],
   anggota: [
@@ -473,6 +482,7 @@ export const DEFAULT_AKSES = {
     '/dashboard/pengurus/berita-acara',
     '/dashboard/arsip-berita-acara',
     '/dashboard/arsip-dokumen',
+    '/dashboard/pengurus/surat',
     '/dashboard/notulensi',
     '/dashboard/pengurus/pengumuman',
     '/dashboard/pengurus/agenda',
@@ -494,6 +504,7 @@ export const DEFAULT_AKSES = {
     '/dashboard/pemeriksaan',
     '/dashboard/arsip-berita-acara',
     '/dashboard/arsip-dokumen',
+    '/dashboard/pengurus/surat',
     '/dashboard/notulensi',
     '/dashboard/pengurus/aspirasi',
     '/dashboard/pengurus/pesan-kontak',

@@ -32,6 +32,7 @@ import dokumenRoutes from './routes/dokumen.js'
 import { kelola as kelolaProker, pantau as pantauProker, publik as publikProker } from './routes/proker.js'
 import notulensiRoutes from './routes/notulensi.js'
 import { kelolaFitur, publikFitur } from './routes/fitur.js'
+import { suratRoutes } from './routes/surat.js'
 import { kendalaRouter } from './routes/kendala.js'
 import { dashboardKetum } from './routes/dashboardKetum.js'
 import { logSesi } from './routes/logSesi.js'
@@ -126,6 +127,7 @@ app.use('/api/proker-pantau', pantauProker)
 app.use('/api/notulensi', notulensiRoutes)
 // Rute laporan dipasang lebih dulu agar pemeriksaan pengurus di router berikutnya tidak menolak Pembina dan Kaprodi.
 app.use('/api/kelola', kelolaFitur)
+app.use('/api/kelola', suratRoutes)
 app.use('/api/kendala', kendalaRouter)
 app.use('/api/kelola', dashboardKetum)
 app.use('/api/kelola', todoRouter)

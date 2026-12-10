@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -82,10 +83,12 @@ export function syncLpjSekum(db) {
   }
 
   // 2. Sinkronisasi Surat Masuk & Surat Keluar LPJ Sekum 2025/2026 ke tabel archives
+  const gzPath = join(__dirname, 'data', 'lpj-sekum-surat.json.gz')
   const jsonPath = join(__dirname, 'data', 'lpj-sekum-surat.json')
-  const { surat_masuk: suratMasuk = [], surat_keluar: suratKeluar = [] } = JSON.parse(
-    readFileSync(jsonPath, 'utf8'),
-  )
+  const rawJson = existsSync(gzPath)
+    ? gunzipSync(readFileSync(gzPath)).toString('utf8')
+    : readFileSync(jsonPath, 'utf8')
+  const { surat_masuk: suratMasuk = [], surat_keluar: suratKeluar = [] } = JSON.parse(rawJson)
 
   const existingKeys = new Set(
     db

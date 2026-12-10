@@ -1011,6 +1011,37 @@ create table if not exists aset_mutasi (
 );
 create index if not exists idx_aset_mutasi_aset on aset_mutasi(aset_id);
 create index if not exists idx_aset_mutasi_jenis on aset_mutasi(jenis, status);
+
+create table if not exists kas_transaksi (
+  id text primary key,
+  kode_lpj text not null default '',
+  bulan text not null default '',
+  tanggal text not null,
+  keterangan text not null,
+  jenis text not null check (jenis in ('debit','kredit')),
+  jumlah integer not null default 0,
+  metode text not null default '',
+  sumber text not null default 'bendahara',
+  pencatat_id text references users(id) on delete set null,
+  pencatat_nama text not null default '',
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+create index if not exists idx_kas_transaksi_tanggal on kas_transaksi(tanggal);
+
+create table if not exists rab_realisasi (
+  id text primary key,
+  kode_lpj text not null default '',
+  bidang text not null,
+  kegiatan text not null,
+  biaya integer not null default 0,
+  periode text not null default '2026/2027',
+  keterangan text not null default '',
+  pencatat_id text references users(id) on delete set null,
+  pencatat_nama text not null default '',
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
 `)
 
   // 8. Konten social media & permintaan konten (CMS-9)

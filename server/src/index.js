@@ -10,6 +10,7 @@ import { config } from './config.js'
 import { db, ensureAdmin } from './db.js'
 import { syncKetum2027 } from './sync-ketum-2027.js'
 import { syncLpjSekum } from './sync-lpj-sekum.js'
+import { syncLpjBendahara } from './sync-lpj-bendahara.js'
 import { syncRoleAksesOverrides } from './sync-role-akses.js'
 import adminRoutes from './routes/admin.js'
 import roleAksesRoutes from './routes/roleAkses.js'
@@ -33,6 +34,7 @@ import { kelola as kelolaProker, pantau as pantauProker, publik as publikProker 
 import notulensiRoutes from './routes/notulensi.js'
 import { kelolaFitur, publikFitur } from './routes/fitur.js'
 import { suratRoutes } from './routes/surat.js'
+import { kasRoutes } from './routes/kas.js'
 import { kendalaRouter } from './routes/kendala.js'
 import { dashboardKetum } from './routes/dashboardKetum.js'
 import { logSesi } from './routes/logSesi.js'
@@ -55,6 +57,11 @@ try {
   db.transaction(() => syncLpjSekum(db))()
 } catch (err) {
   console.error('[sync-lpj-sekum] dilewati:', err.message)
+}
+try {
+  db.transaction(() => syncLpjBendahara(db))()
+} catch (err) {
+  console.error('[sync-lpj-bendahara] dilewati:', err.message)
 }
 
 // Pesan bawaan zod (mis. field tidak dikenal) dalam bahasa Indonesia.
@@ -128,6 +135,7 @@ app.use('/api/notulensi', notulensiRoutes)
 // Rute laporan dipasang lebih dulu agar pemeriksaan pengurus di router berikutnya tidak menolak Pembina dan Kaprodi.
 app.use('/api/kelola', kelolaFitur)
 app.use('/api/kelola', suratRoutes)
+app.use('/api/kelola', kasRoutes)
 app.use('/api/kendala', kendalaRouter)
 app.use('/api/kelola', dashboardKetum)
 app.use('/api/kelola', todoRouter)

@@ -47,8 +47,7 @@ function bangunGrupPengurus(jabatanAkun: string | undefined, kode: string): Menu
     ...(ketum ? [] : [{ to: '/dashboard/bidang', label: 'Dashboard bidang' }]),
     { to: '/dashboard/pengurus', label: 'Proposal' },
     ...(jabatan ? [{ to: '/dashboard/pemeriksaan', label: 'Pemeriksaan proposal' }] : []),
-    { to: '/dashboard/pengurus/proker', label: 'Program kerja' },
-    { to: '/dashboard/pengurus/berita-acara', label: 'Berita acara' },
+    ...(!bendum ? [{ to: '/dashboard/pengurus/proker', label: 'Program kerja' }, { to: '/dashboard/pengurus/berita-acara', label: 'Berita acara' }] : []),
     ...(jabatan === 'ketum'
       ? []
       : [
@@ -68,7 +67,7 @@ function bangunGrupPengurus(jabatanAkun: string | undefined, kode: string): Menu
     ...(sekum ? [{ to: '/dashboard/pengurus/agenda', label: 'Agenda' }] : []),
     ...(huminkom ? [{ to: '/dashboard/pengurus/sosmed', label: 'Konten sosmed' }] : []),
     ...(sekum ? [{ to: '/dashboard/pengurus/asset-management', label: 'Asset management' }] : []),
-    ...(sekum ? [{ to: '/dashboard/pengurus/surat', label: 'Surat masuk & keluar' }] : []),
+    ...(sekum || bendum ? [{ to: '/dashboard/pengurus/surat', label: 'Surat masuk & keluar' }] : []),
     ...(huminkom ? [{ to: '/dashboard/pengurus/aset', label: 'Pustaka aset' }] : []),
     ...(huminkom || ketum ? [{ to: '/dashboard/pengurus/galeri', label: 'Galeri' }] : []),
     ...(bph ? [{ to: '/dashboard/pengurus/aspirasi', label: 'BILAS' }] : []),

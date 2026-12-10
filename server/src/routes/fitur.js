@@ -834,6 +834,236 @@ kelolaFitur.patch('/aset/permintaan/:id', (req, res) => {
   res.json(permintaanAsetOut(db.prepare('select * from permintaan_aset where id = ?').get(cur.id)))
 })
 
+// ---------- 6b. Management Asset HMSI & Peminjaman Asset HMSI (Sekum & Admin) ----------
+
+const bolehKelolaAsset = (user) => Boolean(user && (eAdmin(user.role) || (user.role === 'pengurus' && user.jabatan === 'sekum')))
+
+const asetBarangOut = (r) => ({
+  id: r.id,
+  kodeAset: r.kode_aset,
+  namaBarang: r.nama_barang,
+  kategori: r.kategori,
+  jumlahTotal: r.jumlah_total,
+  jumlahTersedia: r.jumlah_tersedia,
+  kondisi: r.kondisi,
+  lokasi: r.lokasi,
+  keterangan: r.keterangan,
+  pembuatNama: r.pembuat_nama,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+})
+
+const asetMutasiOut = (r) => ({
+  id: r.id,
+  asetId: r.aset_id,
+  namaBarang: r.nama_barang ?? '',
+  kodeAset: r.kode_aset ?? '',
+  jenis: r.jenis,
+  jumlah: r.jumlah,
+  tanggal: r.tanggal,
+  pihak: r.pihak,
+  bidangPeminjam: r.bidang_peminjam,
+  tanggalKembaliRencana: r.tanggal_kembali_rencana || undefined,
+  tanggalKembaliAktual: r.tanggal_kembali_aktual || undefined,
+  status: r.status,
+  catatan: r.catatan,
+  pencatatNama: r.pencatat_nama,
+  createdAt: r.created_at,
+})
+
+kelolaFitur.get('/aset/barang', (_req, res) => {
+  const rows = db.prepare('select * from aset_barang order by nama_barang collate nocase asc, created_at desc').all()
+  res.json(rows.map(asetBarangOut))
+})
+
+kelolaFitur.post('/aset/barang', (req, res) => {
+  if (!bolehKelolaAsset(req.user)) {
+    return res.status(403).json({ error: 'Hanya Sekretaris Umum atau Admin yang dapat mengelola asset barang HMSI.' })
+  }
+  const parsed = z
+    .object({
+      kodeAset: z.string().trim().max(50).optional().default(''),
+      namaBarang: z.string().trim().min(2, 'Nama barang minimal 2 huruf.').max(150),
+      kategori: z.enum(['elektronik', 'perlengkapan', 'atribut', 'dokumen', 'lainnya']).default('lainnya'),
+      jumlahTotal: z.coerce.number().int().min(0, 'Jumlah tidak boleh negatif.').max(100000).default(0),
+      kondisi: z.enum(['baik', 'rusak_ringan', 'rusak_berat', 'hilang']).default('baik'),
+      lokasi: z.string().trim().max(150).optional().default(''),
+      keterangan: z.string().trim().max(500).optional().default(''),
+    })
+    .safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const d = parsed.data
+  const id = randomUUID()
+  const tanggal = new Date().toISOString().slice(0, 10)
+  db.transaction(() => {
+    db.prepare(
+      `insert into aset_barang (id, kode_aset, nama_barang, kategori, jumlah_total, jumlah_tersedia, kondisi, lokasi, keterangan, pembuat_id, pembuat_nama)
+       values (?,?,?,?,?,?,?,?,?,?,?)`,
+    ).run(id, d.kodeAset, d.namaBarang, d.kategori, d.jumlahTotal, d.jumlahTotal, d.kondisi, d.lokasi, d.keterangan, req.user.id, req.user.nama)
+    if (d.jumlahTotal > 0) {
+      db.prepare(
+        `insert into aset_mutasi (id, aset_id, jenis, jumlah, tanggal, pihak, status, catatan, pencatat_id, pencatat_nama)
+         values (?,?,?,?,?,?,?,?,?,?)`,
+      ).run(randomUUID(), id, 'masuk', d.jumlahTotal, tanggal, 'Inventaris awal', 'selesai', d.keterangan || 'Stok awal saat pendataan asset', req.user.id, req.user.nama)
+    }
+  })()
+  res.status(201).json(asetBarangOut(db.prepare('select * from aset_barang where id = ?').get(id)))
+})
+
+kelolaFitur.patch('/aset/barang/:id', (req, res) => {
+  if (!bolehKelolaAsset(req.user)) {
+    return res.status(403).json({ error: 'Hanya Sekretaris Umum atau Admin yang dapat mengubah asset barang HMSI.' })
+  }
+  const cur = db.prepare('select * from aset_barang where id = ?').get(req.params.id)
+  if (!cur) return res.status(404).json({ error: 'Asset barang tidak ditemukan.' })
+  const parsed = z
+    .object({
+      kodeAset: z.string().trim().max(50).optional(),
+      namaBarang: z.string().trim().min(2, 'Nama barang minimal 2 huruf.').max(150).optional(),
+      kategori: z.enum(['elektronik', 'perlengkapan', 'atribut', 'dokumen', 'lainnya']).optional(),
+      kondisi: z.enum(['baik', 'rusak_ringan', 'rusak_berat', 'hilang']).optional(),
+      lokasi: z.string().trim().max(150).optional(),
+      keterangan: z.string().trim().max(500).optional(),
+    })
+    .safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const d = parsed.data
+  db.prepare(
+    `update aset_barang set kode_aset = ?, nama_barang = ?, kategori = ?, kondisi = ?, lokasi = ?, keterangan = ?, updated_at = ? where id = ?`,
+  ).run(
+    d.kodeAset ?? cur.kode_aset,
+    d.namaBarang ?? cur.nama_barang,
+    d.kategori ?? cur.kategori,
+    d.kondisi ?? cur.kondisi,
+    d.lokasi ?? cur.lokasi,
+    d.keterangan ?? cur.keterangan,
+    now(),
+    cur.id,
+  )
+  res.json(asetBarangOut(db.prepare('select * from aset_barang where id = ?').get(cur.id)))
+})
+
+kelolaFitur.delete('/aset/barang/:id', (req, res) => {
+  if (!bolehKelolaAsset(req.user)) {
+    return res.status(403).json({ error: 'Hanya Sekretaris Umum atau Admin yang dapat menghapus asset barang HMSI.' })
+  }
+  const info = db.prepare('delete from aset_barang where id = ?').run(req.params.id)
+  if (!info.changes) return res.status(404).json({ error: 'Asset barang tidak ditemukan.' })
+  res.status(204).end()
+})
+
+kelolaFitur.get('/aset/mutasi', (_req, res) => {
+  const rows = db
+    .prepare(
+      `select m.*, b.nama_barang, b.kode_aset
+       from aset_mutasi m
+       join aset_barang b on b.id = m.aset_id
+       order by m.tanggal desc, m.created_at desc`,
+    )
+    .all()
+  res.json(rows.map(asetMutasiOut))
+})
+
+kelolaFitur.post('/aset/mutasi', (req, res) => {
+  if (!bolehKelolaAsset(req.user)) {
+    return res.status(403).json({ error: 'Hanya Sekretaris Umum atau Admin yang dapat mencatat barang masuk, keluar, atau peminjaman.' })
+  }
+  const parsed = z
+    .object({
+      asetId: z.string().trim().min(1, 'Pilih asset barang terlebih dahulu.'),
+      jenis: z.enum(['masuk', 'keluar', 'pinjam']),
+      jumlah: z.coerce.number().int().min(1, 'Jumlah minimal 1 unit.').max(100000),
+      tanggal: z.string().trim().min(4, 'Tanggal wajib diisi.').max(20),
+      pihak: z.string().trim().max(150).optional().default(''),
+      bidangPeminjam: z.string().trim().max(100).optional().default(''),
+      tanggalKembaliRencana: z.string().trim().max(20).optional().default(''),
+      catatan: z.string().trim().max(500).optional().default(''),
+    })
+    .safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
+  const d = parsed.data
+  if (d.jenis === 'pinjam' && d.pihak.trim().length < 2) {
+    return res.status(400).json({ error: 'Nama peminjam wajib diisi minimal 2 huruf.' })
+  }
+
+  const aset = db.prepare('select * from aset_barang where id = ?').get(d.asetId)
+  if (!aset) return res.status(404).json({ error: 'Asset barang tidak ditemukan.' })
+  if ((d.jenis === 'keluar' || d.jenis === 'pinjam') && aset.jumlah_tersedia < d.jumlah) {
+    return res.status(400).json({ error: `Stok tersedia (${aset.jumlah_tersedia}) tidak mencukupi untuk jumlah ${d.jumlah}.` })
+  }
+
+  const id = randomUUID()
+  const status = d.jenis === 'pinjam' ? 'dipinjam' : 'selesai'
+  db.transaction(() => {
+    if (d.jenis === 'masuk') {
+      db.prepare('update aset_barang set jumlah_total = jumlah_total + ?, jumlah_tersedia = jumlah_tersedia + ?, updated_at = ? where id = ?').run(
+        d.jumlah,
+        d.jumlah,
+        now(),
+        aset.id,
+      )
+    } else if (d.jenis === 'keluar') {
+      db.prepare('update aset_barang set jumlah_total = jumlah_total - ?, jumlah_tersedia = jumlah_tersedia - ?, updated_at = ? where id = ?').run(
+        d.jumlah,
+        d.jumlah,
+        now(),
+        aset.id,
+      )
+    } else {
+      db.prepare('update aset_barang set jumlah_tersedia = jumlah_tersedia - ?, updated_at = ? where id = ?').run(d.jumlah, now(), aset.id)
+    }
+    db.prepare(
+      `insert into aset_mutasi (id, aset_id, jenis, jumlah, tanggal, pihak, bidang_peminjam, tanggal_kembali_rencana, status, catatan, pencatat_id, pencatat_nama)
+       values (?,?,?,?,?,?,?,?,?,?,?,?)`,
+    ).run(id, aset.id, d.jenis, d.jumlah, d.tanggal, d.pihak, d.bidangPeminjam, d.tanggalKembaliRencana, status, d.catatan, req.user.id, req.user.nama)
+  })()
+
+  const saved = db
+    .prepare(
+      `select m.*, b.nama_barang, b.kode_aset
+       from aset_mutasi m
+       join aset_barang b on b.id = m.aset_id
+       where m.id = ?`,
+    )
+    .get(id)
+  res.status(201).json(asetMutasiOut(saved))
+})
+
+kelolaFitur.patch('/aset/mutasi/:id/kembalikan', (req, res) => {
+  if (!bolehKelolaAsset(req.user)) {
+    return res.status(403).json({ error: 'Hanya Sekretaris Umum atau Admin yang dapat memproses pengembalian asset.' })
+  }
+  const cur = db.prepare('select * from aset_mutasi where id = ?').get(req.params.id)
+  if (!cur) return res.status(404).json({ error: 'Data peminjaman tidak ditemukan.' })
+  if (cur.jenis !== 'pinjam' || cur.status !== 'dipinjam') {
+    return res.status(400).json({ error: 'Data ini bukan peminjaman aktif.' })
+  }
+  const tglKembali = String(req.body?.tanggalKembaliAktual ?? '').trim() || new Date().toISOString().slice(0, 10)
+  const catatanTambahan = String(req.body?.catatan ?? '').trim()
+  const catatanBaru = catatanTambahan ? (cur.catatan ? `${cur.catatan} | Kembali: ${catatanTambahan}` : `Kembali: ${catatanTambahan}`) : cur.catatan
+  db.transaction(() => {
+    db.prepare('update aset_barang set jumlah_tersedia = min(jumlah_total, jumlah_tersedia + ?), updated_at = ? where id = ?').run(
+      cur.jumlah,
+      now(),
+      cur.aset_id,
+    )
+    db.prepare(`update aset_mutasi set status = 'dikembalikan', tanggal_kembali_aktual = ?, catatan = ? where id = ?`).run(
+      tglKembali,
+      catatanBaru,
+      cur.id,
+    )
+  })()
+  const saved = db
+    .prepare(
+      `select m.*, b.nama_barang, b.kode_aset
+       from aset_mutasi m
+       join aset_barang b on b.id = m.aset_id
+       where m.id = ?`,
+    )
+    .get(cur.id)
+  res.json(asetMutasiOut(saved))
+})
+
 // ---------- 7. Manajemen Konten Sosial Media (CMS-9) ----------
 
 const MAKS_GAMBAR = 10

@@ -38,7 +38,7 @@ export const TARGET_ROLES = [
     key: 'pengurus:sekum',
     label: 'Sekretaris Umum',
     grup: 'BPH (Inti)',
-    deskripsi: 'Sekretariat: proposal, proker, berita acara, arsip, notulensi, agenda, pustaka aset, profil & struktur.',
+    deskripsi: 'Sekretariat: proposal, proker, berita acara, arsip, notulensi, agenda, asset management, profil & struktur.',
   },
   {
     key: 'pengurus:bendahara',
@@ -260,10 +260,10 @@ export const FITUR_CATALOG = [
   },
   {
     key: '/dashboard/pengurus/aset',
-    label: 'Pustaka aset',
+    label: 'Asset management',
     kategori: 'Konten & Media',
     route: '/dashboard/pengurus/aset',
-    deskripsi: 'Pengelolaan pustaka aset media dan permintaan aset desain.',
+    deskripsi: 'Pengelolaan inventaris asset barang HMSI, barang masuk/keluar, dan peminjaman asset.',
   },
   {
     key: '/dashboard/pengurus/prestasi',

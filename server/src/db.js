@@ -978,6 +978,39 @@ create table if not exists permintaan_aset (
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+create table if not exists aset_barang (
+  id text primary key,
+  kode_aset text not null default '',
+  nama_barang text not null,
+  kategori text not null default 'lainnya' check (kategori in ('elektronik','perlengkapan','atribut','dokumen','lainnya')),
+  jumlah_total integer not null default 0 check (jumlah_total >= 0),
+  jumlah_tersedia integer not null default 0 check (jumlah_tersedia >= 0),
+  kondisi text not null default 'baik' check (kondisi in ('baik','rusak_ringan','rusak_berat','hilang')),
+  lokasi text not null default '',
+  keterangan text not null default '',
+  pembuat_id text references users(id) on delete set null,
+  pembuat_nama text not null default '',
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+create table if not exists aset_mutasi (
+  id text primary key,
+  aset_id text not null references aset_barang(id) on delete cascade,
+  jenis text not null check (jenis in ('masuk','keluar','pinjam')),
+  jumlah integer not null check (jumlah > 0),
+  tanggal text not null,
+  pihak text not null default '',
+  bidang_peminjam text not null default '',
+  tanggal_kembali_rencana text not null default '',
+  tanggal_kembali_aktual text not null default '',
+  status text not null default 'selesai' check (status in ('dipinjam','dikembalikan','selesai')),
+  catatan text not null default '',
+  pencatat_id text references users(id) on delete set null,
+  pencatat_nama text not null default '',
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+create index if not exists idx_aset_mutasi_aset on aset_mutasi(aset_id);
+create index if not exists idx_aset_mutasi_jenis on aset_mutasi(jenis, status);
 `)
 
   // 8. Konten social media & permintaan konten (CMS-9)

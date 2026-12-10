@@ -8,6 +8,7 @@ const OVERRIDE_DIHAPUS = [
   ['pengurus:ketum', '/dashboard/admin/faq'],
   ['pengurus:ketum', '/dashboard/rencana-proker'],
   ['pengurus:sekum', '/dashboard/pengurus/dokumentasi'],
+  ['pengurus:sekum', '/dashboard/pengurus/aset'],
   ['pengurus:sekum', '/dashboard/pengurus/pesan-kontak'],
   ['pengurus:bendahara', '/dashboard/pengurus/pesan-kontak'],
   ['pengurus:HUMINKOM', '/dashboard/pengurus/aset'],

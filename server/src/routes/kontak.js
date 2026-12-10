@@ -2,9 +2,9 @@ import { Router } from 'express'
 import rateLimit from 'express-rate-limit'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { requireAuth, requireRole } from '../auth.js'
+import { requireAuth } from '../auth.js'
 import { db } from '../db.js'
-import { bolehBacaPesanKontak } from '../akses.js'
+import { bolehBacaPesanKontak, eAdmin } from '../akses.js'
 
 // Pesan dari formulir Kontak kami. Publik bisa mengirim; hanya pengurus yang bisa membaca dan menandai status.
 db.exec(`
@@ -27,9 +27,8 @@ const firstIssue = (parsed) => parsed.error.issues[0]?.message ?? 'Data tidak va
 
 export const publik = Router()
 export const kelola = Router()
-kelola.use(requireAuth, requireRole('pengurus'))
-kelola.use('/pesan-kontak', (req, res, next) =>
-  bolehBacaPesanKontak(req.user) ? next() : res.status(403).json({ error: 'Pesan kontak hanya dapat dibaca BPH serta Ketua Bidang dan Wakil Sekretaris Bidang PAO.' }),
+kelola.use('/pesan-kontak', requireAuth, (req, res, next) =>
+  bolehBacaPesanKontak(req.user) ? next() : res.status(403).json({ error: 'Pesan kontak hanya dapat dibaca Admin, Ketua Umum, serta Ketua Bidang dan Wakil Sekretaris Bidang PAO.' }),
 )
 
 const kirimLimiter = rateLimit({

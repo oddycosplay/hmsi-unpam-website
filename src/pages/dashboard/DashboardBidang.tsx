@@ -49,18 +49,6 @@ const MODUL_PER_BIDANG: Record<KodeBidang, ModulBidang[]> = {
       to: '/dashboard/pengurus/pendaftar-rekrutmen',
       wewenang: 'Verifikator & Panel',
     },
-    {
-      judul: 'Pemilihan Ketua Umum HMSI',
-      deskripsi: 'Kelola tahapan pemilihan Ketua Umum serta seleksi berkas dan wawancara kandidat.',
-      to: '/dashboard/pengurus/pemilihan',
-      wewenang: 'Pengelola Utama PAO',
-    },
-    {
-      judul: 'Struktur Pengurus & Departemen',
-      deskripsi: 'Pemetaan pengurus per bidang, departemen, dan periode kepengurusan.',
-      to: '/dashboard/pengurus/struktur',
-      wewenang: 'PAO & HUMINKOM',
-    },
   ],
   HUMINKOM: [
     {
@@ -76,14 +64,8 @@ const MODUL_PER_BIDANG: Record<KodeBidang, ModulBidang[]> = {
       wewenang: 'Validator HUMINKOM',
     },
     {
-      judul: 'Pustaka Aset Media & Permintaan Aset',
-      deskripsi: 'Kelola template desain, logo, dokumentasi resmi, dan proses permintaan aset dari bidang lain.',
-      to: '/dashboard/pengurus/aset',
-      wewenang: 'Pengelola Utama HUMINKOM',
-    },
-    {
       judul: 'Berita, Pengumuman & Galeri',
-      deskripsi: 'Akses penuh pengelolaan berita portal, banner pengumuman, galeri, mitra, dan validasi produk kewirausahaan.',
+      deskripsi: 'Akses penuh pengelolaan berita portal, banner pengumuman, galeri dokumentasi, sponsor, dan mitra.',
       to: '/dashboard/pengurus/berita',
       wewenang: 'Akses Penuh CMS',
     },
@@ -91,15 +73,9 @@ const MODUL_PER_BIDANG: Record<KodeBidang, ModulBidang[]> = {
   KWH: [
     {
       judul: 'Katalog Produk Kewirausahaan',
-      deskripsi: 'Tambahkan produk/usaha baru dan ajukan perubahan atau penghapusan produk untuk divalidasi HUMINKOM.',
+      deskripsi: 'Tambahkan produk/usaha baru dan kelola katalog kewirausahaan HMSI.',
       to: '/dashboard/pengurus/usaha',
       wewenang: 'Pengelola Produk KWH',
-    },
-    {
-      judul: 'Sponsor, Mitra & Ajuan Kerja Sama',
-      deskripsi: 'Kelola daftar sponsor, mitra kegiatan, dan tindak lanjuti ajuan kerja sama yang masuk.',
-      to: '/dashboard/pengurus/mitra',
-      wewenang: 'KWH & HUMINKOM',
     },
     {
       judul: 'Proposal & Program Kerja KWH',
@@ -120,12 +96,6 @@ const MODUL_PER_BIDANG: Record<KodeBidang, ModulBidang[]> = {
       deskripsi: 'Catat dan publikasikan capaian prestasi akademik maupun non-akademik mahasiswa Sistem Informasi.',
       to: '/dashboard/pengurus/prestasi',
       wewenang: 'MB & HUMINKOM',
-    },
-    {
-      judul: 'Agenda Kegiatan & Kompetisi',
-      deskripsi: 'Jadwalkan kegiatan seni, olahraga, dan pengembangan minat bakat dengan penanda label bakat.',
-      to: '/dashboard/pengurus/agenda',
-      wewenang: 'Bidang MB',
     },
   ],
   BPH: [
@@ -174,9 +144,12 @@ export default function DashboardBidang() {
           : departemenBaku
       : departemenBaku
 
-  const modulList = (MODUL_PER_BIDANG[aktifEfektif] ?? []).filter(
-    (m) => !m.jabatanKhusus || lihatSemua || m.jabatanKhusus.includes(jabatan),
-  )
+  const allowedFitur = new Set(user?.aksesFitur ?? [])
+  const modulList = (MODUL_PER_BIDANG[aktifEfektif] ?? []).filter((m) => {
+    if (m.jabatanKhusus && !lihatSemua && !m.jabatanKhusus.includes(jabatan)) return false
+    if (!lihatSemua && Array.isArray(user?.aksesFitur) && !allowedFitur.has(m.to)) return false
+    return true
+  })
   const bidangTampil = lihatSemua ? BIDANG_BAKU : BIDANG_BAKU.filter((b) => b.kode === kodeUser)
 
   return (

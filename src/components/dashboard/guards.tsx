@@ -22,6 +22,13 @@ export function RequireRole({ role, strict = false }: { role: Role | Role[]; str
 
 export function DashboardHome() {
   const { user } = useAuth()
-  const tujuan = user?.role === 'super_admin' ? 'admin' : user?.role === 'anggota' ? 'anggota/publikasi' : (user?.role ?? '')
+  const tujuan =
+    user?.role === 'super_admin'
+      ? 'admin'
+      : user?.role === 'anggota'
+        ? 'anggota/publikasi'
+        : user?.role === 'pengurus'
+          ? 'bidang'
+          : (user?.role ?? '')
   return <Navigate to={`/dashboard/${tujuan}`} replace />
 }

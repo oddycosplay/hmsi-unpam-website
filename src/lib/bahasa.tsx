@@ -187,6 +187,7 @@ const EN: Record<string, string> = {
   'Profil HMSI': 'HMSI profile',
   'Proposal': 'Proposals',
   'Publikasi saya': 'My publications',
+  'Asset management': 'Asset management',
   'Pustaka aset': 'Asset library',
   'Rencana proker': 'Work program plan',
   'Keluar': 'Log out',

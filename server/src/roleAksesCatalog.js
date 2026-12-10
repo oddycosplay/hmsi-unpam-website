@@ -407,6 +407,7 @@ export const DEFAULT_AKSES = {
     '/dashboard/pengurus/struktur',
     '/dashboard/pengurus/berita',
     '/dashboard/pengurus/agenda',
+    '/dashboard/pengurus/pesan-kontak',
     '/dashboard/pengurus/todo',
     '/dashboard/laporan',
     '/dashboard/kendala',
@@ -483,19 +484,13 @@ export const DEFAULT_AKSES = {
     '/dashboard/bidang',
     '/dashboard/pengurus',
     '/dashboard/pemeriksaan',
-    '/dashboard/pengurus/proker',
-    '/dashboard/kalender-proker',
-    '/dashboard/pengurus/berita-acara',
     '/dashboard/arsip-berita-acara',
     '/dashboard/arsip-dokumen',
     '/dashboard/notulensi',
-    '/dashboard/pengurus/pengumuman',
     '/dashboard/pengurus/aspirasi',
-    '/dashboard/pengurus/publikasi',
     '/dashboard/pengurus/profil',
     '/dashboard/pengurus/struktur',
     '/dashboard/pengurus/pemilihan',
-    '/dashboard/pengurus/rekrutmen',
     '/dashboard/pengurus/pendaftar-rekrutmen',
     '/dashboard/pengurus/dana',
     '/dashboard/pengurus/keuangan',
@@ -606,6 +601,12 @@ export function getEffectiveAksesFitur(user, db) {
   if (!targetKey || !VALID_TARGET_KEYS.has(targetKey)) return []
   const map = getTargetAksesMap(targetKey, db)
   // Aturan tetap per jabatan yang tidak bisa dinyatakan matriks per bidang: menu mengikuti hak di server.
-  if (user.role === 'pengurus') map['/dashboard/pengurus/pesan-kontak'] = bolehBacaPesanKontak(user)
+  if (user.role === 'pengurus') {
+    map['/dashboard/pengurus/pesan-kontak'] = bolehBacaPesanKontak(user)
+    if (user.jabatan === 'anggota') {
+      map['/dashboard/pemeriksaan'] = false
+      map['/dashboard/pengurus/dokumentasi'] = false
+    }
+  }
   return FITUR_CATALOG.map((f) => f.key).filter((k) => map[k])
 }

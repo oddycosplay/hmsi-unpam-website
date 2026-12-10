@@ -5,7 +5,7 @@ import { requireAuth, requireRole } from '../auth.js'
 import { config } from '../config.js'
 import { db } from '../db.js'
 import { detectImage, imageUrl, removeImage, saveImage } from '../upload.js'
-import { bolehKelolaStruktur, eSuperAdmin } from '../akses.js'
+import { bolehKelolaStruktur, eAdmin, eSuperAdmin } from '../akses.js'
 import { periodeSekarang } from './proker.js'
 
 const firstIssue = (parsed) => parsed.error.issues[0]?.message ?? 'Data tidak valid.'
@@ -52,8 +52,8 @@ export const kelolaProfil = Router()
 kelolaProfil.use(requireAuth)
 
 // Baca struktur: pengurus dan super admin. Ubah struktur diperiksa per baris (lihat cekStruktur).
-const pengurusAtauSuperAdmin = (req, res, next) =>
-  req.user?.role === 'pengurus' || eSuperAdmin(req.user?.role) ? next() : res.status(403).json({ error: 'Tidak punya akses.' })
+const pengurusAtauAdmin = (req, res, next) =>
+  req.user?.role === 'pengurus' || eAdmin(req.user?.role) ? next() : res.status(403).json({ error: 'Tidak punya akses.' })
 
 // Memastikan pengguna boleh mengubah baris struktur dengan periode tertentu; mengirim 403 bila tidak.
 function cekStruktur(req, res, periode) {
@@ -61,7 +61,7 @@ function cekStruktur(req, res, periode) {
   if (bolehKelolaStruktur(req.user, periode, berjalan)) return true
   const pesan = req.user?.role === 'pengurus' && req.user?.jabatan === 'ketum'
     ? `Ketua Umum hanya dapat mengelola pengurus periode berjalan (${berjalan}).`
-    : 'Hanya super admin atau Ketua Umum (periode berjalan) yang dapat mengubah struktur pengurus.'
+    : 'Hanya Admin, Super Admin, atau Ketua Umum (periode berjalan) yang dapat mengubah struktur pengurus.'
   res.status(403).json({ error: pesan })
   return false
 }
@@ -107,8 +107,8 @@ const strukturFields = {
   status: z.enum(['draf', 'terbit'], { error: 'Status harus draf atau terbit.' }),
 }
 
-kelolaProfil.get('/struktur', pengurusAtauSuperAdmin, (_req, res) => res.json(db.prepare('select * from struktur order by urutan, nama collate nocase').all().map(strukturOut)))
-kelolaProfil.post('/struktur', pengurusAtauSuperAdmin, (req, res) => {
+kelolaProfil.get('/struktur', pengurusAtauAdmin, (_req, res) => res.json(db.prepare('select * from struktur order by urutan, nama collate nocase').all().map(strukturOut)))
+kelolaProfil.post('/struktur', pengurusAtauAdmin, (req, res) => {
   const parsed = z.object({ ...strukturFields, bidang: strukturFields.bidang.default(''), urutan: strukturFields.urutan.default(100), status: strukturFields.status.default('draf') }).safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
@@ -126,7 +126,7 @@ kelolaProfil.post('/struktur', pengurusAtauSuperAdmin, (req, res) => {
   )
   res.status(201).json(strukturOut(db.prepare('select * from struktur where id = ?').get(id)))
 })
-kelolaProfil.patch('/struktur/:id', pengurusAtauSuperAdmin, (req, res) => {
+kelolaProfil.patch('/struktur/:id', pengurusAtauAdmin, (req, res) => {
   const cur = db.prepare('select * from struktur where id = ?').get(req.params.id)
   if (!cur) return res.status(404).json({ error: 'Pengurus tidak ditemukan.' })
   if (!cekStruktur(req, res, cur.periode ?? '2025-2026')) return
@@ -148,7 +148,7 @@ kelolaProfil.patch('/struktur/:id', pengurusAtauSuperAdmin, (req, res) => {
   res.json(strukturOut(db.prepare('select * from struktur where id = ?').get(cur.id)))
 })
 const rawImage = express.raw({ type: () => true, limit: config.maxImageBytes })
-kelolaProfil.post('/struktur/:id/foto', pengurusAtauSuperAdmin, (req, res, next) => {
+kelolaProfil.post('/struktur/:id/foto', pengurusAtauAdmin, (req, res, next) => {
   rawImage(req, res, async (err) => {
     if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'Foto terlalu besar. Maksimal 1 MB.' })
     if (err) return next(err)
@@ -166,7 +166,7 @@ kelolaProfil.post('/struktur/:id/foto', pengurusAtauSuperAdmin, (req, res, next)
     res.json(strukturOut(db.prepare('select * from struktur where id = ?').get(cur.id)))
   })
 })
-kelolaProfil.delete('/struktur/:id/foto', pengurusAtauSuperAdmin, (req, res) => {
+kelolaProfil.delete('/struktur/:id/foto', pengurusAtauAdmin, (req, res) => {
   const cur = db.prepare('select * from struktur where id = ?').get(req.params.id)
   if (!cur) return res.status(404).json({ error: 'Pengurus tidak ditemukan.' })
   if (!cekStruktur(req, res, cur.periode ?? '2025-2026')) return
@@ -174,7 +174,7 @@ kelolaProfil.delete('/struktur/:id/foto', pengurusAtauSuperAdmin, (req, res) => 
   removeImage(cur.foto)
   res.json(strukturOut(db.prepare('select * from struktur where id = ?').get(cur.id)))
 })
-kelolaProfil.delete('/struktur/:id', pengurusAtauSuperAdmin, (req, res) => {
+kelolaProfil.delete('/struktur/:id', pengurusAtauAdmin, (req, res) => {
   const cur = db.prepare('select foto, periode from struktur where id = ?').get(req.params.id)
   if (cur && !cekStruktur(req, res, cur.periode ?? '2025-2026')) return
   const r = db.prepare('delete from struktur where id = ?').run(req.params.id)

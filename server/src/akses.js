@@ -105,12 +105,13 @@ export function adalahPanelPewawancara(user) {
   return false
 }
 
-// Pesan kontak memuat email dan telepon pengunjung: hanya BPH serta Ketua Bidang dan Wakil Sekretaris Bidang PAO.
+// Pesan kontak memuat email dan telepon pengunjung: Admin, Ketua Umum (BPH), serta Kepala Bidang dan Wakil Sekretaris Bidang PAO.
 export function bolehBacaPesanKontak(user) {
   if (!user) return false
+  if (user.role === 'admin') return true
   if (user.role !== 'pengurus') return false
   const kode = kodeBidangUser(user)
-  return kode === 'BPH' || (kode === 'PAO' && ['kepala_bidang', 'wakil_kabid'].includes(user.jabatan))
+  return (kode === 'BPH' && user.jabatan === 'ketum') || (kode === 'PAO' && ['kepala_bidang', 'wakil_kabid'].includes(user.jabatan))
 }
 
 // Pemeriksa berkas open recruitment & pemilihan (PUB-16): PAO dan Admin.
@@ -121,9 +122,9 @@ export function bolehPeriksaBerkasRekrutmen(user) {
   return false
 }
 
-// Struktur pengurus: super admin mengelola semua baris; Ketua Umum hanya baris periode kepengurusan berjalan.
+// Struktur pengurus: Admin & Super Admin mengelola semua baris; Ketua Umum hanya baris periode kepengurusan berjalan.
 export function bolehKelolaStruktur(user, periode, periodeBerjalan) {
   if (!user) return false
-  if (eSuperAdmin(user.role)) return true
+  if (eAdmin(user.role)) return true
   return user.role === 'pengurus' && user.jabatan === 'ketum' && periode === periodeBerjalan
 }

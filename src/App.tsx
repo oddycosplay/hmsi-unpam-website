@@ -199,10 +199,12 @@ export default function App() {
           </Route>
           <Route path="proposal/:id" element={<ProposalDetail />} />
           <Route path="proposal/:id/pengesahan" element={<Pengesahan />} />
-          <Route element={<RequireRole role={['pengurus', 'super_admin']} />}>
+          <Route element={<RequireRole role={['pengurus', 'admin', 'super_admin']} />}>
             <Route path="pengurus/struktur" element={<KelolaStruktur />} />
+            <Route path="pengurus/berita" element={<KelolaBerita />} />
+            <Route path="pengurus/agenda" element={<KelolaAgenda />} />
           </Route>
-          <Route element={<RequireRole role="pengurus" strict />}>
+          <Route element={<RequireRole role={['pengurus', 'admin']} strict />}>
             <Route path="pengurus/pesan-kontak" element={<KelolaPesanKontak />} />
           </Route>
           <Route element={<RequireRole role="pengurus" />}>
@@ -214,8 +216,6 @@ export default function App() {
             <Route path="pengurus/sosmed" element={<KontenSosmed />} />
             <Route path="pengurus/keuangan" element={<KeuanganKegiatan />} />
             <Route path="pengurus/bakat" element={<DataBakat />} />
-            <Route path="pengurus/berita" element={<KelolaBerita />} />
-            <Route path="pengurus/agenda" element={<KelolaAgenda />} />
             <Route path="pengurus/profil" element={<KelolaProfil />} />
             <Route path="pengurus/pemilihan" element={<KelolaPemilihan />} />
             <Route path="pengurus/mitra" element={<KelolaMitra />} />

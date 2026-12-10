@@ -394,7 +394,9 @@ publik.post('/agenda/:id/daftar', daftarLimiter, async (req, res) => {
 // ---------- Kelola (pengurus) ----------
 
 export const kelola = Router()
-kelola.use(requireAuth, requireRole('pengurus'))
+kelola.use(requireAuth, (req, res, next) =>
+  req.user?.role === 'pengurus' || eAdmin(req.user?.role) ? next() : res.status(403).json({ error: 'Tidak punya akses.' }),
+)
 // Pemeriksaan fitur dibatasi ke jalur milik router ini: router-router /api/kelola berbagi jalur, jadi use() tanpa jalur ikut menutup rute lain.
 kelola.use(['/berita', '/agenda'], requireFitur('/dashboard/pengurus/berita', '/dashboard/pengurus/agenda'))
 

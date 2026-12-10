@@ -9,6 +9,7 @@ import { blockBlockedIp, ddosLimiter } from './keamanan.js'
 import { config } from './config.js'
 import { db, ensureAdmin } from './db.js'
 import { syncKetum2027 } from './sync-ketum-2027.js'
+import { syncRoleAksesOverrides } from './sync-role-akses.js'
 import adminRoutes from './routes/admin.js'
 import roleAksesRoutes from './routes/roleAkses.js'
 import authRoutes from './routes/auth.js'
@@ -42,6 +43,11 @@ try {
   db.transaction(() => syncKetum2027(db))()
 } catch (err) {
   console.error('[sync-ketum-2027] dilewati:', err.message)
+}
+try {
+  db.transaction(() => syncRoleAksesOverrides(db))()
+} catch (err) {
+  console.error('[sync-role-akses] dilewati:', err.message)
 }
 
 // Pesan bawaan zod (mis. field tidak dikenal) dalam bahasa Indonesia.
@@ -119,12 +125,12 @@ app.use('/api/kelola', dashboardKetum)
 app.use('/api/kelola', todoRouter)
 app.use('/api/kelola', kelolaPendaftar)
 app.use('/api/kelola', kelola)
-app.use('/api/kelola', kelolaBisnis)
 app.use('/api/kelola', kelolaProfil)
+app.use('/api/kelola', kelolaKontak)
+app.use('/api/kelola', kelolaBisnis)
 app.use('/api/kelola', kelolaPemilihan)
 app.use('/api/kelola', kelolaGaleri)
 app.use('/api/kelola', kelolaKomunitas)
-app.use('/api/kelola', kelolaKontak)
 app.use('/api/kelola', kelolaProker)
 app.use('/api', publik)
 app.use('/api', publikBisnis)

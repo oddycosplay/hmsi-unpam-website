@@ -66,6 +66,29 @@ interface RabRealisasi {
   pencatatNama: string
 }
 
+interface KegiatanItemDetail {
+  id: string
+  kodeLpj: string
+  kegiatan: string
+  divisi: string
+  uraian: string
+  satuan: string
+  volume: string
+  hargaSatuan: number
+  jumlah: number
+  halaman: number
+}
+
+interface BuktiItem {
+  id: string
+  kodeLpj: string
+  halaman: number
+  judul: string
+  fileUrl: string
+  keterangan: string
+  pencatatNama: string
+}
+
 interface DataKasResponse {
   items: KasTransaksi[]
   ringkasan: {
@@ -78,6 +101,8 @@ interface DataKasResponse {
     items: RabRealisasi[]
     totalRab: number
   }
+  kegiatanItems?: KegiatanItemDetail[]
+  bukti?: BuktiItem[]
 }
 
 export default function KeuanganKegiatan() {
@@ -86,9 +111,14 @@ export default function KeuanganKegiatan() {
   const { data, loading, error, reload } = useApi<DataKeuangan>('/kelola/keuangan')
   const { data: kasData, loading: kasLoading, error: kasError, reload: reloadKas } = useApi<DataKasResponse>('/kelola/kas')
 
-  const [tab, setTab] = useState<'kas' | 'rab' | 'agenda'>('kas')
+  const [tab, setTab] = useState<'kas' | 'rab' | 'rincian' | 'bukti' | 'agenda'>('kas')
   const [filterJenis, setFilterJenis] = useState<'semua' | 'debit' | 'kredit'>('semua')
   const [cariKas, setCariKas] = useState('')
+  const [filterKegiatan, setFilterKegiatan] = useState('SEMUA')
+  const [cariBukti, setCariBukti] = useState('')
+  const [previewBukti, setPreviewBukti] = useState<BuktiItem | null>(null)
+  const [bukaBukti, setBukaBukti] = useState(false)
+  const [fBukti, setFBukti] = useState({ judul: '', fileUrl: '', keterangan: '' })
 
   const [bukaAgenda, setBukaAgenda] = useState<KeuanganAgenda | null>(null)
   const [f, setF] = useState({ keterangan: '', jumlah: '', tanggal: '', buktiLink: '' })
@@ -136,6 +166,24 @@ export default function KeuanganKegiatan() {
       )
     })
   }, [kasData, filterJenis, cariKas])
+
+  const rincianTampil = useMemo(() => {
+    const items = kasData?.kegiatanItems ?? []
+    if (filterKegiatan === 'SEMUA') return items
+    return items.filter((x) => x.kegiatan === filterKegiatan)
+  }, [kasData, filterKegiatan])
+
+  const buktiTampil = useMemo(() => {
+    const items = kasData?.bukti ?? []
+    const q = cariBukti.trim().toLowerCase()
+    if (!q) return items
+    return items.filter(
+      (b) =>
+        b.judul.toLowerCase().includes(q) ||
+        String(b.halaman).includes(q) ||
+        b.keterangan.toLowerCase().includes(q),
+    )
+  }, [kasData, cariBukti])
 
   async function tambahPengeluaran(e: FormEvent) {
     e.preventDefault()
@@ -277,6 +325,26 @@ export default function KeuanganKegiatan() {
     }
   }
 
+  async function simpanBukti(e: FormEvent) {
+    e.preventDefault()
+    setErr('')
+    setMsg('')
+    const r = await api('/kelola/kas/bukti', { method: 'POST', body: fBukti })
+    if (!r.ok) return setErr(r.data.error ?? 'Gagal menambah bukti pengeluaran.')
+    setBukaBukti(false)
+    setFBukti({ judul: '', fileUrl: '', keterangan: '' })
+    setMsg('Bukti pengeluaran berhasil ditambahkan.')
+    reloadKas()
+  }
+
+  async function hapusBukti(id: string) {
+    const r = await api(`/kelola/kas/bukti/${id}`, { method: 'DELETE' })
+    if (r.ok) {
+      setMsg('Bukti pengeluaran dihapus.')
+      reloadKas()
+    }
+  }
+
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -302,18 +370,29 @@ export default function KeuanganKegiatan() {
             + Tambah RAB Bidang
           </button>
         )}
+        {adalahBendahara && tab === 'bukti' && (
+          <button
+            type="button"
+            onClick={() => { setErr(''); setBukaBukti(true) }}
+            className="min-h-11 cursor-pointer rounded-xl bg-brand-blue px-5 text-sm font-bold text-white"
+          >
+            + Tambah Bukti Nota
+          </button>
+        )}
       </div>
 
       <div className="mb-5 flex flex-wrap gap-2">
         {[
           { key: 'kas', label: 'Buku Kas Umum (Debit/Kredit)' },
           { key: 'rab', label: 'Realisasi Anggaran Bidang (RAB)' },
-          { key: 'agenda', label: 'Keuangan Agenda Kegiatan' },
+          { key: 'rincian', label: 'Rincian LPJ Kegiatan' },
+          { key: 'bukti', label: `Bukti Screenshot & Nota (${kasData?.bukti?.length ?? 0})` },
+          { key: 'agenda', label: 'Keuangan Agenda Portal' },
         ].map((item) => (
           <button
             key={item.key}
             type="button"
-            onClick={() => setTab(item.key as 'kas' | 'rab' | 'agenda')}
+            onClick={() => setTab(item.key as 'kas' | 'rab' | 'rincian' | 'bukti' | 'agenda')}
             className={`cursor-pointer rounded-xl px-4 py-2 text-sm font-bold transition ${
               tab === item.key
                 ? 'bg-brand-blue text-white'
@@ -572,6 +651,112 @@ export default function KeuanganKegiatan() {
         </>
       )}
 
+      {tab === 'rincian' && (
+        <Card>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {['SEMUA', 'IMPACT', 'SASTECH I', 'SASTECH II', 'LDKO VIII', 'INAUGURASI'].map((keg) => (
+                <button
+                  key={keg}
+                  type="button"
+                  onClick={() => setFilterKegiatan(keg)}
+                  className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-bold ${
+                    filterKegiatan === keg ? 'bg-brand-blue text-white' : 'bg-subtle text-fg-muted'
+                  }`}
+                >
+                  {keg}
+                </button>
+              ))}
+            </div>
+            <div className="text-xs font-semibold text-fg-muted">
+              {rincianTampil.length} item rincian LPJ 2026/2027
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-edge text-sm">
+              <thead>
+                <tr className="text-left text-xs font-bold uppercase text-fg-muted">
+                  <th className="px-3 py-2.5">Kegiatan</th>
+                  <th className="px-3 py-2.5">Divisi</th>
+                  <th className="px-3 py-2.5">Uraian</th>
+                  <th className="px-3 py-2.5">Vol / Satuan</th>
+                  <th className="px-3 py-2.5">Jumlah</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-edge/60">
+                {rincianTampil.map((r) => (
+                  <tr key={r.id}>
+                    <td className="whitespace-nowrap px-3 py-2"><Chip tone="blue">{r.kegiatan}</Chip></td>
+                    <td className="whitespace-nowrap px-3 py-2 text-xs text-fg-muted">{r.divisi}</td>
+                    <td className="px-3 py-2 font-medium">{r.uraian}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-xs text-fg-muted">
+                      {[r.volume, r.satuan].filter(Boolean).join(' ') || '-'}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2 font-bold text-[#a3162b]">{uang(r.jumlah)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
+      {tab === 'bukti' && (
+        <Card>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="text-sm font-semibold text-fg-muted">
+              Lampiran bukti transfer, struk, dan nota pengeluaran LPJ Bendahara Umum 2026/2027 (Halaman 61–99). Klik gambar untuk memperbesar.
+            </div>
+            <input
+              type="search"
+              value={cariBukti}
+              onChange={(e) => setCariBukti(e.target.value)}
+              placeholder="Cari halaman (mis. 62) atau judul..."
+              className="w-full rounded-xl border border-edge bg-surface px-3.5 py-2 text-sm text-fg sm:w-72"
+            />
+          </div>
+
+          {!buktiTampil.length ? (
+            <p className="py-4 text-fg-muted">Belum ada bukti screenshot yang cocok.</p>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {buktiTampil.map((b) => (
+                <div key={b.id} className="flex flex-col overflow-hidden rounded-xl border border-edge bg-surface">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewBukti(b)}
+                    className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden bg-subtle"
+                  >
+                    <img
+                      src={b.fileUrl}
+                      alt={b.judul}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition group-hover:scale-105"
+                    />
+                  </button>
+                  <div className="flex flex-1 flex-col justify-between gap-2 p-3 text-xs">
+                    <div>
+                      <div className="font-bold text-fg">{b.judul}</div>
+                      {b.keterangan && <div className="mt-0.5 text-fg-muted">{b.keterangan}</div>}
+                    </div>
+                    {adalahBendahara && (
+                      <button
+                        type="button"
+                        onClick={() => void hapusBukti(b.id)}
+                        className="self-end cursor-pointer rounded border border-edge px-2 py-0.5 text-[11px] font-bold text-[#a3162b]"
+                      >
+                        Hapus
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
+
       {tab === 'agenda' && (
         <>
           {data && (
@@ -820,6 +1005,54 @@ export default function KeuanganKegiatan() {
               Simpan RAB
             </button>
           </form>
+        </Modal>
+      )}
+
+      {bukaBukti && (
+        <Modal title="Tambah Bukti Screenshot / Nota" onClose={() => setBukaBukti(false)}>
+          <form onSubmit={simpanBukti} className="flex flex-col gap-4">
+            {err && <ErrorBox>{err}</ErrorBox>}
+            <Field
+              id="bkt-judul"
+              label="Judul Bukti / Keterangan"
+              placeholder="Contoh: Nota Pembelian Konsumsi Pleno"
+              value={fBukti.judul}
+              onChange={(e) => setFBukti({ ...fBukti, judul: e.target.value })}
+              required
+            />
+            <Field
+              id="bkt-url"
+              label="URL Gambar / Path"
+              placeholder="https://... atau /lpj-bendahara-bukti/..."
+              value={fBukti.fileUrl}
+              onChange={(e) => setFBukti({ ...fBukti, fileUrl: e.target.value })}
+              required
+            />
+            <Field
+              id="bkt-ket"
+              label="Catatan Tambahan (Opsional)"
+              value={fBukti.keterangan}
+              onChange={(e) => setFBukti({ ...fBukti, keterangan: e.target.value })}
+            />
+            <button type="submit" className="min-h-12 cursor-pointer rounded-xl bg-brand-blue px-5 font-bold text-white">
+              Simpan Bukti
+            </button>
+          </form>
+        </Modal>
+      )}
+
+      {previewBukti && (
+        <Modal title={previewBukti.judul} onClose={() => setPreviewBukti(null)}>
+          <div className="flex flex-col items-center gap-3">
+            <img
+              src={previewBukti.fileUrl}
+              alt={previewBukti.judul}
+              className="max-h-[75vh] w-auto rounded-xl border border-edge object-contain"
+            />
+            {previewBukti.keterangan && (
+              <p className="text-xs text-fg-muted">{previewBukti.keterangan}</p>
+            )}
+          </div>
         </Modal>
       )}
     </>

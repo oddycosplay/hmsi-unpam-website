@@ -1,4 +1,9 @@
+import { readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+
+const __dirname = dirname(fileURLToPath(import.meta.url))
 
 // Rincian Administrasi / Buku Kas HMSI 2026/2027 (LPJ Bendahara Umum hlm. 45-47)
 const KAS_LPJ_2026 = [
@@ -174,6 +179,31 @@ create table if not exists rab_realisasi (
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+
+create table if not exists kas_kegiatan_item (
+  id text primary key,
+  kode_lpj text not null default '',
+  kegiatan text not null,
+  divisi text not null default '',
+  uraian text not null,
+  satuan text not null default '',
+  volume text not null default '',
+  harga_satuan integer not null default 0,
+  jumlah integer not null default 0,
+  halaman integer not null default 0,
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+create table if not exists kas_bukti (
+  id text primary key,
+  kode_lpj text not null default '',
+  halaman integer not null default 0,
+  judul text not null,
+  file_url text not null,
+  keterangan text not null default '',
+  pencatat_nama text not null default '',
+  created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
 `)
 }
 
@@ -247,5 +277,37 @@ export function syncLpjBendahara(db) {
     for (const m of keg.pengeluaran) {
       insMutasi.run(randomUUID(), danaId, 'keluar', m.tanggal, m.pihak, m.jumlah, m.ket)
     }
+  }
+
+  // 4. Sinkronisasi rincian item pengeluaran kegiatan LPJ (hlm. 48-57)
+  try {
+    const detailRows = JSON.parse(readFileSync(join(__dirname, 'data', 'lpj-bendahara-detail.json'), 'utf8'))
+    const cekDetail = db.prepare('SELECT id FROM kas_kegiatan_item WHERE kode_lpj = ?')
+    const insDetail = db.prepare(`
+      INSERT INTO kas_kegiatan_item (id, kode_lpj, kegiatan, divisi, uraian, satuan, volume, harga_satuan, jumlah, halaman)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `)
+    for (const d of detailRows) {
+      if (cekDetail.get(d.kode)) continue
+      insDetail.run(randomUUID(), d.kode, d.kegiatan, d.divisi || '', d.uraian, d.satuan || '', d.volume || '', d.hargaSatuan || 0, d.jumlah || 0, d.halaman || 0)
+    }
+  } catch (e) {
+    console.error('[sync-lpj-bendahara detail] dilewati:', e.message)
+  }
+
+  // 5. Sinkronisasi 232 bukti screenshot/nota pengeluaran LPJ (hlm. 61-99)
+  try {
+    const buktiRows = JSON.parse(readFileSync(join(__dirname, 'data', 'lpj-bendahara-bukti.json'), 'utf8'))
+    const cekBukti = db.prepare('SELECT id FROM kas_bukti WHERE kode_lpj = ?')
+    const insBukti = db.prepare(`
+      INSERT INTO kas_bukti (id, kode_lpj, halaman, judul, file_url, keterangan, pencatat_nama)
+      VALUES (?, ?, ?, ?, ?, 'Lampiran Bukti LPJ Bendahara Umum 2026/2027', ?)
+    `)
+    for (const b of buktiRows) {
+      if (cekBukti.get(b.kode)) continue
+      insBukti.run(randomUUID(), b.kode, b.halaman || 0, b.judul, b.fileUrl, pembuatNama)
+    }
+  } catch (e) {
+    console.error('[sync-lpj-bendahara bukti] dilewati:', e.message)
   }
 }

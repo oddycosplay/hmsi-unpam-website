@@ -46,6 +46,36 @@ const rabOut = (r) => ({
   updatedAt: r.updated_at,
 })
 
+const kegiatanItemOut = (r) => ({
+  id: r.id,
+  kodeLpj: r.kode_lpj || '',
+  kegiatan: r.kegiatan,
+  divisi: r.divisi || '',
+  uraian: r.uraian,
+  satuan: r.satuan || '',
+  volume: r.volume || '',
+  hargaSatuan: Number(r.harga_satuan || 0),
+  jumlah: Number(r.jumlah || 0),
+  halaman: Number(r.halaman || 0),
+})
+
+const buktiOut = (r) => ({
+  id: r.id,
+  kodeLpj: r.kode_lpj || '',
+  halaman: Number(r.halaman || 0),
+  judul: r.judul,
+  fileUrl: r.file_url,
+  keterangan: r.keterangan || '',
+  pencatatNama: r.pencatat_nama || '',
+  createdAt: r.created_at,
+})
+
+const buktiSchema = z.object({
+  judul: z.string().trim().min(2, 'Judul bukti wajib diisi.').max(200),
+  fileUrl: z.string().trim().min(2, 'Tautan / path gambar wajib diisi.').max(500),
+  keterangan: z.string().trim().max(300).optional().default(''),
+})
+
 const kasSchema = z.object({
   bulan: z.string().trim().max(40).optional().default(''),
   tanggal: z.string().trim().min(4, 'Tanggal wajib diisi.').max(30),
@@ -72,6 +102,8 @@ kasRoutes.get('/kas', (req, res) => {
   }
   const rows = db.prepare('select * from kas_transaksi order by tanggal desc, created_at desc').all()
   const rabRows = db.prepare('select * from rab_realisasi order by bidang asc, kegiatan asc').all()
+  const kegItemRows = db.prepare('select * from kas_kegiatan_item order by halaman asc, kode_lpj asc').all()
+  const buktiRows = db.prepare('select * from kas_bukti order by halaman asc, kode_lpj asc').all()
 
   let totalDebit = 0
   let totalKredit = 0
@@ -93,6 +125,8 @@ kasRoutes.get('/kas', (req, res) => {
       items: rabRows.map(rabOut),
       totalRab,
     },
+    kegiatanItems: kegItemRows.map(kegiatanItemOut),
+    bukti: buktiRows.map(buktiOut),
   })
 })
 
@@ -196,5 +230,31 @@ kasRoutes.delete('/rab/:id', (req, res) => {
   const cur = db.prepare('select id from rab_realisasi where id = ?').get(req.params.id)
   if (!cur) return res.status(404).json({ error: 'Data RAB tidak ditemukan.' })
   db.prepare('delete from rab_realisasi where id = ?').run(cur.id)
+  res.json({ ok: true })
+})
+
+kasRoutes.post('/kas/bukti', (req, res) => {
+  if (!bolehUbahKas(req.user)) {
+    return res.status(403).json({ error: 'Hanya Bendahara Umum dan Admin yang dapat menambah bukti.' })
+  }
+  const parsed = buktiSchema.safeParse(req.body)
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message || 'Data tidak valid.' })
+  const d = parsed.data
+  const id = randomUUID()
+  db.prepare(
+    `insert into kas_bukti (id, judul, file_url, keterangan, pencatat_nama)
+     values (?, ?, ?, ?, ?)`,
+  ).run(id, d.judul, d.fileUrl, d.keterangan, req.user.nama || 'Bendahara Umum')
+  const saved = db.prepare('select * from kas_bukti where id = ?').get(id)
+  res.status(201).json(buktiOut(saved))
+})
+
+kasRoutes.delete('/kas/bukti/:id', (req, res) => {
+  if (!bolehUbahKas(req.user)) {
+    return res.status(403).json({ error: 'Hanya Bendahara Umum dan Admin yang dapat menghapus bukti.' })
+  }
+  const cur = db.prepare('select id from kas_bukti where id = ?').get(req.params.id)
+  if (!cur) return res.status(404).json({ error: 'Bukti tidak ditemukan.' })
+  db.prepare('delete from kas_bukti where id = ?').run(cur.id)
   res.json({ ok: true })
 })

@@ -39,3 +39,8 @@ server/.env
 graphify-out/
 *.bkp
 server-update.zip
+
+# Data pribadi: jangan masuk repo publik
+public/lpj-bendahara-bukti/
+server/src/data/lpj-sekum-surat.json
+server/src/data/lpj-sekum-surat.json.gz

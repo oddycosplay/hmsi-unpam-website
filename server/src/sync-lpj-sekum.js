@@ -85,6 +85,8 @@ export function syncLpjSekum(db) {
   // 2. Sinkronisasi Surat Masuk & Surat Keluar LPJ Sekum 2025/2026 ke tabel archives
   const gzPath = join(__dirname, 'data', 'lpj-sekum-surat.json.gz')
   const jsonPath = join(__dirname, 'data', 'lpj-sekum-surat.json')
+  // Data surat memuat nama orang: tidak ada di repo publik, hanya di komputer/server
+  if (!existsSync(gzPath) && !existsSync(jsonPath)) return
   const rawJson = existsSync(gzPath)
     ? gunzipSync(readFileSync(gzPath)).toString('utf8')
     : readFileSync(jsonPath, 'utf8')

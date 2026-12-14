@@ -1023,7 +1023,7 @@ export default function KeuanganKegiatan() {
             <Field
               id="bkt-url"
               label="URL Gambar / Path"
-              placeholder="https://... atau /lpj-bendahara-bukti/..."
+              placeholder="https://..."
               value={fBukti.fileUrl}
               onChange={(e) => setFBukti({ ...fBukti, fileUrl: e.target.value })}
               required

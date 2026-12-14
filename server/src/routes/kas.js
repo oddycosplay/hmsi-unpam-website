@@ -1,7 +1,9 @@
 import { Router } from 'express'
 import { randomUUID } from 'node:crypto'
+import { join } from 'node:path'
 import { z } from 'zod'
 import { requireAuth } from '../auth.js'
+import { config } from '../config.js'
 import { db } from '../db.js'
 
 const eAdmin = (role) => role === 'admin' || role === 'super_admin'
@@ -231,6 +233,20 @@ kasRoutes.delete('/rab/:id', (req, res) => {
   if (!cur) return res.status(404).json({ error: 'Data RAB tidak ditemukan.' })
   db.prepare('delete from rab_realisasi where id = ?').run(cur.id)
   res.json({ ok: true })
+})
+
+// Screenshot bukti transfer memuat nama dan rekening: disimpan di luar folder publik,
+// hanya dikirim ke pengguna yang berhak membaca kas.
+const buktiDir = join(config.uploadDir, 'privat', 'lpj-bendahara-bukti')
+
+kasRoutes.get('/kas/bukti-berkas/:nama', (req, res) => {
+  if (!bolehBacaKas(req.user)) return res.status(403).json({ error: 'Akses ditolak.' })
+  const tidakAda = () => res.status(404).json({ error: 'Berkas bukti tidak ditemukan.' })
+  if (!/^bukti-h\d+-\d+\.jpeg$/.test(req.params.nama)) return tidakAda()
+  res.set('Cache-Control', 'private, no-store')
+  res.sendFile(req.params.nama, { root: buktiDir, cacheControl: false }, (err) => {
+    if (err && !res.headersSent) tidakAda()
+  })
 })
 
 kasRoutes.post('/kas/bukti', (req, res) => {

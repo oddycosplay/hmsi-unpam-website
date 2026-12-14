@@ -298,6 +298,10 @@ export function syncLpjBendahara(db) {
   // 5. Sinkronisasi 232 bukti screenshot/nota pengeluaran LPJ (hlm. 61-99)
   try {
     const buktiRows = JSON.parse(readFileSync(join(__dirname, 'data', 'lpj-bendahara-bukti.json'), 'utf8'))
+    // Baris lama menunjuk berkas publik; arahkan ke jalur yang wajib login.
+    db.prepare(
+      "UPDATE kas_bukti SET file_url = replace(file_url, '/lpj-bendahara-bukti/', '/api/kelola/kas/bukti-berkas/') WHERE file_url LIKE '/lpj-bendahara-bukti/%'",
+    ).run()
     const cekBukti = db.prepare('SELECT id FROM kas_bukti WHERE kode_lpj = ?')
     const insBukti = db.prepare(`
       INSERT INTO kas_bukti (id, kode_lpj, halaman, judul, file_url, keterangan, pencatat_nama)

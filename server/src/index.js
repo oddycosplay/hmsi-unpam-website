@@ -119,7 +119,14 @@ app.use((req, res, next) => {
 app.use(loadUser)
 app.use(auditMutasi)
 
-app.get('/api/health', (_req, res) => res.json({ ok: true }))
+app.get('/api/health', (_req, res) => {
+  try {
+    db.prepare('select 1').get()
+    res.json({ ok: true, db: 'ok' })
+  } catch {
+    res.status(503).json({ ok: false, db: 'error' })
+  }
+})
 app.use('/api/auth/google', googleRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/admin/akses-fitur', roleAksesRoutes)

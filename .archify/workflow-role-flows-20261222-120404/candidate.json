@@ -1,0 +1,224 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Alur Akses & Tugas Tiap Role — HMSI Portal UNPAM",
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-role-flows-20261222-120404/role-flows.html",
+    "repository": {
+      "url": "git@github.com:oddycosplay/hmsi-unpam-website.git",
+      "revision": "5517179a763e5ce198abaee629afcf4c24bbed65",
+      "link_mode": "local-only"
+    },
+    "legend": {
+      "mode": "all",
+      "entries": {
+        "frontend": { "label": "UI / Panel Bidang & Anggota" },
+        "backend": { "label": "Panel Manajemen & BPH" },
+        "security": { "label": "Autentikasi, Guard & Super Admin" },
+        "external": { "label": "Pihak Akademik & Keanggotaan" },
+        "messagebus": { "label": "Alur Persetujuan Berjenjang" },
+        "database": { "label": "Persistensi SQLite WAL" }
+      }
+    }
+  },
+  "lanes": [
+    { "id": "sistem", "label": "Sistem (Super Admin & Admin)" },
+    { "id": "entry", "label": "Akses & Gerbang Sesi" },
+    { "id": "bph", "label": "BPH Inti" },
+    { "id": "bidang", "label": "Bidang Pengurus" },
+    { "id": "akademik", "label": "Proposal & Akademik" },
+    { "id": "persist", "label": "Anggota & Persistensi" }
+  ],
+  "phases": [
+    { "id": "auth_phase", "label": "1. Autentikasi", "fromCol": 0, "toCol": 1, "variant": "security" },
+    { "id": "role_phase", "label": "2. Workspace Role", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "data_phase", "label": "3. Pengesahan", "fromCol": 4, "toCol": 4, "variant": "dashed" }
+  ],
+  "mainPath": ["login", "guard", "ketum", "sekum", "bendahara", "kaprodi", "sqlite_db"],
+  "nodes": [
+    {
+      "id": "super_admin",
+      "lane": "sistem",
+      "col": 2,
+      "type": "security",
+      "label": "Super Admin",
+      "sublabel": "IP block & matriks akses",
+      "tag": "Full override",
+      "sources": [
+        { "path": "server/src/roleAksesCatalog.js", "line": 616 },
+        { "path": "server/src/routes/logSesi.js", "line": 1 }
+      ]
+    },
+    {
+      "id": "admin",
+      "lane": "sistem",
+      "col": 3,
+      "type": "backend",
+      "label": "Admin",
+      "sublabel": "Verifikasi akun & FAQ",
+      "sources": [{ "path": "server/src/roleAksesCatalog.js", "line": 416 }]
+    },
+    {
+      "id": "login",
+      "lane": "entry",
+      "col": 0,
+      "type": "frontend",
+      "label": "Masuk / OAuth",
+      "sublabel": "POST /api/auth/login",
+      "sources": [{ "path": "src/pages/auth/Masuk.tsx" }, { "path": "server/src/routes/auth.js", "line": 1 }]
+    },
+    {
+      "id": "guard",
+      "lane": "entry",
+      "col": 1,
+      "type": "security",
+      "label": "Guard & Role",
+      "sublabel": "RequireAuth & JWT",
+      "tag": "token_version",
+      "sources": [
+        { "path": "src/components/dashboard/guards.tsx", "line": 6 },
+        { "path": "server/src/auth.js", "line": 28 },
+        { "path": "server/src/roleAksesCatalog.js", "line": 561 }
+      ]
+    },
+    {
+      "id": "ketum",
+      "lane": "bph",
+      "col": 2,
+      "type": "backend",
+      "label": "Ketua Umum",
+      "sublabel": "KPI & approval akhir",
+      "sources": [
+        { "path": "server/src/roleAksesCatalog.js", "line": 454 },
+        { "path": "server/src/routes/dashboardKetum.js", "line": 1 }
+      ]
+    },
+    {
+      "id": "sekum",
+      "lane": "bph",
+      "col": 3,
+      "type": "backend",
+      "label": "Sekretaris Umum",
+      "sublabel": "Surat, arsip & aset",
+      "sources": [{ "path": "server/src/roleAksesCatalog.js", "line": 477 }]
+    },
+    {
+      "id": "bendahara",
+      "lane": "bph",
+      "col": 4,
+      "type": "backend",
+      "label": "Bendahara Umum",
+      "sublabel": "Dana & kas kegiatan",
+      "sources": [{ "path": "server/src/roleAksesCatalog.js", "line": 501 }]
+    },
+    {
+      "id": "pa_pao",
+      "lane": "bidang",
+      "col": 1,
+      "type": "frontend",
+      "label": "Bidang PA & PAO",
+      "sublabel": "Proker & rekrutmen",
+      "sources": [{ "path": "server/src/roleAksesCatalog.js", "line": 520 }]
+    },
+    {
+      "id": "huminkom",
+      "lane": "bidang",
+      "col": 2,
+      "type": "frontend",
+      "label": "HUMINKOM",
+      "sublabel": "Berita, galeri & mitra",
+      "sources": [{ "path": "server/src/roleAksesCatalog.js", "line": 526 }]
+    },
+    {
+      "id": "kwh_mb",
+      "lane": "bidang",
+      "col": 3,
+      "type": "frontend",
+      "label": "Bidang KWH & MB",
+      "sublabel": "Usaha, prestasi & bakat",
+      "sources": [{ "path": "server/src/roleAksesCatalog.js", "line": 535 }]
+    },
+    {
+      "id": "proposal_flow",
+      "lane": "akademik",
+      "col": 2,
+      "type": "messagebus",
+      "label": "Proposal",
+      "sublabel": "Alur berjenjang",
+      "sources": [{ "path": "server/src/routes/proposals.js", "line": 1 }]
+    },
+    {
+      "id": "pembina",
+      "lane": "akademik",
+      "col": 3,
+      "type": "external",
+      "label": "Pembina",
+      "sublabel": "Paraf & evaluasi",
+      "sources": [{ "path": "server/src/roleAksesCatalog.js", "line": 429 }]
+    },
+    {
+      "id": "kaprodi",
+      "lane": "akademik",
+      "col": 4,
+      "type": "external",
+      "label": "Kaprodi",
+      "sublabel": "Validasi & kalender",
+      "sources": [{ "path": "server/src/roleAksesCatalog.js", "line": 439 }]
+    },
+    {
+      "id": "anggota",
+      "lane": "persist",
+      "col": 1,
+      "type": "external",
+      "label": "Anggota",
+      "sublabel": "Publikasi & kendala",
+      "sources": [{ "path": "server/src/roleAksesCatalog.js", "line": 450 }]
+    },
+    {
+      "id": "sqlite_db",
+      "lane": "persist",
+      "col": 4,
+      "type": "database",
+      "label": "SQLite WAL",
+      "sublabel": "hmsi.db & audit",
+      "sources": [{ "path": "server/src/db.js", "line": 11 }]
+    }
+  ],
+  "edges": [
+    { "id": "login-guard", "from": "login", "to": "guard", "label": "cookie sesi", "variant": "security" },
+    { "id": "guard-super", "from": "guard", "to": "super_admin", "label": "super_admin", "variant": "security" },
+    { "id": "super-admin-next", "from": "super_admin", "to": "admin", "label": "kelola akses", "variant": "default" },
+    { "id": "guard-ketum", "from": "guard", "to": "ketum", "label": "BPH / Ketum", "variant": "emphasis" },
+    { "id": "ketum-sekum", "from": "ketum", "to": "sekum", "label": "koordinasi", "variant": "emphasis" },
+    { "id": "sekum-bendahara", "from": "sekum", "to": "bendahara", "label": "administrasi", "variant": "emphasis" },
+    { "id": "guard-bidang", "from": "guard", "to": "pa_pao", "label": "role bidang", "variant": "default" },
+    { "id": "pa-huminkom", "from": "pa_pao", "to": "huminkom", "label": "ke HUMINKOM", "variant": "default" },
+    { "id": "huminkom-kwh", "from": "huminkom", "to": "kwh_mb", "label": "ke KWH/MB", "variant": "default" },
+    { "id": "pa-anggota", "from": "pa_pao", "to": "anggota", "label": "ke anggota", "variant": "dashed" },
+    { "id": "huminkom-proposal", "from": "huminkom", "to": "proposal_flow", "label": "ajukan", "variant": "emphasis" },
+    { "id": "proposal-pembina", "from": "proposal_flow", "to": "pembina", "label": "pembina", "variant": "default" },
+    { "id": "pembina-kaprodi", "from": "pembina", "to": "kaprodi", "label": "kaprodi", "variant": "default" },
+    { "id": "bendahara-kaprodi", "from": "bendahara", "to": "kaprodi", "label": "audit biaya", "variant": "emphasis" },
+    { "id": "kaprodi-db", "from": "kaprodi", "to": "sqlite_db", "label": "simpan", "variant": "dashed" },
+    { "id": "anggota-db", "from": "anggota", "to": "sqlite_db", "label": "simpan", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Penentuan Role & Akses Dinamis",
+      "items": [
+        "resolveTargetKey memetakan role, jabatan BPH, dan kode bidang",
+        "Matriks DEFAULT_AKSES dapat dioverride oleh Super Admin via role_akses_fitur"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Alur Persetujuan Proposal",
+      "items": [
+        "Pengajuan dari Bidang -> Sekum -> Bendahara -> Ketum -> Pembina -> Kaprodi",
+        "Setiap mutasi dicatat pada auditMutasi dan SQLite WAL"
+      ]
+    }
+  ]
+}

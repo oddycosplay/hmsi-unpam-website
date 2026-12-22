@@ -1,0 +1,128 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Siklus Sistem Usulan Proposal — HMSI Portal UNPAM",
+    "quality_profile": "showcase",
+    "output": ".archify/lifecycle-sistem-usulan-20261222-135721/sistem-usulan.html",
+    "repository": {
+      "url": "git@github.com:oddycosplay/hmsi-unpam-website.git",
+      "revision": "5517179a763e5ce198abaee629afcf4c24bbed65",
+      "link_mode": "local-only"
+    },
+    "legend": {
+      "mode": "all",
+      "entries": {
+        "start": { "label": "Inisiasi Draf Pengusul" },
+        "waiting": { "label": "Antrean Pemeriksaan BPH" },
+        "decision": { "label": "Validasi Pembina & Kaprodi" },
+        "active": { "label": "Perbaikan oleh Pengusul" },
+        "success": { "label": "Usulan Disetujui" },
+        "failure": { "label": "Usulan Ditolak Permanen" }
+      }
+    }
+  },
+  "mainPath": ["draf", "bph", "pembina", "kaprodi", "disetujui"],
+  "states": [
+    {
+      "id": "draf",
+      "type": "start",
+      "label": "Draf Usulan",
+      "sublabel": "PDF/DOCX, jadwal >= 1 bln",
+      "tag": "draf",
+      "step": "01",
+      "sources": [{ "path": "server/src/routes/proposals.js", "line": 68 }]
+    },
+    {
+      "id": "bph",
+      "type": "waiting",
+      "label": "Pemeriksaan BPH",
+      "sublabel": "Sekum -> Bendahara -> Ketum",
+      "tag": "menunggu",
+      "step": "02",
+      "sources": [{ "path": "server/src/routes/proposals.js", "line": 86 }]
+    },
+    {
+      "id": "pembina",
+      "type": "decision",
+      "label": "Tahap Pembina",
+      "sublabel": "paraf pembimbing",
+      "tag": "menunggu",
+      "step": "03",
+      "sources": [{ "path": "server/src/routes/proposals.js", "line": 103 }]
+    },
+    {
+      "id": "kaprodi",
+      "type": "decision",
+      "label": "Tahap Kaprodi",
+      "sublabel": "validasi akhir (PRO-11)",
+      "tag": "menunggu",
+      "step": "04",
+      "sources": [{ "path": "server/src/routes/proposals.js", "line": 564 }]
+    },
+    {
+      "id": "disetujui",
+      "type": "success",
+      "label": "Disetujui",
+      "sublabel": "siap dilaksanakan",
+      "tag": "terminal",
+      "step": "05",
+      "sources": [{ "path": "server/src/routes/proposals.js", "line": 565 }]
+    },
+    {
+      "id": "revisi",
+      "type": "active",
+      "label": "Revisi",
+      "sublabel": "perbaiki & unggah ulang",
+      "tag": "dikembalikan",
+      "sources": [{ "path": "server/src/routes/proposals.js", "line": 559 }]
+    },
+    {
+      "id": "ditolak",
+      "type": "failure",
+      "label": "Ditolak",
+      "sublabel": "ditolak permanen",
+      "tag": "terminal",
+      "sources": [{ "path": "server/src/routes/proposals.js", "line": 552 }]
+    }
+  ],
+  "transitions": [
+    { "id": "draf-bph", "from": "draf", "to": "bph", "label": "kirim", "variant": "emphasis" },
+    { "id": "bph-pembina", "from": "bph", "to": "pembina", "label": "setuju", "variant": "emphasis" },
+    { "id": "pembina-kaprodi", "from": "pembina", "to": "kaprodi", "label": "paraf", "variant": "emphasis" },
+    { "id": "kaprodi-disetujui", "from": "kaprodi", "to": "disetujui", "label": "sah", "variant": "emphasis" },
+    { "id": "bph-revisi", "from": "bph", "to": "revisi", "label": "kembalikan", "variant": "dashed" },
+    { "id": "pembina-revisi", "from": "pembina", "to": "revisi", "label": "kembalikan", "variant": "dashed" },
+    { "id": "kaprodi-revisi", "from": "kaprodi", "to": "revisi", "label": "kembalikan", "variant": "dashed" },
+    { "id": "revisi-bph", "from": "revisi", "to": "bph", "label": "kirim ulang ke tahap pemulang", "variant": "default" },
+    { "id": "pembina-ditolak", "from": "pembina", "to": "ditolak", "label": "tolak permanen", "variant": "security" },
+    { "id": "kaprodi-ditolak", "from": "kaprodi", "to": "ditolak", "label": "tolak permanen", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Aturan Pengajuan (POST /api/proposals/:id/kirim)",
+      "items": [
+        "Wajib unggah berkas PDF/DOCX (maks. 10 MB) dan tanggal pelaksanaan >= 1 bulan ke depan",
+        "Jenis workshop/seminar khusus diajukan oleh pengurus bidang PA",
+        "Tahap BPH berjalan berurutan: Sekum -> Bendahara -> Ketum (masing-masing wajib aktif)"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Mekanisme Revisi",
+      "items": [
+        "Pengembalian dari tahap mana pun wajib menyertakan catatan revisi",
+        "Setelah diperbaiki, pengiriman ulang langsung kembali ke tahap yang mengembalikannya"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Penolakan Permanen & Audit",
+      "items": [
+        "Penolakan permanen hanya dapat dilakukan oleh Pembina, Kaprodi, atau Admin",
+        "Seluruh riwayat aksi tercatat di proposal_events dan memicu notifikasi email"
+      ]
+    }
+  ]
+}

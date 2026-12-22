@@ -169,7 +169,8 @@ export function syncKetum2027(db) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { db } = await import('./db.js')
-  syncKetum2027(db)
-  console.log('syncKetum2027 selesai.')
+  import('./db.js').then(({ db }) => {
+    syncKetum2027(db)
+    console.log('syncKetum2027 selesai.')
+  })
 }

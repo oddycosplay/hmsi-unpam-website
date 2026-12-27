@@ -129,3 +129,5 @@ Sebagian besar artboard punya salinan dengan kata "copy" di judulnya, dan nama f
 - 2026-11-10: formulir Kontak kami sekarang menyimpan pesan ke tabel `pesan_kontak` (lewat `POST /api/kontak`). Pengurus membacanya di menu Pesan kontak (`pengurus/pesan-kontak`). Artboard AD/ART dibuat dan kartu RAKUSO sudah dirapikan.
 - 2026-12-08: 12 artboard disinkronkan dengan v0.3.0 (proposal, program kerja, arsip, notulensi, folder dokumentasi, konten sosmed, galeri), termasuk formulir di `AlurStep1Unggah`. Salinan "copy" tidak ikut diubah.
 - 2026-12-08: 8 artboard dashboard (2026-11-20) dipublish, ringkasan Ketua Umum ditambahkan, beranda desktop dan HP, hasil pemilihan, dan pengumuman disamakan dengan kode. Sisa: artboard `KewirausahaanAjuan` (halamannya sudah dihapus) dan salinan "copy", menunggu persetujuan hapus.
+
+- 2026-12-24: logo HMSI menggantikan badge "HM" di sidebar 40 artboard dashboard; artboard baru Surat.dc.html (/dashboard/pengurus/surat) dan AssetManagement.dc.html (/dashboard/pengurus/asset-management); DashboardBidang.dc.html ditambah Analitik dan KPI (dipindah ke x=3120,y=45120). Canvas mockup alur Mahasiswa dibuat terpisah.

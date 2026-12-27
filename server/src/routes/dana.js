@@ -4,6 +4,10 @@ import { z } from 'zod'
 import { requireAuth, requireFitur, requireRole } from '../auth.js'
 import { db } from '../db.js'
 
+if (!db.prepare("select 1 from pragma_table_info('dana') where name = 'lingkup'").get()) {
+  db.exec("alter table dana add column lingkup text not null default 'eksternal'")
+}
+
 // Transparansi penggalangan dana: kampanye, pemasukan, dan penggunaan dana yang bisa dilihat publik.
 export const publik = Router()
 export const kelola = Router()
@@ -11,9 +15,11 @@ kelola.use(requireAuth, requireRole('pengurus'))
 // Pemeriksaan fitur dibatasi ke jalur milik router ini: router-router /api/kelola berbagi jalur, jadi use() tanpa jalur ikut menutup rute lain.
 kelola.use(['/dana'], requireFitur('/dashboard/pengurus/dana', '/dashboard/pengurus/keuangan'))
 
-// Nomor rekening donasi tampil di halaman publik, jadi hanya Bendahara dan Super Admin yang boleh menulis.
+// Nomor rekening donasi tampil di halaman publik & laporan internal khusus Bendahara Umum.
+const adalahBendahara = (user) =>
+  Boolean(user && (user.role === 'super_admin' || (user.role === 'pengurus' && user.jabatan === 'bendahara')))
 const hanyaBendahara = (req, res, next) =>
-  req.user.role === 'super_admin' || (req.user.role === 'pengurus' && req.user.jabatan === 'bendahara')
+  adalahBendahara(req.user)
     ? next()
     : res.status(403).json({ error: 'Penggalangan dana hanya dapat diubah Bendahara.' })
 
@@ -39,6 +45,7 @@ const kampanyeFields = {
   infoRekening: z.string().trim().max(300, 'Info rekening maksimal 300 huruf.'),
   ditutup: z.boolean({ error: 'Penanda ditutup harus true atau false.' }),
   status: z.enum(['draf', 'terbit'], { error: 'Status harus draf atau terbit.' }),
+  lingkup: z.enum(['eksternal', 'internal'], { error: 'Lingkup harus eksternal atau internal.' }),
 }
 
 function total(id) {
@@ -53,7 +60,7 @@ function fase(r, hari) {
 }
 const out = (r, hari = todayWIB()) => ({
   id: r.id, judul: r.judul, deskripsi: r.deskripsi, target: r.target ?? undefined, mulai: r.mulai, selesai: r.selesai ?? undefined,
-  infoRekening: r.info_rekening, ditutup: Boolean(r.ditutup), fase: fase(r, hari), status: r.status, ...total(r.id),
+  infoRekening: r.info_rekening, ditutup: Boolean(r.ditutup), fase: fase(r, hari), status: r.status, lingkup: r.lingkup === 'internal' ? 'internal' : 'eksternal', ...total(r.id),
 })
 const mutOut = (m, privat) => ({
   id: m.id, jenis: m.jenis, tanggal: m.tanggal, jumlah: m.jumlah, keterangan: m.keterangan,
@@ -64,36 +71,45 @@ const mutasi = (id, privat) => db.prepare('select * from dana_mutasi where dana_
 
 publik.get('/dana', (_req, res) => {
   const hari = todayWIB()
-  res.json(db.prepare("select * from dana where status = 'terbit' order by mulai desc, judul collate nocase").all().map((r) => {
-    const { status: _s, ...o } = out(r, hari)
+  res.json(db.prepare("select * from dana where status = 'terbit' and coalesce(lingkup, 'eksternal') = 'eksternal' order by mulai desc, judul collate nocase").all().map((r) => {
+    const { status: _s, lingkup: _l, ...o } = out(r, hari)
     return o
   }))
 })
 publik.get('/dana/:id', (req, res) => {
-  const r = db.prepare("select * from dana where id = ? and status = 'terbit'").get(req.params.id)
+  const r = db.prepare("select * from dana where id = ? and status = 'terbit' and coalesce(lingkup, 'eksternal') = 'eksternal'").get(req.params.id)
   if (!r) return res.status(404).json({ error: 'Penggalangan dana tidak ditemukan.' })
-  const { status: _s, ...o } = out(r)
+  const { status: _s, lingkup: _l, ...o } = out(r)
   res.json({ ...o, mutasi: mutasi(r.id, false) })
 })
 
-kelola.get('/dana', (_req, res) => {
+kelola.get('/dana', (req, res) => {
   const hari = todayWIB()
-  res.json(db.prepare('select * from dana order by mulai desc, judul collate nocase').all().map((r) => out(r, hari)))
+  const sql = adalahBendahara(req.user)
+    ? 'select * from dana order by mulai desc, judul collate nocase'
+    : "select * from dana where coalesce(lingkup, 'eksternal') = 'eksternal' order by mulai desc, judul collate nocase"
+  res.json(db.prepare(sql).all().map((r) => out(r, hari)))
 })
 kelola.get('/dana/:id', (req, res) => {
   const r = db.prepare('select * from dana where id = ?').get(req.params.id)
   if (!r) return res.status(404).json({ error: 'Penggalangan dana tidak ditemukan.' })
+  if (r.lingkup === 'internal' && !adalahBendahara(req.user)) {
+    return res.status(403).json({ error: 'Laporan dana internal khusus Bendahara Umum.' })
+  }
   res.json({ ...out(r), mutasi: mutasi(r.id, true) })
 })
 const cekRentang = (mulai, selesai) => (selesai && selesai < mulai ? 'Tanggal selesai tidak boleh sebelum tanggal mulai.' : null)
 kelola.post('/dana', hanyaBendahara, (req, res) => {
-  const parsed = z.object({ ...kampanyeFields, deskripsi: kampanyeFields.deskripsi.default(''), infoRekening: kampanyeFields.infoRekening.default(''), ditutup: kampanyeFields.ditutup.default(false), status: kampanyeFields.status.default('draf') }).safeParse(req.body)
+  const parsed = z.object({ ...kampanyeFields, deskripsi: kampanyeFields.deskripsi.default(''), infoRekening: kampanyeFields.infoRekening.default(''), ditutup: kampanyeFields.ditutup.default(false), status: kampanyeFields.status.default('draf'), lingkup: kampanyeFields.lingkup.default('eksternal') }).safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const d = parsed.data
+  if (d.lingkup === 'internal' && d.status === 'terbit') {
+    return res.status(400).json({ error: 'Laporan dana internal khusus Bendahara dan tidak boleh dipublikasikan untuk umum.' })
+  }
   const salah = cekRentang(d.mulai, d.selesai)
   if (salah) return res.status(400).json({ error: salah })
   const id = randomUUID()
-  db.prepare('insert into dana (id, judul, deskripsi, target, mulai, selesai, info_rekening, ditutup, status, penulis_id) values (?,?,?,?,?,?,?,?,?,?)').run(id, d.judul, d.deskripsi, d.target, d.mulai, d.selesai, d.infoRekening, d.ditutup ? 1 : 0, d.status, req.user.id)
+  db.prepare('insert into dana (id, judul, deskripsi, target, mulai, selesai, info_rekening, ditutup, status, lingkup, penulis_id) values (?,?,?,?,?,?,?,?,?,?,?)').run(id, d.judul, d.deskripsi, d.target, d.mulai, d.selesai, d.infoRekening, d.ditutup ? 1 : 0, d.status, d.lingkup, req.user.id)
   res.status(201).json(out(db.prepare('select * from dana where id = ?').get(id)))
 })
 kelola.patch('/dana/:id', hanyaBendahara, (req, res) => {
@@ -103,12 +119,17 @@ kelola.patch('/dana/:id', hanyaBendahara, (req, res) => {
   const parsed = z.object(kampanyeFields).partial().safeParse(body)
   if (!parsed.success) return res.status(400).json({ error: firstIssue(parsed) })
   const p = parsed.data
+  const lingkup = p.lingkup ?? (cur.lingkup || 'eksternal')
+  const statusBaru = p.status ?? (lingkup === 'internal' ? 'draf' : cur.status)
+  if (lingkup === 'internal' && statusBaru === 'terbit') {
+    return res.status(400).json({ error: 'Laporan dana internal khusus Bendahara dan tidak boleh dipublikasikan untuk umum.' })
+  }
   const mulai = p.mulai ?? cur.mulai
   const selesai = has(body, 'selesai') ? p.selesai : cur.selesai
   const salah = cekRentang(mulai, selesai)
   if (salah) return res.status(400).json({ error: salah })
-  db.prepare('update dana set judul=?, deskripsi=?, target=?, mulai=?, selesai=?, info_rekening=?, ditutup=?, status=?, updated_at=? where id=?').run(
-    p.judul ?? cur.judul, p.deskripsi ?? cur.deskripsi, has(body, 'target') ? p.target : cur.target, mulai, selesai, p.infoRekening ?? cur.info_rekening, (p.ditutup ?? Boolean(cur.ditutup)) ? 1 : 0, p.status ?? cur.status, now(), cur.id,
+  db.prepare('update dana set judul=?, deskripsi=?, target=?, mulai=?, selesai=?, info_rekening=?, ditutup=?, status=?, lingkup=?, updated_at=? where id=?').run(
+    p.judul ?? cur.judul, p.deskripsi ?? cur.deskripsi, has(body, 'target') ? p.target : cur.target, mulai, selesai, p.infoRekening ?? cur.info_rekening, (p.ditutup ?? Boolean(cur.ditutup)) ? 1 : 0, statusBaru, lingkup, now(), cur.id,
   )
   res.json(out(db.prepare('select * from dana where id = ?').get(cur.id)))
 })

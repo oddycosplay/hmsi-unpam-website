@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5ba9f25b-0409-4607-86d3-ef3cd35e6630",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\candidate.json",
+  "output": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.html",
+  "specification": {
+    "sha256": "200a791d14ef55d031552e4871b79307f6c7602a807777e2b27f484b530929c1",
+    "bytes": 4774
+  },
+  "artifact": {
+    "sha256": "6cf36d1b962890b7897618f6d049fb108d1b0ffe91634cb287a53381039b6b5c",
+    "bytes": 1214416
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\candidate.json",
+    "sha256": "200a791d14ef55d031552e4871b79307f6c7602a807777e2b27f484b530929c1",
+    "bytes": 4774
+  },
+  "artifact": {
+    "path": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.html",
+    "sha256": "6cf36d1b962890b7897618f6d049fb108d1b0ffe91634cb287a53381039b6b5c",
+    "bytes": 1214416
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/temp-cleanup-incomplete",
+      "severity": "error",
+      "message": "Browser cleanup could not safely finish; inspect the reported retained path.",
+      "subject": {
+        "artifact": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.html"
+      },
+      "evidence": {
+        "reason": "Chrome did not exit; retained temporary profile \"C:\\Users\\oddycosplay\\AppData\\Local\\Temp\\archify-visual-check-profile-PrldDz\".",
+        "retainedDirectory": "C:\\Users\\oddycosplay\\AppData\\Local\\Temp\\archify-visual-check-profile-PrldDz"
+      },
+      "supportedFixes": [
+        "resolve the reported process or filesystem failure; verify directory ownership before manual cleanup"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\review-2\\sistem-usulan.finalize.json",
+    "summaryReceipt": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\review-2\\sistem-usulan.finalize-summary.json",
+    "browserCheckReceipt": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\review-2\\sistem-usulan.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.4.0",
+    "availableVersion": "3.4.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-22T06:58:59.011Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 39995,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

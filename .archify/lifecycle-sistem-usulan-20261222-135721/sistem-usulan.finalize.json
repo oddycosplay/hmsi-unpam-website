@@ -1,0 +1,379 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "startedAt": "2026-12-22T06:59:28.480Z",
+  "specification": {
+    "path": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\candidate.json",
+    "sha256": "200a791d14ef55d031552e4871b79307f6c7602a807777e2b27f484b530929c1",
+    "bytes": 4774
+  },
+  "artifact": {
+    "path": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.html",
+    "sha256": "6cf36d1b962890b7897618f6d049fb108d1b0ffe91634cb287a53381039b6b5c",
+    "bytes": 1214416
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\oddycosplay\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "lifecycle",
+        "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\candidate.json",
+        "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "D:\\project website\\hmsi-portal",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "200a791d14ef55d031552e4871b79307f6c7602a807777e2b27f484b530929c1",
+          "bytes": 4774
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 2861,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\oddycosplay\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "lifecycle",
+        "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\candidate.json",
+        "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "D:\\project website\\hmsi-portal",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "cad0ca2a-35f1-4bb2-89a1-d58184b1b952",
+        "ok": true,
+        "command": "deliver",
+        "type": "lifecycle",
+        "input": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\candidate.json",
+        "output": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.html",
+        "specification": {
+          "sha256": "200a791d14ef55d031552e4871b79307f6c7602a807777e2b27f484b530929c1",
+          "bytes": 4774
+        },
+        "artifact": {
+          "sha256": "6cf36d1b962890b7897618f6d049fb108d1b0ffe91634cb287a53381039b6b5c",
+          "bytes": 1214416
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "evidence": {
+          "verified": true,
+          "repository": "git@github.com:oddycosplay/hmsi-unpam-website",
+          "revision": "5517179a763e5ce198abaee629afcf4c24bbed65",
+          "references": 7,
+          "linkMode": "local-only"
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 771,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\oddycosplay\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.html",
+        "artifact": {
+          "sha256": "6cf36d1b962890b7897618f6d049fb108d1b0ffe91634cb287a53381039b6b5c",
+          "bytes": 1214416
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 6,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 10,
+            "maxBends": 2,
+            "routesOverSuggestedBends": 0,
+            "maxStretch": 1,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 34,
+            "minInteriorSegmentPx": 47.2,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": []
+          },
+          "leadingSpace": {
+            "measured": false,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "recognized-declared-wide",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 1284,
+            "actualBudgetPx": 1284,
+            "actualReaderWidth": 1314,
+            "desiredReaderWidth": 1314,
+            "viewportCap": 1376,
+            "limit": "source-size",
+            "requestedTargetPx": 10,
+            "requestedTargetMet": true,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "node",
+              "id": "draf"
+            },
+            "minimumSourceTextPx": 10,
+            "minimumProjectedTextPx": 10,
+            "semanticTextCount": 26
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "cad0ca2a-35f1-4bb2-89a1-d58184b1b952"
+      }
+    },
+    "browser-check": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": 16481,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\oddycosplay\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "browser-check",
+        "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.html",
+        "--json",
+        "--require-provenance"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "fail",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "cad0ca2a-35f1-4bb2-89a1-d58184b1b952",
+        "artifact": {
+          "path": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.html",
+          "sha256": "6cf36d1b962890b7897618f6d049fb108d1b0ffe91634cb287a53381039b6b5c",
+          "bytes": 1214416
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+        },
+        "diagnostics": [
+          {
+            "code": "viewer/temp-cleanup-incomplete",
+            "severity": "error",
+            "message": "Browser cleanup could not safely finish; inspect the reported retained path.",
+            "subject": {
+              "artifact": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.html"
+            },
+            "evidence": {
+              "reason": "Chrome did not exit; retained temporary profile \"C:\\Users\\oddycosplay\\AppData\\Local\\Temp\\archify-visual-check-profile-Tt0ebi\".",
+              "retainedDirectory": "C:\\Users\\oddycosplay\\AppData\\Local\\Temp\\archify-visual-check-profile-Tt0ebi"
+            },
+            "supportedFixes": [
+              "resolve the reported process or filesystem failure; verify directory ownership before manual cleanup"
+            ]
+          }
+        ],
+        "containment": {
+          "status": "fail",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": []
+        },
+        "themeStates": {
+          "status": "fail",
+          "viewports": []
+        },
+        "readability": {
+          "status": "fail",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": []
+        },
+        "viewerChrome": {
+          "status": "fail",
+          "viewports": []
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "receipt": "sistem-usulan.browser-check.json",
+          "files": []
+        },
+        "error": "Chrome did not exit; retained temporary profile \"C:\\Users\\oddycosplay\\AppData\\Local\\Temp\\archify-visual-check-profile-Tt0ebi\"."
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/temp-cleanup-incomplete",
+      "severity": "error",
+      "message": "Browser cleanup could not safely finish; inspect the reported retained path.",
+      "subject": {
+        "artifact": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.html"
+      },
+      "evidence": {
+        "reason": "Chrome did not exit; retained temporary profile \"C:\\Users\\oddycosplay\\AppData\\Local\\Temp\\archify-visual-check-profile-Tt0ebi\".",
+        "retainedDirectory": "C:\\Users\\oddycosplay\\AppData\\Local\\Temp\\archify-visual-check-profile-Tt0ebi"
+      },
+      "supportedFixes": [
+        "resolve the reported process or filesystem failure; verify directory ownership before manual cleanup"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.finalize.json",
+    "summaryReceipt": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.finalize-summary.json",
+    "browserCheckReceipt": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "browser-check",
+  "finishedAt": "2026-12-22T06:59:50.369Z",
+  "durationMs": 21888,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.4.0",
+    "availableVersion": "3.4.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-22T06:58:59.011Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

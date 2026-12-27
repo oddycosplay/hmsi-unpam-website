@@ -87,6 +87,59 @@ describe('penggalangan dana', () => {
     await harapkan(200, ['ketum', 'bendahara', 'superadmin'], 'GET', '/kelola/dana')
     await harapkan(403, ['stafPa', 'anggota'], 'GET', '/kelola/dana')
   })
+
+  it('laporan internal hanya untuk Bendahara dan tidak pernah tampil di publik', async () => {
+    const mintaJson = async (peran, method, path, body) => {
+      const r = await fetch(`${basis}/api${path}`, {
+        method,
+        headers: { 'content-type': 'application/json', cookie: `hmsi_session=${jwt.sign({ sub: peran }, RAHASIA)}` },
+        body: body ? JSON.stringify(body) : undefined,
+      })
+      return { status: r.status, body: await r.json().catch(() => null) }
+    }
+
+    await harapkan(400, ['bendahara'], 'POST', '/kelola/dana', {
+      judul: 'LPJ Internal Uji',
+      mulai: '2027-01-10',
+      lingkup: 'internal',
+      status: 'terbit',
+    })
+    const resBuat = await mintaJson('bendahara', 'POST', '/kelola/dana', {
+      judul: 'LPJ Internal Uji',
+      mulai: '2027-01-10',
+      lingkup: 'internal',
+      status: 'draf',
+    })
+    expect(resBuat.status).toBe(201)
+    const idInternal = resBuat.body.id
+
+    const daftarBendahara = await mintaJson('bendahara', 'GET', '/kelola/dana')
+    expect(daftarBendahara.status).toBe(200)
+    expect(daftarBendahara.body.some((x) => x.id === idInternal)).toBe(true)
+
+    const daftarKetum = await mintaJson('ketum', 'GET', '/kelola/dana')
+    expect(daftarKetum.status).toBe(200)
+    expect(daftarKetum.body.some((x) => x.id === idInternal)).toBe(false)
+
+    const detailKetum = await mintaJson('ketum', 'GET', `/kelola/dana/${idInternal}`)
+    expect(detailKetum.status).toBe(403)
+
+    const publikList = await fetch(`${basis}/api/dana`).then((r) => r.json())
+    expect(publikList.some((x) => x.id === idInternal)).toBe(false)
+
+    const publikDetail = await fetch(`${basis}/api/dana/${idInternal}`)
+    expect(publikDetail.status).toBe(404)
+
+    const resEks = await mintaJson('bendahara', 'POST', '/kelola/dana', {
+      judul: 'Donasi Rakasi Uji',
+      mulai: '2027-01-10',
+      lingkup: 'eksternal',
+      status: 'terbit',
+    })
+    expect(resEks.status).toBe(201)
+    const publikDetailEks = await fetch(`${basis}/api/dana/${resEks.body.id}`)
+    expect(publikDetailEks.status).toBe(200)
+  })
 })
 
 describe('pendaftar open recruitment', () => {

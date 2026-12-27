@@ -233,7 +233,7 @@ app.get('/sitemap.xml', (_req, res) => {
     for (const r of db.prepare("select id, updated_at from album where status = 'terbit'").all()) {
       urls.push({ loc: `${seoBaseUrl}/galeri/${encodeURIComponent(r.id)}`, lastmod: r.updated_at })
     }
-    for (const r of db.prepare("select id, updated_at from dana where status = 'terbit'").all()) {
+    for (const r of db.prepare("select id, updated_at from dana where status = 'terbit' and coalesce(lingkup, 'eksternal') = 'eksternal'").all()) {
       urls.push({ loc: `${seoBaseUrl}/transparansi-dana/${encodeURIComponent(r.id)}`, lastmod: r.updated_at })
     }
   } catch {

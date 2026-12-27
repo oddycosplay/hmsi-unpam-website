@@ -35,6 +35,7 @@ function Angka({ d }: { d: Dana }) {
 export function DanaList() {
   const { t } = useBahasa()
   const { data, loading, error } = useApi<Dana[]>('/dana')
+  const daftarPublik = (data ?? []).filter((d) => d.lingkup !== 'internal')
   return (
     <div className="mx-auto max-w-[1280px] px-5 py-16 md:px-10">
       <SectionHeading eyebrow={t('TRANSPARANSI DANA')} title={t('Penggalangan dana HMSI')} description={t('Berapa dana yang terkumpul, dari mana, dan dipakai untuk apa. Nama penyumbang hanya tampil bila penyumbang mengizinkan.')} />
@@ -42,11 +43,11 @@ export function DanaList() {
         <p className="text-fg-muted">{t('Memuat...')}</p>
       ) : error ? (
         <p role="alert" className="text-[#a3162b]">{error && t(error)}</p>
-      ) : !data?.length ? (
+      ) : !daftarPublik.length ? (
         <p className="rounded-2xl border border-dashed border-edge p-8 text-fg-muted">{t('Belum ada penggalangan dana yang dipublikasikan.')}</p>
       ) : (
         <ul className="grid gap-5 md:grid-cols-2">
-          {data.map((d) => (
+          {daftarPublik.map((d) => (
             <li key={d.id} className="flex flex-col gap-4 rounded-2xl border border-edge bg-surface p-6">
               <div className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
                 <span className="rounded-full bg-[#e6f0ff] px-3 py-0.5 text-xs font-bold text-brand-blue">{t(faseDanaLabel[d.fase])}</span>

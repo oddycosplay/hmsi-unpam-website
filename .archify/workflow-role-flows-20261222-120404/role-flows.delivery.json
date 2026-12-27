@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "809d232d-2f83-46ec-af6d-541c719a6fd7",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\project website\\hmsi-portal\\.archify\\workflow-role-flows-20261222-120404\\candidate.json",
+  "output": "D:\\project website\\hmsi-portal\\.archify\\workflow-role-flows-20261222-120404\\role-flows.html",
+  "specification": {
+    "sha256": "3e3f0c9abeca2dd33d47b2a2352646edea855d9efbfde1fb9ca53ccefc5dc9ed",
+    "bytes": 8143
+  },
+  "artifact": {
+    "sha256": "2998770a10a96d3d37777fb1034bcd0c4573d2a5e084e811e59daee54cf57e13",
+    "bytes": 968610
+  }
+}

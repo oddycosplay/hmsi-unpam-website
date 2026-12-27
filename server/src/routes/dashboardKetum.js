@@ -160,7 +160,7 @@ dashboardKetum.get('/dashboard-bidang', requireAuth, cekPengurusAtauAdmin, (req,
       khusus.bendahara = {
         proposalMenunggu: hitungScalar("select count(*) from proposals where status = 'menunggu' and tahap = 'bendahara'"),
         proposalRevisi: hitungScalar("select count(*) from proposals where status = 'revisi' and tahap = 'bendahara'"),
-        danaKampanye: hitungScalar("select count(*) from dana where status = 'terbit'"),
+        danaKampanye: hitungScalar("select count(*) from dana where status = 'terbit' and coalesce(lingkup, 'eksternal') = 'eksternal'"),
         danaMasuk: hitungScalar("select coalesce(sum(jumlah), 0) from dana_mutasi where jenis = 'masuk'"),
         danaKeluar: hitungScalar("select coalesce(sum(jumlah), 0) from dana_mutasi where jenis = 'keluar'"),
         pengeluaranKegiatan: hitungScalar('select coalesce(sum(jumlah), 0) from agenda_pengeluaran'),

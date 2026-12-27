@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "browser-check",
+  "evidenceKind": "automated-browser",
+  "status": "fail",
+  "visualReview": "not-requested",
+  "provenance": "current",
+  "deliveryReceiptId": "5ba9f25b-0409-4607-86d3-ef3cd35e6630",
+  "artifact": {
+    "path": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.html",
+    "sha256": "6cf36d1b962890b7897618f6d049fb108d1b0ffe91634cb287a53381039b6b5c",
+    "bytes": 1214416
+  },
+  "state": {
+    "detail": "read",
+    "motion": "still"
+  },
+  "chrome": {
+    "status": "available",
+    "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/temp-cleanup-incomplete",
+      "severity": "error",
+      "message": "Browser cleanup could not safely finish; inspect the reported retained path.",
+      "subject": {
+        "artifact": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\sistem-usulan.html"
+      },
+      "evidence": {
+        "reason": "Chrome did not exit; retained temporary profile \"C:\\Users\\oddycosplay\\AppData\\Local\\Temp\\archify-visual-check-profile-PrldDz\".",
+        "retainedDirectory": "C:\\Users\\oddycosplay\\AppData\\Local\\Temp\\archify-visual-check-profile-PrldDz"
+      },
+      "supportedFixes": [
+        "resolve the reported process or filesystem failure; verify directory ownership before manual cleanup"
+      ]
+    }
+  ],
+  "containment": {
+    "status": "fail",
+    "policy": "fit-or-reader-declared-readable-vertical-scroll",
+    "viewports": []
+  },
+  "themeStates": {
+    "status": "fail",
+    "viewports": []
+  },
+  "readability": {
+    "status": "fail",
+    "minimumProjectedNodeTextPx": 6,
+    "viewports": []
+  },
+  "viewerChrome": {
+    "status": "fail",
+    "viewports": []
+  },
+  "captures": {
+    "status": "not-requested",
+    "screenshots": [],
+    "contactSheet": null
+  },
+  "sidecars": {
+    "directory": "D:\\project website\\hmsi-portal\\.archify\\lifecycle-sistem-usulan-20261222-135721\\review-2",
+    "receipt": "sistem-usulan.browser-check.json",
+    "files": []
+  },
+  "error": "Chrome did not exit; retained temporary profile \"C:\\Users\\oddycosplay\\AppData\\Local\\Temp\\archify-visual-check-profile-PrldDz\"."
+}

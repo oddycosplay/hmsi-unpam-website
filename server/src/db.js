@@ -694,6 +694,10 @@ create table if not exists dana_mutasi (
 create index if not exists idx_dana_mutasi on dana_mutasi(dana_id, tanggal);
 `)
 
+if (!db.prepare("select 1 from pragma_table_info('dana') where name = 'lingkup'").get()) {
+  db.exec("alter table dana add column lingkup text not null default 'eksternal'")
+}
+
 // Alur persetujuan berjenjang: jabatan pada akun pengurus dan tahap pada proposal.
 if (!db.prepare("select 1 from pragma_table_info('users') where name = 'jabatan'").get()) {
   db.exec('alter table users add column jabatan text')

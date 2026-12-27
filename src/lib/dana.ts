@@ -22,6 +22,7 @@ export interface Dana {
   ditutup: boolean
   fase: FaseDana
   status?: 'draf' | 'terbit'
+  lingkup?: 'eksternal' | 'internal'
   terkumpul: number
   terpakai: number
   sisa: number

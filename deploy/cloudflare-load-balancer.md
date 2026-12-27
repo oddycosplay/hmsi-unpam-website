@@ -2,12 +2,15 @@
 
 Dokumen ini berisi konfigurasi siap pakai untuk menempatkan **Cloudflare Proxy & Load Balancer** di depan server origin cPanel (`<ORIGIN_SERVER_IP>`) pada `hmsi-portal`.
 
+> [!CAUTION]
+> Jangan pernah menyimpan IP origin asli server maupun Cloudflare Account ID asli di dalam repositori publik agar proteksi WAF/DDoS Cloudflare tidak dapat di-bypass langsung ke server origin.
+
 ---
 
 ## 1. Status Infrastruktur Saat Ini
 
 * **Origin Produksi (Domainesia cPanel):** `<ORIGIN_SERVER_IP>` (NS saat ini: `ns1.domainesia.net`, `ns2.domainesia.net`).
-* **Akun Cloudflare:** `<CLOUDFLARE_ACCOUNT_ID>` (`<CLOUDFLARE_ACCOUNT_ID>`) — saat ini belum memiliki zone `hmsiunpam.com`.
+* **Akun Cloudflare:** `<CLOUDFLARE_ACCOUNT_ID>` — saat ini belum memiliki zone `hmsiunpam.com`.
 * **Endpoint Health Check Backend:** `GET /api/health` pada [index.js](../server/src/index.js) mengembalikan HTTP `200` `{"ok":true,"db":"ok"}` bila Express & SQLite WAL aktif, atau HTTP `503` bila basis data bermasalah.
 
 ---

@@ -40,7 +40,15 @@ graphify-out/
 *.bkp
 server-update.zip
 
-# Data pribadi: jangan masuk repo publik
+# Data pribadi & keuangan internal: jangan masuk repo publik
 public/lpj-bendahara-bukti/
 server/src/data/lpj-sekum-surat.json
 server/src/data/lpj-sekum-surat.json.gz
+server/src/data/lpj-bendahara-kas.json
+server/src/data/lpj-bendahara-detail.json
+server/src/data/lpj-bendahara-bukti.json
+docs/screenshots-qa/
+docs/hasil-testing-blackbox/
+docs/Testcase-Blackbox-Semua-Role-HMSI-UNPAM*.xlsx
+*.zip
+.claude/

@@ -13,17 +13,17 @@ Dokumen ini berisi daftar lengkap **Test Case Pengujian Black-Box** untuk seluru
 | Grup | Role / Sub-Role | Contoh Akun Uji Lokal (`seed-akun-uji.mjs` / DB) |
 | :--- | :--- | :--- |
 | Publik | Pengunjung / Mahasiswa SI / Alumni SI | Tanpa login |
-| Sistem | Super Admin (`super_admin`) | `superadmin.uji@hmsi.local` / `superadmin.uji@hmsi.local` |
+| Sistem | Super Admin (`super_admin`) | `superadmin.uji@hmsi.local` |
 | Sistem | Admin (`admin`) | `admin.uji@hmsi.local` |
 | Akademik | Pembina (`pembina`) | `pembina.uji@hmsi.local` |
 | Akademik | Kaprodi (`kaprodi`) | `kaprodi.uji@hmsi.local` |
 | Keanggotaan | Anggota (`anggota`) | Akun terdaftar berstatus `approved` dengan role `anggota` |
-| BPH (Inti) | Ketua Umum (`pengurus` · `ketum`) | `ketum.uji@hmsi.local` / `ketum.uji@hmsi.local` |
-| BPH (Inti) | Sekretaris Umum (`pengurus` · `sekum`) | `sekum.uji@hmsi.local` / `sekum.uji@hmsi.local` |
+| BPH (Inti) | Ketua Umum (`pengurus` · `ketum`) | `ketum.uji@hmsi.local` |
+| BPH (Inti) | Sekretaris Umum (`pengurus` · `sekum`) | `sekum.uji@hmsi.local` |
 | BPH (Inti) | Bendahara Umum (`pengurus` · `bendahara`) | `bendum.uji@hmsi.local` |
 | Bidang | Bidang PA (`pengurus` · `PA`) | `kabid-pa.uji@hmsi.local` |
-| Bidang | Bidang PAO (`pengurus` · `PAO`) | `kabid-pao.uji@hmsi.local` / `kabid-pao.uji@hmsi.local` |
-| Bidang | Bidang HUMINKOM (`pengurus` · `HUMINKOM`) | `kabid-huminkom.uji@hmsi.local` / `kabid-huminkom.uji@hmsi.local` |
+| Bidang | Bidang PAO (`pengurus` · `PAO`) | `kabid-pao.uji@hmsi.local` |
+| Bidang | Bidang HUMINKOM (`pengurus` · `HUMINKOM`) | `kabid-huminkom.uji@hmsi.local` |
 | Bidang | Bidang KWH (`pengurus` · `KWH`) | `kabid-kwh.uji@hmsi.local` |
 | Bidang | Bidang MB (`pengurus` · `MB`) | `kabid-mb.uji@hmsi.local` |
 
